@@ -1,0 +1,227 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BroadSubject;
+use App\Models\Faculty;
+use App\Models\PeerRecord;
+use App\Models\SpecificSubject;
+use App\Services\AuditLogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class PeerRecordController extends Controller
+{
+    public function index(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $user = Auth::user();
+
+        $query = PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject'])
+            ->where('peer_type', $peerType)
+            ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
+            ->when($request->year, fn($q) => $q->where('year', $request->year))
+            ->when($request->faculty_id && $user->isAdmin(), fn($q) => $q->where('faculty_id', $request->faculty_id))
+            ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))
+            ->when($request->specific_subject_id, fn($q) => $q->where('specific_subject_id', $request->specific_subject_id))
+            ->when($request->status, fn($q) => $q->where('status', $request->status))
+            ->when($request->search, function ($q) use ($request) {
+                $q->where(function ($q2) use ($request) {
+                    $q2->where('first_name', 'like', '%'.$request->search.'%')
+                       ->orWhere('last_name', 'like', '%'.$request->search.'%')
+                       ->orWhere('full_name', 'like', '%'.$request->search.'%')
+                       ->orWhere('job_title', 'like', '%'.$request->search.'%')
+                       ->orWhere('institution', 'like', '%'.$request->search.'%')
+                       ->orWhere('email', 'like', '%'.$request->search.'%')
+                       ->orWhere('country', 'like', '%'.$request->search.'%');
+                });
+            });
+
+        $records = $query->orderByDesc('created_at')->get();
+
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::where('is_active', true)
+            ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))
+            ->orderBy('sort_order')->get();
+
+        return view('peer-records.index', compact('records', 'peerType', 'faculties', 'broadSubjects', 'specificSubjects'));
+    }
+
+    public function create(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $user = Auth::user();
+
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+
+        return view('peer-records.create', compact('peerType', 'faculties', 'broadSubjects', 'user'));
+    }
+
+    public function store(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $user = Auth::user();
+
+        $data = $this->validatePeerData($request, $peerType, $user);
+        $data['created_by'] = $user->id;
+        $data['updated_by'] = $user->id;
+
+        if ($user->isFaculty()) {
+            $data['faculty_id'] = $user->faculty_id;
+        }
+
+        $record = PeerRecord::create($data);
+        AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType]);
+
+        return redirect()->route('peer-records.index', $peerType)
+            ->with('success', 'Data peer berhasil ditambahkan.');
+    }
+
+    public function show(string $peerType, PeerRecord $peerRecord)
+    {
+        $this->validatePeerType($peerType);
+        $this->authorizeRecord($peerRecord);
+
+        return view('peer-records.show', compact('peerRecord', 'peerType'));
+    }
+
+    public function edit(string $peerType, PeerRecord $peerRecord)
+    {
+        $this->validatePeerType($peerType);
+        $this->authorizeRecord($peerRecord);
+
+        $user = Auth::user();
+        if ($user->isFaculty() && $peerRecord->isLocked()) {
+            return back()->with('error', 'Data locked tidak dapat diedit.');
+        }
+
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::where('broad_subject_id', $peerRecord->broad_subject_id)
+            ->where('is_active', true)->orderBy('sort_order')->get();
+
+        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user'));
+    }
+
+    public function update(Request $request, string $peerType, PeerRecord $peerRecord)
+    {
+        $this->validatePeerType($peerType);
+        $this->authorizeRecord($peerRecord);
+        $user = Auth::user();
+
+        if ($user->isFaculty() && $peerRecord->isLocked()) {
+            abort(403, 'Data locked tidak dapat diedit.');
+        }
+
+        $data = $this->validatePeerData($request, $peerType, $user, $peerRecord);
+        $data['updated_by'] = $user->id;
+
+        $peerRecord->update($data);
+        AuditLogService::log('update_peer', 'PeerRecord', $peerRecord->id);
+
+        return redirect()->route('peer-records.index', $peerType)
+            ->with('success', 'Data peer berhasil diperbarui.');
+    }
+
+    public function destroy(string $peerType, PeerRecord $peerRecord)
+    {
+        $this->validatePeerType($peerType);
+        $this->authorizeRecord($peerRecord);
+        $user = Auth::user();
+
+        if ($user->isFaculty() && $peerRecord->isLocked()) {
+            abort(403, 'Data locked tidak dapat dihapus.');
+        }
+
+        AuditLogService::log('delete_peer', 'PeerRecord', $peerRecord->id);
+        $peerRecord->delete();
+
+        return redirect()->route('peer-records.index', $peerType)
+            ->with('success', 'Data peer berhasil dihapus.');
+    }
+
+    public function updateStatus(Request $request, string $peerType, PeerRecord $peerRecord)
+    {
+        $this->validatePeerType($peerType);
+        $user = Auth::user();
+
+        if ($user->isFaculty()) {
+            $request->validate(['status' => 'required|in:submitted']);
+            $peerRecord->update(['status' => 'submitted', 'updated_by' => $user->id]);
+            AuditLogService::log('submit_peer', 'PeerRecord', $peerRecord->id);
+        } else {
+            $request->validate([
+                'status' => 'required|in:validated,need_revision,locked,draft,submitted',
+                'revision_note' => 'nullable|string',
+            ]);
+            $peerRecord->update([
+                'status' => $request->status,
+                'revision_note' => $request->revision_note,
+                'updated_by' => $user->id,
+            ]);
+            AuditLogService::log('change_peer_status', 'PeerRecord', $peerRecord->id, ['status' => $request->status]);
+        }
+
+        return back()->with('success', 'Status data berhasil diperbarui.');
+    }
+
+    private function validatePeerType(string $type): void
+    {
+        if (!in_array($type, ['academic', 'employer'])) {
+            abort(404);
+        }
+    }
+
+    private function authorizeRecord(PeerRecord $record): void
+    {
+        $user = Auth::user();
+        if ($user->isFaculty() && $record->faculty_id !== $user->faculty_id) {
+            abort(403);
+        }
+    }
+
+    private function validatePeerData(Request $request, string $peerType, $user, PeerRecord $existing = null): array
+    {
+        $rules = [
+            'year' => 'required|integer|digits:4',
+            'peer_type' => 'required|in:academic,employer',
+            'source_faculty_id' => 'required|exists:faculties,id',
+            'title' => 'nullable|string|max:50',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'job_title' => 'required|string|max:255',
+            'department' => 'nullable|string|max:255',
+            'institution' => 'required|string|max:255',
+            'broad_subject_id' => 'required|exists:broad_subjects,id',
+            'specific_subject_id' => 'required|exists:specific_subjects,id',
+            'email' => 'nullable|email|max:255',
+            'country' => 'nullable|string|max:100',
+            'territory' => 'nullable|string|max:100',
+            'phone' => 'nullable|string|max:50',
+            'notes' => 'nullable|string',
+        ];
+
+        if ($user->isAdmin()) {
+            $rules['faculty_id'] = 'required|exists:faculties,id';
+            $rules['status'] = 'nullable|in:draft,submitted,need_revision,validated,locked';
+            $rules['revision_note'] = 'nullable|string';
+        }
+
+        $data = $request->validate($rules);
+
+        $specific = SpecificSubject::find($data['specific_subject_id']);
+        if (!$specific || $specific->broad_subject_id != $data['broad_subject_id']) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'specific_subject_id' => 'Specific subject tidak sesuai dengan broad subject.',
+            ]);
+        }
+
+        if (!isset($data['status'])) {
+            $data['status'] = $existing ? $existing->status : 'draft';
+        }
+
+        return $data;
+    }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" fill="none">
+  <!-- Shield base -->
+  <path d="M100 8 L185 42 L185 130 Q185 195 100 232 Q15 195 15 130 L15 42 Z" fill="#003087" stroke="#C8A400" stroke-width="4"/>
+  <!-- Inner shield border -->
+  <path d="M100 22 L172 52 L172 128 Q172 185 100 218 Q28 185 28 128 L28 52 Z" fill="none" stroke="#C8A400" stroke-width="2.5"/>
+  <!-- Top banner -->
+  <rect x="42" y="58" width="116" height="22" rx="3" fill="#C8A400"/>
+  <text x="100" y="73" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#003087" text-anchor="middle">UNIVERSITAS</text>
+  <!-- Center emblem circle -->
+  <circle cx="100" cy="118" r="30" fill="#C8A400" opacity="0.15" stroke="#C8A400" stroke-width="1.5"/>
+  <!-- Stylized torch/flame -->
+  <ellipse cx="100" cy="100" rx="7" ry="14" fill="#C8A400"/>
+  <ellipse cx="100" cy="91" rx="4" ry="8" fill="#FFF0A0"/>
+  <!-- Laurel left -->
+  <path d="M68 118 Q72 108 76 118 Q72 124 68 118Z" fill="#C8A400"/>
+  <path d="M63 128 Q68 118 72 128 Q68 134 63 128Z" fill="#C8A400"/>
+  <path d="M65 140 Q70 130 74 140 Q70 146 65 140Z" fill="#C8A400"/>
+  <!-- Laurel right -->
+  <path d="M132 118 Q128 108 124 118 Q128 124 132 118Z" fill="#C8A400"/>
+  <path d="M137 128 Q132 118 128 128 Q132 134 137 128Z" fill="#C8A400"/>
+  <path d="M135 140 Q130 130 126 140 Q130 146 135 140Z" fill="#C8A400"/>
+  <!-- Book -->
+  <rect x="84" y="128" width="32" height="22" rx="2" fill="#003087" stroke="#C8A400" stroke-width="1.5"/>
+  <line x1="100" y1="128" x2="100" y2="150" stroke="#C8A400" stroke-width="1.5"/>
+  <!-- Bottom banner -->
+  <rect x="42" y="160" width="116" height="22" rx="3" fill="#C8A400"/>
+  <text x="100" y="175" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#003087" text-anchor="middle">DIPONEGORO</text>
+  <!-- Stars -->
+  <text x="58" y="178" font-size="8" fill="#003087">★</text>
+  <text x="136" y="178" font-size="8" fill="#003087">★</text>
+</svg>

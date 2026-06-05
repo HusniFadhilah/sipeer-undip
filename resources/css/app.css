@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .dt-container {
+        color: #334155;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.82rem;
+        padding: 0.75rem 1rem 1rem;
+    }
+
+    .dt-container .dt-layout-row {
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0.5rem 0;
+    }
+
+    .dt-container .dt-length select,
+    .dt-container .dt-search input,
+    .dt-column-filter {
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        color: #334155;
+        font-size: 0.78rem;
+        outline: none;
+        padding: 0.42rem 0.65rem;
+    }
+
+    .dt-container .dt-length select:focus,
+    .dt-container .dt-search input:focus,
+    .dt-column-filter:focus {
+        border-color: #F37021;
+        box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12);
+    }
+
+    .dt-container .dt-paging .dt-paging-button {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.45rem;
+        color: #475569 !important;
+        margin: 0 0.12rem;
+        padding: 0.35rem 0.65rem;
+    }
+
+    .dt-container .dt-paging .dt-paging-button.current,
+    .dt-container .dt-paging .dt-paging-button.current:hover {
+        background: #F37021 !important;
+        border-color: #F37021 !important;
+        color: #fff !important;
+    }
+
+    .dt-container .dt-paging .dt-paging-button:hover {
+        background: #fff7ed !important;
+        border-color: #fed7aa !important;
+        color: #c2410c !important;
+    }
+
+    .dt-column-filters th {
+        background: #fff7ed !important;
+        padding: 0.45rem 0.75rem !important;
+    }
+
+    .dt-column-filter {
+        width: 100%;
+        min-width: 7rem;
+        background: #fff;
+    }
+
+    .dt-filter-empty {
+        min-width: 3rem;
+    }
+
+    .select2-container {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.875rem;
+        max-width: 100%;
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        align-items: center;
+        background: #fff !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.5rem !important;
+        display: flex;
+        height: 2.5rem !important;
+        min-height: 2.5rem;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #1f2937;
+        font-size: 0.875rem;
+        line-height: 1.25rem !important;
+        padding-left: 0.75rem;
+        padding-right: 2.25rem;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100% !important;
+        right: 0.45rem;
+        top: 0;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #6b7280 transparent transparent transparent;
+        border-width: 5px 4px 0 4px;
+    }
+
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #6b7280 transparent;
+        border-width: 0 4px 5px 4px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #9ca3af;
+    }
+
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #fb923c !important;
+        box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12);
+    }
+
+    .select2-dropdown {
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.5rem !important;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .select2-search--dropdown .select2-search__field {
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.5rem;
+        color: #1f2937;
+        font-size: 0.875rem;
+        outline: none;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .select2-search--dropdown .select2-search__field:focus {
+        border-color: #fb923c !important;
+        box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12);
+    }
+
+    .select2-results__option {
+        color: #1f2937;
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        background: #F37021;
+    }
+}

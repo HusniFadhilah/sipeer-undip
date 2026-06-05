@@ -1,0 +1,246 @@
+@props(['title' => null])
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{{ $title ? $title . ' – ' : '' }}SIPEER UNDIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon"             type="image/x-icon"  href="/favicon/favicon.ico">
+<link rel="icon"             type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon"             type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180"       href="/favicon/apple-touch-icon.png">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+<style>
+/* ── Reset & base ─────────────────────────────── */
+html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
+*, *::before, *::after { box-sizing:border-box; font-family:'Montserrat',sans-serif; }
+
+/* ── Sidebar (fixed 256 px) ───────────────────── */
+#sp-sidebar {
+    position:fixed; top:0; left:0; bottom:0; width:256px;
+    background:#002060;
+    display:flex; flex-direction:column;
+    z-index:50;
+    box-shadow:4px 0 20px rgba(0,0,0,.22);
+    overflow:hidden;
+}
+.sp-brand {
+    flex-shrink:0;
+    padding:14px 16px;
+    background:rgba(0,0,0,.25);
+    display:flex; align-items:center; gap:12px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sp-brand img { width:46px; height:46px; object-fit:contain; flex-shrink:0; }
+.sp-brand .sp-brand-name { color:#fff; font-size:1rem; font-weight:800; line-height:1.15; }
+.sp-brand .sp-brand-sub  { color:rgba(255,255,255,.78); font-size:.72rem; line-height:1.25; margin-top:3px; }
+
+.sp-user {
+    flex-shrink:0;
+    padding:10px 16px;
+    display:flex; align-items:center; gap:10px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+    background:rgba(0,0,0,.12);
+}
+.sp-avatar {
+    width:32px; height:32px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg,#F37021,#c2400a);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.75rem; font-weight:800; color:#fff;
+}
+.sp-user-name { color:#e2e8f0; font-size:.78rem; font-weight:600; line-height:1.25; }
+.sp-user-role { color:rgba(255,255,255,.4); font-size:.65rem; }
+
+.sp-nav { flex:1; overflow-y:auto; padding:8px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.1) transparent; }
+.sp-section { font-size:.58rem; font-weight:700; color:rgba(255,255,255,.28); text-transform:uppercase; letter-spacing:1.3px; padding:12px 10px 4px; }
+.sp-link {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 10px; border-radius:8px;
+    color:rgba(255,255,255,.6); font-size:.8rem; font-weight:500;
+    text-decoration:none; transition:all .15s; margin-bottom:1px;
+}
+.sp-link:hover  { background:rgba(255,255,255,.08); color:#fff; }
+.sp-link.active { background:#F37021; color:#fff; box-shadow:0 2px 8px rgba(243,112,33,.45); font-weight:600; }
+.sp-link svg    { flex-shrink:0; opacity:.75; }
+.sp-link.active svg { opacity:1; }
+
+.sp-footer { flex-shrink:0; padding:8px; border-top:1px solid rgba(255,255,255,.07); }
+.sp-logout-btn {
+    display:flex; align-items:center; gap:10px; width:100%;
+    padding:8px 10px; border-radius:8px;
+    background:rgba(239,68,68,.1); color:rgba(252,129,129,.9);
+    border:none; cursor:pointer; font-size:.8rem; font-weight:500;
+    font-family:'Montserrat',sans-serif; transition:all .15s;
+}
+.sp-logout-btn:hover { background:rgba(239,68,68,.2); color:#fca5a5; }
+
+/* ── Main wrapper (offset sidebar) ───────────── */
+#sp-main {
+    margin-left:256px;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    overflow-x:hidden;
+}
+#sp-topbar {
+    position:sticky; top:0; z-index:30;
+    background:#fff; border-bottom:1px solid #e5e9f0;
+    height:58px; padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+    flex-shrink:0;
+}
+.sp-topbar-title { font-size:.95rem; font-weight:700; color:#1e293b; }
+.sp-topbar-date  { font-size:.75rem; color:#94a3b8; font-weight:500; }
+
+#sp-content { flex:1; padding:20px 24px; overflow-x:hidden; }
+
+.sp-alert-ok  { background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:10px 14px; border-radius:8px; font-size:.83rem; margin-bottom:16px; }
+.sp-alert-err { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:10px 14px; border-radius:8px; font-size:.83rem; margin-bottom:16px; }
+.sp-alert-err ul { margin:4px 0 0 0; padding-left:18px; }
+
+#sp-footer { background:#fff; border-top:1px solid #e5e9f0; padding:10px 24px; text-align:center; font-size:.7rem; color:#94a3b8; flex-shrink:0; }
+
+/* ── Global UI primitives ─────────────────────── */
+.badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:99px; font-size:.68rem; font-weight:600; white-space:nowrap; }
+.badge-draft         { background:#f1f5f9; color:#475569; }
+.badge-submitted     { background:#dbeafe; color:#1d4ed8; }
+.badge-need_revision { background:#fef9c3; color:#92400e; }
+.badge-validated     { background:#dcfce7; color:#15803d; }
+.badge-locked        { background:#ede9fe; color:#6d28d9; }
+
+.sp-card { background:#fff; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05); overflow:hidden; }
+.sp-card-head { padding:14px 18px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; }
+.sp-card-title { font-size:.875rem; font-weight:700; color:#1e293b; }
+.sp-card-body  { padding:18px; }
+
+.btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; font-size:.8rem; font-weight:600; font-family:'Montserrat',sans-serif; cursor:pointer; border:none; transition:all .15s; text-decoration:none; }
+.btn-primary  { background:#F37021; color:#fff; box-shadow:0 2px 6px rgba(243,112,33,.3); }
+.btn-primary:hover  { background:#d45f10; }
+.btn-secondary{ background:#f1f5f9; color:#475569; }
+.btn-secondary:hover{ background:#e2e8f0; color:#1e293b; }
+.btn-dark     { background:#1e293b; color:#fff; }
+.btn-dark:hover{ background:#0f172a; }
+.btn-success  { background:#16a34a; color:#fff; }
+.btn-success:hover{ background:#15803d; }
+.btn-sm { padding:5px 10px; font-size:.75rem; border-radius:6px; }
+
+.data-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+.data-table thead th { background:#f8fafc; padding:10px 14px; text-align:left; font-weight:700; font-size:.72rem; color:#64748b; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; border-bottom:1px solid #e5e9f0; }
+.data-table tbody td { padding:9px 14px; border-top:1px solid #f1f5f9; color:#334155; vertical-align:middle; }
+.data-table tbody tr:hover td { background:#f8fafc; }
+
+.form-control { border:1.5px solid #e2e8f0; border-radius:8px; padding:7px 12px; font-size:.83rem; color:#1e293b; background:#fff; font-family:'Montserrat',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; }
+.form-control:focus { border-color:#F37021; box-shadow:0 0 0 3px rgba(243,112,33,.1); }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────── -->
+<aside id="sp-sidebar">
+
+    <div class="sp-brand">
+        <img src="/images/logo-undip.png" alt="UNDIP">
+        <div>
+            <div class="sp-brand-name">SIPEER</div>
+            <div class="sp-brand-sub">Sistem Informasi<br>Academic &amp; Employer Peer</div>
+        </div>
+    </div>
+
+    <div class="sp-user">
+        <div class="sp-avatar">{{ strtoupper(substr(Auth::user()->name,0,1)) }}</div>
+        <div>
+            <div class="sp-user-name">{{ Str::limit(Auth::user()->name,24) }}</div>
+            <div class="sp-user-role">{{ ucfirst(str_replace('_',' ',Auth::user()->role)) }}{{ Auth::user()->faculty ? ' - '.Auth::user()->faculty->code : '' }}</div>
+        </div>
+    </div>
+
+    <nav class="sp-nav">
+        <a href="{{ Auth::user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="sp-link {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2"/></svg>
+            Dashboard
+        </a>
+
+        <div class="sp-section">Data Peer</div>
+        <a href="{{ route('peer-records.index','academic') }}" class="sp-link {{ request()->is('peer-records/academic*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            Academic Peer
+        </a>
+        <a href="{{ route('peer-records.index','employer') }}" class="sp-link {{ request()->is('peer-records/employer*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Employer Peer
+        </a>
+
+        <div class="sp-section">Laporan</div>
+        <a href="{{ route('reports.index') }}" class="sp-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Reporting &amp; Export
+        </a>
+
+        @if(Auth::user()->isAdmin())
+        <div class="sp-section">Master Data</div>
+        <a href="{{ route('faculties.index') }}" class="sp-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+            Fakultas
+        </a>
+        <a href="{{ route('users.index') }}" class="sp-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Users
+        </a>
+        <a href="{{ route('broad-subjects.index') }}" class="sp-link {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            Broad Subject
+        </a>
+        <a href="{{ route('specific-subjects.index') }}" class="sp-link {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Specific Subject
+        </a>
+        <a href="{{ route('audit-logs.index') }}" class="sp-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Audit Log
+        </a>
+        @endif
+    </nav>
+
+    <div class="sp-footer">
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="sp-logout-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- ── MAIN ─────────────────────────────────────── -->
+<div id="sp-main">
+    <header id="sp-topbar">
+        <span class="sp-topbar-title">{{ $title ?? 'Dashboard' }}</span>
+        <span class="sp-topbar-date">{{ now()->translatedFormat('l, d F Y') }}</span>
+    </header>
+
+    <main id="sp-content">
+        @if(session('success'))
+            <div class="sp-alert-ok">Berhasil: {{ session('success') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="sp-alert-err">{{ session('error') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="sp-alert-err">
+                <ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+            </div>
+        @endif
+        {{ $slot }}
+    </main>
+
+    <footer id="sp-footer">
+        &copy; 2026 SIPEER Universitas Diponegoro - Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)
+    </footer>
+</div>
+
+</body>
+</html>

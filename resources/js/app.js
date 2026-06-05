@@ -1,0 +1,152 @@
+import './bootstrap';
+
+import Alpine from 'alpinejs';
+import $ from 'jquery';
+import DataTable from 'datatables.net-dt';
+import 'datatables.net-dt/css/dataTables.dataTables.css';
+import select2Factory from 'select2';
+import 'select2/dist/css/select2.css';
+import '../css/datatables-ui.css';
+
+window.Alpine = Alpine;
+window.$ = window.jQuery = $;
+
+Alpine.start();
+
+const registerSelect2 = () => {
+    const factory = typeof select2Factory === 'function'
+        ? select2Factory
+        : select2Factory?.default;
+
+    if (!$.fn.select2 && typeof factory === 'function') {
+        factory(window, $);
+    }
+};
+
+registerSelect2();
+
+const whenReady = (callback) => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', callback);
+    } else {
+        callback();
+    }
+}
+
+const initSelect2 = () => {
+    if (!$.fn.select2) {
+        console.warn('Select2 gagal dimuat.');
+        return;
+    }
+
+    $('select:not([data-select2="false"])').each(function () {
+        const $select = $(this);
+
+        if ($select.hasClass('select2-hidden-accessible')) {
+            return;
+        }
+
+        const hasEmptyOption = $select.find('option[value=""]').length > 0;
+
+        $select.select2({
+            allowClear: hasEmptyOption && !$select.prop('required'),
+            dropdownAutoWidth: true,
+            placeholder: $select.find('option[value=""]').first().text() || 'Pilih data',
+            width: '100%',
+        });
+    });
+};
+
+const initDataTables = () => {
+    document.querySelectorAll('table.js-data-table').forEach((table) => {
+        if (DataTable.isDataTable(table)) {
+            return;
+        }
+
+        const header = table.tHead?.rows[0];
+        if (!header) {
+            return;
+        }
+
+        const filterable = table.dataset.dtFilters !== 'false';
+        if (filterable && !table.tHead.querySelector('.dt-column-filters')) {
+            const filterRow = table.tHead.insertRow(1);
+            filterRow.className = 'dt-column-filters';
+            filterRow.hidden = true;
+
+            Array.from(header.cells).forEach((cell) => {
+                const filterCell = document.createElement('th');
+                const columnIndex = filterRow.cells.length;
+
+                if (cell.dataset.dtSearchable === 'false') {
+                    filterCell.className = 'dt-filter-empty';
+                } else {
+                    const input = document.createElement('input');
+                    input.type = 'search';
+                    input.placeholder = 'Filter';
+                    input.className = 'dt-column-filter';
+                    input.dataset.columnIndex = columnIndex;
+                    filterCell.appendChild(input);
+                }
+
+                filterRow.appendChild(filterCell);
+            });
+        }
+
+        const columns = Array.from(header.cells).map((cell) => ({
+            orderable: cell.dataset.dtOrderable !== 'false',
+            searchable: cell.dataset.dtSearchable !== 'false',
+        }));
+
+        const dataTable = new DataTable(table, {
+            columns,
+            language: {
+                emptyTable: 'Tidak ada data.',
+                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                infoEmpty: 'Menampilkan 0 data',
+                infoFiltered: '(difilter dari _MAX_ total data)',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                loadingRecords: 'Memuat...',
+                paginate: {
+                    first: 'Pertama',
+                    last: 'Terakhir',
+                    next: 'Berikutnya',
+                    previous: 'Sebelumnya',
+                },
+                search: 'Cari:',
+                zeroRecords: 'Data tidak ditemukan.',
+            },
+            orderCellsTop: true,
+            pageLength: Number(table.dataset.dtPageLength || 10),
+            responsive: false,
+        });
+
+        if (filterable) {
+            const filterButton = document.createElement('button');
+            filterButton.type = 'button';
+            filterButton.className = 'dt-filter-toggle';
+            filterButton.textContent = 'Filter';
+            filterButton.addEventListener('click', () => {
+                const filterRow = table.tHead.querySelector('.dt-column-filters');
+                const isHidden = filterRow.hidden;
+
+                filterRow.hidden = !isHidden;
+                filterButton.classList.toggle('is-active', isHidden);
+            });
+
+            const container = table.closest('.dt-container');
+            const startCell = container?.querySelector('.dt-layout-row:first-child .dt-layout-cell:first-child');
+            startCell?.appendChild(filterButton);
+
+            table.tHead.querySelectorAll('.dt-column-filter').forEach((input) => {
+                input.addEventListener('click', (event) => event.stopPropagation());
+                input.addEventListener('input', () => dataTable.column(Number(input.dataset.columnIndex)).search(input.value).draw());
+            });
+        }
+    });
+};
+
+whenReady(() => {
+    initSelect2();
+    initDataTables();
+});
