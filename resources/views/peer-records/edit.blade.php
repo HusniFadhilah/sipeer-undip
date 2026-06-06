@@ -71,12 +71,24 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                    <input type="text" name="country" value="{{ old('country', $peerRecord->country) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <select name="country" id="country-select" data-select2="false"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @php $currentCountry = old('country', $peerRecord->country); @endphp
+                        @if($currentCountry)
+                            <option value="{{ $currentCountry }}" selected>{{ $currentCountry }}</option>
+                        @endif
+                    </select>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Territory</label>
-                    <input type="text" name="territory" value="{{ old('territory', $peerRecord->territory) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <select name="territory" id="territory-select" data-select2="false"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @php $currentTerritory = old('territory', $peerRecord->territory); @endphp
+                        @if($currentTerritory)
+                            <option value="{{ $currentTerritory }}" selected>{{ $currentTerritory }}</option>
+                        @endif
+                    </select>
                 </div>
 
                 <div>
@@ -157,8 +169,29 @@
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
         const currentSpecificId = @json((string) old('specific_subject_id', $peerRecord->specific_subject_id));
+        const specificSubjects = @json($specificSubjects->map(fn($s) => [
+            'id' => $s->id,
+            'broad_subject_id' => $s->broad_subject_id,
+            'name' => $s->name,
+        ])->values());
 
-        const syncSelect2 = (element) => window.jQuery?.(element).trigger('change.select2');
+        const refreshSelect2 = (element, placeholder) => {
+            const $element = window.jQuery?.(element);
+            if (!$element || !$element.select2) {
+                return;
+            }
+
+            if ($element.hasClass('select2-hidden-accessible')) {
+                $element.select2('destroy');
+            }
+
+            $element.select2({
+                allowClear: true,
+                dropdownAutoWidth: false,
+                placeholder,
+                width: '100%',
+            });
+        };
         const otherOption = '<option value="__other">Other</option>';
 
         const toggleOtherInputs = () => {
@@ -172,7 +205,7 @@
                 specificSelect.value = selected;
             }
             toggleOtherInputs();
-            syncSelect2(specificSelect);
+            refreshSelect2(specificSelect, 'Pilih Specific Subject');
         };
 
         const loadSpecificSubjects = (selected = '') => {
@@ -189,18 +222,42 @@
                 return;
             }
 
-            setSpecificOptions('<option value="">Memuat...</option>');
-            fetch(`/api/specific-subjects?broad_subject_id=${encodeURIComponent(broadId)}`)
-                .then((response) => response.json())
-                .then((subjects) => {
-                    const options = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('');
-                    setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
-                });
+            const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
+            const options = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('');
+            setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
         };
 
         broadSelect.addEventListener('change', () => loadSpecificSubjects());
         specificSelect.addEventListener('change', toggleOtherInputs);
         loadSpecificSubjects(currentSpecificId);
     })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!window.jQuery?.fn?.select2) return;
+
+        const select2Opts = (url, placeholder, extraData = {}) => ({
+            placeholder,
+            allowClear: true,
+            tags: true,
+            width: '100%',
+            ajax: {
+                url,
+                delay: 200,
+                data: (params) => ({ q: params.term || '', ...extraData() }),
+                processResults: (data) => ({ results: data.map((r) => ({ id: r.name, text: r.name })) }),
+                cache: true,
+            },
+            minimumInputLength: 0,
+        });
+
+        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', () => ({})));
+        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', () => ({
+            country: $('#country-select').val() || '',
+        })));
+
+        $('#country-select').on('change', () => {
+            $('#territory-select').val(null).trigger('change.select2');
+        });
+    });
     </script>
 </x-app-layout>

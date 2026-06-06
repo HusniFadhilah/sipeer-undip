@@ -29,6 +29,37 @@
         .badge-need_revision { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-validated { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-locked { background: #f3e8ff; color: #7e22ce; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
+        /* ── Sidebar logout ── */
+        .sidebar-link-logout { display:flex; align-items:center; gap:.75rem; padding:.5rem .75rem; border-radius:.375rem; font-size:.875rem; font-weight:600; color:#ef4444; background:none; border:none; cursor:pointer; width:100%; transition:all .15s; }
+        .sidebar-link-logout:hover { background:#fef2f2; color:#dc2626; }
+        /* ── Nav user dropdown ── */
+        .nav-user-btn { display:flex; align-items:center; gap:10px; background:none; border:none; cursor:pointer; padding:5px 10px 5px 5px; border-radius:10px; transition:background .15s; }
+        .nav-user-btn:hover { background:#f8fafc; }
+        .nav-user-avatar { width:36px; height:36px; border-radius:50%; background:#F37021; color:#fff; font-size:.82rem; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:0; }
+        .nav-user-info { text-align:left; line-height:1.25; }
+        .nav-user-name { font-size:.85rem; font-weight:700; color:#1e293b; white-space:nowrap; max-width:180px; overflow:hidden; text-overflow:ellipsis; }
+        .nav-user-role { font-size:.7rem; color:#64748b; white-space:nowrap; }
+        .nav-dropdown-wrap { position:relative; }
+        .nav-dropdown-menu {
+            position:absolute; right:0; top:calc(100% + 6px); width:224px;
+            background:#fff; border:1px solid #e5e9f0; border-radius:12px;
+            box-shadow:0 8px 24px rgba(15,23,42,.13); overflow:hidden; z-index:200;
+            opacity:0; transform:translateY(-6px) scale(.97);
+            transition:opacity .15s, transform .15s; pointer-events:none;
+        }
+        .nav-dropdown-menu.open { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+        .nav-dropdown-hd { padding:12px 16px; border-bottom:1px solid #f1f5f9; }
+        .nav-dropdown-hd-name { font-size:.85rem; font-weight:700; color:#1e293b; }
+        .nav-dropdown-hd-role { font-size:.72rem; color:#F37021; font-weight:600; margin-top:2px; }
+        .nav-dd-item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:.83rem; font-weight:600; color:#374151; text-decoration:none; transition:background .12s; width:100%; background:none; border:none; cursor:pointer; text-align:left; }
+        .nav-dd-item:hover { background:#f8fafc; color:#1e293b; }
+        .nav-dd-item svg { width:15px; height:15px; flex-shrink:0; color:#94a3b8; }
+        .nav-dd-item:hover svg { color:#F37021; }
+        .nav-dd-div { height:1px; background:#f1f5f9; margin:3px 0; }
+        .nav-dd-item.danger { color:#ef4444; }
+        .nav-dd-item.danger svg { color:#fca5a5; }
+        .nav-dd-item.danger:hover { background:#fef2f2; color:#dc2626; }
+        .nav-dd-item.danger:hover svg { color:#ef4444; }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800">
@@ -42,13 +73,6 @@
                 <div class="sidebar-brand-title">SIPEER</div>
                 <div class="sidebar-brand-subtitle">Sistem Informasi<br>Academic &amp; Employer Peer</div>
             </div>
-        </div>
-
-        <!-- User Info -->
-        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
-            <div class="text-xs text-gray-500">Login sebagai</div>
-            <div class="font-semibold text-sm text-gray-800 truncate">{{ Auth::user()->name }}</div>
-            <div class="text-xs text-sipeer">{{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }}{{ Auth::user()->faculty ? ' - '.\Auth::user()->faculty->code : '' }}</div>
         </div>
 
         <!-- Navigation -->
@@ -98,6 +122,14 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 Specific Subject
             </a>
+            <a href="{{ route('countries.index') }}" class="sidebar-link {{ request()->routeIs('countries.*') ? 'active' : '' }}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Negara
+            </a>
+            <a href="{{ route('territories.index') }}" class="sidebar-link {{ request()->routeIs('territories.*') ? 'active' : '' }}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Territory
+            </a>
             <a href="{{ route('audit-logs.index') }}" class="sidebar-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Audit Log
@@ -115,9 +147,9 @@
         <div class="px-3 py-3 border-t border-gray-200">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="sidebar-link w-full text-left text-red-500 hover:bg-red-50 hover:text-red-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Logout
+                <button type="submit" class="sidebar-link-logout">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px;height:16px;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Keluar
                 </button>
             </form>
         </div>
@@ -126,9 +158,45 @@
     <!-- Main Content -->
     <div class="min-h-screen flex-1 flex flex-col min-w-0">
         <!-- Top Bar -->
-        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
+        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-6 py-2 flex items-center justify-between">
             <h1 class="text-lg font-bold text-gray-800">{{ $title ?? 'Dashboard' }}</h1>
-            <div class="text-sm text-gray-500">{{ now()->format('d M Y') }}</div>
+
+            {{-- User dropdown --}}
+            <div class="nav-dropdown-wrap" id="navUserWrap">
+                <button class="nav-user-btn" onclick="navDropdownToggle()" type="button">
+                    <div class="nav-user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
+                    <div class="nav-user-info">
+                        <div class="nav-user-name">{{ Auth::user()->name }}</div>
+                        <div class="nav-user-role">{{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }}{{ Auth::user()->faculty ? ' · ' . Auth::user()->faculty->code : '' }}</div>
+                    </div>
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:14px;height:14px;color:#94a3b8;flex-shrink:0;transition:transform .2s;" id="navChevron"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
+                <div class="nav-dropdown-menu" id="navDropdownMenu">
+                    {{-- Header --}}
+                    <div class="nav-dropdown-hd">
+                        <div class="nav-dropdown-hd-name">{{ Auth::user()->name }}</div>
+                        <div class="nav-dropdown-hd-role">{{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }}{{ Auth::user()->faculty ? ' · ' . Auth::user()->faculty->code : '' }}</div>
+                    </div>
+                    {{-- Menu items --}}
+                    <a href="{{ route('profile.edit') }}" class="nav-dd-item">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        Profil Saya
+                    </a>
+                    <a href="{{ route('profile.edit') }}#update_password" class="nav-dd-item">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                        Ubah Password
+                    </a>
+                    <div class="nav-dd-div"></div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nav-dd-item danger">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            </div>
         </header>
 
         <!-- Content -->
@@ -162,5 +230,20 @@
         </footer>
     </div>
 </div>
+<script>
+function navDropdownToggle() {
+    const menu    = document.getElementById('navDropdownMenu');
+    const chevron = document.getElementById('navChevron');
+    const open    = menu.classList.toggle('open');
+    chevron.style.transform = open ? 'rotate(180deg)' : '';
+}
+document.addEventListener('click', function (e) {
+    const wrap = document.getElementById('navUserWrap');
+    if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('navDropdownMenu').classList.remove('open');
+        document.getElementById('navChevron').style.transform = '';
+    }
+});
+</script>
 </body>
 </html>

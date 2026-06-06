@@ -49,7 +49,7 @@ const initSelect2 = () => {
         const hasEmptyOption = $select.find('option[value=""]').length > 0;
 
         $select.select2({
-            allowClear: hasEmptyOption && !$select.prop('required'),
+            allowClear: hasEmptyOption,
             dropdownAutoWidth: false,
             placeholder: $select.find('option[value=""]').first().text() || 'Pilih data',
             width: '100%',

@@ -42,6 +42,12 @@
     min-width: 12rem;
 }
 
+.dt-container .dt-length select {
+    min-width: 3.25rem;
+    padding-left: 0.55rem !important;
+    padding-right: 1.35rem !important;
+}
+
 .dt-container .dt-length select:focus,
 .dt-container .dt-search input:focus,
 .dt-column-filter:focus {

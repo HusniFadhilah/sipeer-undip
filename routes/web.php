@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BroadSubjectController;
+use App\Http\Controllers\CountryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\ImportColumnSettingController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\PeerUploadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SpecificSubjectController;
+use App\Http\Controllers\TerritoryController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,8 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/users', UserController::class);
         Route::resource('/broad-subjects', BroadSubjectController::class);
         Route::resource('/specific-subjects', SpecificSubjectController::class);
+        Route::resource('/countries', CountryController::class)->except(['show']);
+        Route::resource('/territories', TerritoryController::class)->except(['show']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 

@@ -113,7 +113,7 @@
             font-size: 2.35rem;
             font-weight: 800;
             letter-spacing: 0;
-            margin: 0 0 7px;
+            margin: 10px 0 7px;
             line-height: 1;
             text-shadow: 0 2px 8px rgba(0, 0, 0, .2);
         }
@@ -462,7 +462,7 @@
             <div class="login-left-deco" aria-hidden="true"></div>
             <div class="login-left-inner">
 
-                <div class="login-divider"></div>
+                {{-- <div class="login-divider"></div> --}}
                 <h1 class="login-appname">SIPEER</h1>
                 <p class="login-appsub">Sistem Informasi Academic &amp; Employer Peer List UNDIP</p>
 

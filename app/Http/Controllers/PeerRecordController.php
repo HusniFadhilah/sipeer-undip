@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BroadSubject;
+use App\Models\Country;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
@@ -55,8 +56,12 @@ class PeerRecordController extends Controller
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::where('is_active', true)
+            ->orderBy('broad_subject_id')
+            ->orderBy('sort_order')
+            ->get();
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'broadSubjects', 'user'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user'));
     }
 
     public function store(Request $request, string $peerType)
@@ -99,8 +104,10 @@ class PeerRecordController extends Controller
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
-        $specificSubjects = SpecificSubject::where('broad_subject_id', $peerRecord->broad_subject_id)
-            ->where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::where('is_active', true)
+            ->orderBy('broad_subject_id')
+            ->orderBy('sort_order')
+            ->get();
 
         return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user'));
     }
@@ -148,7 +155,14 @@ class PeerRecordController extends Controller
         $user = Auth::user();
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
-        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'broadSubjects', 'user'));
+        $specificSubjects = SpecificSubject::where('is_active', true)
+            ->orderBy('broad_subject_id')
+            ->orderBy('sort_order')
+            ->get();
+
+        $countries = Country::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+
+        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user', 'countries'));
     }
 
     public function storeMultiple(Request $request, string $peerType)
@@ -157,9 +171,9 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         $rules = [
-            'year' => 'required|integer|digits:4',
-            'source_faculty_id' => 'required|exists:faculties,id',
             'rows' => 'required|array|min:1|max:50',
+            'rows.*.year' => 'required|integer|digits:4',
+            'rows.*.source_faculty_id' => 'required|exists:faculties,id',
             'rows.*.title' => 'nullable|string|max:50',
             'rows.*.first_name' => 'required|string|max:255',
             'rows.*.last_name' => 'nullable|string|max:255',
@@ -175,19 +189,18 @@ class PeerRecordController extends Controller
         ];
 
         if ($user->isAdmin()) {
-            $rules['faculty_id'] = 'required|exists:faculties,id';
+            $rules['rows.*.faculty_id'] = 'required|exists:faculties,id';
         }
 
         $validated = $request->validate($rules);
-        $facultyId = $user->isFaculty() ? $user->faculty_id : $validated['faculty_id'];
         $created = 0;
 
         foreach ($validated['rows'] as $row) {
             $record = PeerRecord::create([
                 'peer_type' => $peerType,
-                'faculty_id' => $facultyId,
-                'source_faculty_id' => $validated['source_faculty_id'],
-                'year' => $validated['year'],
+                'faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
+                'source_faculty_id' => $row['source_faculty_id'],
+                'year' => $row['year'],
                 'title' => $row['title'] ?? null,
                 'first_name' => $row['first_name'],
                 'last_name' => $row['last_name'] ?? null,

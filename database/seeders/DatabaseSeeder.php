@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             ImportColumnSettingSeeder::class,
             UserSeeder::class,
             PeerRecordSeeder::class,
+            CountrySeeder::class,
+            TerritorySeeder::class,
         ]);
     }
 }

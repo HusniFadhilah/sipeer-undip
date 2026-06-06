@@ -1,0 +1,35 @@
+<x-app-layout title="Tambah Negara">
+    <div class="max-w-lg">
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h2 class="font-semibold text-gray-800">Tambah Negara</h2>
+                <a href="{{ route('countries.index') }}" class="text-sm text-gray-500 hover:text-gray-700">← Kembali</a>
+            </div>
+            <form method="POST" action="{{ route('countries.store') }}" class="px-6 py-5 space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Negara <span class="text-red-500">*</span></label>
+                    <input type="text" name="name" value="{{ old('name') }}" required maxlength="100"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 @error('name') border-red-400 @enderror">
+                    @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kode ISO (2 huruf)</label>
+                    <input type="text" name="code" value="{{ old('code') }}" maxlength="2" placeholder="Contoh: ID, US, JP"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 uppercase @error('code') border-red-400 @enderror">
+                    @error('code')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', '1') ? 'checked' : '' }}
+                           class="rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                    <label for="is_active" class="text-sm text-gray-700">Aktif</label>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="btn-sipeer">Simpan</button>
+                    <a href="{{ route('countries.index') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-app-layout>
