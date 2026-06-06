@@ -58,6 +58,20 @@ class AdminDashboardController extends Controller
               ->when($year, fn($q2) => $q2->where('peer_records.year', $year));
         }])->orderBy('name')->get();
 
+        $topN = fn(string $field) => (clone $base)
+            ->whereNotNull($field)
+            ->where($field, '!=', '')
+            ->selectRaw("{$field} as label, COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy($field)
+            ->orderByDesc('total')
+            ->limit(15)
+            ->get();
+
+        $topDepartments  = $topN('department');
+        $topInstitutions = $topN('institution');
+        $topCountries    = $topN('country');
+        $topTerritories  = $topN('territory');
+
         $years = PeerRecord::distinct()
             ->pluck('year')
             ->sortDesc()
@@ -69,7 +83,8 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
-            'chartFacultyLabels', 'chartAcademic', 'chartEmployer', 'subjectStats'
+            'chartFacultyLabels', 'chartAcademic', 'chartEmployer', 'subjectStats',
+            'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories'
         ));
     }
 }

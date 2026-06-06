@@ -118,7 +118,7 @@ class PeerUploadController extends Controller
         $service = new ExcelTemplateService();
         $spreadsheet = $service->generate($peerType);
 
-        $filename = "SIPEER_Template_" . ucfirst($peerType) . "_" . date('Ymd') . ".xlsx";
+        $filename = "SIPEER_Template_" . ucfirst($peerType) . ".xlsx";
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

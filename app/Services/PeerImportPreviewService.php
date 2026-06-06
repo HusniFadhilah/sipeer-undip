@@ -53,18 +53,24 @@ class PeerImportPreviewService
             return ['rows' => [], 'total' => 0, 'valid' => 0, 'invalid' => 0];
         }
 
+        $headerRowIndex = $this->detectHeaderRowIndex($rows);
+
+        if ($headerRowIndex === null) {
+            return ['rows' => [], 'total' => 0, 'valid' => 0, 'invalid' => 0];
+        }
+
         // Normalize header row (case-insensitive, strip *)
         $rawHeaders = array_map(
-            fn($h) => strtolower(trim(str_replace(['*', '(optional)', '(opsional)'], '', (string) $h))),
-            (array) $rows[0]
+            fn($h) => $this->normalizeHeader((string) $h),
+            (array) $rows[$headerRowIndex]
         );
-        $dataRows = array_slice($rows, 1);
+        $dataRows = array_slice($rows, $headerRowIndex + 1);
 
         $result = [];
         $validCount = $invalidCount = 0;
 
         foreach ($dataRows as $rowIdx => $row) {
-            $excelRow = $rowIdx + 2; // +2: 1-indexed + skip header
+            $excelRow = $headerRowIndex + $rowIdx + 2; // 1-indexed + skip detected header
 
             // Skip completely empty rows
             if (empty(array_filter(array_map('strval', $row)))) {
@@ -249,6 +255,37 @@ class PeerImportPreviewService
         if ($name === '') return null;
         $key = strtolower($name);
         return $this->facultyMap[$key] ?? $this->facultyByCode[$key] ?? null;
+    }
+
+    private function detectHeaderRowIndex(array $rows): ?int
+    {
+        $requiredSignals = ['year', 'peer type', 'first name', 'institution', 'broad subject'];
+        $maxScanRows = min(10, count($rows));
+
+        for ($i = 0; $i < $maxScanRows; $i++) {
+            $headers = array_map(
+                fn($h) => $this->normalizeHeader((string) $h),
+                (array) $rows[$i]
+            );
+
+            $score = 0;
+            foreach ($requiredSignals as $signal) {
+                if (in_array($signal, $headers, true)) {
+                    $score++;
+                }
+            }
+
+            if ($score >= 4) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    private function normalizeHeader(string $header): string
+    {
+        return strtolower(trim(str_replace(['*', '(optional)', '(opsional)'], '', $header)));
     }
 
     private function isRequired(string $key): bool

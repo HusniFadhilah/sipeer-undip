@@ -8,6 +8,7 @@ use App\Models\ImportColumnSetting;
 use App\Models\SpecificSubject;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\NamedRange;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -18,7 +19,12 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const MAX_ROW = 502; // header(1) + sample(2) + 500 data rows
+    private const TITLE_LAST_COLUMN = 'Q';
+    private const HEADER_ROW = 5;
+    private const SAMPLE_ROW = 6;
+    private const DATA_START_ROW = 7;
+    private const EXPORT_DATA_START_ROW = 6;
+    private const MAX_ROW = 506; // title rows(1-4) + header(5) + sample(6) + 500 data rows
 
     public function generate(string $peerType, iterable $records = null): Spreadsheet
     {
@@ -118,6 +124,44 @@ class ExcelTemplateService
         $ws->getTabColor()->setRGB('F37021');
         $ws->getDefaultRowDimension()->setRowHeight(20);
 
+        $isExport = $records !== null;
+        $peerTypeLabel = ucfirst($peerType) . ' Peer';
+        $documentLabel = $isExport ? 'Export Data ' . $peerTypeLabel : 'Template Upload ' . $peerTypeLabel;
+
+        // Title area, matching the official spreadsheet layout: logo at left,
+        // document identity centered, then column headers below it.
+        $ws->mergeCells('A1:Q1');
+        $ws->mergeCells('D2:Q2');
+        $ws->mergeCells('D3:Q3');
+        $ws->mergeCells('D4:Q4');
+        $ws->getRowDimension(1)->setRowHeight(8);
+        $ws->getRowDimension(2)->setRowHeight(24);
+        $ws->getRowDimension(3)->setRowHeight(21);
+        $ws->getRowDimension(4)->setRowHeight(18);
+        $ws->setCellValue('D2', 'Sistem Informasi Peer Review (SIPEER) Universitas Diponegoro');
+        $ws->setCellValue('D3', $documentLabel);
+        $ws->setCellValue('D4', $isExport ? 'Data hasil export dari SIPEER UNDIP' : 'Gunakan baris header dan dropdown resmi pada template ini');
+
+        $ws->getStyle('D2:Q4')->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+            ->setVertical(Alignment::VERTICAL_CENTER);
+        $ws->getStyle('D2')->getFont()->setBold(true)->setSize(14)->getColor()->setRGB('000000');
+        $ws->getStyle('D3')->getFont()->setBold(true)->setSize(11)->getColor()->setRGB('000000');
+        $ws->getStyle('D4')->getFont()->setBold(true)->setSize(9)->getColor()->setRGB('002060');
+
+        $logoPath = public_path('images/logo-undip.png');
+        if (is_file($logoPath)) {
+            $drawing = new Drawing();
+            $drawing->setName('Logo UNDIP');
+            $drawing->setDescription('Logo Universitas Diponegoro');
+            $drawing->setPath($logoPath);
+            $drawing->setHeight(48);
+            $drawing->setCoordinates('A2');
+            $drawing->setOffsetX(14);
+            $drawing->setOffsetY(2);
+            $drawing->setWorksheet($ws);
+        }
+
         // ── Column definitions ─────────────────────────────
         $columns = [
             'A' => ['Year',              $isRequired('year'),  10],
@@ -142,7 +186,7 @@ class ExcelTemplateService
         // ── Draw header row ────────────────────────────────
         foreach ($columns as $col => [$label, $required, $width]) {
             $ws->getColumnDimension($col)->setWidth($width);
-            $cellAddr = $col . '1';
+            $cellAddr = $col . self::HEADER_ROW;
             $ws->setCellValue($cellAddr, $required ? $label . ' *' : $label);
 
             $ws->getStyle($cellAddr)->getFill()
@@ -158,61 +202,64 @@ class ExcelTemplateService
         }
 
         // Header borders – inner white thin, outer orange medium
-        $ws->getStyle('A1:Q1')->getBorders()
+        $headerRange = 'A' . self::HEADER_ROW . ':' . self::TITLE_LAST_COLUMN . self::HEADER_ROW;
+        $ws->getStyle($headerRange)->getBorders()
             ->getAllBorders()->setBorderStyle(Border::BORDER_THIN)
             ->getColor()->setRGB('FFFFFF');
-        $ws->getStyle('A1:Q1')->getBorders()
+        $ws->getStyle($headerRange)->getBorders()
             ->getBottom()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('C25010');
-        $ws->getStyle('A1')->getBorders()
+        $ws->getStyle('A' . self::HEADER_ROW)->getBorders()
             ->getLeft()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('C25010');
-        $ws->getStyle('A1:Q1')->getBorders()
+        $ws->getStyle($headerRange)->getBorders()
             ->getTop()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('C25010');
-        $ws->getStyle('Q1')->getBorders()
+        $ws->getStyle(self::TITLE_LAST_COLUMN . self::HEADER_ROW)->getBorders()
             ->getRight()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('C25010');
 
-        $ws->getRowDimension(1)->setRowHeight(38);
-        $ws->freezePane('A3');  // freeze header + sample row
+        $ws->getRowDimension(self::HEADER_ROW)->setRowHeight(38);
+        $ws->freezePane('A' . self::DATA_START_ROW);  // freeze title + header + sample row
 
         // ── Sample / example row (row 2) ──────────────────
         $firstBroad = $broadSubjects->first();
         $firstSpec  = $specificSubjects->where('broad_subject_id', $firstBroad?->id)->first();
+        $sampleRow = self::SAMPLE_ROW;
+        $sampleRange = 'A' . self::SAMPLE_ROW . ':' . self::TITLE_LAST_COLUMN . self::SAMPLE_ROW;
 
-        $ws->setCellValue('A2', (int) date('Y'));
-        $ws->setCellValue('B2', $peerType);
-        $ws->setCellValue('C2', $faculties->first()?->name ?? '');
-        $ws->setCellValue('D2', $faculties->first()?->name ?? '');
-        $ws->setCellValue('E2', 'Prof.');
-        $ws->setCellValue('F2', 'John');
-        $ws->setCellValue('G2', 'Doe');
-        $ws->setCellValue('H2', $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
-        $ws->setCellValue('I2', $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
-        $ws->setCellValue('J2', $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
-        $ws->setCellValue('K2', 'United States');
-        $ws->setCellValue('L2', 'Massachusetts');
-        $ws->setCellValue('M2', 'john.doe@mit.edu');
-        $ws->setCellValue('N2', $firstBroad?->name ?? '');
-        $ws->setCellValue('O2', $firstSpec?->name ?? '');
-        $ws->setCellValue('P2', '+1-617-555-0100');
-        $ws->setCellValue('Q2', '← Ini hanyalah baris contoh saja. Silahkan dihapus');
+        $ws->setCellValue("A{$sampleRow}", (int) date('Y'));
+        $ws->setCellValue("B{$sampleRow}", $peerType);
+        $ws->setCellValue("C{$sampleRow}", $faculties->first()?->name ?? '');
+        $ws->setCellValue("D{$sampleRow}", $faculties->first()?->name ?? '');
+        $ws->setCellValue("E{$sampleRow}", 'Prof.');
+        $ws->setCellValue("F{$sampleRow}", 'John');
+        $ws->setCellValue("G{$sampleRow}", 'Doe');
+        $ws->setCellValue("H{$sampleRow}", $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
+        $ws->setCellValue("I{$sampleRow}", $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
+        $ws->setCellValue("J{$sampleRow}", $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
+        $ws->setCellValue("K{$sampleRow}", 'United States');
+        $ws->setCellValue("L{$sampleRow}", 'Massachusetts');
+        $ws->setCellValue("M{$sampleRow}", 'john.doe@mit.edu');
+        $ws->setCellValue("N{$sampleRow}", $firstBroad?->name ?? '');
+        $ws->setCellValue("O{$sampleRow}", $firstSpec?->name ?? '');
+        $ws->setCellValue("P{$sampleRow}", '+1-617-555-0100');
+        $ws->setCellValue("Q{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
 
         // Sample row style – orange-tinted italic
-        $ws->getStyle('A2:Q2')->getFill()
+        $ws->getStyle($sampleRange)->getFill()
             ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF4EC');
-        $ws->getStyle('A2:Q2')->getFont()->setItalic(true)->getColor()->setRGB('A0522D');
-        $ws->getStyle('A2:Q2')->getBorders()
+        $ws->getStyle($sampleRange)->getFont()->setItalic(true)->getColor()->setRGB('A0522D');
+        $ws->getStyle($sampleRange)->getBorders()
             ->getBottom()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('F37021');
 
         if ($records !== null) {
-            $ws->getStyle('A2:Q2')->getFill()->setFillType(Fill::FILL_NONE);
-            $ws->getStyle('A2:Q2')->getFont()->setItalic(false)->getColor()->setRGB('111827');
-            $ws->fromArray(array_fill(0, 17, ''), null, 'A2');
+            $ws->getStyle($sampleRange)->getFill()->setFillType(Fill::FILL_NONE);
+            $ws->getStyle($sampleRange)->getFont()->setItalic(false)->getColor()->setRGB('111827');
+            $ws->fromArray(array_fill(0, 17, ''), null, 'A' . self::EXPORT_DATA_START_ROW);
 
-            $row = 2;
+            $row = self::EXPORT_DATA_START_ROW;
             foreach ($records as $record) {
                 $ws->fromArray([
                     $record->year,
@@ -242,14 +289,17 @@ class ExcelTemplateService
                 $row++;
             }
 
-            $lastDataRow = max(2, $row - 1);
-            $ws->getStyle("A2:Q{$lastDataRow}")->getBorders()
+            $lastDataRow = max(self::EXPORT_DATA_START_ROW, $row - 1);
+            $ws->getStyle('A' . self::EXPORT_DATA_START_ROW . ":Q{$lastDataRow}")->getBorders()
                 ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
                 ->getColor()->setRGB('E5E7EB');
         }
 
         // ── Data rows – zebra striping ─────────────────────
-        for ($row = 3; $row <= 52; $row++) {
+        $visibleStartRow = $records === null ? self::SAMPLE_ROW : self::EXPORT_DATA_START_ROW;
+        $visibleEndRow = max($visibleStartRow + 50, $lastDataRow ?? $visibleStartRow);
+
+        for ($row = self::DATA_START_ROW; $row <= $visibleEndRow; $row++) {
             if ($row % 2 === 0) {
                 $ws->getStyle("A{$row}:Q{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
@@ -257,16 +307,16 @@ class ExcelTemplateService
         }
 
         // Grid borders for visible data area
-        $ws->getStyle('A2:Q52')->getBorders()
+        $ws->getStyle("A{$visibleStartRow}:Q{$visibleEndRow}")->getBorders()
             ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
             ->getColor()->setRGB('E5E7EB');
-        $ws->getStyle('A1:Q1')->getBorders()
+        $ws->getStyle($headerRange)->getBorders()
             ->getBottom()->setBorderStyle(Border::BORDER_MEDIUM)
             ->getColor()->setRGB('C25010');
 
-        // ── Data validations (rows 3 – MAX_ROW) ──────────
+        // Data validations start below the title and header area.
         $lastRow = self::MAX_ROW;
-        $validationStartRow = $records === null ? 3 : 2;
+        $validationStartRow = $records === null ? self::DATA_START_ROW : self::EXPORT_DATA_START_ROW;
 
         // A: Year (integer 2000–2099)
         $ws->getDataValidation("A{$validationStartRow}:A{$lastRow}")
@@ -463,12 +513,12 @@ class ExcelTemplateService
 
         $generalRules = [
             ['Halaman aktif', "Isi data di sheet 'Template', bukan sheet ini."],
-            ['Baris data', 'Mulai dari baris ke-3. Baris ke-2 adalah contoh – hapus sebelum upload.'],
+            ['Baris data', 'Mulai dari baris ke-7. Baris ke-6 adalah contoh - hapus sebelum upload.'],
             ['Kolom wajib (*)', collect($columns)->filter(fn($column) => $column[1])->map(fn($column) => $column[0])->implode(', ')],
             ['Dropdown', 'Kolom Peer Type, Fakultas, Source, Title, Broad Subject, Specific Subject HARUS dipilih dari dropdown.'],
             ['Kesesuaian Subject', 'Specific Subject WAJIB sesuai Broad Subject. Sistem akan validasi saat import.'],
             ['Format file', 'Simpan sebagai .xlsx sebelum upload ke SIPEER.'],
-            ['Batas baris', 'Maksimal 500 baris data per file (baris 3–502).'],
+            ['Batas baris', 'Maksimal 500 baris data per file (baris 7-506).'],
         ];
 
         $row = 5;

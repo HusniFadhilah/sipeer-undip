@@ -8,6 +8,7 @@ use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Services\AuditLogService;
 use App\Services\ExcelTemplateService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -64,7 +65,17 @@ class ReportController extends Controller
     public function export(Request $request)
     {
         $user = Auth::user();
-        $filters = $request->only(['year', 'faculty_id', 'peer_type', 'broad_subject_id', 'specific_subject_id', 'status']);
+        $filters = $request->only([
+            'year',
+            'faculty_id',
+            'peer_type',
+            'broad_subject_id',
+            'specific_subject_id',
+            'status',
+            'search',
+            'dt_search',
+            'dt_columns',
+        ]);
 
         if ($user->isFaculty()) {
             $filters['faculty_id'] = $user->faculty_id;
@@ -87,6 +98,9 @@ class ReportController extends Controller
             ->when($filters['broad_subject_id'] ?? null, fn($q) => $q->where('broad_subject_id', $filters['broad_subject_id']))
             ->when($filters['specific_subject_id'] ?? null, fn($q) => $q->where('specific_subject_id', $filters['specific_subject_id']))
             ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
+            ->when($filters['search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['search']))
+            ->when($filters['dt_search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['dt_search']))
+            ->when($filters['dt_columns'] ?? null, fn($q) => $this->applyDataTableColumnFilters($q, $filters['dt_columns']))
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->orderBy('year')
             ->orderBy('peer_type')
@@ -104,5 +118,130 @@ class ReportController extends Controller
             'Cache-Control' => 'max-age=0, no-cache, no-store',
             'Pragma' => 'no-cache',
         ]);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $user = Auth::user();
+        $filters = $request->only(['year', 'faculty_id', 'peer_type', 'broad_subject_id', 'specific_subject_id', 'status']);
+
+        if ($user->isFaculty()) {
+            $filters['faculty_id'] = $user->faculty_id;
+        }
+
+        $records = PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject'])
+            ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
+            ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
+            ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
+            ->when($filters['broad_subject_id'] ?? null, fn($q) => $q->where('broad_subject_id', $filters['broad_subject_id']))
+            ->when($filters['specific_subject_id'] ?? null, fn($q) => $q->where('specific_subject_id', $filters['specific_subject_id']))
+            ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
+            ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
+            ->orderBy('year')->orderBy('peer_type')->orderBy('institution')
+            ->get();
+
+        AuditLogService::log('export_pdf', 'PeerRecord', null, $filters);
+
+        $logoPath = public_path('images/logo-undip.png');
+        $logoBase64 = is_file($logoPath)
+            ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
+            : '';
+
+        $peerTypeLabel = match($filters['peer_type'] ?? null) {
+            'academic' => 'Academic',
+            'employer' => 'Employer',
+            default    => 'Academic & Employer',
+        };
+
+        $docTitle = "Export Data {$peerTypeLabel} Peer — SIPEER UNDIP";
+
+        $filterYear         = $filters['year'] ?? 'Semua';
+        $filterPeerType     = ucfirst($filters['peer_type'] ?? 'Semua');
+        $filterFaculty      = isset($filters['faculty_id'])
+            ? (Faculty::find($filters['faculty_id'])?->name ?? 'Semua')
+            : 'Semua';
+        $filterStatus       = isset($filters['status'])
+            ? ucfirst(str_replace('_', ' ', $filters['status']))
+            : 'Semua';
+        $filterBroadSubject = isset($filters['broad_subject_id'])
+            ? (BroadSubject::find($filters['broad_subject_id'])?->name ?? 'Semua')
+            : 'Semua';
+
+        $pdf = Pdf::loadView('reports.pdf', compact(
+            'records', 'logoBase64', 'docTitle',
+            'filterYear', 'filterPeerType', 'filterFaculty', 'filterStatus', 'filterBroadSubject'
+        ))->setPaper('A4', 'landscape');
+
+        $peerType = $filters['peer_type'] ?? 'All';
+        $year     = $filters['year'] ?? 'All';
+        $date     = now()->format('Y-m-d');
+        $filename = "SIPEER_{$peerType}_{$year}_{$date}.pdf";
+
+        return $pdf->download($filename);
+    }
+
+    private function applyGlobalSearch($query, ?string $search)
+    {
+        $term = trim((string) $search);
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($term) {
+            $like = '%'.$term.'%';
+            $q->where('title', 'like', $like)
+                ->orWhere('first_name', 'like', $like)
+                ->orWhere('last_name', 'like', $like)
+                ->orWhere('full_name', 'like', $like)
+                ->orWhere('job_title', 'like', $like)
+                ->orWhere('department', 'like', $like)
+                ->orWhere('institution', 'like', $like)
+                ->orWhere('country', 'like', $like)
+                ->orWhere('territory', 'like', $like)
+                ->orWhere('email', 'like', $like)
+                ->orWhere('status', 'like', $like)
+                ->orWhereHas('faculty', fn($faculty) => $faculty
+                    ->where('code', 'like', $like)
+                    ->orWhere('name', 'like', $like))
+                ->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))
+                ->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like));
+        });
+    }
+
+    private function applyDataTableColumnFilters($query, ?string $encodedFilters)
+    {
+        $filters = json_decode((string) $encodedFilters, true);
+        if (!is_array($filters)) {
+            return $query;
+        }
+
+        $columnHandlers = [
+            1 => fn($q, $term) => $q->whereHas('faculty', fn($faculty) => $faculty
+                ->where('code', 'like', '%'.$term.'%')
+                ->orWhere('name', 'like', '%'.$term.'%')),
+            2 => fn($q, $term) => $q->where('title', 'like', '%'.$term.'%'),
+            3 => fn($q, $term) => $q->where('first_name', 'like', '%'.$term.'%'),
+            4 => fn($q, $term) => $q->where('last_name', 'like', '%'.$term.'%'),
+            5 => fn($q, $term) => $q->where('job_title', 'like', '%'.$term.'%'),
+            6 => fn($q, $term) => $q->where('department', 'like', '%'.$term.'%'),
+            7 => fn($q, $term) => $q->where('institution', 'like', '%'.$term.'%'),
+            8 => fn($q, $term) => $q->where('country', 'like', '%'.$term.'%'),
+            9 => fn($q, $term) => $q->where('territory', 'like', '%'.$term.'%'),
+            10 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
+            11 => fn($q, $term) => $q->whereHas('broadSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
+            12 => fn($q, $term) => $q->whereHas('specificSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
+            13 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+        ];
+
+        foreach ($filters as $columnIndex => $term) {
+            $term = trim((string) $term);
+            $handler = $columnHandlers[(int) $columnIndex] ?? null;
+
+            if ($term !== '' && $handler) {
+                $handler($query, $term);
+            }
+        }
+
+        return $query;
     }
 }

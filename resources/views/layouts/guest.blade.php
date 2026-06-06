@@ -40,7 +40,9 @@
 
         /* ── Left panel ── */
         .login-left {
-            background: linear-gradient(160deg, #F37021 0%, #e05c10 60%, #c44d08 100%);
+            background:
+                linear-gradient(160deg, rgba(243, 112, 33, .84) 0%, rgba(224, 92, 16, .88) 58%, rgba(174, 61, 4, .94) 100%),
+                url('/images/profil-universitas-diponegoro.webp') center / cover no-repeat;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -63,23 +65,25 @@
         .login-left-deco::before {
             content: '';
             position: absolute;
-            top: -120px;
-            right: -120px;
-            width: 380px;
-            height: 380px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, .1);
+            inset: 0;
+            width: auto;
+            height: auto;
+            border-radius: 0;
+            background:
+                radial-gradient(circle at 78% 18%, rgba(255, 255, 255, .16), transparent 22%),
+                radial-gradient(circle at 24% 82%, rgba(0, 0, 0, .18), transparent 30%),
+                linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 44%);
         }
 
         .login-left-deco::after {
             content: '';
             position: absolute;
-            bottom: -80px;
-            left: -80px;
-            width: 280px;
-            height: 280px;
-            border-radius: 50%;
-            background: rgba(0, 0, 0, .08);
+            inset: 0;
+            width: auto;
+            height: auto;
+            border-radius: 0;
+            background: rgba(243, 112, 33, .18);
+            backdrop-filter: saturate(1.1);
         }
 
         .login-left-inner {
@@ -87,20 +91,13 @@
             z-index: 1;
             text-align: center;
             width: 100%;
-            max-width: 520px;
+            max-width: 620px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 24px 0;
-        }
-
-        .login-left-inner img.undip-logo {
-            width: 74px;
-            height: auto;
-            margin: 0 auto 12px;
-            display: block;
-            filter: drop-shadow(0 4px 16px rgba(0, 0, 0, .25)) brightness(1.05);
+            transform: translateY(38px);
         }
 
         .login-divider {
@@ -108,12 +105,12 @@
             height: 3px;
             border-radius: 2px;
             background: rgba(255, 255, 255, .8);
-            margin: 0 auto 14px;
+            margin: 0 auto 16px;
         }
 
         .login-appname {
             color: #fff;
-            font-size: 2.15rem;
+            font-size: 2.35rem;
             font-weight: 800;
             letter-spacing: 0;
             margin: 0 0 7px;
@@ -123,8 +120,8 @@
 
         .login-appsub {
             color: rgba(255, 255, 255, .88);
-            font-size: .88rem;
-            margin: 0 0 18px;
+            font-size: 1.03rem;
+            margin: 0 0 20px;
             line-height: 1.65;
         }
 
@@ -139,9 +136,9 @@
 
         /* SVG illustration container */
         .login-svg-wrap {
-            margin: 0 auto 20px;
-            width: min(100%, 320px);
-            aspect-ratio: 42/29;
+            margin: 0 auto 24px;
+            width: min(100%, 430px);
+            aspect-ratio: 500/295;
             flex-shrink: 0;
         }
 
@@ -154,32 +151,35 @@
         /* Feature list */
         .login-features {
             text-align: left;
-            width: min(100%, 390px);
+            width: fit-content;
+            max-width: 100%;
+            margin: 2px auto 0;
         }
 
         .login-feat {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 11px;
+            gap: 14px;
+            margin-bottom: 14px;
         }
 
         .login-feat-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             background: rgba(255, 255, 255, .18);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 14px;
+            font-size: 18px;
         }
 
         .login-feat-text {
-            color: rgba(255, 255, 255, .85);
-            font-size: .79rem;
-            font-weight: 500;
+            color: rgba(255, 255, 255, .9);
+            font-size: 1.02rem;
+            font-weight: 700;
+            line-height: 1.35;
         }
 
         /* ── Right panel ── */
@@ -197,6 +197,14 @@
         .login-card {
             width: 100%;
             max-width: 450px;
+        }
+
+        .login-card-logo {
+            width: 86px;
+            height: auto;
+            display: block;
+            margin: 0 0 18px;
+            filter: drop-shadow(0 6px 16px rgba(15, 23, 42, .16));
         }
 
         .login-card h2 {
@@ -364,6 +372,10 @@
                 min-height: 340px;
             }
 
+            .login-left-inner {
+                transform: none;
+            }
+
             .login-right {
                 padding: 40px 24px;
             }
@@ -376,11 +388,7 @@
 
             .login-left-inner {
                 padding: 12px 0;
-            }
-
-            .login-left-inner img.undip-logo {
-                width: 54px;
-                margin-bottom: 8px;
+                transform: translateY(20px);
             }
 
             .login-divider {
@@ -388,12 +396,12 @@
             }
 
             .login-appname {
-                font-size: 1.75rem;
+                font-size: 1.9rem;
                 margin-bottom: 5px;
             }
 
             .login-appsub {
-                font-size: .78rem;
+                font-size: .82rem;
                 line-height: 1.35;
                 margin-bottom: 10px;
             }
@@ -403,8 +411,8 @@
             }
 
             .login-svg-wrap {
-                width: min(100%, 240px);
-                margin-bottom: 10px;
+                width: min(100%, 300px);
+                margin-bottom: 12px;
             }
 
             .login-feat {
@@ -413,14 +421,14 @@
             }
 
             .login-feat-icon {
-                width: 26px;
-                height: 26px;
+                width: 30px;
+                height: 30px;
                 border-radius: 7px;
-                font-size: 12px;
+                font-size: 13px;
             }
 
             .login-feat-text {
-                font-size: .7rem;
+                font-size: .8rem;
             }
         }
 
@@ -454,8 +462,6 @@
             <div class="login-left-deco" aria-hidden="true"></div>
             <div class="login-left-inner">
 
-                <img src="/images/logo-undip.png" alt="Logo UNDIP" class="undip-logo" onerror="this.src='/images/logo-undip.svg'">
-
                 <div class="login-divider"></div>
                 <h1 class="login-appname">SIPEER</h1>
                 <p class="login-appsub">Sistem Informasi Academic &amp; Employer Peer List UNDIP</p>
@@ -464,68 +470,241 @@
                 <style>
                     /* ── SVG Animations ─────────────────────────────── */
                     /* ── Keyframes ─────────────────────────────────── */
-                    @keyframes floatA { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-11px)} }
-                    @keyframes floatB { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
-                    @keyframes floatC { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-                    @keyframes growBar  { from{transform:scaleY(0)} to{transform:scaleY(1)} }
-                    @keyframes scaleXIn { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+                    @keyframes floatA {
+
+                        0%,
+                        100% {
+                            transform: translateY(0)
+                        }
+
+                        50% {
+                            transform: translateY(-11px)
+                        }
+                    }
+
+                    @keyframes floatB {
+
+                        0%,
+                        100% {
+                            transform: translateY(0)
+                        }
+
+                        50% {
+                            transform: translateY(-9px)
+                        }
+                    }
+
+                    @keyframes floatC {
+
+                        0%,
+                        100% {
+                            transform: translateY(0)
+                        }
+
+                        50% {
+                            transform: translateY(-6px)
+                        }
+                    }
+
+                    @keyframes growBar {
+                        from {
+                            transform: scaleY(0)
+                        }
+
+                        to {
+                            transform: scaleY(1)
+                        }
+                    }
+
+                    @keyframes scaleXIn {
+                        from {
+                            transform: scaleX(0)
+                        }
+
+                        to {
+                            transform: scaleX(1)
+                        }
+                    }
+
                     @keyframes enterCard {
-                        from { opacity:0; transform:translateY(22px) scale(.9); }
-                        to   { opacity:1; transform:translateY(0)    scale(1); }
+                        from {
+                            opacity: 0;
+                            transform: translateY(22px) scale(.9);
+                        }
+
+                        to {
+                            opacity: 1;
+                            transform: translateY(0) scale(1);
+                        }
                     }
+
                     @keyframes enterBadge {
-                        0%  { opacity:0; transform:scale(.45) translateY(-10px); }
-                        65% { transform:scale(1.1) translateY(0); }
-                        100%{ opacity:1; transform:scale(1) translateY(0); }
+                        0% {
+                            opacity: 0;
+                            transform: scale(.45) translateY(-10px);
+                        }
+
+                        65% {
+                            transform: scale(1.1) translateY(0);
+                        }
+
+                        100% {
+                            opacity: 1;
+                            transform: scale(1) translateY(0);
+                        }
                     }
+
                     @keyframes sparkle {
-                        0%,100%{ opacity:.9;  transform:scale(1)   rotate(0deg);  }
-                        50%    { opacity:.15; transform:scale(.42) rotate(38deg); }
+
+                        0%,
+                        100% {
+                            opacity: .9;
+                            transform: scale(1) rotate(0deg);
+                        }
+
+                        50% {
+                            opacity: .15;
+                            transform: scale(.42) rotate(38deg);
+                        }
                     }
+
                     @keyframes sparkleFast {
-                        0%,100%{ opacity:.65; transform:scale(1); }
-                        50%    { opacity:.08; transform:scale(.42); }
+
+                        0%,
+                        100% {
+                            opacity: .65;
+                            transform: scale(1);
+                        }
+
+                        50% {
+                            opacity: .08;
+                            transform: scale(.42);
+                        }
                     }
+
                     @keyframes livePulse {
-                        0%  { opacity:.75; transform:scale(1);   }
-                        100%{ opacity:0;   transform:scale(2.8); }
+                        0% {
+                            opacity: .75;
+                            transform: scale(1);
+                        }
+
+                        100% {
+                            opacity: 0;
+                            transform: scale(2.8);
+                        }
                     }
+
                     @keyframes connDash {
-                        to { stroke-dashoffset: -28; }
+                        to {
+                            stroke-dashoffset: -28;
+                        }
                     }
 
                     /* ── Float ──────────────────────────────────────── */
-                    .ani-float-a { animation: floatA 4.5s ease-in-out infinite; }
-                    .ani-float-b { animation: floatB 4.5s ease-in-out infinite 1.8s; }
-                    .ani-float-c { animation: floatC 6s   ease-in-out infinite 0.6s; }
+                    .ani-float-a {
+                        animation: floatA 4.5s ease-in-out infinite;
+                    }
+
+                    .ani-float-b {
+                        animation: floatB 4.5s ease-in-out infinite 1.8s;
+                    }
+
+                    .ani-float-c {
+                        animation: floatC 6s ease-in-out infinite 0.6s;
+                    }
 
                     /* ── Card entrance ──────────────────────────────── */
-                    .ani-card-in   { animation: enterCard .9s cubic-bezier(.34,1.56,.64,1) both 0s;    }
-                    .ani-card-in-l { animation: enterCard .9s cubic-bezier(.34,1.56,.64,1) both .22s;  }
-                    .ani-card-in-r { animation: enterCard .9s cubic-bezier(.34,1.56,.64,1) both .38s;  }
+                    .ani-card-in {
+                        animation: enterCard .9s cubic-bezier(.34, 1.56, .64, 1) both 0s;
+                    }
+
+                    .ani-card-in-l {
+                        animation: enterCard .9s cubic-bezier(.34, 1.56, .64, 1) both .22s;
+                    }
+
+                    .ani-card-in-r {
+                        animation: enterCard .9s cubic-bezier(.34, 1.56, .64, 1) both .38s;
+                    }
 
                     /* ── Badge entrance ─────────────────────────────── */
-                    .ani-badge-top { animation: enterBadge .75s cubic-bezier(.34,1.56,.64,1) both .65s;  }
-                    .ani-badge-bl  { animation: enterBadge .75s cubic-bezier(.34,1.56,.64,1) both .88s;  }
-                    .ani-badge-br  { animation: enterBadge .75s cubic-bezier(.34,1.56,.64,1) both 1.04s; }
+                    .ani-badge-top {
+                        animation: enterBadge .75s cubic-bezier(.34, 1.56, .64, 1) both .65s;
+                    }
+
+                    .ani-badge-bl {
+                        animation: enterBadge .75s cubic-bezier(.34, 1.56, .64, 1) both .88s;
+                    }
+
+                    .ani-badge-br {
+                        animation: enterBadge .75s cubic-bezier(.34, 1.56, .64, 1) both 1.04s;
+                    }
 
                     /* ── Bar grow (bottom anchor) ────────────────────── */
-                    .ani-bar-1 { transform-origin:50% 100%; transform-box:fill-box; animation: growBar 1.1s cubic-bezier(.34,1.56,.64,1) both .35s; }
-                    .ani-bar-2 { transform-origin:50% 100%; transform-box:fill-box; animation: growBar 1.1s cubic-bezier(.34,1.56,.64,1) both .5s;  }
-                    .ani-bar-3 { transform-origin:50% 100%; transform-box:fill-box; animation: growBar 1.1s cubic-bezier(.34,1.56,.64,1) both .65s; }
-                    .ani-bar-4 { transform-origin:50% 100%; transform-box:fill-box; animation: growBar 1.1s cubic-bezier(.34,1.56,.64,1) both .8s;  }
-                    .ani-bar-5 { transform-origin:50% 100%; transform-box:fill-box; animation: growBar 1.1s cubic-bezier(.34,1.56,.64,1) both .95s; }
+                    .ani-bar-1 {
+                        transform-origin: 50% 100%;
+                        transform-box: fill-box;
+                        animation: growBar 1.1s cubic-bezier(.34, 1.56, .64, 1) both .35s;
+                    }
+
+                    .ani-bar-2 {
+                        transform-origin: 50% 100%;
+                        transform-box: fill-box;
+                        animation: growBar 1.1s cubic-bezier(.34, 1.56, .64, 1) both .5s;
+                    }
+
+                    .ani-bar-3 {
+                        transform-origin: 50% 100%;
+                        transform-box: fill-box;
+                        animation: growBar 1.1s cubic-bezier(.34, 1.56, .64, 1) both .65s;
+                    }
+
+                    .ani-bar-4 {
+                        transform-origin: 50% 100%;
+                        transform-box: fill-box;
+                        animation: growBar 1.1s cubic-bezier(.34, 1.56, .64, 1) both .8s;
+                    }
+
+                    .ani-bar-5 {
+                        transform-origin: 50% 100%;
+                        transform-box: fill-box;
+                        animation: growBar 1.1s cubic-bezier(.34, 1.56, .64, 1) both .95s;
+                    }
 
                     /* ── Progress bar fill (left anchor) ───────────── */
-                    .ani-prog-a { transform-origin:0 50%; transform-box:fill-box; animation: scaleXIn .85s ease both 1.1s;  }
-                    .ani-prog-e { transform-origin:0 50%; transform-box:fill-box; animation: scaleXIn .85s ease both 1.25s; }
-                    .ani-prog-f { transform-origin:0 50%; transform-box:fill-box; animation: scaleXIn .85s ease both 1.4s;  }
+                    .ani-prog-a {
+                        transform-origin: 0 50%;
+                        transform-box: fill-box;
+                        animation: scaleXIn .85s ease both 1.1s;
+                    }
+
+                    .ani-prog-e {
+                        transform-origin: 0 50%;
+                        transform-box: fill-box;
+                        animation: scaleXIn .85s ease both 1.25s;
+                    }
+
+                    .ani-prog-f {
+                        transform-origin: 0 50%;
+                        transform-box: fill-box;
+                        animation: scaleXIn .85s ease both 1.4s;
+                    }
 
                     /* ── Sparkles ───────────────────────────────────── */
-                    .ani-star-1 { animation: sparkle     3.2s ease-in-out infinite;       }
-                    .ani-star-2 { animation: sparkle     3.2s ease-in-out infinite 1.1s;  }
-                    .ani-star-3 { animation: sparkleFast 2.4s ease-in-out infinite 0.4s;  }
-                    .ani-star-4 { animation: sparkleFast 2.4s ease-in-out infinite 1.7s;  }
+                    .ani-star-1 {
+                        animation: sparkle 3.2s ease-in-out infinite;
+                    }
+
+                    .ani-star-2 {
+                        animation: sparkle 3.2s ease-in-out infinite 1.1s;
+                    }
+
+                    .ani-star-3 {
+                        animation: sparkleFast 2.4s ease-in-out infinite 0.4s;
+                    }
+
+                    .ani-star-4 {
+                        animation: sparkleFast 2.4s ease-in-out infinite 1.7s;
+                    }
 
                     /* ── Live-dot ring ──────────────────────────────── */
                     .ani-live-ring {
@@ -543,8 +722,8 @@
                 </style>
 
                 <div class="login-svg-wrap">
-                    {{-- viewBox: -30 -20 420 290 — all elements + filter shadows fit within bounds --}}
-                    <svg viewBox="-30 -20 420 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    {{-- viewBox: -60 -20 500 295 — side cards spread out, no heavy overlap --}}
+                    <svg viewBox="-60 -20 500 295" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <filter id="fL" x="-25%" y="-25%" width="150%" height="150%">
                                 <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="rgba(0,0,0,.26)" />
@@ -556,7 +735,7 @@
                                 <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="rgba(0,0,0,.18)" />
                             </filter>
                             <filter id="fG" x="-20%" y="-20%" width="140%" height="140%">
-                                <feGaussianBlur stdDeviation="13" />
+                                <feGaussianBlur stdDeviation="8" />
                             </filter>
                             <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#ffffff" />
@@ -585,34 +764,30 @@
                         </defs>
 
                         {{-- Ambient ground shadow --}}
-                        <ellipse cx="175" cy="255" rx="140" ry="17" fill="rgba(0,0,0,.18)" filter="url(#fG)" />
+                        <ellipse cx="190" cy="228" rx="130" ry="12" fill="rgba(0,0,0,.14)" filter="url(#fG)" />
 
                         {{-- Background decorative rings --}}
-                        <circle cx="180" cy="125" r="178" stroke="rgba(255,255,255,.07)" stroke-width="1.5" fill="none" stroke-dasharray="5 12" />
-                        <circle cx="180" cy="125" r="144" stroke="rgba(255,255,255,.05)" stroke-width="1" fill="none" />
+                        <circle cx="190" cy="128" r="205" stroke="rgba(255,255,255,.07)" stroke-width="1.5" fill="none" stroke-dasharray="5 12" />
+                        <circle cx="190" cy="128" r="168" stroke="rgba(255,255,255,.05)" stroke-width="1" fill="none" />
 
                         {{-- ── Connector lines (marching dash) ── --}}
-                        <line x1="112" y1="100" x2="70" y2="112"
-                              stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-linecap="round"
-                              class="ani-conn" />
-                        <line x1="310" y1="112" x2="352" y2="100"
-                              stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-linecap="round"
-                              class="ani-conn" />
+                        <line x1="80" y1="100" x2="70" y2="112" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-linecap="round" class="ani-conn" />
+                        <line x1="310" y1="112" x2="393" y2="100" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-linecap="round" class="ani-conn" />
 
                         {{-- ── LEFT CARD (Academic) — translate(8,60) rotate(-7,52,42) ── --}}
-                        <g transform="translate(8,60) rotate(-7,52,42)" filter="url(#fS)" class="ani-card-in-l">
+                        <g transform="translate(-22,62) rotate(-7,52,42)" filter="url(#fS)" class="ani-card-in-l">
                             <g class="ani-float-a">
                                 <rect width="105" height="85" rx="13" fill="url(#gCard)" />
-                                <rect width="105" height="5"   rx="13" fill="url(#gBlue)" />
+                                <rect width="105" height="5" rx="13" fill="url(#gBlue)" />
                                 <rect width="105" height="2.5" y="2.5" fill="url(#gBlue)" />
                                 <circle cx="26" cy="36" r="17" fill="#eff6ff" />
-                                <circle cx="26" cy="31" r="8"  fill="url(#gBlue)" />
+                                <circle cx="26" cy="31" r="8" fill="url(#gBlue)" />
                                 <ellipse cx="26" cy="47" rx="11" ry="6" fill="url(#gBlue)" opacity=".65" />
-                                <rect x="50" y="20" width="48" height="7"   rx="3.5" fill="#1e293b" />
+                                <rect x="50" y="20" width="48" height="7" rx="3.5" fill="#1e293b" />
                                 <rect x="50" y="31" width="36" height="4.5" rx="2.2" fill="#94a3b8" />
-                                <rect x="50" y="39" width="30" height="4"   rx="2"   fill="#cbd5e1" />
-                                <rect x="50" y="47" width="40" height="4"   rx="2"   fill="#e2e8f0" />
-                                <rect x="8"  y="64" width="44" height="14"  rx="7"   fill="#eff6ff" />
+                                <rect x="50" y="39" width="30" height="4" rx="2" fill="#cbd5e1" />
+                                <rect x="50" y="47" width="40" height="4" rx="2" fill="#e2e8f0" />
+                                <rect x="8" y="64" width="44" height="14" rx="7" fill="#eff6ff" />
                                 <text x="30" y="75" text-anchor="middle" fill="#2563eb" font-size="6.5" font-weight="700" font-family="Montserrat,sans-serif">Academic</text>
                                 <rect x="58" y="64" width="38" height="14" rx="7" fill="#f1f5f9" />
                                 <text x="77" y="75" text-anchor="middle" fill="#64748b" font-size="6.5" font-family="Montserrat,sans-serif">{{ $yr }}</text>
@@ -620,23 +795,23 @@
                         </g>
 
                         {{-- ── RIGHT CARD (Employer) — translate(247,60) rotate(7,52,42) ── --}}
-                        <g transform="translate(247,60) rotate(7,52,42)" filter="url(#fS)" class="ani-card-in-r">
+                        <g transform="translate(290,62) rotate(7,52,42)" filter="url(#fS)" class="ani-card-in-r">
                             <g class="ani-float-b">
                                 <rect width="105" height="85" rx="13" fill="url(#gCard)" />
-                                <rect width="105" height="5"   rx="13" fill="url(#gOrg)" />
+                                <rect width="105" height="5" rx="13" fill="url(#gOrg)" />
                                 <rect width="105" height="2.5" y="2.5" fill="url(#gOrg)" />
-                                <rect x="7"  y="13" width="30" height="44" rx="5" fill="#fff4ec" />
-                                <rect x="11" y="17" width="6"  height="6"  rx="1.5" fill="url(#gOrg)" />
-                                <rect x="20" y="17" width="6"  height="6"  rx="1.5" fill="url(#gOrg)" />
-                                <rect x="29" y="17" width="6"  height="6"  rx="1.5" fill="url(#gOrg)" opacity=".5" />
-                                <rect x="11" y="27" width="6"  height="6"  rx="1.5" fill="url(#gOrg)" />
-                                <rect x="20" y="27" width="6"  height="6"  rx="1.5" fill="url(#gOrg)" opacity=".7" />
-                                <rect x="15" y="38" width="6"  height="19" rx="1.5" fill="url(#gOrg)" />
-                                <rect x="43" y="18" width="56" height="7"   rx="3.5" fill="#1e293b" />
+                                <rect x="7" y="13" width="30" height="44" rx="5" fill="#fff4ec" />
+                                <rect x="11" y="17" width="6" height="6" rx="1.5" fill="url(#gOrg)" />
+                                <rect x="20" y="17" width="6" height="6" rx="1.5" fill="url(#gOrg)" />
+                                <rect x="29" y="17" width="6" height="6" rx="1.5" fill="url(#gOrg)" opacity=".5" />
+                                <rect x="11" y="27" width="6" height="6" rx="1.5" fill="url(#gOrg)" />
+                                <rect x="20" y="27" width="6" height="6" rx="1.5" fill="url(#gOrg)" opacity=".7" />
+                                <rect x="15" y="38" width="6" height="19" rx="1.5" fill="url(#gOrg)" />
+                                <rect x="43" y="18" width="56" height="7" rx="3.5" fill="#1e293b" />
                                 <rect x="43" y="29" width="42" height="4.5" rx="2.2" fill="#94a3b8" />
-                                <rect x="43" y="37" width="34" height="4"   rx="2"   fill="#cbd5e1" />
-                                <rect x="43" y="45" width="46" height="4"   rx="2"   fill="#e2e8f0" />
-                                <rect x="8"  y="64" width="44" height="14" rx="7" fill="#fff4ec" />
+                                <rect x="43" y="37" width="34" height="4" rx="2" fill="#cbd5e1" />
+                                <rect x="43" y="45" width="46" height="4" rx="2" fill="#e2e8f0" />
+                                <rect x="8" y="64" width="44" height="14" rx="7" fill="#fff4ec" />
                                 <text x="30" y="75" text-anchor="middle" fill="#ea580c" font-size="6.5" font-weight="700" font-family="Montserrat,sans-serif">Employer</text>
                                 <rect x="58" y="64" width="38" height="14" rx="7" fill="#f1f5f9" />
                                 <text x="77" y="75" text-anchor="middle" fill="#64748b" font-size="6.5" font-family="Montserrat,sans-serif">{{ $yr }}</text>
@@ -652,7 +827,7 @@
                                 <rect width="240" height="22" y="24" fill="url(#gHdr)" />
                                 {{-- Logo --}}
                                 <circle cx="24" cy="23" r="13" fill="rgba(255,255,255,.12)" />
-                                <circle cx="24" cy="23" r="9"  fill="rgba(243,112,33,.9)" />
+                                <circle cx="24" cy="23" r="9" fill="rgba(243,112,33,.9)" />
                                 <text x="24" y="27" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" font-family="Montserrat,sans-serif">S</text>
                                 {{-- Title --}}
                                 <text x="44" y="18" fill="#fff" font-size="11" font-weight="700" font-family="Montserrat,sans-serif">SIPEER</text>
@@ -697,18 +872,18 @@
                                 {{-- Bar chart --}}
                                 <text x="12" y="118" fill="#94a3b8" font-size="6.5" font-weight="600" font-family="Montserrat,sans-serif">Broad Subject {{ $yr }}</text>
                                 @php
-                                $bxPos  = [12, 58, 104, 150, 196];
-                                $bClrs  = ['url(#gBlue)','url(#gOrg)','url(#gGrn)','url(#gPrp)','#f59e0b'];
-                                $bLbls  = ['Eng','Soc','Med','Art','Sci'];
+                                $bxPos = [12, 58, 104, 150, 196];
+                                $bClrs = ['url(#gBlue)','url(#gOrg)','url(#gGrn)','url(#gPrp)','#f59e0b'];
+                                $bLbls = ['Eng','Soc','Med','Art','Sci'];
                                 @endphp
                                 @foreach($bars->take(5) as $bi => $bar)
                                 @php
-                                    $bx  = $bxPos[$bi]  ?? ($bi*46+12);
-                                    $bh  = $bar['n'] > 0 ? max(6, round($bar['n']/$barMax*32)) : 6;
-                                    $by  = 162 - $bh;
-                                    $bc  = $bClrs[$bi]  ?? 'url(#gBlue)';
-                                    $bl  = $bLbls[$bi]  ?? substr($bar['name'],0,3);
-                                    $ac  = 'ani-bar-'.($bi+1);
+                                $bx = $bxPos[$bi] ?? ($bi*46+12);
+                                $bh = $bar['n'] > 0 ? max(6, round($bar['n']/$barMax*32)) : 6;
+                                $by = 162 - $bh;
+                                $bc = $bClrs[$bi] ?? 'url(#gBlue)';
+                                $bl = $bLbls[$bi] ?? substr($bar['name'],0,3);
+                                $ac = 'ani-bar-'.($bi+1);
                                 @endphp
                                 <rect x="{{ $bx }}" y="128" width="38" height="34" rx="5" fill="#f8fafc" />
                                 <rect x="{{ $bx }}" y="{{ $by }}" width="38" height="{{ $bh }}" rx="4" fill="{{ $bc }}" class="{{ $ac }}" />
@@ -729,14 +904,14 @@
                             <text x="88" y="18" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="600" font-family="Montserrat,sans-serif">Total Peers {{ $yr }}</text>
                         </g>
                         {{-- Bottom-left: Academic --}}
-                        <g transform="translate(18,212)" filter="url(#fB)" class="ani-badge-bl">
+                        <g transform="translate(-8,214)" filter="url(#fB)" class="ani-badge-bl">
                             <rect width="96" height="26" rx="13" fill="rgba(255,255,255,.92)" />
                             <circle cx="13" cy="13" r="7.5" fill="url(#gBlue)" />
                             <text x="13" y="17.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="800" font-family="Montserrat,sans-serif">A</text>
                             <text x="57" y="17" text-anchor="middle" fill="#1d4ed8" font-size="7.5" font-weight="700" font-family="Montserrat,sans-serif">{{ $academic }} Academic</text>
                         </g>
                         {{-- Bottom-right: Employer --}}
-                        <g transform="translate(246,212)" filter="url(#fB)" class="ani-badge-br">
+                        <g transform="translate(290,214)" filter="url(#fB)" class="ani-badge-br">
                             <rect width="96" height="26" rx="13" fill="rgba(255,255,255,.92)" />
                             <circle cx="13" cy="13" r="7.5" fill="url(#gOrg)" />
                             <text x="13" y="17.5" text-anchor="middle" fill="#fff" font-size="7" font-weight="800" font-family="Montserrat,sans-serif">E</text>
@@ -744,13 +919,13 @@
                         </g>
 
                         {{-- ── SPARKLES ── --}}
-                        <g transform="translate(12,28)" class="ani-star-1">
+                        <g transform="translate(-38,28)" class="ani-star-1">
                             <line x1="0" y1="-10" x2="0" y2="10" stroke="#fff" stroke-width="2.1" stroke-linecap="round" />
                             <line x1="-10" y1="0" x2="10" y2="0" stroke="#fff" stroke-width="2.1" stroke-linecap="round" />
                             <line x1="-7" y1="-7" x2="7" y2="7" stroke="#fff" stroke-width="1.2" stroke-linecap="round" />
                             <line x1="7" y1="-7" x2="-7" y2="7" stroke="#fff" stroke-width="1.2" stroke-linecap="round" />
                         </g>
-                        <g transform="translate(364,38)" class="ani-star-2">
+                        <g transform="translate(408,38)" class="ani-star-2">
                             <line x1="0" y1="-8" x2="0" y2="8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
                             <line x1="-8" y1="0" x2="8" y2="0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
                             <line x1="-5" y1="-5" x2="5" y2="5" stroke="#fff" stroke-width="1.1" stroke-linecap="round" />
@@ -760,18 +935,18 @@
                             <line x1="0" y1="-6" x2="0" y2="6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
                             <line x1="-6" y1="0" x2="6" y2="0" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
                         </g>
-                        <g transform="translate(372,170)" class="ani-star-4">
+                        <g transform="translate(416,170)" class="ani-star-4">
                             <line x1="0" y1="-6" x2="0" y2="6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
                             <line x1="-6" y1="0" x2="6" y2="0" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
                         </g>
 
                         {{-- Dot clusters --}}
-                        <circle cx="370" cy="118" r="5"   fill="rgba(255,255,255,.30)" class="ani-star-3" />
-                        <circle cx="381" cy="132" r="3.5" fill="rgba(255,255,255,.20)" />
-                        <circle cx="368" cy="143" r="2.5" fill="rgba(255,255,255,.14)" />
-                        <circle cx="6"   cy="118" r="4.5" fill="rgba(255,255,255,.26)" class="ani-star-4" />
-                        <circle cx="-4"  cy="132" r="3"   fill="rgba(255,255,255,.16)" />
-                        <circle cx="8"   cy="144" r="2"   fill="rgba(255,255,255,.11)" />
+                        <circle cx="409" cy="118" r="5" fill="rgba(255,255,255,.30)" class="ani-star-3" />
+                        <circle cx="421" cy="132" r="3.5" fill="rgba(255,255,255,.20)" />
+                        <circle cx="407" cy="143" r="2.5" fill="rgba(255,255,255,.14)" />
+                        <circle cx="-32" cy="118" r="4.5" fill="rgba(255,255,255,.26)" class="ani-star-4" />
+                        <circle cx="-43" cy="132" r="3" fill="rgba(255,255,255,.16)" />
+                        <circle cx="-30" cy="144" r="2" fill="rgba(255,255,255,.11)" />
                     </svg>
                 </div>
 
@@ -796,6 +971,7 @@
         {{-- ══ RIGHT ═══════════════════════════════════════════════ --}}
         <div class="login-right">
             <div class="login-card">
+                {{-- <img src="/images/logo-undip.png" alt="Logo UNDIP" class="login-card-logo" onerror="this.src='/images/logo-undip.svg'"> --}}
                 <h2>Selamat datang 👋</h2>
                 <p class="sub">Masuk ke portal SIPEER Universitas Diponegoro</p>
                 {{ $slot }}

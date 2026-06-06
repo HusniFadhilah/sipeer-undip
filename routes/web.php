@@ -43,6 +43,10 @@ Route::middleware(['auth'])->group(function () {
     // Peer records (faculty + admin)
     Route::get('/peer-records/{peerType}', [PeerRecordController::class, 'index'])->name('peer-records.index');
     Route::get('/peer-records/{peerType}/create', [PeerRecordController::class, 'create'])->name('peer-records.create');
+    Route::get('/peer-records/{peerType}/create-multiple', [PeerRecordController::class, 'createMultiple'])->name('peer-records.create-multiple');
+    Route::post('/peer-records/{peerType}/create-multiple', [PeerRecordController::class, 'storeMultiple'])->name('peer-records.store-multiple');
+    Route::post('/peer-records/{peerType}/bulk-delete', [PeerRecordController::class, 'bulkDelete'])->name('peer-records.bulk-delete');
+    Route::post('/peer-records/{peerType}/bulk-status', [PeerRecordController::class, 'bulkUpdateStatus'])->name('peer-records.bulk-status');
     Route::post('/peer-records/{peerType}', [PeerRecordController::class, 'store'])->name('peer-records.store');
     Route::get('/peer-records/{peerType}/{peerRecord}', [PeerRecordController::class, 'show'])->name('peer-records.show');
     Route::get('/peer-records/{peerType}/{peerRecord}/edit', [PeerRecordController::class, 'edit'])->name('peer-records.edit');
@@ -59,6 +63,7 @@ Route::middleware(['auth'])->group(function () {
     // Reports & export
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/reports/export-pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');
 });
 
 require __DIR__.'/auth.php';

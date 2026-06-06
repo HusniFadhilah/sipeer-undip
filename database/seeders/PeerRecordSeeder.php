@@ -62,19 +62,53 @@ class PeerRecordSeeder extends Seeder
             ['title'=>'Prof.','first_name'=>'Jean','last_name'=>'Dupont','job_title'=>'Professor of Economics','department'=>'Economics','institution'=>'Sciences Po Paris','country'=>'France','territory'=>'Paris','email'=>'j.dupont@sciencespo.fr','broad'=>'Social Sciences & Management','specific'=>'Economics','faculty'=>'FEB','year'=>2025,'status'=>'locked'],
             ['title'=>'Dr.','first_name'=>'Kenji','last_name'=>'Suzuki','job_title'=>'Professor','department'=>'Business Administration','institution'=>'Hitotsubashi University','country'=>'Japan','territory'=>'Tokyo','email'=>'k.suzuki@hit-u.ac.jp','broad'=>'Social Sciences & Management','specific'=>'Business Administration','faculty'=>'FEB','year'=>2026,'status'=>'validated'],
             ['title'=>'Prof.','first_name'=>'Lisa','last_name'=>'Morgan','job_title'=>'Full Professor','department'=>'Psychology','institution'=>'University of Melbourne','country'=>'Australia','territory'=>'Victoria','email'=>'l.morgan@unimelb.edu.au','broad'=>'Social Sciences & Management','specific'=>'Psychology','faculty'=>'FPSI','year'=>2026,'status'=>'submitted'],
-            ['title'=>'Dr.','first_name'=>'Carlos','last_name'=>'Santos','job_title'=>'Associate Professor','department'=>'Sociology','institution'=>'University of São Paulo','country'=>'Brazil','territory'=>'São Paulo','email'=>'c.santos@usp.br','broad'=>'Social Sciences & Management','specific'=>'Sociology','faculty'=>'FISIP','year'=>2026,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Carlos','last_name'=>'Santos','job_title'=>'Associate Professor','department'=>'Sociology','institution'=>'University of Sao Paulo','country'=>'Brazil','territory'=>'Sao Paulo','email'=>'c.santos@usp.br','broad'=>'Social Sciences & Management','specific'=>'Sociology','faculty'=>'FISIP','year'=>2026,'status'=>'validated'],
 
             // Arts & Humanities
             ['title'=>'Prof.','first_name'=>'Nguyen','last_name'=>'Thanh','job_title'=>'Professor of Literature','department'=>'Asian Literature','institution'=>'Hanoi University','country'=>'Vietnam','territory'=>'Hanoi','email'=>'nguyen.thanh@hanu.edu.vn','broad'=>'Arts & Humanities','specific'=>'Languages & Literature','faculty'=>'FIB','year'=>2025,'status'=>'validated'],
             ['title'=>'Dr.','first_name'=>'Sophie','last_name'=>'Laurent','job_title'=>'Senior Lecturer','department'=>'History','institution'=>'Sorbonne University','country'=>'France','territory'=>'Paris','email'=>'s.laurent@sorbonne-universite.fr','broad'=>'Arts & Humanities','specific'=>'History','faculty'=>'FIB','year'=>2025,'status'=>'submitted'],
             ['title'=>'Prof.','first_name'=>'Amir','last_name'=>'Al-Rashid','job_title'=>'Professor of Philosophy','department'=>'Philosophy','institution'=>'American University of Beirut','country'=>'Lebanon','territory'=>'Beirut','email'=>'a.alrashid@aub.edu.lb','broad'=>'Arts & Humanities','specific'=>'Philosophy','faculty'=>'FIB','year'=>2026,'status'=>'validated'],
 
-            // FPP, FPIK, SPS, SV, PSDKU
+            // FPP, FPIK, SPS, SV
             ['title'=>'Prof.','first_name'=>'Nguyen','last_name'=>'Van Hoa','job_title'=>'Professor of Aquaculture','department'=>'Fisheries','institution'=>'Can Tho University','country'=>'Vietnam','territory'=>'Can Tho','email'=>'nvhoa@ctu.edu.vn','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPIK','year'=>2025,'status'=>'validated'],
             ['title'=>'Dr.','first_name'=>'Thomas','last_name'=>'Mueller','job_title'=>'Senior Researcher','department'=>'Animal Science','institution'=>'University of Hohenheim','country'=>'Germany','territory'=>'Stuttgart','email'=>'t.mueller@uni-hohenheim.de','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2025,'status'=>'validated'],
             ['title'=>'Prof.','first_name'=>'Wang','last_name'=>'Fang','job_title'=>'Distinguished Professor','department'=>'Graduate School','institution'=>'Zhejiang University','country'=>'China','territory'=>'Hangzhou','email'=>'wang.fang@zju.edu.cn','broad'=>'Natural Sciences','specific'=>'Statistics','faculty'=>'SPS','year'=>2025,'status'=>'locked'],
             ['title'=>'Dr.','first_name'=>'Nurul','last_name'=>'Ain','job_title'=>'Lecturer','department'=>'Vocational Education','institution'=>'Universiti Tun Hussein Onn Malaysia','country'=>'Malaysia','territory'=>'Johor','email'=>'nurul.ain@uthm.edu.my','broad'=>'Social Sciences & Management','specific'=>'Education','faculty'=>'SV','year'=>2026,'status'=>'submitted'],
-            ['title'=>'Prof.','first_name'=>'Mark','last_name'=>'Johnson','job_title'=>'Professor of Regional Studies','department'=>'Regional Development','institution'=>'University of Queensland','country'=>'Australia','territory'=>'Queensland','email'=>'m.johnson@uq.edu.au','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'PSDKU','year'=>2026,'status'=>'validated'],
+            ['title'=>'Prof.','first_name'=>'Mark','last_name'=>'Johnson','job_title'=>'Professor of Regional Studies','department'=>'Regional Development','institution'=>'University of Queensland','country'=>'Australia','territory'=>'Queensland','email'=>'m.johnson@uq.edu.au','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'SPS','year'=>2026,'status'=>'validated'],
+
+            // Indonesian university partners and Undip-related networks
+            ['title'=>'Prof.','first_name'=>'Bambang','last_name'=>'Suharto','job_title'=>'Professor of Public Law','department'=>'Faculty of Law','institution'=>'Universitas Indonesia','country'=>'Indonesia','territory'=>'Depok','email'=>'bambang.suharto@ui.ac.id','broad'=>'Social Sciences & Management','specific'=>'Law','faculty'=>'FH','year'=>2023,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Retno','last_name'=>'Wulandari','job_title'=>'Senior Lecturer','department'=>'Department of Management','institution'=>'Universitas Gadjah Mada','country'=>'Indonesia','territory'=>'Yogyakarta','email'=>'retno.wulandari@ugm.ac.id','broad'=>'Social Sciences & Management','specific'=>'Management','faculty'=>'FEB','year'=>2023,'status'=>'locked'],
+            ['title'=>'Prof.','first_name'=>'Arif','last_name'=>'Nugroho','job_title'=>'Professor of Coastal Engineering','department'=>'Civil Engineering','institution'=>'Institut Teknologi Bandung','country'=>'Indonesia','territory'=>'Bandung','email'=>'arif.nugroho@itb.ac.id','broad'=>'Engineering & Technology','specific'=>'Civil Engineering','faculty'=>'FT','year'=>2023,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Maya','last_name'=>'Kartika','job_title'=>'Consultant Cardiologist','department'=>'Cardiology','institution'=>'Universitas Airlangga','country'=>'Indonesia','territory'=>'Surabaya','email'=>'maya.kartika@fk.unair.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','faculty'=>'FK','year'=>2023,'status'=>'submitted'],
+            ['title'=>'Prof.','first_name'=>'Slamet','last_name'=>'Widodo','job_title'=>'Professor of Animal Nutrition','department'=>'Animal Science','institution'=>'IPB University','country'=>'Indonesia','territory'=>'Bogor','email'=>'slamet.widodo@apps.ipb.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2023,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Nadia','last_name'=>'Puspitasari','job_title'=>'Lecturer in Indonesian Literature','department'=>'Indonesian Literature','institution'=>'Universitas Sebelas Maret','country'=>'Indonesia','territory'=>'Surakarta','email'=>'nadia.puspitasari@staff.uns.ac.id','broad'=>'Arts & Humanities','specific'=>'Languages & Literature','faculty'=>'FIB','year'=>2023,'status'=>'need_revision'],
+            ['title'=>'Prof.','first_name'=>'Fajar','last_name'=>'Hidayat','job_title'=>'Professor of Public Policy','department'=>'Public Administration','institution'=>'Universitas Padjadjaran','country'=>'Indonesia','territory'=>'Bandung','email'=>'fajar.hidayat@unpad.ac.id','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'FISIP','year'=>2023,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Lestari','last_name'=>'Handayani','job_title'=>'Associate Professor','department'=>'Statistics','institution'=>'Institut Teknologi Sepuluh Nopember','country'=>'Indonesia','territory'=>'Surabaya','email'=>'lestari.handayani@its.ac.id','broad'=>'Natural Sciences','specific'=>'Statistics','faculty'=>'FSM','year'=>2023,'status'=>'locked'],
+            ['title'=>'Dr.','first_name'=>'Raden','last_name'=>'Kusumo','job_title'=>'Public Health Researcher','department'=>'Epidemiology','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'raden.kusumo@live.undip.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','faculty'=>'FKM','year'=>2023,'status'=>'validated'],
+            ['title'=>'Prof.','first_name'=>'Intan','last_name'=>'Pramudita','job_title'=>'Professor of Fisheries Resource Management','department'=>'Aquatic Resources','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'intan.pramudita@fpik.undip.ac.id','broad'=>'Natural Sciences','specific'=>'Marine Sciences','faculty'=>'FPIK','year'=>2023,'status'=>'submitted'],
+            ['title'=>'Dr.','first_name'=>'Bagus','last_name'=>'Prakoso','job_title'=>'Clinical Psychologist and Lecturer','department'=>'Psychology','institution'=>'Universitas Gadjah Mada','country'=>'Indonesia','territory'=>'Yogyakarta','email'=>'bagus.prakoso@ugm.ac.id','broad'=>'Social Sciences & Management','specific'=>'Psychology','faculty'=>'FPSI','year'=>2023,'status'=>'validated'],
+            ['title'=>'Prof.','first_name'=>'Ratih','last_name'=>'Cahyani','job_title'=>'Professor of Environmental Governance','department'=>'Graduate School','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'ratih.cahyani@sps.undip.ac.id','broad'=>'Natural Sciences','specific'=>'Environmental Sciences','faculty'=>'SPS','year'=>2023,'status'=>'draft'],
+            ['title'=>'Dr.','first_name'=>'Teguh','last_name'=>'Saputra','job_title'=>'Lecturer of Applied Engineering','department'=>'Industrial Technology','institution'=>'Politeknik Negeri Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'teguh.saputra@polines.ac.id','broad'=>'Engineering & Technology','specific'=>'Industrial Engineering','faculty'=>'SV','year'=>2023,'status'=>'validated'],
+
+            ['title'=>'Prof.','first_name'=>'Sri','last_name'=>'Utami','job_title'=>'Professor of Criminal Law','department'=>'Faculty of Law','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'sri.utami@fh.undip.ac.id','broad'=>'Social Sciences & Management','specific'=>'Law','faculty'=>'FH','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Aditya','last_name'=>'Mahendra','job_title'=>'Associate Professor of Economics','department'=>'Economics','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'aditya.mahendra@feb.undip.ac.id','broad'=>'Social Sciences & Management','specific'=>'Economics','faculty'=>'FEB','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Prof.','first_name'=>'Dwi','last_name'=>'Cahyono','job_title'=>'Professor of Chemical Engineering','department'=>'Chemical Engineering','institution'=>'Institut Teknologi Sepuluh Nopember','country'=>'Indonesia','territory'=>'Surabaya','email'=>'dwi.cahyono@chem-eng.its.ac.id','broad'=>'Engineering & Technology','specific'=>'Chemical Engineering','faculty'=>'FT','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Rina','last_name'=>'Maharani','job_title'=>'Lecturer in Tropical Medicine','department'=>'Parasitology','institution'=>'Universitas Indonesia','country'=>'Indonesia','territory'=>'Jakarta','email'=>'rina.maharani@ui.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','faculty'=>'FK','year'=>2024,'status'=>'locked'],
+            ['title'=>'Prof.','first_name'=>'Hadi','last_name'=>'Pramono','job_title'=>'Professor of Crop Science','department'=>'Agroecotechnology','institution'=>'Universitas Brawijaya','country'=>'Indonesia','territory'=>'Malang','email'=>'hadi.pramono@ub.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Ayu','last_name'=>'Permatasari','job_title'=>'Lecturer in History','department'=>'History','institution'=>'Universitas Negeri Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'ayu.permatasari@mail.unnes.ac.id','broad'=>'Arts & Humanities','specific'=>'History','faculty'=>'FIB','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Prof.','first_name'=>'Yusuf','last_name'=>'Maulana','job_title'=>'Professor of International Relations','department'=>'International Relations','institution'=>'Universitas Gadjah Mada','country'=>'Indonesia','territory'=>'Yogyakarta','email'=>'yusuf.maulana@ugm.ac.id','broad'=>'Social Sciences & Management','specific'=>'International Relations','faculty'=>'FISIP','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Sekar','last_name'=>'Ningrum','job_title'=>'Researcher in Applied Chemistry','department'=>'Chemistry','institution'=>'Badan Riset dan Inovasi Nasional','country'=>'Indonesia','territory'=>'Bandung','email'=>'sekar.ningrum@brin.go.id','broad'=>'Natural Sciences','specific'=>'Chemistry','faculty'=>'FSM','year'=>2024,'status'=>'need_revision'],
+            ['title'=>'Prof.','first_name'=>'Eko','last_name'=>'Susanto','job_title'=>'Professor of Occupational Health','department'=>'Public Health','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'eko.susanto@fkm.undip.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','faculty'=>'FKM','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Mega','last_name'=>'Pertiwi','job_title'=>'Marine Biodiversity Lecturer','department'=>'Marine Science','institution'=>'Universitas Hasanuddin','country'=>'Indonesia','territory'=>'Makassar','email'=>'mega.pertiwi@unhas.ac.id','broad'=>'Natural Sciences','specific'=>'Marine Sciences','faculty'=>'FPIK','year'=>2024,'status'=>'locked'],
+            ['title'=>'Dr.','first_name'=>'Gilang','last_name'=>'Ramadhan','job_title'=>'Lecturer of Organizational Psychology','department'=>'Psychology','institution'=>'Universitas Padjadjaran','country'=>'Indonesia','territory'=>'Bandung','email'=>'gilang.ramadhan@unpad.ac.id','broad'=>'Social Sciences & Management','specific'=>'Psychology','faculty'=>'FPSI','year'=>2024,'status'=>'validated'],
+            ['title'=>'Prof.','first_name'=>'Kartini','last_name'=>'Siregar','job_title'=>'Professor of Development Studies','department'=>'Graduate School','institution'=>'Universitas Indonesia','country'=>'Indonesia','territory'=>'Jakarta','email'=>'kartini.siregar@ui.ac.id','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'SPS','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Dr.','first_name'=>'Wahyu','last_name'=>'Kurniawan','job_title'=>'Lecturer of Applied Business','department'=>'Business Administration','institution'=>'Sekolah Vokasi Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'wahyu.kurniawan@vokasi.undip.ac.id','broad'=>'Social Sciences & Management','specific'=>'Business Administration','faculty'=>'SV','year'=>2024,'status'=>'validated'],
+
+            ['title'=>'Dr.','first_name'=>'Putu','last_name'=>'Wirawan','job_title'=>'Associate Professor of Data Science','department'=>'Informatics','institution'=>'Universitas Udayana','country'=>'Indonesia','territory'=>'Denpasar','email'=>'putu.wirawan@unud.ac.id','broad'=>'Engineering & Technology','specific'=>'Computer Science & IT','faculty'=>'FT','year'=>2025,'status'=>'submitted'],
+            ['title'=>'Prof.','first_name'=>'Dian','last_name'=>'Prawitasari','job_title'=>'Professor of Communication Studies','department'=>'Communication Science','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'dian.prawitasari@fisip.undip.ac.id','broad'=>'Social Sciences & Management','specific'=>'Communication Studies','faculty'=>'FISIP','year'=>2025,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Anindya','last_name'=>'Saraswati','job_title'=>'Lecturer in Bioinformatics','department'=>'Biology','institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'anindya.saraswati@fsm.undip.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Biology','faculty'=>'FSM','year'=>2026,'status'=>'submitted'],
+            ['title'=>'Prof.','first_name'=>'Mochamad','last_name'=>'Farhan','job_title'=>'Professor of Halal Product Studies','department'=>'Graduate School','institution'=>'UIN Walisongo Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'m.farhan@walisongo.ac.id','broad'=>'Arts & Humanities','specific'=>'Religious Studies','faculty'=>'SPS','year'=>2026,'status'=>'validated'],
         ];
 
         // -----------------------------------------------------------------------
@@ -119,14 +153,49 @@ class PeerRecordSeeder extends Seeder
             // Pascasarjana & Vokasi
             ['title'=>'Mr.','first_name'=>'Rizky','last_name'=>'Firmansyah','job_title'=>'Chief Digital Officer','department'=>'Digital Transformation','institution'=>'PT Gojek Indonesia','country'=>'Indonesia','territory'=>'Jakarta','email'=>'rizky.firmansyah@gojek.com','broad'=>'Engineering & Technology','specific'=>'Software Engineering','faculty'=>'SPS','year'=>2025,'status'=>'validated'],
             ['title'=>'Ms.','first_name'=>'Sari','last_name'=>'Indrawati','job_title'=>'VP Training & Development','department'=>'Human Capital','institution'=>'PT Krakatau Steel (Persero) Tbk','country'=>'Indonesia','territory'=>'Cilegon','email'=>'sari.indrawati@krakatausteel.com','broad'=>'Engineering & Technology','specific'=>'Materials Science','faculty'=>'SV','year'=>2026,'status'=>'submitted'],
-            ['title'=>'Mr.','first_name'=>'Bambang','last_name'=>'Triatmodjo','job_title'=>'Regional Director','department'=>'Plantation','institution'=>'PT Perkebunan Nusantara','country'=>'Indonesia','territory'=>'Semarang','email'=>'bambang.t@ptpn.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'PSDKU','year'=>2025,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Bambang','last_name'=>'Triatmodjo','job_title'=>'Regional Director','department'=>'Plantation','institution'=>'PT Perkebunan Nusantara','country'=>'Indonesia','territory'=>'Semarang','email'=>'bambang.t@ptpn.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2025,'status'=>'validated'],
+
+            // Indonesian employers and Central Java stakeholders
+            ['title'=>'Mr.','first_name'=>'Rangga','last_name'=>'Pratama','job_title'=>'Head of Legal Affairs','department'=>'Legal','institution'=>'PT Kereta Api Indonesia (Persero)','country'=>'Indonesia','territory'=>'Bandung','email'=>'rangga.pratama@kai.id','broad'=>'Social Sciences & Management','specific'=>'Law','faculty'=>'FH','year'=>2023,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Mira','last_name'=>'Anggraini','job_title'=>'Regional Finance Manager','department'=>'Finance','institution'=>'Bank Jateng','country'=>'Indonesia','territory'=>'Semarang','email'=>'mira.anggraini@bankjateng.co.id','broad'=>'Social Sciences & Management','specific'=>'Accounting & Finance','faculty'=>'FEB','year'=>2023,'status'=>'validated'],
+            ['title'=>'Ir.','first_name'=>'Bayu','last_name'=>'Nugraha','job_title'=>'Plant Engineering Manager','department'=>'Manufacturing','institution'=>'PT Toyota Motor Manufacturing Indonesia','country'=>'Indonesia','territory'=>'Karawang','email'=>'bayu.nugraha@toyota.co.id','broad'=>'Engineering & Technology','specific'=>'Mechanical Engineering','faculty'=>'FT','year'=>2023,'status'=>'locked'],
+            ['title'=>'Dr.','first_name'=>'Niken','last_name'=>'Saraswati','job_title'=>'Clinical Operations Lead','department'=>'Medical Services','institution'=>'RSUP Dr. Kariadi Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'niken.saraswati@rskariadi.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','faculty'=>'FK','year'=>2023,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Dedi','last_name'=>'Kurnia','job_title'=>'Livestock Program Manager','department'=>'Agriculture Partnership','institution'=>'PT Japfa Comfeed Indonesia Tbk','country'=>'Indonesia','territory'=>'Sidoarjo','email'=>'dedi.kurnia@japfacomfeed.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2023,'status'=>'submitted'],
+            ['title'=>'Ms.','first_name'=>'Laras','last_name'=>'Puspita','job_title'=>'Cultural Program Coordinator','department'=>'Culture Office','institution'=>'Dinas Kebudayaan dan Pariwisata Kota Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'laras.puspita@semarangkota.go.id','broad'=>'Arts & Humanities','specific'=>'History','faculty'=>'FIB','year'=>2023,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Yoga','last_name'=>'Prabawa','job_title'=>'Policy Analyst','department'=>'Regional Development Planning','institution'=>'Bappeda Provinsi Jawa Tengah','country'=>'Indonesia','territory'=>'Semarang','email'=>'yoga.prabawa@jatengprov.go.id','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'FISIP','year'=>2023,'status'=>'need_revision'],
+            ['title'=>'Ms.','first_name'=>'Citra','last_name'=>'Maulida','job_title'=>'Data Scientist','department'=>'Analytics','institution'=>'PT Telkom Indonesia Tbk','country'=>'Indonesia','territory'=>'Bandung','email'=>'citra.maulida@telkom.co.id','broad'=>'Natural Sciences','specific'=>'Statistics','faculty'=>'FSM','year'=>2023,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Ardian','last_name'=>'Saputro','job_title'=>'Public Health Program Manager','department'=>'Disease Prevention','institution'=>'Dinas Kesehatan Provinsi Jawa Tengah','country'=>'Indonesia','territory'=>'Semarang','email'=>'ardian.saputro@jatengprov.go.id','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','faculty'=>'FKM','year'=>2023,'status'=>'locked'],
+            ['title'=>'Ms.','first_name'=>'Puspita','last_name'=>'Wardhani','job_title'=>'Marine Conservation Manager','department'=>'Marine Program','institution'=>'Kementerian Kelautan dan Perikanan','country'=>'Indonesia','territory'=>'Jakarta','email'=>'puspita.wardhani@kkp.go.id','broad'=>'Natural Sciences','specific'=>'Marine Sciences','faculty'=>'FPIK','year'=>2023,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Nabila','last_name'=>'Safitri','job_title'=>'People Analytics Manager','department'=>'Human Capital','institution'=>'PT Bank Rakyat Indonesia Tbk','country'=>'Indonesia','territory'=>'Jakarta','email'=>'nabila.safitri@bri.co.id','broad'=>'Social Sciences & Management','specific'=>'Psychology','faculty'=>'FPSI','year'=>2023,'status'=>'submitted'],
+            ['title'=>'Mr.','first_name'=>'Taufik','last_name'=>'Herlambang','job_title'=>'Sustainability Director','department'=>'Corporate Strategy','institution'=>'PT Pupuk Indonesia (Persero)','country'=>'Indonesia','territory'=>'Jakarta','email'=>'taufik.herlambang@pupuk-indonesia.com','broad'=>'Natural Sciences','specific'=>'Environmental Sciences','faculty'=>'SPS','year'=>2023,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Rizka','last_name'=>'Amalia','job_title'=>'Applied Logistics Manager','department'=>'Supply Chain','institution'=>'PT Pos Indonesia (Persero)','country'=>'Indonesia','territory'=>'Bandung','email'=>'rizka.amalia@posindonesia.co.id','broad'=>'Engineering & Technology','specific'=>'Industrial Engineering','faculty'=>'SV','year'=>2023,'status'=>'draft'],
+
+            ['title'=>'Mr.','first_name'=>'Fahmi','last_name'=>'Ramadhan','job_title'=>'Corporate Counsel','department'=>'Legal and Compliance','institution'=>'PT Semen Indonesia (Persero) Tbk','country'=>'Indonesia','territory'=>'Gresik','email'=>'fahmi.ramadhan@sig.id','broad'=>'Social Sciences & Management','specific'=>'Law','faculty'=>'FH','year'=>2024,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Anisa','last_name'=>'Putri','job_title'=>'Investment Banking Manager','department'=>'Corporate Finance','institution'=>'PT Danareksa (Persero)','country'=>'Indonesia','territory'=>'Jakarta','email'=>'anisa.putri@danareksa.co.id','broad'=>'Social Sciences & Management','specific'=>'Accounting & Finance','faculty'=>'FEB','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Ir.','first_name'=>'Yudha','last_name'=>'Setiawan','job_title'=>'Power System Planning Manager','department'=>'System Planning','institution'=>'PT PLN (Persero) UIP JBT','country'=>'Indonesia','territory'=>'Semarang','email'=>'yudha.setiawan@pln.co.id','broad'=>'Engineering & Technology','specific'=>'Electrical & Electronic Engineering','faculty'=>'FT','year'=>2024,'status'=>'validated'],
+            ['title'=>'Dr.','first_name'=>'Farida','last_name'=>'Kusumawati','job_title'=>'Hospital Quality Director','department'=>'Quality and Safety','institution'=>'RS Nasional Diponegoro','country'=>'Indonesia','territory'=>'Semarang','email'=>'farida.kusumawati@rsnd.undip.ac.id','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','faculty'=>'FK','year'=>2024,'status'=>'locked'],
+            ['title'=>'Mr.','first_name'=>'Wicaksono','last_name'=>'Prasetyo','job_title'=>'Agronomy Lead','department'=>'Plantation Operations','institution'=>'PT Perkebunan Nusantara I Regional 3','country'=>'Indonesia','territory'=>'Semarang','email'=>'wicaksono.prasetyo@ptpn.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPP','year'=>2024,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Sekar','last_name'=>'Arum','job_title'=>'Museum Education Manager','department'=>'Public Program','institution'=>'Museum Nasional Indonesia','country'=>'Indonesia','territory'=>'Jakarta','email'=>'sekar.arum@museumnasional.or.id','broad'=>'Arts & Humanities','specific'=>'Archaeology','faculty'=>'FIB','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Mr.','first_name'=>'Galih','last_name'=>'Wibisana','job_title'=>'Government Relations Lead','department'=>'External Affairs','institution'=>'PT Kawasan Industri Kendal','country'=>'Indonesia','territory'=>'Kendal','email'=>'galih.wibisana@kik.co.id','broad'=>'Social Sciences & Management','specific'=>'Political Science','faculty'=>'FISIP','year'=>2024,'status'=>'validated'],
+            ['title'=>'Ms.','first_name'=>'Dewanti','last_name'=>'Utami','job_title'=>'Meteorological Data Analyst','department'=>'Climate Services','institution'=>'BMKG Stasiun Klimatologi Jawa Tengah','country'=>'Indonesia','territory'=>'Semarang','email'=>'dewanti.utami@bmkg.go.id','broad'=>'Natural Sciences','specific'=>'Meteorology','faculty'=>'FSM','year'=>2024,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Hafiz','last_name'=>'Maulana','job_title'=>'Health Promotion Coordinator','department'=>'Community Health','institution'=>'Kementerian Kesehatan RI','country'=>'Indonesia','territory'=>'Jakarta','email'=>'hafiz.maulana@kemkes.go.id','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','faculty'=>'FKM','year'=>2024,'status'=>'need_revision'],
+            ['title'=>'Ms.','first_name'=>'Nurlaila','last_name'=>'Fitri','job_title'=>'Aquaculture Business Manager','department'=>'Shrimp Farming','institution'=>'PT Suri Tani Pemuka','country'=>'Indonesia','territory'=>'Banyuwangi','email'=>'nurlaila.fitri@stp.cp.co.id','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','faculty'=>'FPIK','year'=>2024,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Reza','last_name'=>'Firmansyah','job_title'=>'Talent Development Lead','department'=>'Human Resources','institution'=>'PT Paragon Technology and Innovation','country'=>'Indonesia','territory'=>'Tangerang','email'=>'reza.firmansyah@paragon-innovation.com','broad'=>'Social Sciences & Management','specific'=>'Psychology','faculty'=>'FPSI','year'=>2024,'status'=>'submitted'],
+            ['title'=>'Ms.','first_name'=>'Mutiara','last_name'=>'Ningtyas','job_title'=>'ESG Reporting Manager','department'=>'Sustainability','institution'=>'PT Bank Negara Indonesia Tbk','country'=>'Indonesia','territory'=>'Jakarta','email'=>'mutiara.ningtyas@bni.co.id','broad'=>'Social Sciences & Management','specific'=>'Management','faculty'=>'SPS','year'=>2024,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Agung','last_name'=>'Pambudi','job_title'=>'Industrial Automation Supervisor','department'=>'Production Engineering','institution'=>'PT Kubota Indonesia','country'=>'Indonesia','territory'=>'Semarang','email'=>'agung.pambudi@kubota.co.id','broad'=>'Engineering & Technology','specific'=>'Mechanical Engineering','faculty'=>'SV','year'=>2024,'status'=>'locked'],
+
+            ['title'=>'Ms.','first_name'=>'Putri','last_name'=>'Handayani','job_title'=>'Digital Product Manager','department'=>'Product','institution'=>'PT Tokopedia','country'=>'Indonesia','territory'=>'Jakarta','email'=>'putri.handayani@tokopedia.com','broad'=>'Engineering & Technology','specific'=>'Software Engineering','faculty'=>'FT','year'=>2025,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Damar','last_name'=>'Jatmiko','job_title'=>'Regional Development Analyst','department'=>'Urban Planning','institution'=>'Pemerintah Kota Semarang','country'=>'Indonesia','territory'=>'Semarang','email'=>'damar.jatmiko@semarangkota.go.id','broad'=>'Social Sciences & Management','specific'=>'Public Administration','faculty'=>'FISIP','year'=>2025,'status'=>'submitted'],
+            ['title'=>'Ms.','first_name'=>'Hana','last_name'=>'Paramitha','job_title'=>'Senior Research Chemist','department'=>'Product Development','institution'=>'PT Bio Farma (Persero)','country'=>'Indonesia','territory'=>'Bandung','email'=>'hana.paramitha@biofarma.co.id','broad'=>'Natural Sciences','specific'=>'Chemistry','faculty'=>'FSM','year'=>2026,'status'=>'validated'],
+            ['title'=>'Mr.','first_name'=>'Raka','last_name'=>'Wiratama','job_title'=>'Port Operations Manager','department'=>'Marine Operations','institution'=>'PT Pelabuhan Indonesia (Persero)','country'=>'Indonesia','territory'=>'Semarang','email'=>'raka.wiratama@pelindo.co.id','broad'=>'Natural Sciences','specific'=>'Marine Sciences','faculty'=>'FPIK','year'=>2026,'status'=>'submitted'],
         ];
+
+        $academic = $this->expandPeerRows($academic, 'academic', 750);
+        $employer = $this->expandPeerRows($employer, 'employer', 750);
 
         $createdBy = $adminUser?->id ?? 1;
 
-        foreach ([$academic, $employer] as $peerType => $dataset) {
-            $typeStr = $peerType === 0 ? 'academic' : 'employer';
-
+        foreach (['academic' => $academic, 'employer' => $employer] as $typeStr => $dataset) {
             foreach ($dataset as $row) {
                 $faculty = $faculties[$row['faculty']] ?? null;
                 if (!$faculty) continue;
@@ -160,5 +229,118 @@ class PeerRecordSeeder extends Seeder
                 ]);
             }
         }
+    }
+
+    private function expandPeerRows(array $rows, string $peerType, int $targetCount): array
+    {
+        if (count($rows) >= $targetCount) {
+            return $rows;
+        }
+
+        $firstNames = [
+            'Adi', 'Agus', 'Ahmad', 'Andi', 'Anisa', 'Anindya', 'Arif', 'Ayu',
+            'Bagus', 'Bambang', 'Bayu', 'Citra', 'Damar', 'Dewi', 'Dian', 'Dimas',
+            'Dwi', 'Eka', 'Eko', 'Fahmi', 'Fajar', 'Farida', 'Galih', 'Gilang',
+            'Hadi', 'Hana', 'Hendra', 'Indah', 'Intan', 'Kartika', 'Laras', 'Lestari',
+            'Maya', 'Mega', 'Mira', 'Nabila', 'Nadia', 'Niken', 'Nugroho', 'Putri',
+            'Raka', 'Rangga', 'Ratih', 'Reza', 'Rina', 'Rizky', 'Sari', 'Sekar',
+            'Sri', 'Surya', 'Taufik', 'Teguh', 'Wahyu', 'Wulan', 'Yudha', 'Yusuf',
+        ];
+
+        $lastNames = [
+            'Adinata', 'Amalia', 'Anggraini', 'Ardiansyah', 'Cahyadi', 'Cahyani',
+            'Firmansyah', 'Handayani', 'Herlambang', 'Hidayat', 'Jatmiko', 'Kartika',
+            'Kurniawan', 'Kusuma', 'Laksana', 'Lestari', 'Mahendra', 'Maulana',
+            'Ningrum', 'Nugraha', 'Pamungkas', 'Permana', 'Prabawa', 'Prakoso',
+            'Prasetyo', 'Pratama', 'Prawira', 'Puspitasari', 'Putra', 'Putri',
+            'Rahardjo', 'Rahayu', 'Ramadhan', 'Saputra', 'Saraswati', 'Setiawan',
+            'Siregar', 'Sulistyo', 'Susanto', 'Utami', 'Wardhana', 'Wibisana',
+            'Wibowo', 'Widodo', 'Wijaya', 'Wiratama', 'Wulandari', 'Yulianto',
+        ];
+
+        $years = [2021, 2022, 2023, 2024, 2025, 2026];
+        $statuses = ['draft', 'submitted', 'need_revision', 'validated', 'locked'];
+        $titles = $peerType === 'academic'
+            ? ['Prof.', 'Dr.', 'Prof. Dr.', 'Assoc. Prof.', 'Dr. Ir.']
+            : ['Mr.', 'Ms.', 'Mrs.', 'Ir.', 'Dr.'];
+
+        $profiles = [
+            ['faculty'=>'FH','broad'=>'Social Sciences & Management','specific'=>'Law','academic_department'=>'Faculty of Law','employer_department'=>'Legal and Compliance','academic_jobs'=>['Professor of Constitutional Law','Lecturer in Business Law','Associate Professor of Criminal Law'],'employer_jobs'=>['Corporate Counsel','Head of Legal Affairs','Compliance Manager']],
+            ['faculty'=>'FEB','broad'=>'Social Sciences & Management','specific'=>'Accounting & Finance','academic_department'=>'Accounting and Finance','employer_department'=>'Finance','academic_jobs'=>['Professor of Finance','Lecturer in Accounting','Associate Professor of Economics'],'employer_jobs'=>['Finance Manager','Investment Analyst','Corporate Banking Lead']],
+            ['faculty'=>'FT','broad'=>'Engineering & Technology','specific'=>'Civil Engineering','academic_department'=>'Civil Engineering','employer_department'=>'Engineering','academic_jobs'=>['Professor of Civil Engineering','Lecturer in Infrastructure Engineering','Researcher in Coastal Engineering'],'employer_jobs'=>['Project Engineering Manager','Infrastructure Lead','Construction Planning Manager']],
+            ['faculty'=>'FK','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','academic_department'=>'Medical Sciences','employer_department'=>'Medical Services','academic_jobs'=>['Clinical Lecturer','Professor of Internal Medicine','Researcher in Tropical Medicine'],'employer_jobs'=>['Medical Director','Clinical Operations Lead','Hospital Quality Manager']],
+            ['faculty'=>'FPP','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','academic_department'=>'Animal and Agricultural Sciences','employer_department'=>'Agribusiness','academic_jobs'=>['Professor of Animal Nutrition','Lecturer in Agribusiness','Researcher in Food Sciences'],'employer_jobs'=>['Agronomy Lead','Livestock Program Manager','Agribusiness Manager']],
+            ['faculty'=>'FIB','broad'=>'Arts & Humanities','specific'=>'Languages & Literature','academic_department'=>'Humanities','employer_department'=>'Culture Program','academic_jobs'=>['Professor of Indonesian Literature','Lecturer in History','Researcher in Cultural Studies'],'employer_jobs'=>['Cultural Program Coordinator','Museum Education Manager','Content and Heritage Manager']],
+            ['faculty'=>'FISIP','broad'=>'Social Sciences & Management','specific'=>'Public Administration','academic_department'=>'Public Administration','employer_department'=>'Policy and Government Relations','academic_jobs'=>['Professor of Public Policy','Lecturer in Political Science','Researcher in Governance'],'employer_jobs'=>['Policy Analyst','Government Relations Lead','Regional Development Analyst']],
+            ['faculty'=>'FSM','broad'=>'Natural Sciences','specific'=>'Statistics','academic_department'=>'Statistics and Data Science','employer_department'=>'Analytics','academic_jobs'=>['Professor of Statistics','Lecturer in Data Science','Researcher in Applied Mathematics'],'employer_jobs'=>['Data Scientist','Business Intelligence Manager','Research Data Analyst']],
+            ['faculty'=>'FKM','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','academic_department'=>'Public Health','employer_department'=>'Health Program','academic_jobs'=>['Professor of Epidemiology','Lecturer in Occupational Health','Public Health Researcher'],'employer_jobs'=>['Public Health Program Manager','Health Promotion Coordinator','Disease Prevention Lead']],
+            ['faculty'=>'FPIK','broad'=>'Natural Sciences','specific'=>'Marine Sciences','academic_department'=>'Marine Science','employer_department'=>'Marine Operations','academic_jobs'=>['Professor of Marine Science','Lecturer in Aquaculture','Researcher in Coastal Resources'],'employer_jobs'=>['Marine Conservation Manager','Aquaculture Business Manager','Port Operations Manager']],
+            ['faculty'=>'FPSI','broad'=>'Social Sciences & Management','specific'=>'Psychology','academic_department'=>'Psychology','employer_department'=>'Human Capital','academic_jobs'=>['Clinical Psychologist and Lecturer','Lecturer in Organizational Psychology','Researcher in Educational Psychology'],'employer_jobs'=>['People Analytics Manager','Talent Development Lead','Organizational Development Manager']],
+            ['faculty'=>'SPS','broad'=>'Natural Sciences','specific'=>'Environmental Sciences','academic_department'=>'Graduate School','employer_department'=>'Sustainability','academic_jobs'=>['Professor of Environmental Governance','Lecturer in Development Studies','Researcher in Sustainability Science'],'employer_jobs'=>['Sustainability Director','ESG Reporting Manager','Strategic Planning Manager']],
+            ['faculty'=>'SV','broad'=>'Engineering & Technology','specific'=>'Industrial Engineering','academic_department'=>'Applied Technology','employer_department'=>'Operations','academic_jobs'=>['Lecturer of Applied Engineering','Vocational Education Lecturer','Researcher in Industrial Technology'],'employer_jobs'=>['Industrial Automation Supervisor','Applied Logistics Manager','Operations Excellence Lead']],
+        ];
+
+        $academicOrgs = [
+            ['institution'=>'Universitas Diponegoro','territory'=>'Semarang','domain'=>'undip.ac.id'],
+            ['institution'=>'Universitas Indonesia','territory'=>'Depok','domain'=>'ui.ac.id'],
+            ['institution'=>'Universitas Gadjah Mada','territory'=>'Yogyakarta','domain'=>'ugm.ac.id'],
+            ['institution'=>'Institut Teknologi Bandung','territory'=>'Bandung','domain'=>'itb.ac.id'],
+            ['institution'=>'Institut Teknologi Sepuluh Nopember','territory'=>'Surabaya','domain'=>'its.ac.id'],
+            ['institution'=>'IPB University','territory'=>'Bogor','domain'=>'ipb.ac.id'],
+            ['institution'=>'Universitas Airlangga','territory'=>'Surabaya','domain'=>'unair.ac.id'],
+            ['institution'=>'Universitas Padjadjaran','territory'=>'Bandung','domain'=>'unpad.ac.id'],
+            ['institution'=>'Universitas Sebelas Maret','territory'=>'Surakarta','domain'=>'uns.ac.id'],
+            ['institution'=>'Universitas Negeri Semarang','territory'=>'Semarang','domain'=>'unnes.ac.id'],
+            ['institution'=>'BRIN','territory'=>'Jakarta','domain'=>'brin.go.id'],
+        ];
+
+        $employerOrgs = [
+            ['institution'=>'RSUP Dr. Kariadi Semarang','territory'=>'Semarang','domain'=>'rskariadi.co.id'],
+            ['institution'=>'RS Nasional Diponegoro','territory'=>'Semarang','domain'=>'rsnd.undip.ac.id'],
+            ['institution'=>'PT Telkom Indonesia Tbk','territory'=>'Bandung','domain'=>'telkom.co.id'],
+            ['institution'=>'PT PLN (Persero)','territory'=>'Jakarta','domain'=>'pln.co.id'],
+            ['institution'=>'Bank Jateng','territory'=>'Semarang','domain'=>'bankjateng.co.id'],
+            ['institution'=>'PT Bank Mandiri Tbk','territory'=>'Jakarta','domain'=>'bankmandiri.co.id'],
+            ['institution'=>'PT Pertamina (Persero)','territory'=>'Jakarta','domain'=>'pertamina.com'],
+            ['institution'=>'PT Pelabuhan Indonesia (Persero)','territory'=>'Semarang','domain'=>'pelindo.co.id'],
+            ['institution'=>'Kementerian Kelautan dan Perikanan','territory'=>'Jakarta','domain'=>'kkp.go.id'],
+            ['institution'=>'Pemerintah Provinsi Jawa Tengah','territory'=>'Semarang','domain'=>'jatengprov.go.id'],
+            ['institution'=>'PT Paragon Technology and Innovation','territory'=>'Tangerang','domain'=>'paragon-innovation.com'],
+            ['institution'=>'PT Bio Farma (Persero)','territory'=>'Bandung','domain'=>'biofarma.co.id'],
+            ['institution'=>'PT Kawasan Industri Kendal','territory'=>'Kendal','domain'=>'kik.co.id'],
+        ];
+
+        $start = count($rows);
+        $orgs = $peerType === 'academic' ? $academicOrgs : $employerOrgs;
+
+        for ($i = $start; $i < $targetCount; $i++) {
+            $profile = $profiles[$i % count($profiles)];
+            $org = $orgs[intdiv($i, count($profiles)) % count($orgs)];
+            $first = $firstNames[$i % count($firstNames)];
+            $last = $lastNames[(intdiv($i, count($firstNames)) + $i) % count($lastNames)];
+            $title = $titles[$i % count($titles)];
+            $jobPool = $peerType === 'academic' ? $profile['academic_jobs'] : $profile['employer_jobs'];
+            $department = $peerType === 'academic' ? $profile['academic_department'] : $profile['employer_department'];
+            $emailName = strtolower($first . '.' . $last . '.' . $peerType . $i);
+
+            $rows[] = [
+                'title' => $title,
+                'first_name' => $first,
+                'last_name' => $last,
+                'job_title' => $jobPool[$i % count($jobPool)],
+                'department' => $department,
+                'institution' => $org['institution'],
+                'country' => 'Indonesia',
+                'territory' => $org['territory'],
+                'email' => $emailName . '@' . $org['domain'],
+                'broad' => $profile['broad'],
+                'specific' => $profile['specific'],
+                'faculty' => $profile['faculty'],
+                'year' => $years[$i % count($years)],
+                'status' => $statuses[$i % count($statuses)],
+            ];
+        }
+
+        return $rows;
     }
 }

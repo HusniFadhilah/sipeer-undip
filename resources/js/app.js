@@ -50,7 +50,7 @@ const initSelect2 = () => {
 
         $select.select2({
             allowClear: hasEmptyOption && !$select.prop('required'),
-            dropdownAutoWidth: true,
+            dropdownAutoWidth: false,
             placeholder: $select.find('option[value=""]').first().text() || 'Pilih data',
             width: '100%',
         });
@@ -141,6 +141,36 @@ const initDataTables = () => {
             table.tHead.querySelectorAll('.dt-column-filter').forEach((input) => {
                 input.addEventListener('click', (event) => event.stopPropagation());
                 input.addEventListener('input', () => dataTable.column(Number(input.dataset.columnIndex)).search(input.value).draw());
+            });
+        }
+
+        if (table.id) {
+            document.querySelectorAll(`[data-export-table="#${table.id}"]`).forEach((link) => {
+                link.addEventListener('click', () => {
+                    const url = new URL(link.href, window.location.origin);
+                    const globalSearch = dataTable.search();
+                    const columnFilters = {};
+
+                    if (globalSearch) {
+                        url.searchParams.set('dt_search', globalSearch);
+                    } else {
+                        url.searchParams.delete('dt_search');
+                    }
+
+                    table.tHead.querySelectorAll('.dt-column-filter').forEach((input) => {
+                        if (input.value) {
+                            columnFilters[input.dataset.columnIndex] = input.value;
+                        }
+                    });
+
+                    if (Object.keys(columnFilters).length) {
+                        url.searchParams.set('dt_columns', JSON.stringify(columnFilters));
+                    } else {
+                        url.searchParams.delete('dt_columns');
+                    }
+
+                    link.href = url.toString();
+                });
             });
         }
     });

@@ -6,18 +6,26 @@
                 <a href="{{ route('peer-records.index', 'academic') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'academic' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'academic' ? 'background-color: #F37021;' : '' }}">Academic Peer</a>
                 <a href="{{ route('peer-records.index', 'employer') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'employer' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'employer' ? 'background-color: #F37021;' : '' }}">Employer Peer</a>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2 flex-wrap">
                 <a href="{{ route('peer-records.upload', $peerType) }}" class="inline-flex items-center gap-1.5 bg-gray-700 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                     Upload Excel
+                </a>
+                <a href="{{ route('peer-records.create-multiple', $peerType) }}" class="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    Tambah Multiple
                 </a>
                 <a href="{{ route('peer-records.create', $peerType) }}" class="btn-sipeer text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Tambah Manual
                 </a>
-                <a href="{{ route('reports.export', array_merge(request()->query(), ['peer_type' => $peerType])) }}" class="inline-flex items-center gap-1.5 bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-green-700">
+                <a href="{{ route('reports.export', array_merge(request()->query(), ['peer_type' => $peerType])) }}" data-export-table="#peer-records-table" class="js-export-current inline-flex items-center gap-1.5 bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-green-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    Export
+                    Export Excel
+                </a>
+                <a href="{{ route('reports.export-pdf', array_merge(request()->query(), ['peer_type' => $peerType])) }}" class="inline-flex items-center gap-1.5 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-red-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    Export PDF
                 </a>
             </div>
         </div>
@@ -55,15 +63,50 @@
             <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">Reset</a>
         </form>
 
+        <!-- Bulk Action Bar -->
+        <div id="bulk-action-bar" class="hidden bg-orange-50 border border-orange-200 rounded-xl px-5 py-3 flex items-center justify-between flex-wrap gap-3">
+            <span class="text-sm font-medium text-orange-700"><span id="selected-count">0</span> data dipilih</span>
+            <div class="flex items-center gap-2 flex-wrap">
+                <form id="bulk-status-form" method="POST" action="{{ route('peer-records.bulk-status', $peerType) }}" class="flex items-center gap-2">
+                    @csrf
+                    <div id="bulk-ids-status"></div>
+                    <select name="status" class="border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-orange-400">
+                        @if(Auth::user()->isFaculty())
+                            <option value="submitted">Submit</option>
+                        @else
+                            @foreach(['validated', 'need_revision', 'locked', 'draft', 'submitted'] as $s)
+                                <option value="{{ $s }}">{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                            @endforeach
+                        @endif
+                    </select>
+                    <button type="submit" class="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-700">
+                        Ubah Status
+                    </button>
+                </form>
+                <form id="bulk-delete-form" method="POST" action="{{ route('peer-records.bulk-delete', $peerType) }}">
+                    @csrf
+                    <div id="bulk-ids-delete"></div>
+                    <button type="submit" class="inline-flex items-center gap-1.5 bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Hapus Terpilih
+                    </button>
+                </form>
+                <button type="button" id="clear-selection" class="text-sm text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-300 rounded-lg">Batalkan</button>
+            </div>
+        </div>
+
         <!-- Table -->
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
                 <span class="text-sm text-gray-500">{{ $records->count() }} data ditemukan</span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-sm js-data-table" data-dt-page-length="25">
+                <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25">
                     <thead class="bg-gray-50">
                         <tr>
+                            <th class="px-3 py-3 w-8" data-dt-orderable="false" data-dt-searchable="false">
+                                <input type="checkbox" id="select-all" class="rounded border-gray-300 cursor-pointer">
+                            </th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Fakultas</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">Title</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">First Name</th>
@@ -83,6 +126,9 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($records as $record)
                         <tr class="hover:bg-gray-50">
+                            <td class="px-3 py-2">
+                                <input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="{{ $record->id }}">
+                            </td>
                             <td class="px-3 py-2 whitespace-nowrap">
                                 <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ $record->faculty?->code }}</span>
                             </td>
@@ -147,4 +193,66 @@
             </div>
         </div>
     </div>
+
+    <script>
+    (() => {
+        const selectedIds = new Set();
+        const bar = document.getElementById('bulk-action-bar');
+        const countEl = document.getElementById('selected-count');
+        const selectAllCb = document.getElementById('select-all');
+        const table = document.querySelector('table.js-data-table');
+
+        function updateBar() {
+            countEl.textContent = selectedIds.size;
+            bar.classList.toggle('hidden', selectedIds.size === 0);
+        }
+
+        function populateIds(containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            selectedIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids[]';
+                input.value = id;
+                container.appendChild(input);
+            });
+        }
+
+        document.getElementById('clear-selection').addEventListener('click', () => {
+            selectedIds.clear();
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+            selectAllCb.checked = false;
+            updateBar();
+        });
+
+        selectAllCb.addEventListener('change', function () {
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                cb.checked = this.checked;
+                this.checked ? selectedIds.add(cb.dataset.id) : selectedIds.delete(cb.dataset.id);
+            });
+            updateBar();
+        });
+
+        // Event delegation — works with DataTables pagination
+        table.addEventListener('change', function (e) {
+            if (!e.target.classList.contains('row-checkbox')) return;
+            e.target.checked ? selectedIds.add(e.target.dataset.id) : selectedIds.delete(e.target.dataset.id);
+            selectAllCb.checked = document.querySelectorAll('.row-checkbox:not(:checked)').length === 0;
+            updateBar();
+        });
+
+        document.getElementById('bulk-delete-form').addEventListener('submit', function (e) {
+            if (!confirm(`Hapus ${selectedIds.size} data? Tindakan ini tidak dapat dibatalkan.`)) {
+                e.preventDefault();
+                return;
+            }
+            populateIds('bulk-ids-delete');
+        });
+
+        document.getElementById('bulk-status-form').addEventListener('submit', function () {
+            populateIds('bulk-ids-status');
+        });
+    })();
+    </script>
 </x-app-layout>

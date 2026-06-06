@@ -95,7 +95,13 @@
                         @foreach($broadSubjects as $bs)
                             <option value="{{ $bs->id }}" {{ old('broad_subject_id', $peerRecord->broad_subject_id) == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
                         @endforeach
+                        <option value="__other" {{ old('broad_subject_id') === '__other' ? 'selected' : '' }}>Other</option>
                     </select>
+                    @error('broad_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <div id="broad_subject_other_wrap" class="mt-2 hidden">
+                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other') }}" placeholder="Tulis Broad Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @error('broad_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 <div>
@@ -104,7 +110,13 @@
                         @foreach($specificSubjects as $ss)
                             <option value="{{ $ss->id }}" {{ old('specific_subject_id', $peerRecord->specific_subject_id) == $ss->id ? 'selected' : '' }}>{{ $ss->name }}</option>
                         @endforeach
+                        <option value="__other" {{ old('specific_subject_id') === '__other' ? 'selected' : '' }}>Other</option>
                     </select>
+                    @error('specific_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <div id="specific_subject_other_wrap" class="mt-2 hidden">
+                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other') }}" placeholder="Tulis Specific Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @error('specific_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 @if($user->isAdmin())
@@ -139,22 +151,56 @@
     </div>
 
     <script>
-    document.getElementById('broad_subject_id').addEventListener('change', function() {
-        const broadId = this.value;
+    (() => {
+        const broadSelect = document.getElementById('broad_subject_id');
         const specificSelect = document.getElementById('specific_subject_id');
-        specificSelect.innerHTML = '<option value="">Memuat...</option>';
-        if (!broadId) {
-            specificSelect.innerHTML = '<option value="">Pilih Specific Subject</option>';
-            window.jQuery?.(specificSelect).trigger('change.select2');
-            return;
-        }
-        fetch(`/api/specific-subjects?broad_subject_id=${broadId}`)
-            .then(r => r.json())
-            .then(data => {
-                specificSelect.innerHTML = '<option value="">Pilih Specific Subject</option>';
-                data.forEach(s => { specificSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
-                window.jQuery?.(specificSelect).trigger('change.select2');
-            });
-    });
+        const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
+        const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
+        const currentSpecificId = @json((string) old('specific_subject_id', $peerRecord->specific_subject_id));
+
+        const syncSelect2 = (element) => window.jQuery?.(element).trigger('change.select2');
+        const otherOption = '<option value="__other">Other</option>';
+
+        const toggleOtherInputs = () => {
+            broadOtherWrap.classList.toggle('hidden', broadSelect.value !== '__other');
+            specificOtherWrap.classList.toggle('hidden', specificSelect.value !== '__other');
+        };
+
+        const setSpecificOptions = (html, selected = '') => {
+            specificSelect.innerHTML = html;
+            if (selected) {
+                specificSelect.value = selected;
+            }
+            toggleOtherInputs();
+            syncSelect2(specificSelect);
+        };
+
+        const loadSpecificSubjects = (selected = '') => {
+            const broadId = broadSelect.value;
+            toggleOtherInputs();
+
+            if (!broadId) {
+                setSpecificOptions('<option value="">Pilih Specific Subject</option>');
+                return;
+            }
+
+            if (broadId === '__other') {
+                setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOption}`, '__other');
+                return;
+            }
+
+            setSpecificOptions('<option value="">Memuat...</option>');
+            fetch(`/api/specific-subjects?broad_subject_id=${encodeURIComponent(broadId)}`)
+                .then((response) => response.json())
+                .then((subjects) => {
+                    const options = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('');
+                    setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
+                });
+        };
+
+        broadSelect.addEventListener('change', () => loadSpecificSubjects());
+        specificSelect.addEventListener('change', toggleOtherInputs);
+        loadSpecificSubjects(currentSpecificId);
+    })();
     </script>
 </x-app-layout>
