@@ -17,7 +17,7 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
 
     public function query()
     {
-        return PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject', 'createdBy'])
+        return PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy'])
             ->when($this->filters['year'] ?? null, fn($q) => $q->where('year', $this->filters['year']))
             ->when($this->filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $this->filters['faculty_id']))
             ->when($this->filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $this->filters['peer_type']))
@@ -30,7 +30,7 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
     public function headings(): array
     {
         return [
-            'Year', 'Faculty', 'Source', 'Peer Type',
+            'Year', 'Faculty', 'Peer Type',
             'Title', 'First Name', 'Last Name', 'Full Name',
             'Job Title', 'Department', 'Institution',
             'Country', 'Territory', 'Email',
@@ -45,7 +45,6 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
         return [
             $record->year,
             $record->faculty?->name,
-            $record->sourceFaculty?->name,
             ucfirst($record->peer_type),
             $record->title,
             $record->first_name,

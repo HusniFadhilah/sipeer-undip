@@ -167,17 +167,8 @@ class PeerImportPreviewService
                 $data['faculty_id'] = $fac?->id;
             }
 
-            // ── Source ───────────────────────────────────────
-            $srcRaw = $mapped['source'] ?? '';
-            $this->requireValue($errors, 'source', 'Source', $srcRaw);
-            $src = $this->findFaculty($srcRaw);
-            if (!$src && $srcRaw !== '') {
-                $errors[] = "Kolom Source: '{$srcRaw}' tidak ditemukan dalam master SIPEER. Pastikan nama persis sama.";
-            } elseif (!$src) {
-                // default to faculty if role=faculty
-                $src = $user->isFaculty() ? Faculty::find($user->faculty_id) : null;
-            }
-            $data['source_faculty_id'] = $src?->id;
+            // source_faculty_id mirrors faculty_id
+            $data['source_faculty_id'] = $data['faculty_id'] ?? null;
 
             // ── Broad Subject ────────────────────────────────
             $broadRaw  = $mapped['broad subject'] ?? $mapped['broad_subject'] ?? '';

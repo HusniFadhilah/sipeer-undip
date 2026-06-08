@@ -32,32 +32,32 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                    <input type="text" name="title" value="{{ old('title', $peerRecord->title) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="title" value="{{ old('title', $peerRecord->title) }}" placeholder="Prof., Dr., Mr., Ms." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>
-                    <input type="text" name="first_name" value="{{ old('first_name', $peerRecord->first_name) }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="first_name" value="{{ old('first_name', $peerRecord->first_name) }}" required placeholder="Nama depan" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-                    <input type="text" name="last_name" value="{{ old('last_name', $peerRecord->last_name) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="last_name" value="{{ old('last_name', $peerRecord->last_name) }}" placeholder="Nama belakang" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Job Title <span class="text-red-500">*</span></label>
-                    <input type="text" name="job_title" value="{{ old('job_title', $peerRecord->job_title) }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="job_title" value="{{ old('job_title', $peerRecord->job_title) }}" required placeholder="Professor, CEO, Researcher..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                    <input type="text" name="department" value="{{ old('department', $peerRecord->department) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="department" value="{{ old('department', $peerRecord->department) }}" placeholder="Dept. of Computer Science" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Institution <span class="text-red-500">*</span></label>
-                    <input type="text" name="institution" value="{{ old('institution', $peerRecord->institution) }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="institution" value="{{ old('institution', $peerRecord->institution) }}" required placeholder="Nama universitas / perusahaan" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
@@ -84,12 +84,12 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $peerRecord->email) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="email" name="email" value="{{ old('email', $peerRecord->email) }}" placeholder="nama@institusi.edu" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                    <input type="text" name="phone" value="{{ old('phone', $peerRecord->phone) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="phone" value="{{ old('phone', $peerRecord->phone) }}" placeholder="+62-21-5550100" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
                 <div>
@@ -153,6 +153,9 @@
         </div>
     </div>
 
+    @php
+        $editSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
+    @endphp
     <script>
     (() => {
         const broadSelect = document.getElementById('broad_subject_id');
@@ -160,28 +163,14 @@
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
         const currentSpecificId = @json((string) old('specific_subject_id', $peerRecord->specific_subject_id));
-        const specificSubjects = @json($specificSubjects->map(fn($s) => [
-            'id' => $s->id,
-            'broad_subject_id' => $s->broad_subject_id,
-            'name' => $s->name,
-        ])->values());
+        const specificSubjects = @json($editSpecificSubjects);
 
         const refreshSelect2 = (element, placeholder) => {
-            const $element = window.jQuery?.(element);
-            if (!$element || !$element.select2) {
-                return;
-            }
-
-            if ($element.hasClass('select2-hidden-accessible')) {
-                $element.select2('destroy');
-            }
-
-            $element.select2({
-                allowClear: true,
-                dropdownAutoWidth: false,
-                placeholder,
-                width: '100%',
-            });
+            if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
+            const $element = window.jQuery(element);
+            if (!$element.length) return;
+            if ($element.hasClass('select2-hidden-accessible')) $element.select2('destroy');
+            $element.select2({ allowClear: true, dropdownAutoWidth: false, placeholder, width: '100%' });
         };
         const otherOption = '<option value="__other">Other</option>';
 
@@ -223,30 +212,38 @@
         loadSpecificSubjects(currentSpecificId);
     })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-        if (!window.jQuery?.fn?.select2) return;
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
 
-        const select2Opts = (url, placeholder, extraData = {}) => ({
-            placeholder,
-            allowClear: true,
-            tags: true,
-            width: '100%',
-            ajax: {
-                url,
-                delay: 200,
-                data: (params) => ({ q: params.term || '', ...extraData() }),
-                processResults: (data) => ({ results: data.map((r) => ({ id: r.name, text: r.name })) }),
-                cache: true,
-            },
-            minimumInputLength: 0,
-        });
+        function select2Opts(url, placeholder, getExtraData) {
+            return {
+                placeholder: placeholder,
+                allowClear: true,
+                tags: true,
+                width: '100%',
+                ajax: {
+                    url: url,
+                    delay: 200,
+                    data: function(params) {
+                        var extra = getExtraData ? getExtraData() : {};
+                        extra.q = params.term || '';
+                        return extra;
+                    },
+                    processResults: function(data) {
+                        return { results: data.map(function(r) { return { id: r.name, text: r.name }; }) };
+                    },
+                    cache: true,
+                },
+                minimumInputLength: 0,
+            };
+        }
 
-        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', () => ({})));
-        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', () => ({
-            country: $('#country-select').val() || '',
-        })));
+        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', null));
+        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', function() {
+            return { country: $('#country-select').val() || '' };
+        }));
 
-        $('#country-select').on('change', () => {
+        $('#country-select').on('change', function() {
             $('#territory-select').val(null).trigger('change.select2');
         });
     });

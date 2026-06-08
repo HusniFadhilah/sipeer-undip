@@ -91,7 +91,7 @@ class ReportController extends Controller
 
         AuditLogService::log('export_data', 'PeerRecord', null, $filters);
 
-        $records = PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject'])
+        $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
@@ -129,7 +129,7 @@ class ReportController extends Controller
             $filters['faculty_id'] = $user->faculty_id;
         }
 
-        $records = PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject'])
+        $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))

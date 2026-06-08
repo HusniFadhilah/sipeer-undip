@@ -159,6 +159,9 @@
         </div>
     </div>
 
+    @php
+        $createSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
+    @endphp
     <script>
     (() => {
         const broadSelect = document.getElementById('broad_subject_id');
@@ -166,18 +169,12 @@
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
         const oldSpecificId = @json(old('specific_subject_id'));
-        const specificSubjects = @json($specificSubjects->map(fn($s) => [
-            'id' => $s->id,
-            'broad_subject_id' => $s->broad_subject_id,
-            'name' => $s->name,
-        ])->values());
+        const specificSubjects = @json($createSpecificSubjects);
 
         const refreshSelect2 = (element, placeholder) => {
-            const $element = window.jQuery?.(element);
-            if (!$element || !$element.select2) {
-                return;
-            }
-
+            if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
+            const $element = window.jQuery(element);
+            if (!$element.length) return;
             if ($element.hasClass('select2-hidden-accessible')) {
                 $element.select2('destroy');
             }
@@ -229,30 +226,38 @@
         loadSpecificSubjects(oldSpecificId);
     })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-        if (!window.jQuery?.fn?.select2) return;
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
 
-        const select2Opts = (url, placeholder, extraData = {}) => ({
-            placeholder,
-            allowClear: true,
-            tags: true,
-            width: '100%',
-            ajax: {
-                url,
-                delay: 200,
-                data: (params) => ({ q: params.term || '', ...extraData() }),
-                processResults: (data) => ({ results: data.map((r) => ({ id: r.name, text: r.name })) }),
-                cache: true,
-            },
-            minimumInputLength: 0,
-        });
+        function select2Opts(url, placeholder, getExtraData) {
+            return {
+                placeholder: placeholder,
+                allowClear: true,
+                tags: true,
+                width: '100%',
+                ajax: {
+                    url: url,
+                    delay: 200,
+                    data: function(params) {
+                        var extra = getExtraData ? getExtraData() : {};
+                        extra.q = params.term || '';
+                        return extra;
+                    },
+                    processResults: function(data) {
+                        return { results: data.map(function(r) { return { id: r.name, text: r.name }; }) };
+                    },
+                    cache: true,
+                },
+                minimumInputLength: 0,
+            };
+        }
 
-        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', () => ({})));
-        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', () => ({
-            country: $('#country-select').val() || '',
-        })));
+        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', null));
+        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', function() {
+            return { country: $('#country-select').val() || '' };
+        }));
 
-        $('#country-select').on('change', () => {
+        $('#country-select').on('change', function() {
             $('#territory-select').val(null).trigger('change.select2');
         });
     });

@@ -21,7 +21,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const TITLE_LAST_COLUMN = 'Q';
+    private const TITLE_LAST_COLUMN = 'P';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
     private const DATA_START_ROW = 7;
@@ -177,7 +177,7 @@ class ExcelTemplateService
         $ws->getRowDimension(4)->setRowHeight(18);
         $ws->setCellValue('D2', 'Sistem Informasi Peer Review (SIPEER) Universitas Diponegoro');
         $ws->setCellValue('D3', $documentLabel);
-        $ws->setCellValue('D4', $isExport ? 'Data hasil export dari SIPEER UNDIP' : 'Gunakan baris header dan dropdown resmi pada template ini');
+        $ws->setCellValue('D4', $isExport ? 'Data hasil export dari SIPEER UNDIP (' . date('Y-m-d H:i') . ')' : 'Gunakan baris header dan dropdown resmi pada template ini');
 
         $ws->getStyle('D2:Q4')->getAlignment()
             ->setHorizontal(Alignment::HORIZONTAL_CENTER)
@@ -204,20 +204,19 @@ class ExcelTemplateService
             'A' => ['Year',              $isRequired('year'),  10],
             'B' => ['Peer Type',         $isRequired('peer_type'),  13],
             'C' => ['Fakultas',          $isRequired('faculty'),  30],
-            'D' => ['Source',            $isRequired('source'),  30],
-            'E' => ['Title',             $isRequired('title'), 12],
-            'F' => ['First Name',        $isRequired('first_name'),  18],
-            'G' => ['Last Name',         $isRequired('last_name'), 18],
-            'H' => ['Job Title',         $isRequired('job_title'),  28],
-            'I' => ['Department',        $isRequired('department'), 22],
-            'J' => ['Institution',       $isRequired('institution'),  32],
-            'K' => ['Country',           $isRequired('country'), 16],
-            'L' => ['Territory',         $isRequired('territory'), 16],
-            'M' => ['Email',             $isRequired('email'), 26],
-            'N' => ['Broad Subject',     $isRequired('broad_subject'),  26],
-            'O' => ['Specific Subject',  $isRequired('specific_subject'),  28],
-            'P' => ['Phone',             $isRequired('phone'), 15],
-            'Q' => ['Notes',             $isRequired('notes'), 28],
+            'D' => ['Title',             $isRequired('title'), 12],
+            'E' => ['First Name',        $isRequired('first_name'),  18],
+            'F' => ['Last Name',         $isRequired('last_name'), 18],
+            'G' => ['Job Title',         $isRequired('job_title'),  28],
+            'H' => ['Department',        $isRequired('department'), 22],
+            'I' => ['Institution',       $isRequired('institution'),  32],
+            'J' => ['Country',           $isRequired('country'), 16],
+            'K' => ['Territory',         $isRequired('territory'), 16],
+            'L' => ['Email',             $isRequired('email'), 26],
+            'M' => ['Broad Subject',     $isRequired('broad_subject'),  26],
+            'N' => ['Specific Subject',  $isRequired('specific_subject'),  28],
+            'O' => ['Phone',             $isRequired('phone'), 15],
+            'P' => ['Notes',             $isRequired('notes'), 28],
         ];
 
         // ── Draw header row ────────────────────────────────
@@ -268,20 +267,19 @@ class ExcelTemplateService
         $ws->setCellValue("A{$sampleRow}", (int) date('Y'));
         $ws->setCellValue("B{$sampleRow}", $peerType);
         $ws->setCellValue("C{$sampleRow}", $faculties->first()?->name ?? '');
-        $ws->setCellValue("D{$sampleRow}", $faculties->first()?->name ?? '');
-        $ws->setCellValue("E{$sampleRow}", 'Prof.');
-        $ws->setCellValue("F{$sampleRow}", 'John');
-        $ws->setCellValue("G{$sampleRow}", 'Doe');
-        $ws->setCellValue("H{$sampleRow}", $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
-        $ws->setCellValue("I{$sampleRow}", $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
-        $ws->setCellValue("J{$sampleRow}", $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
-        $ws->setCellValue("K{$sampleRow}", 'United States');
-        $ws->setCellValue("L{$sampleRow}", 'Massachusetts');
-        $ws->setCellValue("M{$sampleRow}", 'john.doe@mit.edu');
-        $ws->setCellValue("N{$sampleRow}", $firstBroad?->name ?? '');
-        $ws->setCellValue("O{$sampleRow}", $firstSpec?->name ?? '');
-        $ws->setCellValue("P{$sampleRow}", '+1-617-555-0100');
-        $ws->setCellValue("Q{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+        $ws->setCellValue("D{$sampleRow}", 'Prof.');
+        $ws->setCellValue("E{$sampleRow}", 'John');
+        $ws->setCellValue("F{$sampleRow}", 'Doe');
+        $ws->setCellValue("G{$sampleRow}", $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
+        $ws->setCellValue("H{$sampleRow}", $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
+        $ws->setCellValue("I{$sampleRow}", $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
+        $ws->setCellValue("J{$sampleRow}", 'United States');
+        $ws->setCellValue("K{$sampleRow}", 'Massachusetts');
+        $ws->setCellValue("L{$sampleRow}", 'john.doe@mit.edu');
+        $ws->setCellValue("M{$sampleRow}", $firstBroad?->name ?? '');
+        $ws->setCellValue("N{$sampleRow}", $firstSpec?->name ?? '');
+        $ws->setCellValue("O{$sampleRow}", '+1-617-555-0100');
+        $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
 
         // Sample row style – orange-tinted italic
         $ws->getStyle($sampleRange)->getFill()
@@ -294,7 +292,7 @@ class ExcelTemplateService
         if ($records !== null) {
             $ws->getStyle($sampleRange)->getFill()->setFillType(Fill::FILL_NONE);
             $ws->getStyle($sampleRange)->getFont()->setItalic(false)->getColor()->setRGB('111827');
-            $ws->fromArray(array_fill(0, 17, ''), null, 'A' . self::EXPORT_DATA_START_ROW);
+            $ws->fromArray(array_fill(0, 16, ''), null, 'A' . self::EXPORT_DATA_START_ROW);
 
             $row = self::EXPORT_DATA_START_ROW;
             foreach ($records as $record) {
@@ -302,7 +300,6 @@ class ExcelTemplateService
                     $record->year,
                     $record->peer_type,
                     $record->faculty?->name,
-                    $record->sourceFaculty?->name,
                     $record->title,
                     $record->first_name,
                     $record->last_name,
@@ -319,7 +316,7 @@ class ExcelTemplateService
                 ], null, "A{$row}");
 
                 if ($row % 2 === 0) {
-                    $ws->getStyle("A{$row}:Q{$row}")->getFill()
+                    $ws->getStyle("A{$row}:P{$row}")->getFill()
                         ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
                 }
 
@@ -327,7 +324,7 @@ class ExcelTemplateService
             }
 
             $lastDataRow = max(self::EXPORT_DATA_START_ROW, $row - 1);
-            $ws->getStyle('A' . self::EXPORT_DATA_START_ROW . ":Q{$lastDataRow}")->getBorders()
+            $ws->getStyle('A' . self::EXPORT_DATA_START_ROW . ":P{$lastDataRow}")->getBorders()
                 ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
                 ->getColor()->setRGB('E5E7EB');
         }
@@ -338,13 +335,13 @@ class ExcelTemplateService
 
         for ($row = self::DATA_START_ROW; $row <= $visibleEndRow; $row++) {
             if ($row % 2 === 0) {
-                $ws->getStyle("A{$row}:Q{$row}")->getFill()
+                $ws->getStyle("A{$row}:P{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
             }
         }
 
         // Grid borders for visible data area
-        $ws->getStyle("A{$visibleStartRow}:Q{$visibleEndRow}")->getBorders()
+        $ws->getStyle("A{$visibleStartRow}:P{$visibleEndRow}")->getBorders()
             ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
             ->getColor()->setRGB('E5E7EB');
         $ws->getStyle($headerRange)->getBorders()
@@ -392,20 +389,8 @@ class ExcelTemplateService
             ->setError("Nama fakultas tidak cocok dengan master data SIPEER.\nPilih dari dropdown yang tersedia.")
             ->setFormula1("Lookup!\$C\$1:\$C\${$facCount}");
 
-        // D: Source (dropdown, same list)
+        // D: Title (optional dropdown, warning only)
         $ws->getDataValidation("D{$validationStartRow}:D{$lastRow}")
-            ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
-            ->setAllowBlank(!$isRequired('source'))
-            ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
-            ->setPromptTitle('📌 Source / Asal Data (Wajib)')
-            ->setPrompt("Pilih fakultas/unit asal data peer ini.\nBoleh sama dengan Fakultas penginput.\nHarus salah satu dari 14 unit UNDIP.")
-            ->setErrorTitle('Source Tidak Ditemukan')
-            ->setError("Nama source tidak cocok dengan master data SIPEER.\nPilih dari dropdown yang tersedia.")
-            ->setFormula1("Lookup!\$C\$1:\$C\${$facCount}");
-
-        // E: Title (optional dropdown, warning only)
-        $ws->getDataValidation("E{$validationStartRow}:E{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle($isRequired('title') ? DataValidation::STYLE_STOP : DataValidation::STYLE_INFORMATION)
             ->setAllowBlank(!$isRequired('title'))
@@ -414,8 +399,8 @@ class ExcelTemplateService
             ->setPrompt("Gelar atau sapaan.\nPilih dari dropdown atau ketik manual.\nContoh: Prof., Dr., Mr., Ms., Ir.")
             ->setFormula1("Lookup!\$B\$1:\$B\${$titleCount}");
 
-        // F: First Name (required, min length 1)
-        $ws->getDataValidation("F{$validationStartRow}:F{$lastRow}")
+        // E: First Name (required, min length 1)
+        $ws->getDataValidation("E{$validationStartRow}:E{$lastRow}")
             ->setType(DataValidation::TYPE_TEXTLENGTH)
             ->setErrorStyle(DataValidation::STYLE_STOP)
             ->setAllowBlank(!$isRequired('first_name'))
@@ -427,8 +412,8 @@ class ExcelTemplateService
             ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
             ->setFormula1('1');
 
-        // H: Job Title (required)
-        $ws->getDataValidation("H{$validationStartRow}:H{$lastRow}")
+        // G: Job Title (required)
+        $ws->getDataValidation("G{$validationStartRow}:G{$lastRow}")
             ->setType(DataValidation::TYPE_TEXTLENGTH)
             ->setErrorStyle(DataValidation::STYLE_STOP)
             ->setAllowBlank(!$isRequired('job_title'))
@@ -440,8 +425,8 @@ class ExcelTemplateService
             ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
             ->setFormula1('1');
 
-        // J: Institution (required)
-        $ws->getDataValidation("J{$validationStartRow}:J{$lastRow}")
+        // I: Institution (required)
+        $ws->getDataValidation("I{$validationStartRow}:I{$lastRow}")
             ->setType(DataValidation::TYPE_TEXTLENGTH)
             ->setErrorStyle(DataValidation::STYLE_STOP)
             ->setAllowBlank(!$isRequired('institution'))
@@ -453,8 +438,8 @@ class ExcelTemplateService
             ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
             ->setFormula1('1');
 
-        // M: Email (optional, format warning)
-        $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
+        // L: Email (optional, format warning)
+        $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
             ->setType(DataValidation::TYPE_CUSTOM)
             ->setErrorStyle($isRequired('email') ? DataValidation::STYLE_STOP : DataValidation::STYLE_WARNING)
             ->setAllowBlank(!$isRequired('email'))
@@ -464,35 +449,35 @@ class ExcelTemplateService
             ->setErrorTitle('Format Email Tidak Valid')
             ->setError("Format email tidak valid.\nContoh yang benar: john@example.com\n\nKlik OK untuk tetap menyimpan, Cancel untuk koreksi.")
             ->setFormula1($isRequired('email')
-                ? "AND(ISNUMBER(FIND(\"@\",M{$validationStartRow})),ISNUMBER(FIND(\".\",M{$validationStartRow},FIND(\"@\",M{$validationStartRow})+1)),LEN(M{$validationStartRow})>5)"
-                : "OR(LEN(M{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",M{$validationStartRow})),ISNUMBER(FIND(\".\",M{$validationStartRow},FIND(\"@\",M{$validationStartRow})+1)),LEN(M{$validationStartRow})>5))");
+                ? "AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5)"
+                : "OR(LEN(L{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5))");
 
-        // N: Broad Subject (dropdown)
-        $ws->getDataValidation("N{$validationStartRow}:N{$lastRow}")
+        // M: Broad Subject (dropdown)
+        $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle(DataValidation::STYLE_STOP)
             ->setAllowBlank(!$isRequired('broad_subject'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle('📚 Broad Subject (Wajib)')
-            ->setPrompt("Pilih kategori bidang ilmu utama.\nHarus salah satu dari 5 kategori resmi SIPEER.\n⚠ Pastikan Specific Subject di kolom O sesuai!")
+            ->setPrompt("Pilih kategori bidang ilmu utama.\nHarus salah satu dari 5 kategori resmi SIPEER.\n⚠ Pastikan Specific Subject di kolom N sesuai!")
             ->setErrorTitle('Broad Subject Tidak Valid')
             ->setError("Broad Subject harus dipilih dari dropdown.\nNama harus persis sama dengan kategori SIPEER.")
             ->setFormula1("Lookup!\$D\$1:\$D\${$broadCount}");
 
-        // O: Specific Subject (dropdown)
-        $ws->getDataValidation("O{$validationStartRow}:O{$lastRow}")
+        // N: Specific Subject (dropdown)
+        $ws->getDataValidation("N{$validationStartRow}:N{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle(DataValidation::STYLE_STOP)
             ->setAllowBlank(!$isRequired('specific_subject'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle('🔬 Specific Subject (Wajib)')
-            ->setPrompt("Pilih bidang ilmu detail.\nHarus sesuai dengan Broad Subject di kolom N.\n⚠ Sistem SIPEER akan validasi kesesuaian\n   antara Broad dan Specific Subject saat import.")
+            ->setPrompt("Pilih bidang ilmu detail.\nHarus sesuai dengan Broad Subject di kolom M.\n⚠ Sistem SIPEER akan validasi kesesuaian\n   antara Broad dan Specific Subject saat import.")
             ->setErrorTitle('Specific Subject Tidak Valid')
-            ->setError("Specific Subject harus dipilih dari dropdown.\nPastikan sesuai dengan Broad Subject di kolom N.")
-            ->setFormula1("INDIRECT(VLOOKUP(\$N{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
+            ->setError("Specific Subject harus dipilih dari dropdown.\nPastikan sesuai dengan Broad Subject di kolom M.")
+            ->setFormula1("INDIRECT(VLOOKUP(\$M{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
 
-        // K: Country (dropdown from Lookup, warning style so custom entry allowed)
-        $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
+        // J: Country (dropdown from Lookup, warning style so custom entry allowed)
+        $ws->getDataValidation("J{$validationStartRow}:J{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle(DataValidation::STYLE_INFORMATION)
             ->setAllowBlank(!$isRequired('country'))
@@ -503,24 +488,24 @@ class ExcelTemplateService
             ->setError("Negara belum ada di daftar master, namun data tetap tersimpan.\nDisarankan pilih dari dropdown untuk konsistensi.")
             ->setFormula1("Lookup!\${$countryCol}\$1:\${$countryCol}\${$countryCount}");
 
-        // L: Territory (dependent dropdown filtered by K)
-        $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
+        // K: Territory (dependent dropdown filtered by J)
+        $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle(DataValidation::STYLE_INFORMATION)
             ->setAllowBlank(!$isRequired('territory'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle('Territory ' . ($isRequired('territory') ? '(Wajib)' : '(Opsional)'))
-            ->setPrompt("Wilayah/kota sesuai Country di kolom K.\nDropdown otomatis filter berdasar Country.\nKetik manual jika tidak ada di daftar.")
+            ->setPrompt("Wilayah/kota sesuai Country di kolom J.\nDropdown otomatis filter berdasar Country.\nKetik manual jika tidak ada di daftar.")
             ->setErrorTitle('Territory')
             ->setError("Territory belum ada di daftar, namun data tetap tersimpan.")
-            ->setFormula1("INDIRECT(VLOOKUP(\$K{$validationStartRow},Lookup!\${$terrMapKeyCol}\$1:\${$terrMapValCol}\${$countryCount},2,FALSE))");
+            ->setFormula1("INDIRECT(VLOOKUP(\$J{$validationStartRow},Lookup!\${$terrMapKeyCol}\$1:\${$terrMapValCol}\${$countryCount},2,FALSE))");
 
         // Text hint columns – can be required from superadmin settings
         $textHints = [
-            'G' => ['last_name', 'Last Name', 'Nama belakang peer.'],
-            'I' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
-            'P' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
-            'Q' => ['notes', 'Notes', 'Catatan tambahan.'],
+            'F' => ['last_name', 'Last Name', 'Nama belakang peer.'],
+            'H' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
+            'O' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
+            'P' => ['notes', 'Notes', 'Catatan tambahan.'],
         ];
         foreach ($textHints as $col => [$key, $label, $msg]) {
             $validation = $ws->getDataValidation("{$col}{$validationStartRow}:{$col}{$lastRow}")
@@ -574,7 +559,7 @@ class ExcelTemplateService
             ['Halaman aktif', "Isi data di sheet 'Template', bukan sheet ini."],
             ['Baris data', 'Mulai dari baris ke-7. Baris ke-6 adalah contoh - hapus sebelum upload.'],
             ['Kolom wajib (*)', collect($columns)->filter(fn($column) => $column[1])->map(fn($column) => $column[0])->implode(', ')],
-            ['Dropdown', 'Kolom Peer Type, Fakultas, Source, Title, Broad Subject, Specific Subject HARUS dipilih dari dropdown.'],
+            ['Dropdown', 'Kolom Peer Type, Fakultas, Title, Broad Subject, Specific Subject HARUS dipilih dari dropdown.'],
             ['Kesesuaian Subject', 'Specific Subject WAJIB sesuai Broad Subject. Sistem akan validasi saat import.'],
             ['Format file', 'Simpan sebagai .xlsx sebelum upload ke SIPEER.'],
             ['Batas baris', 'Maksimal 500 baris data per file (baris 7-506).'],
@@ -605,7 +590,6 @@ class ExcelTemplateService
             ['Job Title kosong',              'Kolom Job Title wajib diisi.'],
             ['Institution kosong',            'Kolom Institution wajib diisi.'],
             ['Fakultas tidak ditemukan',      "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
-            ['Source tidak ditemukan',        "Nama Source tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
             ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan salah satu dari 5 kategori resmi."],
             ['Specific Subject tdk sesuai',   'Specific Subject tidak termasuk dalam Broad Subject yang dipilih.'],
             ['⚠ Potensi duplikat',            'Data dengan kombinasi nama + institusi + peer type + tahun yang sama sudah ada di sistem.'],

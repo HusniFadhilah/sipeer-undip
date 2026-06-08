@@ -198,7 +198,10 @@ class PeerRecordController extends Controller
 
         $validated = $request->validate($rules);
 
-        $status  = ($request->input('action') === 'submit') ? 'submitted' : 'draft';
+        $isSubmit = $request->input('action') === 'submit';
+        $status   = $isSubmit
+            ? ($user->isSuperAdmin() ? 'validated' : 'submitted')
+            : 'draft';
         $created = 0;
 
         foreach ($validated['rows'] as $row) {

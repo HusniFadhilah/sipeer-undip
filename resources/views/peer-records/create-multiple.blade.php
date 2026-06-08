@@ -97,6 +97,7 @@
     'specificSubjects'=> $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values(),
     'faculties' => $faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name])->values(),
     'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values(),
+    'territories' => $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values(),
     'isAdmin' => $user->isAdmin(),
     'facultyName' => $user->faculty?->name ?? '',
     'defaultYear' => (int) date('Y'),
@@ -104,13 +105,14 @@
     @endphp
     <script>
         (() => {
-            const broadSubjects = @json($jsData['broadSubjects']);
-            const specificSubjects = @json($jsData['specificSubjects']);
-            const faculties = @json($jsData['faculties']);
-            const countries = @json($jsData['countries']);
-            const isAdmin = @json($jsData['isAdmin']);
-            const facultyName = @json($jsData['facultyName']);
-            const defaultYear = @json($jsData['defaultYear']);
+            const broadSubjects   = @json($jsData['broadSubjects']);
+            const specificSubjects= @json($jsData['specificSubjects']);
+            const faculties       = @json($jsData['faculties']);
+            const countries       = @json($jsData['countries']);
+            const territories     = @json($jsData['territories']);
+            const isAdmin         = @json($jsData['isAdmin']);
+            const facultyName     = @json($jsData['facultyName']);
+            const defaultYear     = @json($jsData['defaultYear']);
 
             let rowIndex = 0;
             const container = document.getElementById('rows-container');
