@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
+use App\Models\Territory;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -159,10 +160,13 @@ class PeerRecordController extends Controller
             ->orderBy('broad_subject_id')
             ->orderBy('sort_order')
             ->get();
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+        $territories = Territory::where('is_active', true)
+            ->orderBy('country_id')
+            ->orderBy('name')
+            ->get();
 
-        $countries = Country::where('is_active', true)->orderBy('name')->get(['id', 'name']);
-
-        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user', 'countries'));
+        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
     }
 
     public function storeMultiple(Request $request, string $peerType)

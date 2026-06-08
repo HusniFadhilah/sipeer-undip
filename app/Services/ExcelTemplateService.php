@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\BroadSubject;
+use App\Models\Country;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
 use App\Models\SpecificSubject;
+use App\Models\Territory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
@@ -35,6 +37,8 @@ class ExcelTemplateService
             ->orderBy('broad_subject_id')
             ->orderBy('sort_order')
             ->get();
+        $countries   = Country::where('is_active', true)->orderBy('name')->get();
+        $territories = Territory::where('is_active', true)->orderBy('name')->get();
         $requiredMap = ImportColumnSetting::requiredMap();
         $isRequired = fn(string $key): bool => (bool) ($requiredMap[$key] ?? true);
 
@@ -112,6 +116,39 @@ class ExcelTemplateService
                     $rangeName,
                     $lk,
                     "\${$listCol}\$1:\${$listCol}\$" . $items->count()
+                ));
+            }
+        }
+
+        // Country/Territory lookup data
+        // Cols after specific subject cols: countryCol, terrMapKeyCol, terrMapValCol, then per-country territory lists
+        $countryCol   = Coordinate::stringFromColumnIndex(8 + $broadCount);       // country names
+        $terrMapKeyCol = Coordinate::stringFromColumnIndex(8 + $broadCount + 1);  // country → range name map (key)
+        $terrMapValCol = Coordinate::stringFromColumnIndex(8 + $broadCount + 2);  // country → range name map (value)
+        $countryCount  = $countries->count();
+
+        foreach ($countries as $i => $country) {
+            $lk->setCellValue($countryCol . ($i + 1), $country->name);
+        }
+
+        foreach ($countries as $i => $country) {
+            $rangeName   = 'TERR_' . preg_replace('/[^A-Za-z0-9]/', '_', $country->name);
+            $mapRow      = $i + 1;
+            $listCol     = Coordinate::stringFromColumnIndex(8 + $broadCount + 3 + $i);
+            $countryTerrs = $territories->where('country_id', $country->id)->values();
+
+            $lk->setCellValue($terrMapKeyCol . $mapRow, $country->name);
+            $lk->setCellValue($terrMapValCol . $mapRow, $rangeName);
+
+            foreach ($countryTerrs as $j => $terr) {
+                $lk->setCellValue($listCol . ($j + 1), $terr->name);
+            }
+
+            if ($countryTerrs->isNotEmpty()) {
+                $book->addDefinedName(new NamedRange(
+                    $rangeName,
+                    $lk,
+                    "\${$listCol}\$1:\${$listCol}\$" . $countryTerrs->count()
                 ));
             }
         }
@@ -454,12 +491,34 @@ class ExcelTemplateService
             ->setError("Specific Subject harus dipilih dari dropdown.\nPastikan sesuai dengan Broad Subject di kolom N.")
             ->setFormula1("INDIRECT(VLOOKUP(\$N{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
 
+        // K: Country (dropdown from Lookup, warning style so custom entry allowed)
+        $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
+            ->setType(DataValidation::TYPE_LIST)
+            ->setErrorStyle(DataValidation::STYLE_INFORMATION)
+            ->setAllowBlank(!$isRequired('country'))
+            ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
+            ->setPromptTitle('Country ' . ($isRequired('country') ? '(Wajib)' : '(Opsional)'))
+            ->setPrompt("Negara asal institusi.\nPilih dari dropdown atau ketik manual.\nContoh: Indonesia, United States, Japan")
+            ->setErrorTitle('Country')
+            ->setError("Negara belum ada di daftar master, namun data tetap tersimpan.\nDisarankan pilih dari dropdown untuk konsistensi.")
+            ->setFormula1("Lookup!\${$countryCol}\$1:\${$countryCol}\${$countryCount}");
+
+        // L: Territory (dependent dropdown filtered by K)
+        $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
+            ->setType(DataValidation::TYPE_LIST)
+            ->setErrorStyle(DataValidation::STYLE_INFORMATION)
+            ->setAllowBlank(!$isRequired('territory'))
+            ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
+            ->setPromptTitle('Territory ' . ($isRequired('territory') ? '(Wajib)' : '(Opsional)'))
+            ->setPrompt("Wilayah/kota sesuai Country di kolom K.\nDropdown otomatis filter berdasar Country.\nKetik manual jika tidak ada di daftar.")
+            ->setErrorTitle('Territory')
+            ->setError("Territory belum ada di daftar, namun data tetap tersimpan.")
+            ->setFormula1("INDIRECT(VLOOKUP(\$K{$validationStartRow},Lookup!\${$terrMapKeyCol}\$1:\${$terrMapValCol}\${$countryCount},2,FALSE))");
+
         // Text hint columns – can be required from superadmin settings
         $textHints = [
             'G' => ['last_name', 'Last Name', 'Nama belakang peer.'],
             'I' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
-            'K' => ['country', 'Country', "Negara asal institusi.\nContoh: Indonesia, United States, Japan"],
-            'L' => ['territory', 'Territory', "Wilayah/kota/state.\nContoh: Jakarta, California, Tokyo"],
             'P' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
             'Q' => ['notes', 'Notes', 'Catatan tambahan.'],
         ];

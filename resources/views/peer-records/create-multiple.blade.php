@@ -30,8 +30,7 @@
 </style>
 
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-800">Tambah Data {{ ucfirst($peerType) }} Peer</h2>
+        <div class="flex justify-end">
             <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">← Kembali</a>
         </div>
 
@@ -85,6 +84,8 @@
         const broadSubjects   = @json($broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name]));
         const specificSubjects = @json($specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values());
         const faculties       = @json($faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name]));
+        const countries       = @json($countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values());
+        const territories     = @json($territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values());
         const isAdmin         = @json($user->isAdmin());
         const facultyName     = @json($user->faculty?->name ?? '');
         const defaultYear     = {{ date('Y') }};
@@ -101,37 +102,13 @@
             return { allowClear: true, placeholder, width: '100%', dropdownAutoWidth: false };
         }
 
-        function s2AjaxOpts(url, placeholder, extraData) {
-            return {
-                allowClear: true, tags: true, placeholder,
-                width: '100%', dropdownAutoWidth: false,
-                ajax: {
-                    url, delay: 200,
-                    data: (params) => ({ q: params.term || '', ...extraData() }),
-                    processResults: (data) => ({ results: data.map((r) => ({ id: r.name, text: r.name })) }),
-                    cache: true,
-                },
-                minimumInputLength: 0,
-            };
-        }
-
         function initRowSelect2(el) {
-            $(el).find('select:not([data-ajax-type])').each(function () {
+            $(el).find('select').each(function () {
                 const $s = $(this);
                 if ($s.hasClass('select2-hidden-accessible')) return;
                 const ph = $s.find('option[value=""]').first().text() || 'Pilih';
                 $s.select2(s2Opts(ph));
             });
-        }
-
-        function initCountryTerritorySelects(idx) {
-            const $country   = $(`[name="rows[${idx}][country]"]`);
-            const $territory = $(`[name="rows[${idx}][territory]"]`);
-            if (!$country.length) return;
-            $country.select2(s2AjaxOpts('/api/countries', 'Ketik atau pilih negara', () => ({})));
-            $territory.select2(s2AjaxOpts('/api/territories', 'Ketik atau pilih territory',
-                () => ({ country: $country.val() || '' })));
-            $country.on('change', () => { $territory.val(null).trigger('change.select2'); });
         }
 
         function reinitSelect2($el, placeholder) {
@@ -140,9 +117,24 @@
         }
 
         /* ── Option builders ────────────────────────── */
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char]));
+        }
+
         function opts(items, empty) {
-            return `<option value="">${empty}</option>` +
-                items.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+            return `<option value="">${escapeHtml(empty)}</option>` +
+                items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join('');
+        }
+
+        function nameOpts(items, empty) {
+            return `<option value="">${escapeHtml(empty)}</option>` +
+                items.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
         }
 
         /* ── Copy-to-all button ─────────────────────── */
@@ -223,11 +215,15 @@
                     </div>
                     <div>
                         <label class="${lc}">Country</label>
-                        <select name="rows[${idx}][country]" data-ajax-type="country" class="${ic}"></select>
+                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}" onchange="window.loadTerritories(${idx})">
+                            ${nameOpts(countries, 'Pilih Country')}
+                        </select>
                     </div>
                     <div>
                         <label class="${lc}">Territory</label>
-                        <select name="rows[${idx}][territory]" data-ajax-type="territory" class="${ic}"></select>
+                        <select name="rows[${idx}][territory]" id="territory-${idx}" class="${ic}">
+                            <option value="">Pilih country dulu</option>
+                        </select>
                     </div>
                     <div>
                         <label class="${lc}">Email</label>
@@ -239,7 +235,7 @@
                     </div>
                     <div>
                         <label class="${lc}">Broad Subject <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}">
+                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
                             ${opts(broadSubjects, 'Pilih Broad Subject')}
                         </select>
                     </div>
@@ -253,12 +249,8 @@
 
             container.appendChild(div);
 
-            // Initialize Select2 on all selects in this new row
-            initRowSelect2(div);
-            initCountryTerritorySelects(idx);
-
-            // Broad → Specific chain via jQuery (Select2 fires change through jQuery)
-            $(`#broad-${idx}`).on('change', function () { loadSpecific(idx); });
+            // Initialize Select2 + bind events (safe: waits until Select2 is available)
+            initRowWhenSelect2Ready(idx, div);
 
             renumberRows();
             syncCount();
@@ -269,9 +261,11 @@
             if (container.children.length <= 1) return;
             const row = document.getElementById(`row-${idx}`);
             if (!row) return;
-            $(row).find('select').each(function () {
-                if ($(this).hasClass('select2-hidden-accessible')) $(this).select2('destroy');
-            });
+            if (window.$ && window.$.fn && window.$.fn.select2) {
+                $(row).find('select').each(function () {
+                    if ($(this).hasClass('select2-hidden-accessible')) $(this).select2('destroy');
+                });
+            }
             row.remove();
             renumberRows();
             syncCount();
@@ -298,9 +292,30 @@
             if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
             $specific.html(
                 '<option value="">Pilih Specific Subject</option>' +
-                subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('')
+                subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('')
             );
             $specific.select2(s2Opts('Pilih Specific Subject'));
+        };
+
+        window.loadTerritories = function (idx) {
+            const countryName = $(`#country-${idx}`).val();
+            const $territory = $(`#territory-${idx}`);
+
+            if ($territory.hasClass('select2-hidden-accessible')) $territory.select2('destroy');
+
+            if (!countryName) {
+                $territory.html('<option value="">Pilih country dulu</option>');
+                $territory.select2(s2Opts('Pilih country dulu'));
+                return;
+            }
+
+            const country = countries.find((item) => String(item.name) === String(countryName));
+            const filteredTerritories = country
+                ? territories.filter((item) => String(item.country_id) === String(country.id))
+                : [];
+
+            $territory.html(nameOpts(filteredTerritories, 'Pilih Territory'));
+            $territory.select2(s2Opts('Pilih Territory'));
         };
 
         /* ── Copy-to-all ────────────────────────────── */
@@ -361,6 +376,47 @@
         countInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') { e.preventDefault(); setRowCount(this.value); }
         });
+
+        /* ── initRowAfterReady: runs when $ is guaranteed available ── */
+        let _domReady = false;
+        const _pendingRows = [];
+
+        function initRowAfterReady(idx, el) {
+            if (_domReady) {
+                // DOMContentLoaded already fired — $ is available, init immediately
+                initRowSelect2(el);
+                $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
+                $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
+            } else {
+                // Queue for DOMContentLoaded
+                _pendingRows.push({ idx, el });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            _domReady = true;
+
+            // Process rows queued before DOMContentLoaded
+            _pendingRows.forEach(({ idx, el }) => {
+                initRowSelect2(el);
+                $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
+                $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
+            });
+            _pendingRows.length = 0;
+        });
+
+        function initRowWhenSelect2Ready(idx, el, attempts = 0) {
+            if (!window.$ || !window.$.fn || !window.$.fn.select2) {
+                if (attempts < 50) {
+                    setTimeout(() => initRowWhenSelect2Ready(idx, el, attempts + 1), 50);
+                }
+                return;
+            }
+
+            initRowSelect2(el);
+            $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
+            $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
+        }
 
         // Default 1 baris
         addRow();
