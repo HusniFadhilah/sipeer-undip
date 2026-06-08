@@ -3,7 +3,7 @@
 @section('code', '503')
 @section('title', 'Layanan Sedang Tidak Tersedia')
 
-@section('illustration', 'asset('images/error-404.png')')
+@section('illustration', "asset('images/error-404.png')")
 
 @section('message')
 {{ isset($exception) && $exception->getMessage()

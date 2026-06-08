@@ -3,7 +3,7 @@
 @section('code', '419')
 @section('title', 'Sesi Telah Berakhir')
 
-@section('illustration', 'asset('images/error-404.png')')
+@section('illustration', "asset('images/error-404.png')")
 
 @section('message')
 Token sesi Anda telah kedaluwarsa. Hal ini biasanya terjadi karena halaman dibiarkan terlalu lama tidak aktif. Silakan muat ulang dan coba lagi.

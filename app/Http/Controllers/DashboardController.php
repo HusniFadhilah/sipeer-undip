@@ -15,31 +15,50 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        $year = (int) $request->integer('year', now()->year);
+        $year      = (int) $request->integer('year', now()->year);
         $facultyId = $user->faculty_id;
 
-        $base = PeerRecord::where('faculty_id', $facultyId)->where('year', $year);
-        $academicTotal = (clone $base)->where('peer_type', 'academic')->count();
-        $employerTotal = (clone $base)->where('peer_type', 'employer')->count();
+        $base           = PeerRecord::where('faculty_id', $facultyId)->where('year', $year);
+        $academicTotal  = (clone $base)->where('peer_type', 'academic')->count();
+        $employerTotal  = (clone $base)->where('peer_type', 'employer')->count();
 
         $stats = [
-            'year' => $year,
+            'year'           => $year,
             'academic_total' => $academicTotal,
             'employer_total' => $employerTotal,
-            'total' => $academicTotal + $employerTotal,
-            'draft' => (clone $base)->where('status', 'draft')->count(),
-            'submitted' => (clone $base)->where('status', 'submitted')->count(),
-            'need_revision' => (clone $base)->where('status', 'need_revision')->count(),
-            'validated' => (clone $base)->where('status', 'validated')->count(),
-            'locked' => (clone $base)->where('status', 'locked')->count(),
+            'total'          => $academicTotal + $employerTotal,
+            'draft'          => (clone $base)->where('status', 'draft')->count(),
+            'submitted'      => (clone $base)->where('status', 'submitted')->count(),
+            'need_revision'  => (clone $base)->where('status', 'need_revision')->count(),
+            'validated'      => (clone $base)->where('status', 'validated')->count(),
+            'locked'         => (clone $base)->where('status', 'locked')->count(),
         ];
+
+        // Per status breakdown by peer type (for chart)
+        $statusBreakdown = [];
+        foreach (['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $st) {
+            $statusBreakdown[$st] = [
+                'academic' => (clone $base)->where('peer_type', 'academic')->where('status', $st)->count(),
+                'employer' => (clone $base)->where('peer_type', 'employer')->where('status', $st)->count(),
+            ];
+        }
+
+        // Recent records
+        $recentRecords = PeerRecord::with(['broadSubject', 'specificSubject'])
+            ->where('faculty_id', $facultyId)
+            ->where('year', $year)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
 
         $years = PeerRecord::where('faculty_id', $facultyId)
             ->distinct()
             ->pluck('year')
             ->sortDesc()
+            ->merge([now()->year])
+            ->unique()
             ->values();
 
-        return view('dashboard', compact('stats', 'years', 'year'));
+        return view('dashboard', compact('stats', 'years', 'year', 'statusBreakdown', 'recentRecords'));
     }
 }

@@ -175,9 +175,9 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         $rules = [
+            'action' => 'nullable|in:draft,submit',
             'rows' => 'required|array|min:1|max:50',
             'rows.*.year' => 'required|integer|digits:4',
-            'rows.*.source_faculty_id' => 'required|exists:faculties,id',
             'rows.*.title' => 'nullable|string|max:50',
             'rows.*.first_name' => 'required|string|max:255',
             'rows.*.last_name' => 'nullable|string|max:255',
@@ -197,13 +197,15 @@ class PeerRecordController extends Controller
         }
 
         $validated = $request->validate($rules);
+
+        $status  = ($request->input('action') === 'submit') ? 'submitted' : 'draft';
         $created = 0;
 
         foreach ($validated['rows'] as $row) {
             $record = PeerRecord::create([
                 'peer_type' => $peerType,
                 'faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
-                'source_faculty_id' => $row['source_faculty_id'],
+                'source_faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
                 'year' => $row['year'],
                 'title' => $row['title'] ?? null,
                 'first_name' => $row['first_name'],
@@ -217,16 +219,18 @@ class PeerRecordController extends Controller
                 'phone' => $row['phone'] ?? null,
                 'broad_subject_id' => $row['broad_subject_id'],
                 'specific_subject_id' => $row['specific_subject_id'],
-                'status' => 'draft',
+                'status' => $status,
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
             ]);
-            AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType, 'bulk' => true]);
+            AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType, 'bulk' => true, 'status' => $status]);
             $created++;
         }
 
+        $statusLabel = $status === 'submitted' ? 'disubmit' : 'disimpan sebagai draft';
+
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', "{$created} data peer berhasil ditambahkan.");
+            ->with('success', "{$created} data peer berhasil {$statusLabel}.");
     }
 
     public function bulkDelete(Request $request, string $peerType)
@@ -329,7 +333,6 @@ class PeerRecordController extends Controller
         $rules = [
             'year' => 'required|integer|digits:4',
             'peer_type' => 'required|in:academic,employer',
-            'source_faculty_id' => 'required|exists:faculties,id',
             'title' => 'nullable|string|max:50',
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
@@ -370,6 +373,9 @@ class PeerRecordController extends Controller
         }
 
         $data = $request->validate($rules);
+
+        // source_faculty_id mirrors faculty_id
+        $data['source_faculty_id'] = $data['faculty_id'] ?? $user->faculty_id;
 
         $data['broad_subject_id'] = $this->resolveBroadSubjectId($data);
         $data['specific_subject_id'] = $this->resolveSpecificSubjectId($data);

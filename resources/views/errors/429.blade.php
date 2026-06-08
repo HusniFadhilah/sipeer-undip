@@ -3,7 +3,7 @@
 @section('code', '429')
 @section('title', 'Terlalu Banyak Permintaan')
 
-@section('illustration', 'asset('images/error-404.png')')
+@section('illustration', "asset('images/error-404.png')")
 
 @section('message')
 Anda telah melakukan terlalu banyak permintaan dalam waktu singkat. Mohon tunggu sebentar sebelum mencoba lagi untuk menjaga keamanan sistem.

@@ -54,7 +54,7 @@ class UserSeeder extends Seeder
                 'name' => $faculty->name,
                 'username' => $username,
                 'email' => $faculty->pic_email,
-                'password' => Hash::make('password'),
+                'password' => Hash::make('=Secret1234'),
                 'role' => 'faculty',
                 'faculty_id' => $faculty->id,
                 'is_active' => true,

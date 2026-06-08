@@ -66,6 +66,56 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 .sp-link.active { background:#F37021; color:#fff; box-shadow:0 2px 8px rgba(243,112,33,.45); font-weight:600; }
 .sp-link svg    { flex-shrink:0; opacity:.75; }
 .sp-link.active svg { opacity:1; }
+.sp-dropdown { margin-bottom:1px; }
+.sp-dropdown summary { list-style:none; cursor:pointer; }
+.sp-dropdown summary::-webkit-details-marker { display:none; }
+.sp-dropdown-toggle {
+    justify-content:space-between;
+    width:100%;
+}
+.sp-dropdown-label {
+    display:flex; align-items:center; gap:10px;
+    min-width:0;
+}
+.sp-dropdown-chevron {
+    width:14px; height:14px;
+    transition:transform .15s;
+    opacity:.65;
+}
+.sp-dropdown[open] .sp-dropdown-chevron { transform:rotate(180deg); }
+.sp-dropdown[open] > summary .sp-link,
+.sp-dropdown.active > summary .sp-link {
+    background:rgba(255,255,255,.08);
+    color:#fff;
+}
+.sp-dropdown-menu {
+    display:grid;
+    gap:1px;
+    margin:2px 0 8px 28px;
+    padding-left:10px;
+    border-left:1px solid rgba(255,255,255,.12);
+}
+.sp-sublink {
+    display:flex; align-items:center; gap:8px;
+    padding:7px 10px;
+    border-radius:7px;
+    color:rgba(255,255,255,.56);
+    font-size:.76rem; font-weight:500;
+    text-decoration:none; transition:all .15s; margin-bottom:1px;
+}
+.sp-sublink::before {
+    content:'';
+    width:5px; height:5px; border-radius:50%;
+    background:rgba(255,255,255,.25);
+    flex-shrink:0;
+}
+.sp-sublink:hover { background:rgba(255,255,255,.08); color:#fff; }
+.sp-sublink.active { background:rgba(243,112,33,.22); color:#fff; font-weight:700; }
+.sp-sublink.active::before { background:#F37021; }
+.sp-sublink.danger { color:rgba(252,129,129,.9); }
+.sp-sublink.danger:hover { background:rgba(239,68,68,.12); color:#fca5a5; }
+.sp-sublink.danger.active { background:rgba(239,68,68,.2); color:#fca5a5; }
+.sp-sublink.danger.active::before { background:#ef4444; }
 
 .sp-footer { flex-shrink:0; padding:8px; border-top:1px solid rgba(255,255,255,.07); }
 .sp-logout-btn {
@@ -189,18 +239,57 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             Users
         </a>
-        <a href="{{ route('broad-subjects.index') }}" class="sp-link {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-            Broad Subject
-        </a>
-        <a href="{{ route('specific-subjects.index') }}" class="sp-link {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-            Specific Subject
-        </a>
-        <a href="{{ route('audit-logs.index') }}" class="sp-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Audit Log
-        </a>
+
+        <details class="sp-dropdown {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'active' : '' }}" {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'open' : '' }}>
+            <summary>
+                <span class="sp-link sp-dropdown-toggle">
+                    <span class="sp-dropdown-label">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                        Subject
+                    </span>
+                    <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+            <div class="sp-dropdown-menu">
+                <a href="{{ route('broad-subjects.index') }}" class="sp-sublink {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">Broad Subject</a>
+                <a href="{{ route('specific-subjects.index') }}" class="sp-sublink {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">Specific Subject</a>
+            </div>
+        </details>
+
+        <details class="sp-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'open' : '' }}>
+            <summary>
+                <span class="sp-link sp-dropdown-toggle">
+                    <span class="sp-dropdown-label">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-4.438 7-11a7 7 0 10-14 0c0 6.562 7 11 7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="2"/></svg>
+                        Wilayah
+                    </span>
+                    <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+            <div class="sp-dropdown-menu">
+                <a href="{{ route('countries.index') }}" class="sp-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">Negara</a>
+                <a href="{{ route('territories.index') }}" class="sp-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">Territory</a>
+            </div>
+        </details>
+
+        <details class="sp-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'open' : '' }}>
+            <summary>
+                <span class="sp-link sp-dropdown-toggle">
+                    <span class="sp-dropdown-label">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.757.426 1.757 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.757-2.924 1.757-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.757-.426-1.757-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Pengaturan
+                    </span>
+                    <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+            <div class="sp-dropdown-menu">
+                <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">Audit Log</a>
+                @if(Auth::user()->isSuperAdmin())
+                <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">Pengaturan Import</a>
+                <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">Reset Data</a>
+                @endif
+            </div>
+        </details>
         @endif
     </nav>
 

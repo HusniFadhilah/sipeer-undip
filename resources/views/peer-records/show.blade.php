@@ -10,7 +10,6 @@
             </div>
             <div class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><span class="text-gray-500">Fakultas:</span> <span class="font-medium">{{ $peerRecord->faculty?->name }}</span></div>
-                <div><span class="text-gray-500">Source/Asal:</span> <span class="font-medium">{{ $peerRecord->sourceFaculty?->name }}</span></div>
                 <div><span class="text-gray-500">Tahun:</span> <span class="font-medium">{{ $peerRecord->year }}</span></div>
                 <div><span class="text-gray-500">Jenis Peer:</span> <span class="font-medium">{{ ucfirst($peerRecord->peer_type) }}</span></div>
                 <div><span class="text-gray-500">Title:</span> <span class="font-medium">{{ $peerRecord->title }}</span></div>

@@ -3,7 +3,7 @@
 @section('code', '401')
 @section('title', 'Autentikasi Diperlukan')
 
-@section('illustration', 'asset('images/error-404.png')')
+@section('illustration', "asset('images/error-404.png')")
 
 @section('message')
 Anda perlu login terlebih dahulu untuk mengakses halaman ini. Silakan masuk menggunakan akun SIPEER yang terdaftar.

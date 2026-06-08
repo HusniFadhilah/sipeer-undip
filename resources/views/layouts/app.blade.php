@@ -19,11 +19,29 @@
         .sidebar-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.375rem; color: #374151; font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: all 0.15s; }
         .sidebar-link:hover, .sidebar-link.active { background-color: #fff7f0; color: #F37021; }
         .sidebar-link.active { font-weight: 600; }
-        .sidebar-brand { background-color: #F37021; padding: 0.875rem 1rem; display: flex; align-items: center; gap: 0.75rem; min-height: 5.25rem; }
+        .sidebar-dropdown { margin: 0; }
+        .sidebar-dropdown summary { list-style:none; cursor:pointer; }
+        .sidebar-dropdown summary::-webkit-details-marker { display:none; }
+        .sidebar-dropdown-toggle { justify-content:space-between; width:100%; }
+        .sidebar-dropdown-label { display:flex; align-items:center; gap:.75rem; min-width:0; }
+        .sidebar-dropdown-chevron { width:14px; height:14px; flex-shrink:0; color:#94a3b8; transition:transform .15s; }
+        .sidebar-dropdown[open] .sidebar-dropdown-chevron { transform:rotate(180deg); }
+        .sidebar-dropdown[open] > summary .sidebar-link,
+        .sidebar-dropdown.active > summary .sidebar-link { background:#fff7f0; color:#F37021; font-weight:600; }
+        .sidebar-dropdown-menu { display:grid; gap:1px; margin:0.15rem 0 0.55rem 2rem; padding-left:.65rem; border-left:1px solid #e5e7eb; }
+        .sidebar-sublink { display:flex; align-items:center; gap:.5rem; padding:.45rem .6rem; border-radius:.375rem; color:#6b7280; font-size:.8rem; font-weight:500; text-decoration:none; transition:all .15s; }
+        .sidebar-sublink::before { content:''; width:5px; height:5px; border-radius:9999px; background:#d1d5db; flex-shrink:0; }
+        .sidebar-sublink:hover, .sidebar-sublink.active { background:#fff7f0; color:#F37021; }
+        .sidebar-sublink.active { font-weight:700; }
+        .sidebar-sublink.active::before { background:#F37021; }
+        .sidebar-sublink.danger { color:#dc2626; }
+        .sidebar-sublink.danger:hover, .sidebar-sublink.danger.active { background:#fef2f2; color:#dc2626; }
+        .sidebar-sublink.danger.active::before { background:#dc2626; }
+        .sidebar-brand { background-color: #F37021; padding: 0.875rem 1rem; display: flex; align-items: center; gap: 0.75rem; min-height: 5.25rem; transition: all 0.25s; }
         .sidebar-brand-logo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
-        .sidebar-brand-text { min-width: 0; color: #fff; line-height: 1.15; }
-        .sidebar-brand-title { font-size: 1rem; font-weight: 800; letter-spacing: 0; margin-bottom: 0.2rem; }
-        .sidebar-brand-subtitle { font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,.86); line-height: 1.25; }
+        .sidebar-brand-text { min-width: 0; color: #fff; line-height: 1.15; overflow: hidden; transition: opacity 0.15s, width 0.25s; }
+        .sidebar-brand-title { font-size: 1rem; font-weight: 800; letter-spacing: 0; margin-bottom: 0.2rem; white-space: nowrap; }
+        .sidebar-brand-subtitle { font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,.86); line-height: 1.25; white-space: nowrap; }
         .badge-draft { background: #e5e7eb; color: #374151; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-submitted { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-need_revision { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
@@ -60,12 +78,53 @@
         .nav-dd-item.danger svg { color:#fca5a5; }
         .nav-dd-item.danger:hover { background:#fef2f2; color:#dc2626; }
         .nav-dd-item.danger:hover svg { color:#ef4444; }
+
+        /* ── Sidebar collapse toggle button ── */
+        .sidebar-toggle-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border: 1px solid #e5e9f0; border-radius: 7px;
+            background: #fff; color: #64748b; cursor: pointer; flex-shrink: 0;
+            transition: all .15s;
+        }
+        .sidebar-toggle-btn:hover { border-color: #F37021; color: #F37021; background: #fff9f5; }
+        .sidebar-toggle-btn svg { width: 16px; height: 16px; transition: transform .25s; }
+
+        /* ── Sidebar collapsed state ── */
+        #sidebarAside { transition: width 0.25s ease; overflow: hidden; }
+        #sidebarAside.sidebar-collapsed { width: 64px !important; }
+
+        /* Hide text labels */
+        #sidebarAside.sidebar-collapsed .sl-txt { display: none; }
+        /* Hide section group labels */
+        #sidebarAside.sidebar-collapsed .sidebar-section-label { display: none; }
+        /* Hide dropdown arrow */
+        #sidebarAside.sidebar-collapsed .sidebar-dropdown-chevron { display: none; }
+        /* Collapse dropdown menus */
+        #sidebarAside.sidebar-collapsed details.sidebar-dropdown[open] > .sidebar-dropdown-menu { display: none; }
+        /* Center icons in links */
+        #sidebarAside.sidebar-collapsed .sidebar-link { justify-content: center; padding: 0.5rem; gap: 0; }
+        #sidebarAside.sidebar-collapsed .sidebar-link-logout { justify-content: center; padding: 0.5rem; gap: 0; }
+        #sidebarAside.sidebar-collapsed .sidebar-dropdown-label { justify-content: center; gap: 0; }
+        /* Brand area: hide text, center logo */
+        #sidebarAside.sidebar-collapsed .sidebar-brand { justify-content: center; gap: 0; padding: 0.875rem 0; }
+        #sidebarAside.sidebar-collapsed .sidebar-brand-text { display: none; }
+        /* Tooltip on hover when collapsed */
+        #sidebarAside.sidebar-collapsed .sidebar-link[data-tip],
+        #sidebarAside.sidebar-collapsed .sidebar-dropdown > summary[data-tip] { position: relative; }
+        #sidebarAside.sidebar-collapsed .sidebar-link[data-tip]:hover::after,
+        #sidebarAside.sidebar-collapsed .sidebar-dropdown > summary[data-tip]:hover::after {
+            content: attr(data-tip);
+            position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+            background: #1e293b; color: #fff; font-size: .72rem; font-weight: 700;
+            padding: 4px 10px; border-radius: 6px; white-space: nowrap; z-index: 999;
+            pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800">
 <div class="flex min-h-screen">
     <!-- Sidebar -->
-    <aside class="sticky top-0 h-screen w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
+    <aside id="sidebarAside" class="sticky top-0 h-screen w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
         <!-- Logo -->
         <div class="sidebar-brand">
             <img src="/images/logo-undip.png" alt="UNDIP" class="sidebar-brand-logo">
@@ -76,74 +135,107 @@
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            <a href="{{ Auth::user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                Dashboard
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto overflow-x-hidden">
+            <a href="{{ Auth::user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
+               class="sidebar-link {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+               data-tip="Dashboard">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="sl-txt">Dashboard</span>
             </a>
 
-            <div class="pt-2 pb-1">
+            <div class="pt-2 pb-1 sidebar-section-label">
                 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">Data Peer</div>
             </div>
-            <a href="{{ route('peer-records.index', 'academic') }}" class="sidebar-link {{ request()->is('peer-records/academic*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                Academic Peer
+            <a href="{{ route('peer-records.index', 'academic') }}"
+               class="sidebar-link {{ request()->is('peer-records/academic*') ? 'active' : '' }}"
+               data-tip="Academic Peer">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span class="sl-txt">Academic Peer</span>
             </a>
-            <a href="{{ route('peer-records.index', 'employer') }}" class="sidebar-link {{ request()->is('peer-records/employer*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                Employer Peer
+            <a href="{{ route('peer-records.index', 'employer') }}"
+               class="sidebar-link {{ request()->is('peer-records/employer*') ? 'active' : '' }}"
+               data-tip="Employer Peer">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span class="sl-txt">Employer Peer</span>
             </a>
 
-            <div class="pt-2 pb-1">
+            <div class="pt-2 pb-1 sidebar-section-label">
                 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">Laporan</div>
             </div>
-            <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Reporting & Export
+            <a href="{{ route('reports.index') }}"
+               class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
+               data-tip="Reporting & Export">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="sl-txt">Reporting & Export</span>
             </a>
 
             @if(Auth::user()->isAdmin())
-            <div class="pt-2 pb-1">
+            <div class="pt-2 pb-1 sidebar-section-label">
                 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">Master Data</div>
             </div>
-            <a href="{{ route('faculties.index') }}" class="sidebar-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                Fakultas
+            <a href="{{ route('faculties.index') }}"
+               class="sidebar-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}"
+               data-tip="Fakultas">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                <span class="sl-txt">Fakultas</span>
             </a>
-            <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                Users
+            <a href="{{ route('users.index') }}"
+               class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+               data-tip="Users">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span class="sl-txt">Users</span>
             </a>
-            <a href="{{ route('broad-subjects.index') }}" class="sidebar-link {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                Broad Subject
-            </a>
-            <a href="{{ route('specific-subjects.index') }}" class="sidebar-link {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                Specific Subject
-            </a>
-            <a href="{{ route('countries.index') }}" class="sidebar-link {{ request()->routeIs('countries.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Negara
-            </a>
-            <a href="{{ route('territories.index') }}" class="sidebar-link {{ request()->routeIs('territories.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                Territory
-            </a>
-            <a href="{{ route('audit-logs.index') }}" class="sidebar-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Audit Log
-            </a>
-            @if(Auth::user()->isSuperAdmin())
-            <a href="{{ route('import-column-settings.edit') }}" class="sidebar-link {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.607 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                Pengaturan Import
-            </a>
-            <a href="{{ route('data-reset.index') }}" class="sidebar-link {{ request()->routeIs('data-reset.*') ? 'active' : '' }}" style="color:#dc2626;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                Reset Data
-            </a>
-            @endif
+
+            <details class="sidebar-dropdown {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'active' : '' }}" {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'open' : '' }}>
+                <summary data-tip="Subject">
+                    <span class="sidebar-link sidebar-dropdown-toggle">
+                        <span class="sidebar-dropdown-label">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                            <span class="sl-txt">Subject</span>
+                        </span>
+                        <svg class="sidebar-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                </summary>
+                <div class="sidebar-dropdown-menu">
+                    <a href="{{ route('broad-subjects.index') }}" class="sidebar-sublink {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">Broad Subject</a>
+                    <a href="{{ route('specific-subjects.index') }}" class="sidebar-sublink {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">Specific Subject</a>
+                </div>
+            </details>
+
+            <details class="sidebar-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'open' : '' }}>
+                <summary data-tip="Wilayah">
+                    <span class="sidebar-link sidebar-dropdown-toggle">
+                        <span class="sidebar-dropdown-label">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-4.438 7-11a7 7 0 10-14 0c0 6.562 7 11 7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="2"/></svg>
+                            <span class="sl-txt">Wilayah</span>
+                        </span>
+                        <svg class="sidebar-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                </summary>
+                <div class="sidebar-dropdown-menu">
+                    <a href="{{ route('countries.index') }}" class="sidebar-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">Negara</a>
+                    <a href="{{ route('territories.index') }}" class="sidebar-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">Territory</a>
+                </div>
+            </details>
+
+            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'open' : '' }}>
+                <summary data-tip="Pengaturan">
+                    <span class="sidebar-link sidebar-dropdown-toggle">
+                        <span class="sidebar-dropdown-label">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.757.426 1.757 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.757-2.924 1.757-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.757-.426-1.757-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="sl-txt">Pengaturan</span>
+                        </span>
+                        <svg class="sidebar-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                </summary>
+                <div class="sidebar-dropdown-menu">
+                    <a href="{{ route('audit-logs.index') }}" class="sidebar-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">Audit Log</a>
+                    @if(Auth::user()->isSuperAdmin())
+                    <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">Pengaturan Import</a>
+                    <a href="{{ route('data-reset.index') }}" class="sidebar-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">Reset Data</a>
+                    @endif
+                </div>
+            </details>
             @endif
         </nav>
 
@@ -151,9 +243,9 @@
         <div class="px-3 py-3 border-t border-gray-200">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="sidebar-link-logout">
+                <button type="submit" class="sidebar-link-logout" data-tip="Keluar">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px;height:16px;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Keluar
+                    <span class="sl-txt">Keluar</span>
                 </button>
             </form>
         </div>
@@ -162,8 +254,15 @@
     <!-- Main Content -->
     <div class="min-h-screen flex-1 flex flex-col min-w-0">
         <!-- Top Bar -->
-        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-6 py-2 flex items-center justify-between">
-            <h1 class="text-lg font-bold text-gray-800">{{ $title ?? 'Dashboard' }}</h1>
+        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+                    <svg id="sidebarToggleIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <h1 class="text-lg font-bold text-gray-800">{{ $title ?? 'Dashboard' }}</h1>
+            </div>
 
             {{-- User dropdown --}}
             <div class="nav-dropdown-wrap" id="navUserWrap">
@@ -177,12 +276,10 @@
                 </button>
 
                 <div class="nav-dropdown-menu" id="navDropdownMenu">
-                    {{-- Header --}}
                     <div class="nav-dropdown-hd">
                         <div class="nav-dropdown-hd-name">{{ Auth::user()->name }}</div>
                         <div class="nav-dropdown-hd-role">{{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }}{{ Auth::user()->faculty ? ' · ' . Auth::user()->faculty->code : '' }}</div>
                     </div>
-                    {{-- Menu items --}}
                     <a href="{{ route('profile.edit') }}" class="nav-dd-item">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         Profil Saya
@@ -235,19 +332,42 @@
     </div>
 </div>
 <script>
+// ── Nav user dropdown ──────────────────────────────────
 function navDropdownToggle() {
-    const menu    = document.getElementById('navDropdownMenu');
-    const chevron = document.getElementById('navChevron');
-    const open    = menu.classList.toggle('open');
+    var menu    = document.getElementById('navDropdownMenu');
+    var chevron = document.getElementById('navChevron');
+    var open    = menu.classList.toggle('open');
     chevron.style.transform = open ? 'rotate(180deg)' : '';
 }
-document.addEventListener('click', function (e) {
-    const wrap = document.getElementById('navUserWrap');
+document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('navUserWrap');
     if (wrap && !wrap.contains(e.target)) {
         document.getElementById('navDropdownMenu').classList.remove('open');
         document.getElementById('navChevron').style.transform = '';
     }
 });
+
+// ── Sidebar collapse ───────────────────────────────────
+var SIDEBAR_KEY = 'sipeer_sidebar_collapsed';
+
+function toggleSidebar() {
+    var aside = document.getElementById('sidebarAside');
+    var icon  = document.getElementById('sidebarToggleIcon');
+    var collapsed = aside.classList.toggle('sidebar-collapsed');
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+    // Flip icon direction
+    icon.style.transform = collapsed ? 'scaleX(-1)' : '';
+}
+
+// Restore state on page load
+(function() {
+    if (localStorage.getItem(SIDEBAR_KEY) === '1') {
+        var aside = document.getElementById('sidebarAside');
+        var icon  = document.getElementById('sidebarToggleIcon');
+        aside.classList.add('sidebar-collapsed');
+        if (icon) icon.style.transform = 'scaleX(-1)';
+    }
+})();
 </script>
 </body>
 </html>

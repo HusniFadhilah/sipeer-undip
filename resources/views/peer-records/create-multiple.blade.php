@@ -1,33 +1,42 @@
 <x-app-layout :title="'Tambah Data ' . ucfirst($peerType) . ' Peer'">
-<style>
-/* Ensure Select2 dropdowns have a minimum width */
-.select2-dropdown { min-width: 220px !important; }
-.select2-container--default .select2-selection--single {
-    height: 38px !important;
-    border-color: #d1d5db !important;
-    border-radius: 0.5rem !important;
-}
-.select2-container--default .select2-selection--single .select2-selection__rendered {
-    line-height: 36px !important;
-    padding-left: 12px !important;
-    font-size: 0.875rem !important;
-    color: #374151 !important;
-}
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-    height: 36px !important;
-}
-.select2-container--default .select2-selection--single .select2-selection__clear {
-    margin-right: 20px;
-    font-size: 1rem;
-    color: #9ca3af;
-}
-.select2-container--focus .select2-selection--single,
-.select2-container--open .select2-selection--single {
-    border-color: #fb923c !important;
-    outline: none !important;
-    box-shadow: none !important;
-}
-</style>
+    <style>
+        /* Ensure Select2 dropdowns have a minimum width */
+        .select2-dropdown {
+            min-width: 220px !important;
+        }
+
+        .select2-container--default .select2-selection--single {
+            height: 38px !important;
+            border-color: #d1d5db !important;
+            border-radius: 0.5rem !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 36px !important;
+            padding-left: 12px !important;
+            font-size: 0.875rem !important;
+            color: #374151 !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            margin-left: 10px;
+            margin-right: 0px;
+            font-size: 1rem;
+            color: #9ca3af;
+        }
+
+        .select2-container--focus .select2-selection--single,
+        .select2-container--open .select2-selection--single {
+            border-color: #fb923c !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+    </style>
 
     <div class="space-y-4">
         <div class="flex justify-end">
@@ -39,7 +48,7 @@
             <p class="text-sm font-medium text-red-700 mb-1">Terdapat kesalahan:</p>
             <ul class="list-disc list-inside text-sm text-red-600 space-y-0.5">
                 @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                <li>{{ $error }}</li>
                 @endforeach
             </ul>
         </div>
@@ -56,12 +65,9 @@
                 </span>
                 <div class="flex items-center gap-2">
                     <label class="text-sm text-gray-600 whitespace-nowrap">Jumlah baris:</label>
-                    <button type="button" id="btn-dec"
-                            class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">−</button>
-                    <input type="number" id="row-count" value="1" min="1" max="50"
-                           class="w-14 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:border-orange-400">
-                    <button type="button" id="btn-inc"
-                            class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">+</button>
+                    <button type="button" id="btn-dec" class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">−</button>
+                    <input type="number" id="row-count" value="1" min="1" max="50" class="w-14 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:border-orange-400">
+                    <button type="button" id="btn-inc" class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">+</button>
                     <span class="text-xs text-gray-400">Maks. 50</span>
                 </div>
             </div>
@@ -69,102 +75,123 @@
             <!-- Row cards container -->
             <div id="rows-container" class="space-y-3 mb-4"></div>
 
-            <div class="flex gap-3">
-                <button type="submit" class="btn-sipeer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                    Simpan Data
+            <div class="flex flex-wrap gap-3 items-center">
+                <button type="submit" name="action" value="draft" class="btn-sipeer" style="background:#475569;">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                    Simpan Draft
+                </button>
+                <button type="submit" name="action" value="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Submit
                 </button>
                 <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</a>
             </div>
         </form>
     </div>
 
+    @php
+    $jsData = [
+    'broadSubjects' => $broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name])->values(),
+    'specificSubjects'=> $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values(),
+    'faculties' => $faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name])->values(),
+    'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values(),
+    'isAdmin' => $user->isAdmin(),
+    'facultyName' => $user->faculty?->name ?? '',
+    'defaultYear' => (int) date('Y'),
+    ];
+    @endphp
     <script>
-    (() => {
-        const broadSubjects   = @json($broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name]));
-        const specificSubjects = @json($specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values());
-        const faculties       = @json($faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name]));
-        const countries       = @json($countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values());
-        const territories     = @json($territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values());
-        const isAdmin         = @json($user->isAdmin());
-        const facultyName     = @json($user->faculty?->name ?? '');
-        const defaultYear     = {{ date('Y') }};
+        (() => {
+            const broadSubjects = @json($jsData['broadSubjects']);
+            const specificSubjects = @json($jsData['specificSubjects']);
+            const faculties = @json($jsData['faculties']);
+            const countries = @json($jsData['countries']);
+            const isAdmin = @json($jsData['isAdmin']);
+            const facultyName = @json($jsData['facultyName']);
+            const defaultYear = @json($jsData['defaultYear']);
 
-        let rowIndex = 0;
-        const container  = document.getElementById('rows-container');
-        const countInput = document.getElementById('row-count');
+            let rowIndex = 0;
+            const container = document.getElementById('rows-container');
+            const countInput = document.getElementById('row-count');
 
-        const ic  = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400'; // input class
-        const lc  = 'block text-xs font-medium text-gray-600 mb-1';  // label class
+            const ic = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400'; // input class
+            const lc = 'block text-xs font-medium text-gray-600 mb-1'; // label class
 
-        /* ── Select2 helpers ────────────────────────── */
-        function s2Opts(placeholder) {
-            return { allowClear: true, placeholder, width: '100%', dropdownAutoWidth: false };
-        }
+            /* ── Select2 helpers ────────────────────────── */
+            function s2Opts(placeholder) {
+                return {
+                    allowClear: true
+                    , placeholder
+                    , width: '100%'
+                    , dropdownAutoWidth: false
+                };
+            }
 
-        function initRowSelect2(el) {
-            $(el).find('select').each(function () {
-                const $s = $(this);
-                if ($s.hasClass('select2-hidden-accessible')) return;
-                const ph = $s.find('option[value=""]').first().text() || 'Pilih';
-                $s.select2(s2Opts(ph));
-            });
-        }
+            function initRowSelect2(el) {
+                $(el).find('select').each(function() {
+                    const $s = $(this);
+                    if ($s.hasClass('select2-hidden-accessible')) return;
+                    const ph = $s.find('option[value=""]').first().text() || 'Pilih';
+                    $s.select2(s2Opts(ph));
+                });
+            }
 
-        function reinitSelect2($el, placeholder) {
-            if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
-            $el.select2(s2Opts(placeholder));
-        }
+            function reinitSelect2($el, placeholder) {
+                if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
+                $el.select2(s2Opts(placeholder));
+            }
 
-        /* ── Option builders ────────────────────────── */
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            }[char]));
-        }
+            /* ── Option builders ────────────────────────── */
+            function escapeHtml(value) {
+                return String(value != null ? value : '').replace(/[&<>"']/g, (char) => ({
+                    '&': '&amp;'
+                    , '<': '&lt;'
+                    , '>': '&gt;'
+                    , '"': '&quot;'
+                    , "'": '&#39;'
+                } [char]));
+            }
 
-        function opts(items, empty) {
-            return `<option value="">${escapeHtml(empty)}</option>` +
-                items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join('');
-        }
+            function opts(items, empty) {
+                return `<option value="">${escapeHtml(empty)}</option>` +
+                    items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join('');
+            }
 
-        function nameOpts(items, empty) {
-            return `<option value="">${escapeHtml(empty)}</option>` +
-                items.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
-        }
+            function nameOpts(items, empty) {
+                return `<option value="">${escapeHtml(empty)}</option>` +
+                    items.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
+            }
 
-        /* ── Copy-to-all button ─────────────────────── */
-        function copyBtn(idx, field, label) {
-            return `<button type="button" data-copy-from="${idx}" data-copy-field="${field}"
+            /* ── Copy-to-all button ─────────────────────── */
+            function copyBtn(idx, field, label) {
+                return `<button type="button" data-copy-from="${idx}" data-copy-field="${field}"
                             class="copy-btn ml-1 text-xs text-gray-400 hover:text-orange-500 font-normal"
                             title="Salin ke semua baris">salin↓</button>`;
-        }
+            }
 
-        /* ── Add row ────────────────────────────────── */
-        window.addRow = function () {
-            const idx = rowIndex++;
-            const div = document.createElement('div');
-            div.id = `row-${idx}`;
-            div.className = 'bg-white rounded-xl border border-gray-200 overflow-hidden';
+            /* ── Add row ────────────────────────────────── */
+            window.addRow = function() {
+                const idx = rowIndex++;
+                const div = document.createElement('div');
+                div.id = `row-${idx}`;
+                div.className = 'bg-white rounded-xl border border-gray-200 overflow-hidden';
 
-            const facultyField = isAdmin
-                ? `<div>
+                const facultyField = isAdmin ?
+                    `<div>
                        <label class="${lc}">Fakultas <span class="text-red-500">*</span> ${copyBtn(idx,'faculty_id','Fakultas')}</label>
                        <select name="rows[${idx}][faculty_id]" data-copy-field="faculty_id" required class="${ic}">
                            ${opts(faculties, 'Pilih Fakultas')}
                        </select>
-                   </div>`
-                : `<div>
+                   </div>` :
+                    `<div>
                        <label class="${lc}">Fakultas</label>
                        <input type="text" value="${facultyName}" disabled
                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500">
                    </div>`;
 
-            div.innerHTML = `
+                div.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-100">
                     <span class="text-sm font-semibold text-gray-500">Baris <span class="row-num"></span></span>
                     <button type="button" onclick="removeRow(${idx})"
@@ -184,34 +211,28 @@
                     </div>
                     ${facultyField}
                     <div>
-                        <label class="${lc}">Source / Asal Data <span class="text-red-500">*</span> ${copyBtn(idx,'source_faculty_id','Source')}</label>
-                        <select name="rows[${idx}][source_faculty_id]" data-copy-field="source_faculty_id" required class="${ic}">
-                            ${opts(faculties, 'Pilih Asal Data')}
-                        </select>
-                    </div>
-                    <div>
                         <label class="${lc}">Title</label>
                         <input type="text" name="rows[${idx}][title]" placeholder="Prof., Dr., Mr." class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">First Name <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][first_name]" required class="${ic}">
+                        <input type="text" name="rows[${idx}][first_name]" required placeholder="Nama depan" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Last Name</label>
-                        <input type="text" name="rows[${idx}][last_name]" class="${ic}">
+                        <input type="text" name="rows[${idx}][last_name]" placeholder="Nama belakang" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Job Title <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][job_title]" required class="${ic}">
+                        <input type="text" name="rows[${idx}][job_title]" required placeholder="Professor, CEO, Researcher..." class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Department</label>
-                        <input type="text" name="rows[${idx}][department]" class="${ic}">
+                        <input type="text" name="rows[${idx}][department]" placeholder="Dept. of Computer Science" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Institution <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][institution]" required class="${ic}">
+                        <input type="text" name="rows[${idx}][institution]" required placeholder="Nama universitas / perusahaan" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Country</label>
@@ -227,11 +248,11 @@
                     </div>
                     <div>
                         <label class="${lc}">Email</label>
-                        <input type="email" name="rows[${idx}][email]" class="${ic}">
+                        <input type="email" name="rows[${idx}][email]" placeholder="nama@institusi.edu" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Phone</label>
-                        <input type="text" name="rows[${idx}][phone]" class="${ic}">
+                        <input type="text" name="rows[${idx}][phone]" placeholder="+62-21-5550100" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Broad Subject <span class="text-red-500">*</span></label>
@@ -247,179 +268,207 @@
                     </div>
                 </div>`;
 
-            container.appendChild(div);
+                container.appendChild(div);
 
-            // Initialize Select2 + bind events (safe: waits until Select2 is available)
-            initRowWhenSelect2Ready(idx, div);
+                // Initialize Select2 + bind events (safe: waits until Select2 is available)
+                initRowWhenSelect2Ready(idx, div);
 
-            renumberRows();
-            syncCount();
-        };
+                renumberRows();
+                syncCount();
+            };
 
-        /* ── Remove row ─────────────────────────────── */
-        window.removeRow = function (idx) {
-            if (container.children.length <= 1) return;
-            const row = document.getElementById(`row-${idx}`);
-            if (!row) return;
-            if (window.$ && window.$.fn && window.$.fn.select2) {
-                $(row).find('select').each(function () {
-                    if ($(this).hasClass('select2-hidden-accessible')) $(this).select2('destroy');
+            /* ── Remove row ─────────────────────────────── */
+            window.removeRow = function(idx) {
+                if (container.children.length <= 1) return;
+                const row = document.getElementById(`row-${idx}`);
+                if (!row) return;
+                if (window.$ && window.$.fn && window.$.fn.select2) {
+                    $(row).find('select').each(function() {
+                        if ($(this).hasClass('select2-hidden-accessible')) $(this).select2('destroy');
+                    });
+                }
+                row.remove();
+                renumberRows();
+                syncCount();
+            };
+
+            /* ── Load specific subjects ─────────────────── */
+            window.loadSpecific = function(idx) {
+                const broadId = $(`#broad-${idx}`).val();
+                const $specific = $(`#specific-${idx}`);
+
+                // Always destroy before replacing HTML
+                if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
+
+                if (!broadId) {
+                    $specific.html('<option value="">Pilih broad dulu</option>');
+                    $specific.select2(s2Opts('Pilih broad dulu'));
+                    return;
+                }
+
+                $specific.html('<option value="">Memuat…</option>');
+                $specific.select2(s2Opts('Memuat…'));
+
+                const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
+                if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
+                $specific.html(
+                    '<option value="">Pilih Specific Subject</option>' +
+                    subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('')
+                );
+                $specific.select2(s2Opts('Pilih Specific Subject'));
+            };
+
+            window.loadTerritories = function(idx) {
+                const countryName = $(`#country-${idx}`).val();
+                const $territory = $(`#territory-${idx}`);
+
+                if ($territory.hasClass('select2-hidden-accessible')) $territory.select2('destroy');
+
+                if (!countryName) {
+                    $territory.html('<option value="">Pilih country dulu</option>');
+                    $territory.select2(s2Opts('Pilih country dulu'));
+                    return;
+                }
+
+                const country = countries.find((item) => String(item.name) === String(countryName));
+                const filteredTerritories = country ?
+                    territories.filter((item) => String(item.country_id) === String(country.id)) : [];
+
+                $territory.html(nameOpts(filteredTerritories, 'Pilih Territory'));
+                $territory.select2(s2Opts('Pilih Territory'));
+            };
+
+            /* ── Copy-to-all ────────────────────────────── */
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('.copy-btn');
+                if (!btn) return;
+
+                const fromIdx = btn.dataset.copyFrom;
+                const field = btn.dataset.copyField;
+                const source = document.querySelector(`#row-${fromIdx} [data-copy-field="${field}"]`);
+                if (!source) return;
+
+                const value = source.value;
+
+                document.querySelectorAll(`[data-copy-field="${field}"]`).forEach(el => {
+                    if (el.tagName === 'SELECT') {
+                        $(el).val(value).trigger('change');
+                    } else {
+                        el.value = value;
+                    }
+                });
+
+                // Brief feedback
+                const orig = btn.textContent;
+                btn.textContent = '✓';
+                btn.classList.add('text-green-500');
+                setTimeout(() => {
+                    btn.textContent = orig;
+                    btn.classList.remove('text-green-500');
+                }, 1200);
+            });
+
+            /* ── Helpers ────────────────────────────────── */
+            function renumberRows() {
+                Array.from(container.children).forEach((el, i) => {
+                    const span = el.querySelector('.row-num');
+                    if (span) span.textContent = i + 1;
                 });
             }
-            row.remove();
-            renumberRows();
-            syncCount();
-        };
 
-        /* ── Load specific subjects ─────────────────── */
-        window.loadSpecific = function (idx) {
-            const broadId   = $(`#broad-${idx}`).val();
-            const $specific = $(`#specific-${idx}`);
-
-            // Always destroy before replacing HTML
-            if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
-
-            if (!broadId) {
-                $specific.html('<option value="">Pilih broad dulu</option>');
-                $specific.select2(s2Opts('Pilih broad dulu'));
-                return;
+            function syncCount() {
+                countInput.value = container.children.length;
             }
 
-            $specific.html('<option value="">Memuat…</option>');
-            $specific.select2(s2Opts('Memuat…'));
-
-            const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
-            if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
-            $specific.html(
-                '<option value="">Pilih Specific Subject</option>' +
-                subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('')
-            );
-            $specific.select2(s2Opts('Pilih Specific Subject'));
-        };
-
-        window.loadTerritories = function (idx) {
-            const countryName = $(`#country-${idx}`).val();
-            const $territory = $(`#territory-${idx}`);
-
-            if ($territory.hasClass('select2-hidden-accessible')) $territory.select2('destroy');
-
-            if (!countryName) {
-                $territory.html('<option value="">Pilih country dulu</option>');
-                $territory.select2(s2Opts('Pilih country dulu'));
-                return;
-            }
-
-            const country = countries.find((item) => String(item.name) === String(countryName));
-            const filteredTerritories = country
-                ? territories.filter((item) => String(item.country_id) === String(country.id))
-                : [];
-
-            $territory.html(nameOpts(filteredTerritories, 'Pilih Territory'));
-            $territory.select2(s2Opts('Pilih Territory'));
-        };
-
-        /* ── Copy-to-all ────────────────────────────── */
-        document.addEventListener('click', function (e) {
-            const btn = e.target.closest('.copy-btn');
-            if (!btn) return;
-
-            const fromIdx = btn.dataset.copyFrom;
-            const field   = btn.dataset.copyField;
-            const source  = document.querySelector(`#row-${fromIdx} [data-copy-field="${field}"]`);
-            if (!source) return;
-
-            const value = source.value;
-
-            document.querySelectorAll(`[data-copy-field="${field}"]`).forEach(el => {
-                if (el.tagName === 'SELECT') {
-                    $(el).val(value).trigger('change');
+            function setRowCount(target) {
+                target = Math.max(1, Math.min(50, parseInt(target, 10) || 1));
+                const current = container.children.length;
+                if (target > current) {
+                    for (let i = current; i < target; i++) addRow();
                 } else {
-                    el.value = value;
+                    const rows = Array.from(container.children);
+                    for (let i = rows.length - 1; i >= target; i--) {
+                        const rid = rows[i].id.replace('row-', '');
+                        removeRow(parseInt(rid, 10));
+                    }
+                }
+                countInput.value = target;
+            }
+
+            document.getElementById('btn-inc').addEventListener('click', () => setRowCount(container.children.length + 1));
+            document.getElementById('btn-dec').addEventListener('click', () => setRowCount(container.children.length - 1));
+            countInput.addEventListener('change', function() {
+                setRowCount(this.value);
+            });
+            countInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    setRowCount(this.value);
                 }
             });
 
-            // Brief feedback
-            const orig = btn.textContent;
-            btn.textContent = '✓';
-            btn.classList.add('text-green-500');
-            setTimeout(() => { btn.textContent = orig; btn.classList.remove('text-green-500'); }, 1200);
-        });
+            /* ── initRowAfterReady: runs when $ is guaranteed available ── */
+            let _domReady = false;
+            const _pendingRows = [];
 
-        /* ── Helpers ────────────────────────────────── */
-        function renumberRows() {
-            Array.from(container.children).forEach((el, i) => {
-                const span = el.querySelector('.row-num');
-                if (span) span.textContent = i + 1;
-            });
-        }
-
-        function syncCount() { countInput.value = container.children.length; }
-
-        function setRowCount(target) {
-            target = Math.max(1, Math.min(50, parseInt(target, 10) || 1));
-            const current = container.children.length;
-            if (target > current) {
-                for (let i = current; i < target; i++) addRow();
-            } else {
-                const rows = Array.from(container.children);
-                for (let i = rows.length - 1; i >= target; i--) {
-                    const rid = rows[i].id.replace('row-', '');
-                    removeRow(parseInt(rid, 10));
+            function initRowAfterReady(idx, el) {
+                if (_domReady) {
+                    // DOMContentLoaded already fired — $ is available, init immediately
+                    initRowSelect2(el);
+                    $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
+                        loadSpecific(idx);
+                    });
+                    $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
+                        loadTerritories(idx);
+                    });
+                } else {
+                    // Queue for DOMContentLoaded
+                    _pendingRows.push({
+                        idx
+                        , el
+                    });
                 }
             }
-            countInput.value = target;
-        }
 
-        document.getElementById('btn-inc').addEventListener('click', () => setRowCount(container.children.length + 1));
-        document.getElementById('btn-dec').addEventListener('click', () => setRowCount(container.children.length - 1));
-        countInput.addEventListener('change', function () { setRowCount(this.value); });
-        countInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') { e.preventDefault(); setRowCount(this.value); }
-        });
+            document.addEventListener('DOMContentLoaded', () => {
+                _domReady = true;
 
-        /* ── initRowAfterReady: runs when $ is guaranteed available ── */
-        let _domReady = false;
-        const _pendingRows = [];
+                // Process rows queued before DOMContentLoaded
+                _pendingRows.forEach(({
+                    idx
+                    , el
+                }) => {
+                    initRowSelect2(el);
+                    $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
+                        loadSpecific(idx);
+                    });
+                    $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
+                        loadTerritories(idx);
+                    });
+                });
+                _pendingRows.length = 0;
+            });
 
-        function initRowAfterReady(idx, el) {
-            if (_domReady) {
-                // DOMContentLoaded already fired — $ is available, init immediately
+            function initRowWhenSelect2Ready(idx, el, attempts = 0) {
+                if (!window.$ || !window.$.fn || !window.$.fn.select2) {
+                    if (attempts < 50) {
+                        setTimeout(() => initRowWhenSelect2Ready(idx, el, attempts + 1), 50);
+                    }
+                    return;
+                }
+
                 initRowSelect2(el);
-                $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
-                $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
-            } else {
-                // Queue for DOMContentLoaded
-                _pendingRows.push({ idx, el });
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            _domReady = true;
-
-            // Process rows queued before DOMContentLoaded
-            _pendingRows.forEach(({ idx, el }) => {
-                initRowSelect2(el);
-                $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
-                $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
-            });
-            _pendingRows.length = 0;
-        });
-
-        function initRowWhenSelect2Ready(idx, el, attempts = 0) {
-            if (!window.$ || !window.$.fn || !window.$.fn.select2) {
-                if (attempts < 50) {
-                    setTimeout(() => initRowWhenSelect2Ready(idx, el, attempts + 1), 50);
-                }
-                return;
+                $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
+                    loadSpecific(idx);
+                });
+                $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
+                    loadTerritories(idx);
+                });
             }
 
-            initRowSelect2(el);
-            $(`#broad-${idx}`).off('change.specific').on('change.specific', function () { loadSpecific(idx); });
-            $(`#country-${idx}`).off('change.territory').on('change.territory', function () { loadTerritories(idx); });
-        }
+            // Default 1 baris
+            addRow();
+        })();
 
-        // Default 1 baris
-        addRow();
-    })();
     </script>
 </x-app-layout>
