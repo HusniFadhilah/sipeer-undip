@@ -34,9 +34,9 @@
                         <td class="px-4 py-2 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <a href="{{ route('specific-subjects.edit', $s) }}" class="text-blue-500 text-xs font-medium">Edit</a>
-                                <form method="POST" action="{{ route('specific-subjects.destroy', $s) }}" onsubmit="return confirm('Hapus?')">
+                                <form method="POST" action="{{ route('specific-subjects.destroy', $s) }}">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="text-red-500 text-xs font-medium">Hapus</button>
+                                    <button type="button" onclick="swalDelete(this.closest('form'), 'Specific subject ini akan dihapus permanen.')" class="text-red-500 text-xs font-medium">Hapus</button>
                                 </form>
                             </div>
                         </td>

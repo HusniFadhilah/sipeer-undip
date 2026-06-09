@@ -40,12 +40,13 @@ class ImportColumnSetting extends Model
     public static function seedDefaults(): void
     {
         foreach (self::COLUMNS as $key => $meta) {
-            self::query()->firstOrCreate(
+            self::query()->updateOrCreate(
                 ['column_key' => $key],
                 [
-                    'label' => $meta['label'],
+                    'label'      => $meta['label'],
                     'sort_order' => $meta['sort_order'],
-                    'is_required' => $key !== 'phone',
+                    'is_required' => !in_array($key, ['phone', 'notes', 'title', 'last_name', 'department',
+                                                       'country', 'territory', 'email']),
                 ]
             );
         }

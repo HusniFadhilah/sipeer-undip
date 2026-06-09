@@ -141,10 +141,17 @@
             const both = academic && employer;
             const label = both ? 'Academic & Employer' : (academic ? 'Academic' : 'Employer');
 
-            const confirmed = confirm(
-                `⚠️ KONFIRMASI TERAKHIR\n\nAnda akan menghapus PERMANEN semua data ${label} Peer.\n\nTindakan ini TIDAK DAPAT dibatalkan.\n\nLanjutkan?`
-            );
-            if (confirmed) form.submit();
+            Swal.fire({
+                title: '⚠️ Konfirmasi Terakhir',
+                html: `Anda akan menghapus <strong>PERMANEN</strong> semua data <strong>${label} Peer</strong>.<br><br>Tindakan ini <strong>TIDAK DAPAT dibatalkan</strong>.`,
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Ya, hapus permanen',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(r => { if (r.isConfirmed) form.submit(); });
         });
     })();
     </script>

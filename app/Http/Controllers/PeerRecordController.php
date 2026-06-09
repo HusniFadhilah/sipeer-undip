@@ -19,7 +19,7 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
 
-        $query = PeerRecord::with(['faculty', 'sourceFaculty', 'broadSubject', 'specificSubject'])
+        $query = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->where('peer_type', $peerType)
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->when($request->year, fn($q) => $q->where('year', $request->year))
@@ -89,6 +89,8 @@ class PeerRecordController extends Controller
     {
         $this->validatePeerType($peerType);
         $this->authorizeRecord($peerRecord);
+
+        $peerRecord->load(['faculty', 'broadSubject', 'specificSubject']);
 
         return view('peer-records.show', compact('peerRecord', 'peerType'));
     }

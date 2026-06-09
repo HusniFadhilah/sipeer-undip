@@ -44,9 +44,9 @@
                         <td class="px-4 py-3 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <a href="{{ route('users.edit', $u) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Edit</a>
-                                <form method="POST" action="{{ route('users.destroy', $u) }}" onsubmit="return confirm('Hapus user ini?')">
+                                <form method="POST" action="{{ route('users.destroy', $u) }}">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
+                                    <button type="button" onclick="swalDelete(this.closest('form'), 'User ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
                                 </form>
                             </div>
                         </td>

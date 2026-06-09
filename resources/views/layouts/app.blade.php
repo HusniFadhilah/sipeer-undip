@@ -302,26 +302,6 @@
 
         <!-- Content -->
         <main class="flex-1 p-6">
-            @if(session('success'))
-                <div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                    {{ session('error') }}
-                </div>
-            @endif
-            @if($errors->any())
-                <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                    <ul class="list-disc list-inside space-y-1">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
             {{ $slot }}
         </main>
 
@@ -331,7 +311,46 @@
         </footer>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+function swalDelete(form, text) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: text || 'Item ini akan dihapus permanen.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+    }).then(r => { if (r.isConfirmed) form.submit(); });
+}
+
+function swalConfirm(form, title, text, btnText, btnColor) {
+    Swal.fire({
+        title: title || 'Konfirmasi',
+        text: text || 'Apakah Anda yakin?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: btnColor || '#F37021',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: btnText || 'Ya, lanjutkan',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+    }).then(r => { if (r.isConfirmed) form.submit(); });
+}
+
+@if(session('success'))
+Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: @json(session('success')), showConfirmButton: false, timer: 3500, timerProgressBar: true });
+@endif
+@if(session('error'))
+Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: @json(session('error')), showConfirmButton: false, timer: 4500, timerProgressBar: true });
+@endif
+@if($errors->any())
+Swal.fire({ icon: 'error', title: 'Validasi Gagal', html: {!! json_encode('<ul style="text-align:left;font-size:.85rem;padding-left:1.25rem"><li>' . implode('</li><li>', $errors->all()) . '</li></ul>') !!}, confirmButtonColor: '#F37021' });
+@endif
+
 // ── Nav user dropdown ──────────────────────────────────
 function navDropdownToggle() {
     var menu    = document.getElementById('navDropdownMenu');

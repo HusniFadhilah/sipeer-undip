@@ -32,12 +32,6 @@ class ReportController extends Controller
         $academic = (clone $query)->where('peer_type', 'academic')->count();
         $employer = (clone $query)->where('peer_type', 'employer')->count();
 
-        $byFaculty = (clone $query)->selectRaw('faculty_id, COUNT(*) as total, peer_type')
-            ->groupBy('faculty_id', 'peer_type')
-            ->with('faculty')
-            ->get()
-            ->groupBy('faculty_id');
-
         $byBroadSubject = (clone $query)->selectRaw('broad_subject_id, COUNT(*) as total')
             ->groupBy('broad_subject_id')->with('broadSubject')->get();
 
@@ -52,12 +46,15 @@ class ReportController extends Controller
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $years = PeerRecord::distinct()->pluck('year')->sortDesc();
 
+        $facultyIdsWithData = $user->isAdmin()
+            ? PeerRecord::where('year', $year)->distinct()->pluck('faculty_id')->all()
+            : [];
         $facultiesWithoutData = $user->isAdmin()
-            ? $faculties->filter(fn($f) => !PeerRecord::where('faculty_id', $f->id)->where('year', $year)->exists())
+            ? $faculties->filter(fn($f) => !in_array($f->id, $facultyIdsWithData))
             : collect();
 
         return view('reports.index', compact(
-            'total', 'academic', 'employer', 'byFaculty', 'byBroadSubject', 'byStatus',
+            'total', 'academic', 'employer', 'byBroadSubject', 'byStatus',
             'byYear', 'faculties', 'broadSubjects', 'years', 'year', 'facultiesWithoutData'
         ));
     }

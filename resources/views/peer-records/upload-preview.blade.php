@@ -5,23 +5,48 @@
 .prev-kpi .val { font-size:2rem; font-weight:800; line-height:1; }
 .prev-kpi .lbl { font-size:.75rem; color:#64748b; margin-top:4px; font-weight:500; }
 
-.row-valid   { background:#f0fdf4; }
-.row-invalid { background:#fef2f2; }
-.row-warn    { background:#fffbeb; }
-
 .tag-valid   { background:#dcfce7; color:#15803d; padding:2px 10px; border-radius:99px; font-size:.7rem; font-weight:700; white-space:nowrap; }
 .tag-invalid { background:#fee2e2; color:#b91c1c; padding:2px 10px; border-radius:99px; font-size:.7rem; font-weight:700; white-space:nowrap; }
 .tag-warn    { background:#fef9c3; color:#92400e; padding:2px 10px; border-radius:99px; font-size:.7rem; font-weight:700; white-space:nowrap; }
 
-.err-item { display:flex; align-items:flex-start; gap:6px; font-size:.75rem; color:#b91c1c; line-height:1.45; margin-top:3px; }
-.warn-item{ display:flex; align-items:flex-start; gap:6px; font-size:.75rem; color:#92400e; line-height:1.45; margin-top:3px; }
-.err-bullet  { width:16px; height:16px; border-radius:50%; background:#fee2e2; color:#b91c1c; font-size:.65rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
-.warn-bullet { width:16px; height:16px; border-radius:50%; background:#fef9c3; color:#92400e; font-size:.65rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+/* Row colors beat DataTables .odd/.even striping */
+table.dataTable tbody tr.row-valid,
+table.dataTable tbody tr.row-valid.odd,
+table.dataTable tbody tr.row-valid.even  { background-color:#f0fdf4 !important; }
+table.dataTable tbody tr.row-invalid,
+table.dataTable tbody tr.row-invalid.odd,
+table.dataTable tbody tr.row-invalid.even{ background-color:#fef2f2 !important; }
+table.dataTable tbody tr.row-warn,
+table.dataTable tbody tr.row-warn.odd,
+table.dataTable tbody tr.row-warn.even   { background-color:#fffbeb !important; }
+table.dataTable tbody tr.row-valid:hover td   { background-color:#dcfce7 !important; }
+table.dataTable tbody tr.row-invalid:hover td { background-color:#fee2e2 !important; }
+table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !important; }
 
-.import-actions { display:flex; align-items:center; gap:12px; padding:16px 0; }
+.err-item  { display:flex; align-items:flex-start; gap:5px; font-size:.73rem; color:#b91c1c; line-height:1.45; margin-top:3px; }
+.warn-item { display:flex; align-items:flex-start; gap:5px; font-size:.73rem; color:#92400e; line-height:1.45; margin-top:3px; }
+.err-bullet  { flex-shrink:0; width:14px; height:14px; border-radius:50%; background:#fee2e2; color:#b91c1c; font-size:.6rem; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.warn-bullet { flex-shrink:0; width:14px; height:14px; border-radius:50%; background:#fef9c3; color:#92400e; font-size:.6rem; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+
+/* Preview-specific button styles (explicit to avoid Tailwind/DT conflicts) */
+.prev-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: 8px; font-size: .82rem; font-weight: 600;
+    font-family: 'Montserrat', sans-serif; border: none; cursor: pointer;
+    text-decoration: none; transition: all .15s; white-space: nowrap; line-height: 1;
+}
+.prev-btn-success { background: #16a34a; color: #fff !important; box-shadow: 0 2px 6px rgba(22,163,74,.3); }
+.prev-btn-success:hover { background: #15803d; }
+.prev-btn-secondary { background: #f1f5f9; color: #475569 !important; border: 1px solid #e2e8f0; }
+.prev-btn-secondary:hover { background: #e2e8f0; }
+.prev-btn-dark { background: #1e293b; color: #fff !important; }
+.prev-btn-dark:hover { background: #0f172a; }
+.prev-btn-ghost { background: transparent; color: #64748b !important; border: 1px solid #e2e8f0; }
+.prev-btn-ghost:hover { background: #f8fafc; color: #1e293b !important; }
+.prev-btn-sm { padding: 6px 12px; font-size: .75rem; border-radius: 6px; }
 </style>
 
-{{-- ── Summary ─────────────────────────────────────── --}}
+{{-- ── KPI Summary ──────────────────────────────────── --}}
 <div class="prev-summary">
     <div class="prev-kpi" style="border-top:4px solid #64748b;">
         <div class="val" style="color:#1e293b;">{{ $batch->total_rows }}</div>
@@ -37,55 +62,64 @@
     </div>
 </div>
 
-{{-- ── Action bar ──────────────────────────────────── --}}
+{{-- ── Action Bar ───────────────────────────────────── --}}
 <div class="sp-card" style="margin-bottom:20px;">
-    <div class="sp-card-body">
-        <div class="import-actions" style="flex-wrap:wrap;">
+    <div style="padding:16px 18px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+
+        {{-- Primary actions --}}
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             @if($batch->valid_rows > 0)
-            <form method="POST" action="{{ route('peer-records.upload.import', $peerType) }}">
+            <form method="POST" action="{{ route('peer-records.upload.import', $peerType) }}" style="display:contents;">
                 @csrf
                 <input type="hidden" name="batch_id" value="{{ $batch->id }}">
-                <button type="submit"
-                    class="btn btn-success"
-                    onclick="return confirm('Import {{ $batch->valid_rows }} baris valid?\n\nBaris invalid akan diabaikan.')">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <button type="button" class="prev-btn prev-btn-success"
+                    onclick="swalConfirm(this.closest('form'), 'Konfirmasi Import', 'Import {{ $batch->valid_rows }} baris valid? Baris invalid akan diabaikan.', 'Ya, import', '#16a34a')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Import {{ $batch->valid_rows }} Baris Valid
                 </button>
             </form>
             @else
-            <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:.83rem; color:#b91c1c;">
-                ⚠ Tidak ada baris yang valid untuk diimport. Perbaiki file Excel dan upload ulang.
-            </div>
+            <span style="display:inline-flex; align-items:center; gap:7px; padding:9px 16px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:.82rem; font-weight:600;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Tidak ada baris valid
+            </span>
             @endif
 
-            <a href="{{ route('peer-records.upload', $peerType) }}" class="btn btn-secondary">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <a href="{{ route('peer-records.upload', $peerType) }}" class="prev-btn prev-btn-secondary">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                 Upload File Lain
             </a>
+        </div>
 
-            <a href="{{ route('peer-records.template', $peerType) }}" class="btn btn-dark btn-sm" style="margin-left:auto;">
+        {{-- Secondary actions --}}
+        <div style="display:flex; align-items:center; gap:8px;">
+            <a href="{{ route('peer-records.template', $peerType) }}" class="prev-btn prev-btn-dark prev-btn-sm">
                 <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-                Download Template Baru
+                Download Template
+            </a>
+            <a href="{{ route('peer-records.index', $peerType) }}" class="prev-btn prev-btn-ghost prev-btn-sm">
+                <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Kembali
             </a>
         </div>
-
-        @if($batch->invalid_rows > 0)
-        <div style="margin-top:10px; padding:10px 14px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:.8rem; color:#92400e;">
-            <strong>💡 Petunjuk perbaikan:</strong>
-            Buka kembali file Excel Anda, perbaiki baris yang bermasalah sesuai keterangan di bawah, lalu upload ulang.
-            Pastikan kolom yang wajib diisi mengikuti template terbaru dan kolom dropdown dipilih dari daftar yang tersedia di template.
-        </div>
-        @endif
     </div>
+
+    @if($batch->invalid_rows > 0)
+    <div style="padding:12px 18px; background:#fffbeb; border-bottom:1px solid #fde68a; display:flex; align-items:flex-start; gap:10px; font-size:.8rem; color:#92400e;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0; margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span><strong>Petunjuk perbaikan:</strong> Buka kembali file Excel, perbaiki baris yang bermasalah sesuai keterangan di kolom terakhir, lalu upload ulang. Pastikan kolom wajib diisi dan kolom dropdown dipilih dari daftar yang tersedia di template.</span>
+    </div>
+    @endif
 </div>
 
-{{-- ── Data table ───────────────────────────────────── --}}
+{{-- ── Validation Table ─────────────────────────────── --}}
 <div class="sp-card">
     <div class="sp-card-head">
         <span class="sp-card-title">
-            Hasil Validasi: <span style="color:#64748b; font-weight:400; font-size:.8rem;">{{ $batch->original_filename }}</span>
+            Hasil Validasi
+            <span style="color:#64748b; font-weight:400; font-size:.78rem; margin-left:6px;">{{ $batch->original_filename }}</span>
         </span>
-        <div style="display:flex; gap:8px; font-size:.75rem;">
+        <div style="display:flex; gap:8px;">
             <span class="tag-valid">{{ $batch->valid_rows }} valid</span>
             @if($batch->invalid_rows > 0)
             <span class="tag-invalid">{{ $batch->invalid_rows }} invalid</span>
@@ -94,15 +128,22 @@
     </div>
 
     <div style="overflow-x:auto;">
-        <table class="js-data-table" data-dt-page-length="25" style="width:100%; border-collapse:collapse; font-size:.8rem;">
+        <table class="data-table js-data-table" data-dt-page-length="25" data-dt-filters="false" style="width:100%;">
             <thead>
-                <tr style="background:#f8fafc; border-bottom:2px solid #e5e9f0;">
-                    <th style="padding:10px 12px; text-align:center; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase; width:60px;">Baris</th>
-                    <th style="padding:10px 12px; text-align:center; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase; width:90px;">Status</th>
-                    <th style="padding:10px 12px; text-align:left; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase;">Nama / Institusi</th>
-                    <th style="padding:10px 12px; text-align:left; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase;">Job Title</th>
-                    <th style="padding:10px 12px; text-align:left; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase; min-width:180px;">Subject</th>
-                    <th style="padding:10px 12px; text-align:left; font-weight:700; font-size:.7rem; color:#64748b; text-transform:uppercase; min-width:260px;" data-dt-orderable="false">Keterangan Error / Warning</th>
+                <tr>
+                    <th style="width:50px; text-align:center;" data-dt-searchable="false">Baris</th>
+                    <th style="width:96px; text-align:center;" data-dt-searchable="false">Status</th>
+                    <th style="width:90px;">Fakultas</th>
+                    <th style="width:65px;">Title</th>
+                    <th style="width:130px;">First Name</th>
+                    <th style="width:120px;">Last Name</th>
+                    <th style="width:170px;">Job Title</th>
+                    <th style="width:160px;">Institution</th>
+                    <th style="width:100px;">Country</th>
+                    <th style="width:140px;">Email</th>
+                    <th style="width:160px;">Broad Subject</th>
+                    <th style="width:160px;">Specific Subject</th>
+                    <th style="min-width:220px;" data-dt-orderable="false" data-dt-searchable="false">Error / Peringatan</th>
                 </tr>
             </thead>
             <tbody>
@@ -110,19 +151,22 @@
                 @php
                     $hasWarning = !empty($row['warnings']);
                     $rowClass   = !$row['valid'] ? 'row-invalid' : ($hasWarning ? 'row-warn' : 'row-valid');
-                    $fullName   = trim(($row['data']['title'] ?? '') . ' ' . ($row['data']['first_name'] ?? '') . ' ' . ($row['data']['last_name'] ?? ''));
+                    $facId      = $row['data']['faculty_id'] ?? null;
+                    $facName    = $facId ? ($facultyNames[$facId] ?? null) : null;
+                    $bsId       = $row['data']['broad_subject_id'] ?? null;
+                    $ssId       = $row['data']['specific_subject_id'] ?? null;
+                    $bsName     = $bsId ? ($broadSubjectNames[$bsId] ?? null) : null;
+                    $ssName     = $ssId ? ($specificSubjectNames[$ssId] ?? null) : null;
                 @endphp
-                <tr class="{{ $rowClass }}" style="border-bottom:1px solid #e5e9f0;">
-                    {{-- Row number --}}
-                    <td style="padding:10px 12px; text-align:center; font-weight:700; font-size:.75rem; color:#64748b; font-family:monospace;">
+                <tr class="{{ $rowClass }}">
+                    <td style="text-align:center; font-weight:700; font-size:.72rem; color:#64748b; font-family:monospace;">
                         {{ $row['row'] }}
                     </td>
 
-                    {{-- Status badge --}}
-                    <td style="padding:10px 12px; text-align:center;">
+                    <td style="text-align:center;">
                         @if($row['valid'])
                             @if($hasWarning)
-                                <span class="tag-warn">⚠ Peringatan</span>
+                                <span class="tag-warn">⚠ Warning</span>
                             @else
                                 <span class="tag-valid">✓ Valid</span>
                             @endif
@@ -131,44 +175,73 @@
                         @endif
                     </td>
 
-                    {{-- Name + institution --}}
-                    <td style="padding:10px 12px;">
-                        <div style="font-weight:600; color:#1e293b;">
-                            {{ $fullName ?: '(nama kosong)' }}
-                        </div>
-                        <div style="color:#64748b; font-size:.73rem; margin-top:2px;">
-                            {{ $row['data']['institution'] ?? '–' }}
-                        </div>
-                    </td>
-
-                    {{-- Job title --}}
-                    <td style="padding:10px 12px; color:#374151; max-width:180px;">
-                        <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;" title="{{ $row['data']['job_title'] ?? '' }}">
-                            {{ $row['data']['job_title'] ?? '–' }}
-                        </div>
-                        @if(!empty($row['data']['country']))
-                        <div style="color:#94a3b8; font-size:.7rem;">{{ $row['data']['country'] }}</div>
+                    {{-- Fakultas --}}
+                    <td>
+                        @if($facName)
+                            <span style="display:inline-block; background:#f1f5f9; color:#475569; font-size:.7rem; font-weight:600; padding:2px 7px; border-radius:99px; white-space:nowrap;">
+                                {{ Str::limit($facName, 20) }}
+                            </span>
+                        @else
+                            <span style="color:#f97316; font-size:.72rem; font-weight:600;">–</span>
                         @endif
                     </td>
 
-                    {{-- Subject --}}
-                    <td style="padding:10px 12px; font-size:.73rem; color:#374151;">
-                        @php
-                            $bsId = $row['data']['broad_subject_id'] ?? null;
-                            $ssId = $row['data']['specific_subject_id'] ?? null;
-                            $bsName = $bsId ? \App\Models\BroadSubject::find($bsId)?->name : null;
-                            $ssName = $ssId ? \App\Models\SpecificSubject::find($ssId)?->name : null;
-                        @endphp
+                    {{-- Title --}}
+                    <td style="font-size:.78rem; color:#374151; white-space:nowrap;">
+                        {{ $row['data']['title'] ?: '–' }}
+                    </td>
+
+                    {{-- First Name --}}
+                    <td style="font-weight:600; color:#1e293b; font-size:.8rem; white-space:nowrap; max-width:125px; overflow:hidden; text-overflow:ellipsis;"
+                        title="{{ $row['data']['first_name'] ?? '' }}">
+                        {{ $row['data']['first_name'] ?: '(kosong)' }}
+                    </td>
+
+                    {{-- Last Name --}}
+                    <td style="color:#374151; font-size:.78rem; white-space:nowrap; max-width:115px; overflow:hidden; text-overflow:ellipsis;"
+                        title="{{ $row['data']['last_name'] ?? '' }}">
+                        {{ $row['data']['last_name'] ?: '–' }}
+                    </td>
+
+                    {{-- Job Title --}}
+                    <td style="color:#374151; font-size:.78rem; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['job_title'] ?? '' }}">
+                        {{ $row['data']['job_title'] ?: '–' }}
+                    </td>
+
+                    {{-- Institution --}}
+                    <td style="color:#374151; font-size:.78rem; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['institution'] ?? '' }}">
+                        {{ $row['data']['institution'] ?: '–' }}
+                    </td>
+
+                    {{-- Country --}}
+                    <td style="color:#64748b; font-size:.75rem; white-space:nowrap;">
+                        {{ $row['data']['country'] ?: '–' }}
+                    </td>
+
+                    {{-- Email --}}
+                    <td style="color:#64748b; font-size:.75rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['email'] ?? '' }}">
+                        {{ $row['data']['email'] ?: '–' }}
+                    </td>
+
+                    {{-- Broad Subject --}}
+                    <td style="font-size:.75rem;">
                         @if($bsName)
-                            <div style="font-weight:600; color:#3b82f6;">{{ $bsName }}</div>
-                            <div style="color:#64748b; margin-top:1px;">{{ $ssName ?? '–' }}</div>
+                            <span style="font-weight:600; color:#3b82f6;">{{ $bsName }}</span>
                         @else
                             <span style="color:#9ca3af; font-style:italic;">–</span>
                         @endif
                     </td>
 
+                    {{-- Specific Subject --}}
+                    <td style="font-size:.75rem; color:#64748b;">
+                        {{ $ssName ?? '–' }}
+                    </td>
+
                     {{-- Errors + warnings --}}
-                    <td style="padding:10px 12px;">
+                    <td>
                         @foreach($row['errors'] as $err)
                         <div class="err-item">
                             <span class="err-bullet">✗</span>

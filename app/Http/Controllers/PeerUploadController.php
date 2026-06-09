@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BroadSubject;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
+use App\Models\SpecificSubject;
 use App\Models\UploadBatch;
 use App\Services\AuditLogService;
 use App\Services\ExcelTemplateService;
@@ -63,10 +65,13 @@ class PeerUploadController extends Controller
         ]);
 
         return view('peer-records.upload-preview', [
-            'peerType' => $peerType,
-            'batch' => $batch,
-            'rows' => $preview['rows'],
-            'year' => $request->year,
+            'peerType'             => $peerType,
+            'batch'                => $batch,
+            'rows'                 => $preview['rows'],
+            'year'                 => $request->year,
+            'facultyNames'         => Faculty::pluck('name', 'id')->all(),
+            'broadSubjectNames'    => BroadSubject::pluck('name', 'id')->all(),
+            'specificSubjectNames' => SpecificSubject::pluck('name', 'id')->all(),
         ]);
     }
 

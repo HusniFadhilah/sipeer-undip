@@ -312,17 +312,6 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
     </header>
 
     <main id="sp-content">
-        @if(session('success'))
-            <div class="sp-alert-ok">Berhasil: {{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="sp-alert-err">{{ session('error') }}</div>
-        @endif
-        @if($errors->any())
-            <div class="sp-alert-err">
-                <ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
-            </div>
-        @endif
         {{ $slot }}
     </main>
 
@@ -331,5 +320,45 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
     </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function swalDelete(form, text) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: text || 'Item ini akan dihapus permanen.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+    }).then(r => { if (r.isConfirmed) form.submit(); });
+}
+
+function swalConfirm(form, title, text, btnText, btnColor) {
+    Swal.fire({
+        title: title || 'Konfirmasi',
+        text: text || 'Apakah Anda yakin?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: btnColor || '#F37021',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: btnText || 'Ya, lanjutkan',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+    }).then(r => { if (r.isConfirmed) form.submit(); });
+}
+
+@if(session('success'))
+Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: @json(session('success')), showConfirmButton: false, timer: 3500, timerProgressBar: true });
+@endif
+@if(session('error'))
+Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: @json(session('error')), showConfirmButton: false, timer: 4500, timerProgressBar: true });
+@endif
+@if($errors->any())
+Swal.fire({ icon: 'error', title: 'Validasi Gagal', html: {!! json_encode('<ul style="text-align:left;font-size:.85rem;padding-left:1.25rem"><li>' . implode('</li><li>', $errors->all()) . '</li></ul>') !!}, confirmButtonColor: '#F37021' });
+@endif
+</script>
 </body>
 </html>

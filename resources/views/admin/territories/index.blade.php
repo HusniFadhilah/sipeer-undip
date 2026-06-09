@@ -25,9 +25,9 @@
                         <td class="px-4 py-3 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <a href="{{ route('territories.edit', $t) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Edit</a>
-                                <form method="POST" action="{{ route('territories.destroy', $t) }}" onsubmit="return confirm('Hapus territory ini?')">
+                                <form method="POST" action="{{ route('territories.destroy', $t) }}">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
+                                    <button type="button" onclick="swalDelete(this.closest('form'), 'Territory ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
                                 </form>
                             </div>
                         </td>

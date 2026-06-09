@@ -258,42 +258,39 @@ class ExcelTemplateService
         $ws->getRowDimension(self::HEADER_ROW)->setRowHeight(38);
         $ws->freezePane('A' . self::DATA_START_ROW);  // freeze title + header + sample row
 
-        // ── Sample / example row (row 2) ──────────────────
-        $firstBroad = $broadSubjects->first();
-        $firstSpec  = $specificSubjects->where('broad_subject_id', $firstBroad?->id)->first();
-        $sampleRow = self::SAMPLE_ROW;
+        // ── Sample row (template only) / Export data ──────
+        $sampleRow   = self::SAMPLE_ROW;
         $sampleRange = 'A' . self::SAMPLE_ROW . ':' . self::TITLE_LAST_COLUMN . self::SAMPLE_ROW;
+        $lastDataRow = null;
 
-        $ws->setCellValue("A{$sampleRow}", (int) date('Y'));
-        $ws->setCellValue("B{$sampleRow}", $peerType);
-        $ws->setCellValue("C{$sampleRow}", $faculties->first()?->name ?? '');
-        $ws->setCellValue("D{$sampleRow}", 'Prof.');
-        $ws->setCellValue("E{$sampleRow}", 'John');
-        $ws->setCellValue("F{$sampleRow}", 'Doe');
-        $ws->setCellValue("G{$sampleRow}", $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
-        $ws->setCellValue("H{$sampleRow}", $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
-        $ws->setCellValue("I{$sampleRow}", $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
-        $ws->setCellValue("J{$sampleRow}", 'United States');
-        $ws->setCellValue("K{$sampleRow}", 'Massachusetts');
-        $ws->setCellValue("L{$sampleRow}", 'john.doe@mit.edu');
-        $ws->setCellValue("M{$sampleRow}", $firstBroad?->name ?? '');
-        $ws->setCellValue("N{$sampleRow}", $firstSpec?->name ?? '');
-        $ws->setCellValue("O{$sampleRow}", '+1-617-555-0100');
-        $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+        if ($records === null) {
+            $firstBroad = $broadSubjects->first();
+            $firstSpec  = $specificSubjects->where('broad_subject_id', $firstBroad?->id)->first();
 
-        // Sample row style – orange-tinted italic
-        $ws->getStyle($sampleRange)->getFill()
-            ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF4EC');
-        $ws->getStyle($sampleRange)->getFont()->setItalic(true)->getColor()->setRGB('A0522D');
-        $ws->getStyle($sampleRange)->getBorders()
-            ->getBottom()->setBorderStyle(Border::BORDER_MEDIUM)
-            ->getColor()->setRGB('F37021');
+            $ws->setCellValue("A{$sampleRow}", (int) date('Y'));
+            $ws->setCellValue("B{$sampleRow}", $peerType);
+            $ws->setCellValue("C{$sampleRow}", $faculties->first()?->name ?? '');
+            $ws->setCellValue("D{$sampleRow}", 'Prof.');
+            $ws->setCellValue("E{$sampleRow}", 'John');
+            $ws->setCellValue("F{$sampleRow}", 'Doe');
+            $ws->setCellValue("G{$sampleRow}", $peerType === 'academic' ? 'Professor of Engineering' : 'Chief Executive Officer');
+            $ws->setCellValue("H{$sampleRow}", $peerType === 'academic' ? 'Engineering Department' : 'Executive Office');
+            $ws->setCellValue("I{$sampleRow}", $peerType === 'academic' ? 'Massachusetts Institute of Technology' : 'Tech Corp International');
+            $ws->setCellValue("J{$sampleRow}", 'United States');
+            $ws->setCellValue("K{$sampleRow}", 'Massachusetts');
+            $ws->setCellValue("L{$sampleRow}", 'john.doe@mit.edu');
+            $ws->setCellValue("M{$sampleRow}", $firstBroad?->name ?? '');
+            $ws->setCellValue("N{$sampleRow}", $firstSpec?->name ?? '');
+            $ws->setCellValue("O{$sampleRow}", '+1-617-555-0100');
+            $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
 
-        if ($records !== null) {
-            $ws->getStyle($sampleRange)->getFill()->setFillType(Fill::FILL_NONE);
-            $ws->getStyle($sampleRange)->getFont()->setItalic(false)->getColor()->setRGB('111827');
-            $ws->fromArray(array_fill(0, 16, ''), null, 'A' . self::EXPORT_DATA_START_ROW);
-
+            $ws->getStyle($sampleRange)->getFill()
+                ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF4EC');
+            $ws->getStyle($sampleRange)->getFont()->setItalic(true)->getColor()->setRGB('A0522D');
+            $ws->getStyle($sampleRange)->getBorders()
+                ->getBottom()->setBorderStyle(Border::BORDER_MEDIUM)
+                ->getColor()->setRGB('F37021');
+        } else {
             $row = self::EXPORT_DATA_START_ROW;
             foreach ($records as $record) {
                 $ws->fromArray([

@@ -173,9 +173,9 @@
                                     </form>
                                     @endif
                                     @if(!Auth::user()->isFaculty() || $record->isEditableByFaculty())
-                                    <form method="POST" action="{{ route('peer-records.destroy', [$peerType, $record]) }}" class="inline" onsubmit="return confirm('Hapus data ini?')">
+                                    <form method="POST" action="{{ route('peer-records.destroy', [$peerType, $record]) }}" class="inline">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-red-500 hover:text-red-700 p-1" title="Hapus">
+                                        <button type="button" onclick="swalDelete(this.closest('form'), 'Data peer ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 p-1" title="Hapus">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>
@@ -239,11 +239,24 @@
         });
 
         document.getElementById('bulk-delete-form').addEventListener('submit', function (e) {
-            if (!confirm(`Hapus ${selectedIds.size} data? Tindakan ini tidak dapat dibatalkan.`)) {
-                e.preventDefault();
-                return;
-            }
-            populateIds('bulk-ids-delete');
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Konfirmasi Hapus Massal',
+                text: `Hapus ${selectedIds.size} data? Tindakan ini tidak dapat dibatalkan.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Ya, hapus semua',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(r => {
+                if (r.isConfirmed) {
+                    populateIds('bulk-ids-delete');
+                    form.submit();
+                }
+            });
         });
 
         document.getElementById('bulk-status-form').addEventListener('submit', function () {
