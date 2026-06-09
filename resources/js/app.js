@@ -39,7 +39,8 @@ const initSelect2 = () => {
         return;
     }
 
-    $('select:not([data-select2="false"])').each(function () {
+    // Exclude DataTables-generated selects (.dt-container select)
+    $('select:not([data-select2="false"])').not('.dt-container select').each(function () {
         const $select = $(this);
 
         if ($select.hasClass('select2-hidden-accessible')) {
@@ -179,4 +180,5 @@ const initDataTables = () => {
 whenReady(() => {
     initSelect2();
     initDataTables();
+    window.dispatchEvent(new CustomEvent('sipeer:ready'));
 });
