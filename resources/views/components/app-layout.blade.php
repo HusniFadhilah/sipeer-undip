@@ -363,7 +363,18 @@ function swalConfirm(form, title, text, btnText, btnColor) {
         Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: @json(session('error')), showConfirmButton: false, timer: 4500, timerProgressBar: true });
         @endif
         @if($errors->any())
-        Swal.fire({ icon: 'error', title: 'Validasi Gagal', html: {!! json_encode('<ul style="text-align:left;font-size:.85rem;padding-left:1.25rem"><li>' . implode('</li><li>', $errors->all()) . '</li></ul>') !!}, confirmButtonColor: '#F37021' });
+        Swal.fire({
+            icon: 'error',
+            title: 'Validasi Gagal',
+            html: {!! json_encode('<ul class="swal-validation-list"><li>' . implode('</li><li>', $errors->all()) . '</li></ul>') !!},
+            confirmButtonColor: '#F37021',
+            customClass: {
+                popup: 'swal-validation-popup',
+                title: 'swal-validation-title',
+                htmlContainer: 'swal-validation-html',
+                confirmButton: 'swal-validation-button'
+            }
+        });
         @endif
     }
     window.addEventListener('sipeer:ready', _showFlash, { once: true });

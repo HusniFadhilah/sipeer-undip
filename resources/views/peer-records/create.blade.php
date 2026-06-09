@@ -186,6 +186,13 @@
                 width: '100%',
             });
         };
+        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        })[char]);
         const otherOption = '<option value="__other">Other</option>';
 
         const toggleOtherInputs = () => {
@@ -217,13 +224,36 @@
             }
 
             const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
-            const options = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('');
+            const options = subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('');
             setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
         };
 
-        broadSelect.addEventListener('change', () => loadSpecificSubjects());
-        specificSelect.addEventListener('change', toggleOtherInputs);
-        loadSpecificSubjects(oldSpecificId);
+        let subjectFieldsInitialized = false;
+        const initSubjectFields = () => {
+            if (subjectFieldsInitialized) return;
+            subjectFieldsInitialized = true;
+
+            refreshSelect2(broadSelect, 'Pilih Broad Subject');
+
+            if (window.jQuery) {
+                window.jQuery(broadSelect).off('change.peerSubject').on('change.peerSubject', () => loadSpecificSubjects());
+                window.jQuery(specificSelect).off('change.peerSubject').on('change.peerSubject', toggleOtherInputs);
+            } else {
+                broadSelect.addEventListener('change', () => loadSpecificSubjects());
+                specificSelect.addEventListener('change', toggleOtherInputs);
+            }
+
+            loadSpecificSubjects(oldSpecificId);
+        };
+
+        if (window.jQuery?.fn?.select2) {
+            initSubjectFields();
+        } else {
+            window.addEventListener('sipeer:ready', initSubjectFields, { once: true });
+            document.addEventListener('DOMContentLoaded', () => {
+                if (window.jQuery?.fn?.select2) initSubjectFields();
+            }, { once: true });
+        }
     })();
 
     document.addEventListener('DOMContentLoaded', function() {

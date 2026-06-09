@@ -101,6 +101,7 @@
     'isAdmin' => $user->isAdmin(),
     'facultyName' => $user->faculty?->name ?? '',
     'defaultYear' => (int) date('Y'),
+    'oldRows' => array_values(old('rows', [])),
     ];
     @endphp
     <script>
@@ -113,6 +114,7 @@
             const isAdmin         = @json($jsData['isAdmin']);
             const facultyName     = @json($jsData['facultyName']);
             const defaultYear     = @json($jsData['defaultYear']);
+            const oldRows         = @json($jsData['oldRows']);
 
             let rowIndex = 0;
             const container = document.getElementById('rows-container');
@@ -166,6 +168,10 @@
                     items.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
             }
 
+            function fieldValue(row, field, fallback = '') {
+                return row && row[field] != null ? row[field] : fallback;
+            }
+
             /* ── Copy-to-all button ─────────────────────── */
             function copyBtn(idx, field, label) {
                 return `<button type="button" data-copy-from="${idx}" data-copy-field="${field}"
@@ -174,12 +180,13 @@
             }
 
             /* ── Add row ────────────────────────────────── */
-            window.addRow = function() {
+            window.addRow = function(initialData = {}) {
                 const idx = rowIndex++;
                 const div = document.createElement('div');
                 div.id = `row-${idx}`;
                 div.className = 'bg-white rounded-xl border border-gray-200 overflow-hidden';
 
+                const yearValue = fieldValue(initialData, 'year', defaultYear);
                 const facultyField = isAdmin ?
                     `<div>
                        <label class="${lc}">Fakultas <span class="text-red-500">*</span> ${copyBtn(idx,'faculty_id','Fakultas')}</label>
@@ -209,32 +216,32 @@
                     <div>
                         <label class="${lc}">Tahun <span class="text-red-500">*</span> ${copyBtn(idx,'year','Tahun')}</label>
                         <input type="number" name="rows[${idx}][year]" data-copy-field="year"
-                               value="${defaultYear}" required min="2000" max="2099" class="${ic}">
+                               value="${escapeHtml(yearValue)}" required min="2000" max="2099" class="${ic}">
                     </div>
                     ${facultyField}
                     <div>
                         <label class="${lc}">Title</label>
-                        <input type="text" name="rows[${idx}][title]" placeholder="Prof., Dr., Mr." class="${ic}">
+                        <input type="text" name="rows[${idx}][title]" value="${escapeHtml(fieldValue(initialData, 'title'))}" placeholder="Prof., Dr., Mr." class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">First Name <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][first_name]" required placeholder="Nama depan" class="${ic}">
+                        <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" required placeholder="Nama depan" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Last Name</label>
-                        <input type="text" name="rows[${idx}][last_name]" placeholder="Nama belakang" class="${ic}">
+                        <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="Nama belakang" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Job Title <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][job_title]" required placeholder="Professor, CEO, Researcher..." class="${ic}">
+                        <input type="text" name="rows[${idx}][job_title]" value="${escapeHtml(fieldValue(initialData, 'job_title'))}" required placeholder="Professor, CEO, Researcher..." class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Department</label>
-                        <input type="text" name="rows[${idx}][department]" placeholder="Dept. of Computer Science" class="${ic}">
+                        <input type="text" name="rows[${idx}][department]" value="${escapeHtml(fieldValue(initialData, 'department'))}" placeholder="Dept. of Computer Science" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Institution <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][institution]" required placeholder="Nama universitas / perusahaan" class="${ic}">
+                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="Nama universitas / perusahaan" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Country</label>
@@ -250,30 +257,39 @@
                     </div>
                     <div>
                         <label class="${lc}">Email</label>
-                        <input type="email" name="rows[${idx}][email]" placeholder="nama@institusi.edu" class="${ic}">
+                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" placeholder="nama@institusi.edu" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Phone</label>
-                        <input type="text" name="rows[${idx}][phone]" placeholder="+62-21-5550100" class="${ic}">
+                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" placeholder="+62-21-5550100" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Broad Subject <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
                             ${opts(broadSubjects, 'Pilih Broad Subject')}
+                            <option value="__other">Other</option>
                         </select>
+                        <div id="broad-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][broad_subject_other]" id="broad-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="Tulis Broad Subject lainnya" class="${ic}">
+                        </div>
                     </div>
                     <div>
                         <label class="${lc}">Specific Subject <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
                             <option value="">Pilih broad dulu</option>
                         </select>
+                        <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][specific_subject_other]" id="specific-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="Tulis Specific Subject lainnya" class="${ic}">
+                        </div>
                     </div>
                 </div>`;
 
                 container.appendChild(div);
 
                 // Initialize Select2 + bind events (safe: waits until Select2 is available)
-                initRowWhenSelect2Ready(idx, div);
+                initRowWhenSelect2Ready(idx, div, initialData);
 
                 renumberRows();
                 syncCount();
@@ -295,32 +311,46 @@
             };
 
             /* ── Load specific subjects ─────────────────── */
-            window.loadSpecific = function(idx) {
+            window.loadSpecific = function(idx, selectedValue = '') {
                 const broadId = $(`#broad-${idx}`).val();
                 const $specific = $(`#specific-${idx}`);
+                const $broadOtherWrap = $(`#broad-other-wrap-${idx}`);
+                const $specificOtherWrap = $(`#specific-other-wrap-${idx}`);
 
-                // Always destroy before replacing HTML
+                $broadOtherWrap.toggleClass('hidden', broadId !== '__other');
+
                 if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
 
                 if (!broadId) {
                     $specific.html('<option value="">Pilih broad dulu</option>');
                     $specific.select2(s2Opts('Pilih broad dulu'));
+                    $specificOtherWrap.addClass('hidden');
                     return;
                 }
 
-                $specific.html('<option value="">Memuat…</option>');
-                $specific.select2(s2Opts('Memuat…'));
+                if (broadId === '__other') {
+                    $specific.html('<option value="">Pilih Specific Subject</option><option value="__other" selected>Other</option>');
+                    $specific.select2(s2Opts('Pilih Specific Subject'));
+                    $specific.val('__other').trigger('change.select2');
+                    $specificOtherWrap.removeClass('hidden');
+                    return;
+                }
 
                 const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
                 if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
                 $specific.html(
                     '<option value="">Pilih Specific Subject</option>' +
-                    subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('')
+                    subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('') +
+                    '<option value="__other">Other</option>'
                 );
                 $specific.select2(s2Opts('Pilih Specific Subject'));
+                if (selectedValue) {
+                    $specific.val(String(selectedValue)).trigger('change.select2');
+                }
+                $specificOtherWrap.toggleClass('hidden', String($specific.val()) !== '__other');
             };
 
-            window.loadTerritories = function(idx) {
+            window.loadTerritories = function(idx, selectedValue = '') {
                 const countryName = $(`#country-${idx}`).val();
                 const $territory = $(`#territory-${idx}`);
 
@@ -338,6 +368,9 @@
 
                 $territory.html(nameOpts(filteredTerritories, 'Pilih Territory'));
                 $territory.select2(s2Opts('Pilih Territory'));
+                if (selectedValue) {
+                    $territory.val(String(selectedValue)).trigger('change.select2');
+                }
             };
 
             /* ── Copy-to-all ────────────────────────────── */
@@ -413,16 +446,47 @@
             let _domReady = false;
             const _pendingRows = [];
 
+            function bindRowEvents(idx) {
+                $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
+                    loadSpecific(idx);
+                });
+                $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
+                    loadTerritories(idx);
+                });
+                $(`#specific-${idx}`).off('change.other').on('change.other', function() {
+                    $(`#specific-other-wrap-${idx}`).toggleClass('hidden', $(this).val() !== '__other');
+                });
+            }
+
+            function applyInitialRowValues(idx, initialData) {
+                if (!initialData || Object.keys(initialData).length === 0) return;
+
+                const facultyId = fieldValue(initialData, 'faculty_id');
+                const country = fieldValue(initialData, 'country');
+                const territory = fieldValue(initialData, 'territory');
+                const broadSubjectId = fieldValue(initialData, 'broad_subject_id');
+                const specificSubjectId = fieldValue(initialData, 'specific_subject_id');
+
+                if (facultyId) {
+                    $(`[name="rows[${idx}][faculty_id]"]`).val(String(facultyId)).trigger('change.select2');
+                }
+
+                if (country) {
+                    $(`#country-${idx}`).val(String(country)).trigger('change.select2');
+                    loadTerritories(idx, territory);
+                }
+
+                if (broadSubjectId) {
+                    $(`#broad-${idx}`).val(String(broadSubjectId)).trigger('change.select2');
+                    loadSpecific(idx, specificSubjectId);
+                }
+            }
+
             function initRowAfterReady(idx, el) {
                 if (_domReady) {
                     // DOMContentLoaded already fired — $ is available, init immediately
                     initRowSelect2(el);
-                    $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
-                        loadSpecific(idx);
-                    });
-                    $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
-                        loadTerritories(idx);
-                    });
+                    bindRowEvents(idx);
                 } else {
                     // Queue for DOMContentLoaded
                     _pendingRows.push({
@@ -441,35 +505,29 @@
                     , el
                 }) => {
                     initRowSelect2(el);
-                    $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
-                        loadSpecific(idx);
-                    });
-                    $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
-                        loadTerritories(idx);
-                    });
+                    bindRowEvents(idx);
                 });
                 _pendingRows.length = 0;
             });
 
-            function initRowWhenSelect2Ready(idx, el, attempts = 0) {
+            function initRowWhenSelect2Ready(idx, el, initialData = {}, attempts = 0) {
                 if (!window.$ || !window.$.fn || !window.$.fn.select2) {
                     if (attempts < 50) {
-                        setTimeout(() => initRowWhenSelect2Ready(idx, el, attempts + 1), 50);
+                        setTimeout(() => initRowWhenSelect2Ready(idx, el, initialData, attempts + 1), 50);
                     }
                     return;
                 }
 
                 initRowSelect2(el);
-                $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
-                    loadSpecific(idx);
-                });
-                $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
-                    loadTerritories(idx);
-                });
+                bindRowEvents(idx);
+                applyInitialRowValues(idx, initialData);
             }
 
-            // Default 1 baris
-            addRow();
+            if (oldRows.length > 0) {
+                oldRows.forEach((row) => addRow(row));
+            } else {
+                addRow();
+            }
         })();
 
     </script>

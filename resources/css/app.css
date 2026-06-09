@@ -153,4 +153,68 @@
     .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
         background: #F37021;
     }
+
+    .swal-validation-popup {
+        border-radius: 1rem;
+        font-family: 'Montserrat', sans-serif;
+        padding: 1.6rem 1.75rem 1.55rem;
+        width: min(24rem, calc(100vw - 2rem));
+    }
+
+    .swal-validation-popup .swal2-icon {
+        height: 4.25rem;
+        margin: 0 auto 1.15rem;
+        width: 4.25rem;
+    }
+
+    .swal-validation-title {
+        color: #4b5563;
+        font-size: 1.45rem;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        padding: 0;
+    }
+
+    .swal-validation-html {
+        color: #6b7280;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        margin: 0.85rem 0 0;
+    }
+
+    .swal-validation-list {
+        margin: 0;
+        padding-left: 1.15rem;
+        text-align: left;
+    }
+
+    .swal-validation-list:only-child {
+        list-style-position: inside;
+        padding-left: 0;
+        text-align: center;
+    }
+
+    .swal-validation-button {
+        border-radius: 0.5rem !important;
+        box-shadow: 0 4px 10px rgba(243, 112, 33, 0.22) !important;
+        font-size: 0.9rem !important;
+        font-weight: 600 !important;
+        min-width: 4.5rem;
+        padding: 0.62rem 1.15rem !important;
+    }
+
+    .swal2-actions:has(.swal-validation-button) {
+        margin-top: 1.35rem;
+    }
+
+    @media (max-width: 480px) {
+        .swal-validation-popup {
+            padding: 1.45rem 1.25rem 1.4rem;
+        }
+
+        .swal-validation-title {
+            font-size: 1.25rem;
+        }
+    }
 }

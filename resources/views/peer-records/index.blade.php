@@ -137,8 +137,20 @@
                             <td class="px-3 py-2">{{ $record->country }}</td>
                             <td class="px-3 py-2">{{ $record->territory }}</td>
                             <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap text-xs">{{ $record->broadSubject?->name }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap text-xs">{{ $record->specificSubject?->name }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                @if($record->broadSubject)
+                                    {{ $record->broadSubject->name }}
+                                @elseif($record->broad_subject_other)
+                                    <span class="italic text-gray-500">{{ $record->broad_subject_other }}</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                @if($record->specificSubject)
+                                    {{ $record->specificSubject->name }}
+                                @elseif($record->specific_subject_other)
+                                    <span class="italic text-gray-500">{{ $record->specific_subject_other }}</span>
+                                @endif
+                            </td>
                             <td class="px-3 py-2">
                                 <span class="badge-{{ $record->status }}">{{ ucfirst(str_replace('_', ' ', $record->status)) }}</span>
                             </td>

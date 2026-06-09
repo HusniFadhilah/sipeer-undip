@@ -61,24 +61,30 @@
                 </div>
 
                 <div>
+                    @php $currentCountry = old('country', $peerRecord->country); @endphp
                     <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                    <select name="country" id="country-select" data-select2="false"
+                    <select name="country" id="country-select"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @php $currentCountry = old('country', $peerRecord->country); @endphp
-                        @if($currentCountry)
-                            <option value="{{ $currentCountry }}" selected>{{ $currentCountry }}</option>
-                        @endif
+                        <option value="">Pilih negara</option>
+                        @foreach($countries as $c)
+                            <option value="{{ $c->name }}" {{ $currentCountry == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                        @endforeach
                     </select>
                 </div>
 
                 <div>
+                    @php
+                        $currentTerritory = old('territory', $peerRecord->territory);
+                        $countryObj = $countries->firstWhere('name', $currentCountry);
+                        $filteredTerritories = $countryObj ? $territories->where('country_id', $countryObj->id) : collect();
+                    @endphp
                     <label class="block text-sm font-medium text-gray-700 mb-1">Territory</label>
-                    <select name="territory" id="territory-select" data-select2="false"
+                    <select name="territory" id="territory-select"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @php $currentTerritory = old('territory', $peerRecord->territory); @endphp
-                        @if($currentTerritory)
-                            <option value="{{ $currentTerritory }}" selected>{{ $currentTerritory }}</option>
-                        @endif
+                        <option value="">Pilih Territory</option>
+                        @foreach($filteredTerritories as $t)
+                            <option value="{{ $t->name }}" {{ $currentTerritory == $t->name ? 'selected' : '' }}>{{ $t->name }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -92,17 +98,25 @@
                     <input type="text" name="phone" value="{{ old('phone', $peerRecord->phone) }}" placeholder="+62-21-5550100" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
+                @php
+                    $broadIsOther = is_null($peerRecord->broad_subject_id) && $peerRecord->broad_subject_other;
+                    $specificIsOther = is_null($peerRecord->specific_subject_id) && $peerRecord->specific_subject_other;
+                    $broadSelectVal = old('broad_subject_id', $broadIsOther ? '__other' : $peerRecord->broad_subject_id);
+                    $specificSelectVal = old('specific_subject_id', $specificIsOther ? '__other' : $peerRecord->specific_subject_id);
+                @endphp
+
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Broad Subject <span class="text-red-500">*</span></label>
                     <select name="broad_subject_id" id="broad_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        <option value="">Pilih Broad Subject</option>
                         @foreach($broadSubjects as $bs)
-                            <option value="{{ $bs->id }}" {{ old('broad_subject_id', $peerRecord->broad_subject_id) == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
+                            <option value="{{ $bs->id }}" {{ $broadSelectVal == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
                         @endforeach
-                        <option value="__other" {{ old('broad_subject_id') === '__other' ? 'selected' : '' }}>Other</option>
+                        <option value="__other" {{ $broadSelectVal === '__other' ? 'selected' : '' }}>Other</option>
                     </select>
                     @error('broad_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    <div id="broad_subject_other_wrap" class="mt-2 hidden">
-                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other') }}" placeholder="Tulis Broad Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <div id="broad_subject_other_wrap" class="mt-2 {{ $broadSelectVal === '__other' ? '' : 'hidden' }}">
+                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other', $peerRecord->broad_subject_other) }}" placeholder="Tulis Broad Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @error('broad_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
@@ -111,13 +125,13 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Specific Subject <span class="text-red-500">*</span></label>
                     <select name="specific_subject_id" id="specific_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @foreach($specificSubjects as $ss)
-                            <option value="{{ $ss->id }}" {{ old('specific_subject_id', $peerRecord->specific_subject_id) == $ss->id ? 'selected' : '' }}>{{ $ss->name }}</option>
+                            <option value="{{ $ss->id }}" {{ $specificSelectVal == $ss->id ? 'selected' : '' }}>{{ $ss->name }}</option>
                         @endforeach
-                        <option value="__other" {{ old('specific_subject_id') === '__other' ? 'selected' : '' }}>Other</option>
+                        <option value="__other" {{ $specificSelectVal === '__other' ? 'selected' : '' }}>Other</option>
                     </select>
                     @error('specific_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    <div id="specific_subject_other_wrap" class="mt-2 hidden">
-                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other') }}" placeholder="Tulis Specific Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <div id="specific_subject_other_wrap" class="mt-2 {{ $specificSelectVal === '__other' ? '' : 'hidden' }}">
+                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other', $peerRecord->specific_subject_other) }}" placeholder="Tulis Specific Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @error('specific_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
@@ -155,14 +169,17 @@
 
     @php
         $editSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
+        $editCountries = $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values();
+        $editTerritories = $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values();
     @endphp
     <script>
     (() => {
+        // ── Broad/Specific subject ───────────────────────────────────────
         const broadSelect = document.getElementById('broad_subject_id');
         const specificSelect = document.getElementById('specific_subject_id');
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
-        const currentSpecificId = @json((string) old('specific_subject_id', $peerRecord->specific_subject_id));
+        const currentSpecificId = @json((string) ($specificSelectVal ?? ''));
         const specificSubjects = @json($editSpecificSubjects);
 
         const refreshSelect2 = (element, placeholder) => {
@@ -172,6 +189,13 @@
             if ($element.hasClass('select2-hidden-accessible')) $element.select2('destroy');
             $element.select2({ allowClear: true, dropdownAutoWidth: false, placeholder, width: '100%' });
         };
+        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        })[char]);
         const otherOption = '<option value="__other">Other</option>';
 
         const toggleOtherInputs = () => {
@@ -181,9 +205,7 @@
 
         const setSpecificOptions = (html, selected = '') => {
             specificSelect.innerHTML = html;
-            if (selected) {
-                specificSelect.value = selected;
-            }
+            if (selected) specificSelect.value = selected;
             toggleOtherInputs();
             refreshSelect2(specificSelect, 'Pilih Specific Subject');
         };
@@ -191,61 +213,63 @@
         const loadSpecificSubjects = (selected = '') => {
             const broadId = broadSelect.value;
             toggleOtherInputs();
-
-            if (!broadId) {
-                setSpecificOptions('<option value="">Pilih Specific Subject</option>');
-                return;
-            }
-
-            if (broadId === '__other') {
-                setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOption}`, '__other');
-                return;
-            }
-
-            const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
-            const options = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join('');
+            if (!broadId) { setSpecificOptions('<option value="">Pilih Specific Subject</option>'); return; }
+            if (broadId === '__other') { setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOption}`, '__other'); return; }
+            const subjects = specificSubjects.filter(s => String(s.broad_subject_id) === String(broadId));
+            const options = subjects.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
             setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
         };
 
-        broadSelect.addEventListener('change', () => loadSpecificSubjects());
-        specificSelect.addEventListener('change', toggleOtherInputs);
-        loadSpecificSubjects(currentSpecificId);
-    })();
+        let subjectFieldsInitialized = false;
+        const initSubjectFields = () => {
+            if (subjectFieldsInitialized) return;
+            subjectFieldsInitialized = true;
 
-    document.addEventListener('DOMContentLoaded', function() {
-        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
+            refreshSelect2(broadSelect, 'Pilih Broad Subject');
 
-        function select2Opts(url, placeholder, getExtraData) {
-            return {
-                placeholder: placeholder,
-                allowClear: true,
-                tags: true,
-                width: '100%',
-                ajax: {
-                    url: url,
-                    delay: 200,
-                    data: function(params) {
-                        var extra = getExtraData ? getExtraData() : {};
-                        extra.q = params.term || '';
-                        return extra;
-                    },
-                    processResults: function(data) {
-                        return { results: data.map(function(r) { return { id: r.name, text: r.name }; }) };
-                    },
-                    cache: true,
-                },
-                minimumInputLength: 0,
-            };
+            if (window.jQuery) {
+                window.jQuery(broadSelect).off('change.peerSubject').on('change.peerSubject', () => loadSpecificSubjects());
+                window.jQuery(specificSelect).off('change.peerSubject').on('change.peerSubject', toggleOtherInputs);
+            } else {
+                broadSelect.addEventListener('change', () => loadSpecificSubjects());
+                specificSelect.addEventListener('change', toggleOtherInputs);
+            }
+
+            loadSpecificSubjects(currentSpecificId);
+        };
+
+        if (window.jQuery?.fn?.select2) {
+            initSubjectFields();
+        } else {
+            window.addEventListener('sipeer:ready', initSubjectFields, { once: true });
+            document.addEventListener('DOMContentLoaded', () => {
+                if (window.jQuery?.fn?.select2) initSubjectFields();
+            }, { once: true });
         }
 
-        $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', null));
-        $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', function() {
-            return { country: $('#country-select').val() || '' };
-        }));
+        // ── Country / Territory ──────────────────────────────────────────
+        const countrySelect = document.getElementById('country-select');
+        const territorySelect = document.getElementById('territory-select');
+        const jsCountries = @json($editCountries);
+        const jsTerritories = @json($editTerritories);
+        const currentTerritory = @json(old('territory', $peerRecord->territory));
 
-        $('#country-select').on('change', function() {
-            $('#territory-select').val(null).trigger('change.select2');
-        });
-    });
+        const loadTerritories = (selected) => {
+            const countryName = countrySelect.value;
+            const country = jsCountries.find(c => c.name === countryName);
+            const filtered = country ? jsTerritories.filter(t => String(t.country_id) === String(country.id)) : [];
+            territorySelect.innerHTML = '<option value="">Pilih Territory</option>' +
+                filtered.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            if (selected) territorySelect.value = selected;
+            if (window.jQuery?.fn?.select2) {
+                const $t = window.jQuery(territorySelect);
+                if ($t.hasClass('select2-hidden-accessible')) $t.select2('destroy');
+                $t.select2({ allowClear: true, placeholder: 'Pilih Territory', width: '100%', dropdownAutoWidth: false });
+            }
+        };
+
+        loadTerritories(currentTerritory);
+        countrySelect.addEventListener('change', () => loadTerritories(''));
+    })();
     </script>
 </x-app-layout>

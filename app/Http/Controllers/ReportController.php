@@ -119,6 +119,9 @@ class ReportController extends Controller
 
     public function exportPdf(Request $request)
     {
+        ini_set('memory_limit', '512M');
+        set_time_limit(120);
+
         $user = Auth::user();
         $filters = $request->only(['year', 'faculty_id', 'peer_type', 'broad_subject_id', 'specific_subject_id', 'status']);
 
@@ -138,6 +141,12 @@ class ReportController extends Controller
             ->get();
 
         AuditLogService::log('export_pdf', 'PeerRecord', null, $filters);
+
+        // Ensure DomPDF font cache directory exists
+        $fontsDir = storage_path('fonts');
+        if (!is_dir($fontsDir)) {
+            mkdir($fontsDir, 0775, true);
+        }
 
         $logoPath = public_path('images/logo-undip.png');
         $logoBase64 = is_file($logoPath)

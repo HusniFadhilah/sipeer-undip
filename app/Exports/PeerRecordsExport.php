@@ -34,7 +34,7 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             'Title', 'First Name', 'Last Name', 'Full Name',
             'Job Title', 'Department', 'Institution',
             'Country', 'Territory', 'Email',
-            'Broad Subject', 'Specific Subject', 'Phone',
+            'Broad Subject', 'Broad Subject Other', 'Specific Subject', 'Specific Subject Other', 'Phone',
             'Status', 'Notes', 'Revision Note',
             'Created By', 'Created At', 'Updated At',
         ];
@@ -57,7 +57,9 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             $record->territory,
             $record->email,
             $record->broadSubject?->name,
+            $record->broad_subject_other,
             $record->specificSubject?->name,
+            $record->specific_subject_other,
             $record->phone,
             ucfirst(str_replace('_', ' ', $record->status)),
             $record->notes,

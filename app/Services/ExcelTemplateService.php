@@ -21,7 +21,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const TITLE_LAST_COLUMN = 'P';
+    private const TITLE_LAST_COLUMN = 'R';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
     private const DATA_START_ROW = 7;
@@ -217,6 +217,8 @@ class ExcelTemplateService
             'N' => ['Specific Subject',  $isRequired('specific_subject'),  28],
             'O' => ['Phone',             $isRequired('phone'), 15],
             'P' => ['Notes',             $isRequired('notes'), 28],
+            'Q' => ['Broad Subject Other',    false, 26],
+            'R' => ['Specific Subject Other', false, 28],
         ];
 
         // ── Draw header row ────────────────────────────────
@@ -283,6 +285,8 @@ class ExcelTemplateService
             $ws->setCellValue("N{$sampleRow}", $firstSpec?->name ?? '');
             $ws->setCellValue("O{$sampleRow}", '+1-617-555-0100');
             $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+            $ws->setCellValue("Q{$sampleRow}", '');
+            $ws->setCellValue("R{$sampleRow}", '');
 
             $ws->getStyle($sampleRange)->getFill()
                 ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF4EC');
@@ -310,10 +314,12 @@ class ExcelTemplateService
                     $record->specificSubject?->name,
                     $record->phone,
                     $record->notes,
+                    $record->broad_subject_other,
+                    $record->specific_subject_other,
                 ], null, "A{$row}");
 
                 if ($row % 2 === 0) {
-                    $ws->getStyle("A{$row}:P{$row}")->getFill()
+                    $ws->getStyle("A{$row}:" . self::TITLE_LAST_COLUMN . "{$row}")->getFill()
                         ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
                 }
 
@@ -321,7 +327,7 @@ class ExcelTemplateService
             }
 
             $lastDataRow = max(self::EXPORT_DATA_START_ROW, $row - 1);
-            $ws->getStyle('A' . self::EXPORT_DATA_START_ROW . ":P{$lastDataRow}")->getBorders()
+            $ws->getStyle('A' . self::EXPORT_DATA_START_ROW . ':' . self::TITLE_LAST_COLUMN . "{$lastDataRow}")->getBorders()
                 ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
                 ->getColor()->setRGB('E5E7EB');
         }
@@ -332,13 +338,13 @@ class ExcelTemplateService
 
         for ($row = self::DATA_START_ROW; $row <= $visibleEndRow; $row++) {
             if ($row % 2 === 0) {
-                $ws->getStyle("A{$row}:P{$row}")->getFill()
+                $ws->getStyle("A{$row}:" . self::TITLE_LAST_COLUMN . "{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F9FAFB');
             }
         }
 
         // Grid borders for visible data area
-        $ws->getStyle("A{$visibleStartRow}:P{$visibleEndRow}")->getBorders()
+        $ws->getStyle("A{$visibleStartRow}:" . self::TITLE_LAST_COLUMN . "{$visibleEndRow}")->getBorders()
             ->getAllBorders()->setBorderStyle(Border::BORDER_HAIR)
             ->getColor()->setRGB('E5E7EB');
         $ws->getStyle($headerRange)->getBorders()
@@ -449,29 +455,45 @@ class ExcelTemplateService
                 ? "AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5)"
                 : "OR(LEN(L{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5))");
 
-        // M: Broad Subject (dropdown)
+        // M: Broad Subject (dropdown — allowBlank so "Other" rows can leave M empty and fill Q)
         $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
-            ->setAllowBlank(!$isRequired('broad_subject'))
+            ->setErrorStyle(DataValidation::STYLE_WARNING)
+            ->setAllowBlank(true)
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle('📚 Broad Subject (Wajib)')
-            ->setPrompt("Pilih kategori bidang ilmu utama.\nHarus salah satu dari 5 kategori resmi SIPEER.\n⚠ Pastikan Specific Subject di kolom N sesuai!")
+            ->setPrompt("Pilih kategori bidang ilmu utama dari dropdown.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom Q (Broad Subject Other).")
             ->setErrorTitle('Broad Subject Tidak Valid')
-            ->setError("Broad Subject harus dipilih dari dropdown.\nNama harus persis sama dengan kategori SIPEER.")
+            ->setError("Nama tidak cocok dengan dropdown.\nPilih dari list, atau kosongkan dan isi kolom Q.")
             ->setFormula1("Lookup!\$D\$1:\$D\${$broadCount}");
 
-        // N: Specific Subject (dropdown)
+        // N: Specific Subject (dropdown — allowBlank so "Other" rows can leave N empty and fill R)
         $ws->getDataValidation("N{$validationStartRow}:N{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
-            ->setAllowBlank(!$isRequired('specific_subject'))
+            ->setErrorStyle(DataValidation::STYLE_WARNING)
+            ->setAllowBlank(true)
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle('🔬 Specific Subject (Wajib)')
-            ->setPrompt("Pilih bidang ilmu detail.\nHarus sesuai dengan Broad Subject di kolom M.\n⚠ Sistem SIPEER akan validasi kesesuaian\n   antara Broad dan Specific Subject saat import.")
+            ->setPrompt("Pilih bidang ilmu detail sesuai Broad Subject di M.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom R (Specific Subject Other).")
             ->setErrorTitle('Specific Subject Tidak Valid')
-            ->setError("Specific Subject harus dipilih dari dropdown.\nPastikan sesuai dengan Broad Subject di kolom M.")
+            ->setError("Nama tidak cocok dropdown. Pilih dari list,\natau kosongkan dan isi kolom R.")
             ->setFormula1("INDIRECT(VLOOKUP(\$M{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
+
+        // Q: Broad Subject Other (free text, optional — used when M is empty)
+        $ws->getDataValidation("Q{$validationStartRow}:Q{$lastRow}")
+            ->setType(DataValidation::TYPE_NONE)
+            ->setAllowBlank(true)
+            ->setShowInputMessage(true)->setShowErrorMessage(false)
+            ->setPromptTitle('📝 Broad Subject Other (Opsional)')
+            ->setPrompt("Isi HANYA jika bidang ilmu tidak ada di dropdown kolom M.\nKosongkan kolom M dan tulis nama bidang ilmu di sini.\nContoh: Machine Learning, Bioteknologi Laut");
+
+        // R: Specific Subject Other (free text, optional — used when N is empty)
+        $ws->getDataValidation("R{$validationStartRow}:R{$lastRow}")
+            ->setType(DataValidation::TYPE_NONE)
+            ->setAllowBlank(true)
+            ->setShowInputMessage(true)->setShowErrorMessage(false)
+            ->setPromptTitle('📝 Specific Subject Other (Opsional)')
+            ->setPrompt("Isi HANYA jika specific subject tidak ada di dropdown kolom N.\nKosongkan kolom N dan tulis nama specific subject di sini.\nContoh: Deep Learning, Genomics");
 
         // J: Country (dropdown from Lookup, warning style so custom entry allowed)
         $ws->getDataValidation("J{$validationStartRow}:J{$lastRow}")
@@ -556,8 +578,9 @@ class ExcelTemplateService
             ['Halaman aktif', "Isi data di sheet 'Template', bukan sheet ini."],
             ['Baris data', 'Mulai dari baris ke-7. Baris ke-6 adalah contoh - hapus sebelum upload.'],
             ['Kolom wajib (*)', collect($columns)->filter(fn($column) => $column[1])->map(fn($column) => $column[0])->implode(', ')],
-            ['Dropdown', 'Kolom Peer Type, Fakultas, Title, Broad Subject, Specific Subject HARUS dipilih dari dropdown.'],
+            ['Dropdown', 'Kolom Peer Type, Fakultas, Title, Broad Subject, Specific Subject dipilih dari dropdown.'],
             ['Kesesuaian Subject', 'Specific Subject WAJIB sesuai Broad Subject. Sistem akan validasi saat import.'],
+            ['Kolom Other (Q & R)', "Jika bidang ilmu tidak ada di dropdown:\n• Kosongkan kolom M (Broad Subject) dan isi kolom Q (Broad Subject Other)\n• Kosongkan kolom N (Specific Subject) dan isi kolom R (Specific Subject Other)"],
             ['Format file', 'Simpan sebagai .xlsx sebelum upload ke SIPEER.'],
             ['Batas baris', 'Maksimal 500 baris data per file (baris 7-506).'],
         ];
@@ -587,8 +610,8 @@ class ExcelTemplateService
             ['Job Title kosong',              'Kolom Job Title wajib diisi.'],
             ['Institution kosong',            'Kolom Institution wajib diisi.'],
             ['Fakultas tidak ditemukan',      "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
-            ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan salah satu dari 5 kategori resmi."],
-            ['Specific Subject tdk sesuai',   'Specific Subject tidak termasuk dalam Broad Subject yang dipilih.'],
+            ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan dropdown, atau kosongkan M dan isi kolom Q."],
+            ['Specific Subject tdk sesuai',   "Specific Subject tidak termasuk dalam Broad Subject.\nAtau kosongkan N dan isi kolom R (Specific Subject Other)."],
             ['⚠ Potensi duplikat',            'Data dengan kombinasi nama + institusi + peer type + tahun yang sama sudah ada di sistem.'],
         ];
 
