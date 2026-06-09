@@ -247,8 +247,8 @@
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
-                <td>{{ $r->broadSubject?->name }}</td>
-                <td>{{ $r->specificSubject?->name }}</td>
+                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
+                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>

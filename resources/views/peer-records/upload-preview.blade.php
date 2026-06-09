@@ -155,8 +155,10 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     $facName    = $facId ? ($facultyNames[$facId] ?? null) : null;
                     $bsId       = $row['data']['broad_subject_id'] ?? null;
                     $ssId       = $row['data']['specific_subject_id'] ?? null;
-                    $bsName     = $bsId ? ($broadSubjectNames[$bsId] ?? null) : null;
-                    $ssName     = $ssId ? ($specificSubjectNames[$ssId] ?? null) : null;
+                    $bsName     = $bsId ? ($broadSubjectNames[$bsId] ?? null) : ($row['data']['broad_subject_other'] ?? null);
+                    $ssName     = $ssId ? ($specificSubjectNames[$ssId] ?? null) : ($row['data']['specific_subject_other'] ?? null);
+                    $bsIsOther  = !$bsId && !empty($row['data']['broad_subject_other']);
+                    $ssIsOther  = !$ssId && !empty($row['data']['specific_subject_other']);
                 @endphp
                 <tr class="{{ $rowClass }}">
                     <td style="text-align:center; font-weight:700; font-size:.72rem; color:#64748b; font-family:monospace;">
@@ -229,15 +231,17 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     {{-- Broad Subject --}}
                     <td style="font-size:.75rem;">
                         @if($bsName)
-                            <span style="font-weight:600; color:#3b82f6;">{{ $bsName }}</span>
+                            <span style="font-weight:600; color:{{ $bsIsOther ? '#9333ea' : '#3b82f6' }};">
+                                {{ $bsIsOther ? 'Other: ' : '' }}{{ $bsName }}
+                            </span>
                         @else
                             <span style="color:#9ca3af; font-style:italic;">–</span>
                         @endif
                     </td>
 
                     {{-- Specific Subject --}}
-                    <td style="font-size:.75rem; color:#64748b;">
-                        {{ $ssName ?? '–' }}
+                    <td style="font-size:.75rem; color:{{ $ssIsOther ? '#9333ea' : '#64748b' }};">
+                        @if($ssIsOther)Other: @endif{{ $ssName ?? '–' }}
                     </td>
 
                     {{-- Errors + warnings --}}

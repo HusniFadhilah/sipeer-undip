@@ -183,7 +183,7 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
                     </td>
                     <td class="px-3 py-2.5 text-gray-600">{{ Str::limit($rec->institution, 32) }}</td>
                     <td class="px-3 py-2.5 text-gray-500">{{ $rec->country ?? '—' }}</td>
-                    <td class="px-3 py-2.5 text-gray-500 text-xs">{{ Str::limit($rec->broadSubject?->name, 28) ?? '—' }}</td>
+                    <td class="px-3 py-2.5 text-gray-500 text-xs">{{ Str::limit($rec->broadSubject?->name ?? $rec->broad_subject_other, 28) ?? '—' }}</td>
                     <td class="px-3 py-2.5 text-center"><span class="badge badge-{{ $rec->status }}">{{ ucfirst(str_replace('_',' ',$rec->status)) }}</span></td>
                     <td class="px-3 py-2.5 text-center">
                         <a href="{{ route('peer-records.show', [$rec->peer_type, $rec]) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Lihat</a>

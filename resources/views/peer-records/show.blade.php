@@ -22,8 +22,8 @@
                 <div><span class="text-gray-500">Territory:</span> <span class="font-medium">{{ $peerRecord->territory }}</span></div>
                 <div><span class="text-gray-500">Email:</span> <span class="font-medium">{{ $peerRecord->email }}</span></div>
                 <div><span class="text-gray-500">Phone:</span> <span class="font-medium">{{ $peerRecord->phone }}</span></div>
-                <div><span class="text-gray-500">Broad Subject:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name }}</span></div>
-                <div><span class="text-gray-500">Specific Subject:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name }}</span></div>
+                <div><span class="text-gray-500">Broad Subject:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name ?? ($peerRecord->broad_subject_other ? 'Other: '.$peerRecord->broad_subject_other : '–') }}</span></div>
+                <div><span class="text-gray-500">Specific Subject:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name ?? ($peerRecord->specific_subject_other ? 'Other: '.$peerRecord->specific_subject_other : '–') }}</span></div>
                 <div class="md:col-span-2"><span class="text-gray-500">Notes:</span> <p class="mt-1 text-gray-800">{{ $peerRecord->notes ?: '-' }}</p></div>
                 @if($peerRecord->revision_note)
                 <div class="md:col-span-2 p-3 bg-yellow-50 rounded-lg">
