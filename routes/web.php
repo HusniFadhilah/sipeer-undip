@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\DataResetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BroadSubjectController;
@@ -110,6 +111,46 @@ Route::middleware(['auth'])->group(function () {
                 ->get(['id', 'name']);
             return response()->json($territories);
         });
+    });
+});
+
+// Public survey (no auth required)
+Route::get('/qs-academic-survey-consent-form', [PublicSurveyController::class, 'show'])->name('public.survey.show');
+Route::post('/qs-academic-survey-consent-form', [PublicSurveyController::class, 'store'])->name('public.survey.store');
+Route::get('/qs-academic-survey-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');
+
+// Public API for survey form dropdowns (mirrors /api/* but without auth)
+Route::prefix('public-api')->group(function () {
+    Route::get('/specific-subjects', function (Request $request) {
+        $subjects = SpecificSubject::where('is_active', true)
+            ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))
+            ->orderBy('sort_order')
+            ->get(['id', 'name']);
+        return response()->json($subjects);
+    });
+
+    Route::get('/countries', function (Request $request) {
+        $countries = Country::where('is_active', true)
+            ->when($request->q, fn($q) => $q->where('name', 'like', '%'.$request->q.'%'))
+            ->orderBy('name')
+            ->limit(50)
+            ->get(['id', 'name', 'code']);
+        return response()->json($countries);
+    });
+
+    Route::get('/territories', function (Request $request) {
+        $territories = Territory::where('is_active', true)
+            ->when($request->q, fn($q) => $q->where('name', 'like', '%'.$request->q.'%'))
+            ->when($request->country, function ($q) use ($request) {
+                $country = Country::where('name', $request->country)->first();
+                if ($country) {
+                    $q->where('country_id', $country->id);
+                }
+            })
+            ->orderBy('name')
+            ->limit(50)
+            ->get(['id', 'name']);
+        return response()->json($territories);
     });
 });
 

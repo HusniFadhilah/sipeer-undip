@@ -259,6 +259,7 @@ table.dataTable>tbody>tr>th {
 
 .select2-search--dropdown .select2-search__field {
     border: 1px solid #d1d5db !important;
+    font-family: 'Montserrat', sans-serif;
     border-radius: 0.5rem !important;
     color: #111827;
     font-size: 0.875rem;
@@ -267,6 +268,7 @@ table.dataTable>tbody>tr>th {
 }
 
 .select2-search--dropdown .select2-search__field:focus {
+    font-family: 'Montserrat', sans-serif;
     border-color: #fb923c !important;
     box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12) !important;
 }

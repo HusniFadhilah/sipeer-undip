@@ -34,6 +34,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .adb-year-label {
@@ -895,20 +896,124 @@
             }
         }
 
+        .subj-tab {
+            padding: 11px 18px;
+            font-size: .8rem;
+            font-weight: 700;
+            color: #64748b;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: color .15s, border-color .15s;
+            margin-bottom: -1px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .subj-tab.active {
+            color: #F37021;
+            border-bottom-color: #F37021;
+        }
+
+        .subj-tab:hover:not(.active) {
+            color: #1e293b;
+        }
+
+        .subj-card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 4px 2px 8px;
+        }
+
+        .subj-card {
+            background: #f8fafc;
+            border: 1px solid #e5e9f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            flex: 1 1 150px;
+            max-width: 210px;
+            min-width: 130px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: box-shadow .15s, border-color .15s;
+        }
+
+        .subj-card:hover {
+            border-color: #F37021;
+            box-shadow: 0 4px 12px rgba(243,112,33,.12);
+        }
+
+        .subj-card-name {
+            font-size: .72rem;
+            font-weight: 700;
+            color: #475569;
+            line-height: 1.35;
+            min-height: 2.1em;
+        }
+
+        .subj-card-total {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .subj-card-meta {
+            display: flex;
+            gap: 8px;
+            font-size: .68rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .subj-card-acad { color: #3b82f6; }
+        .subj-card-empl { color: #F37021; }
+
+        .subj-card-bar {
+            height: 4px;
+            border-radius: 99px;
+            background: #e5e9f0;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .subj-card-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #3b82f6, #F37021);
+        }
+
     </style>
 
     <div class="adb-header">
         <div class="adb-title">
             <h2>Dashboard DRKKG / Admin</h2>
+            @if($selectedFaculty)
+            <p>
+                Ringkasan <strong>{{ $selectedFaculty->name }}</strong> tahun <strong>{{ $year }}</strong>
+                <a href="{{ route('admin.dashboard', ['year' => $year]) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; Reset filter</a>
+            </p>
+            @else
             <p>Ringkasan pengumpulan data seluruh fakultas tahun <strong>{{ $year }}</strong></p>
+            @endif
         </div>
 
         <div class="adb-actions">
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form" id="dashFilterForm">
                 <label for="dashboard-year" class="adb-year-label">Tahun</label>
                 <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()" data-select2="false">
                     @foreach(range(now()->year, 2020) as $y)
                     <option value="{{ $y }}" @selected((int) $y===(int) $year)>{{ $y }}</option>
+                    @endforeach
+                </select>
+                <label for="dashboard-faculty" class="adb-year-label" style="margin-left:4px;">Fakultas</label>
+                <select id="dashboard-faculty" name="faculty_id" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:140px;max-width:220px;">
+                    <option value="">Semua Fakultas</option>
+                    @foreach($faculties as $fac)
+                    <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} – {{ $fac->name }}</option>
                     @endforeach
                 </select>
             </form>
@@ -927,7 +1032,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
             <div class="adb-kpi-value">{{ $stats['total_faculties'] }}</div>
-            <div class="adb-kpi-label">Total Fakultas</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Fakultas Dipilih' : 'Total Fakultas' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#14532d,#16a34a);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -935,7 +1040,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_with_data'] }}</div>
-            <div class="adb-kpi-label">Sudah Upload {{ $year }}</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Ada Data '.$year : 'Sudah Upload '.$year }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -943,7 +1048,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_without_data'] }}</div>
-            <div class="adb-kpi-label">Belum Upload</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Tanpa Data' : 'Belum Upload' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7c2d12,#F37021);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -978,7 +1083,7 @@
     <div class="adb-chart-row">
         <div class="adb-panel">
             <div class="adb-panel-head adb-chart-head">
-                <span class="adb-panel-title">Data Per Fakultas - {{ $year }}</span>
+                <span class="adb-panel-title">{{ $selectedFaculty ? 'Data '.$selectedFaculty->code : 'Data Per Fakultas' }} - {{ $year }}</span>
                 <div class="adb-chart-controls">
                     <div class="adb-chart-control">
                         <label class="sr-only">Tipe</label>
@@ -1244,9 +1349,98 @@
         </div>
     </div>
 
+    <div class="adb-panel" style="margin-bottom:18px;">
+        <div class="adb-panel-head adb-chart-head">
+            <span class="adb-panel-title">Distribusi Bidang Studi - {{ $year }}</span>
+            <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="adb-chart-control">
+                    <label class="sr-only">Tipe</label>
+                    <select id="subjectChartType" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="bar">Bar</option>
+                        <option value="line">Line</option>
+                        <option value="wordcloud">Wordcloud</option>
+                        <option value="card">Card</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="subjectChartType">
+                        <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adb-chart-control">
+                    <select id="subjectChartSeries" class="adb-chart-select" data-select2="false">
+                        <option value="all">Semua Data</option>
+                        <option value="academic">Academic</option>
+                        <option value="employer">Employer</option>
+                    </select>
+                </div>
+                <div class="adb-chart-control" id="subjectSortControl">
+                    <label class="sr-only">Urut</label>
+                    <select id="subjectChartSort" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="default">Default</option>
+                        <option value="desc">Menurun</option>
+                        <option value="asc">Menaik</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="subjectChartSort">
+                        <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>Menurun</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>Menaik</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adb-chart-control" id="subjectLabelControl">
+                    <label class="sr-only">Label</label>
+                    <select id="subjectChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="value">Angka</option>
+                        <option value="percent">Persen</option>
+                        <option value="both">Keduanya</option>
+                        <option value="none">Sembunyi</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="subjectChartLabel">
+                        <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="value">Angka</button>
+                            <button type="button" class="adb-icon-option" data-value="percent">Persentase</button>
+                            <button type="button" class="adb-icon-option" data-value="both">Keduanya</button>
+                            <button type="button" class="adb-icon-option" data-value="none">Sembunyikan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dist-tabs">
+            <button class="subj-tab active" data-stab="broad">Broad Subject</button>
+            <button class="subj-tab" data-stab="specific">Specific Subject</button>
+        </div>
+        <div class="adb-panel-body">
+            <div id="subjectEmpty" style="display:none; text-align:center; padding:48px 0; color:#94a3b8; font-size:.85rem; font-weight:600;">
+                <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Belum ada data untuk kategori ini.
+            </div>
+            <div id="subjectChartWrap" style="position:relative; height:260px; display:none;">
+                <canvas id="subjectChart"></canvas>
+            </div>
+            <div id="subjectCardGrid" class="subj-card-grid" style="display:none;"></div>
+        </div>
+    </div>
+
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">Status Pengumpulan Per Fakultas - {{ $year }}</span>
+            <span class="adb-panel-title">{{ $selectedFaculty ? 'Status '.$selectedFaculty->code : 'Status Pengumpulan Per Fakultas' }} - {{ $year }}</span>
             <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">Kelola Fakultas</a>
         </div>
         <div class="adb-table-wrap">
@@ -1307,21 +1501,10 @@
         </div>
     </div>
 
-    @php
-    $chartFacultyRows = collect($facultyStats)->map(function ($fs) {
-    return [
-    'code' => $fs['faculty']->code,
-    'name' => $fs['faculty']->name,
-    'academic' => $fs['academic'],
-    'employer' => $fs['employer'],
-    'total' => $fs['total'],
-    ];
-    })->values();
-    @endphp
-
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-wordcloud@4/build/index.umd.min.js"></script>
     <script>
         const facultyRows = @json($chartFacultyRows);
 
@@ -1414,14 +1597,24 @@
                         if (['doughnut', 'pie', 'polarArea'].includes(chartType)) {
                             const position = element.tooltipPosition();
                             ctx.fillStyle = '#fff';
+                            ctx.textAlign = 'center';
                             ctx.fillText(label, position.x, position.y);
                             return;
                         }
 
                         const position = element.tooltipPosition();
                         ctx.fillStyle = '#334155';
-                        const y = Math.max(chartArea.top + 10, position.y - 12);
-                        ctx.fillText(label, position.x, y);
+
+                        if (chart.options.indexAxis === 'y') {
+                            // Horizontal bar: label at the right end of bar
+                            ctx.textAlign = 'left';
+                            ctx.fillText(label, element.x + 4, position.y);
+                        } else {
+                            // Vertical bar / line: label above the bar
+                            ctx.textAlign = 'center';
+                            const y = Math.max(chartArea.top + 10, position.y - 12);
+                            ctx.fillText(label, position.x, y);
+                        }
                     });
                 });
 
@@ -1430,6 +1623,47 @@
         };
 
         Chart.register(percentLabelPlugin);
+
+        // ── Wordcloud value/percent overlay ──────────────────
+        const wcValuePlugin = {
+            id: 'wcValuePlugin',
+            afterDraw(chart) {
+                if (chart.config.type !== 'wordCloud') return;
+                // Read from raw config to avoid Chart.js option resolution stripping objects
+                const rawPlugins = (chart.config.options || {}).plugins || {};
+                const opts = rawPlugins.wcValuePlugin;
+                if (!opts || !opts.rows || !opts.vals) return;
+                const mode = opts.mode || 'value';
+                if (mode === 'none') return;
+
+                const { ctx } = chart;
+                const meta = chart.getDatasetMeta(0);
+                const { rows, vals, total } = opts;
+
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+
+                meta.data.forEach(function (el, i) {
+                    const val = vals[i];
+                    if (!val) return;
+                    const pct  = total > 0 ? Math.round(val / total * 100) + '%' : '0%';
+                    const text = mode === 'percent' ? pct
+                               : mode === 'both'    ? val + ' (' + pct + ')'
+                               :                     String(val);
+
+                    const size = (el.options && el.options.size) ? el.options.size : 14;
+                    const fs   = Math.max(9, Math.round(size * 0.3));
+
+                    ctx.font      = '700 ' + fs + 'px Montserrat, sans-serif';
+                    ctx.fillStyle = 'rgba(30,41,59,0.68)';
+                    ctx.fillText(text, el.x, el.y + size * 0.5 + 2);
+                });
+
+                ctx.restore();
+            }
+        };
+        Chart.register(wcValuePlugin);
 
         let facultyChart;
         let typeChart;
@@ -2552,6 +2786,228 @@
         });
 
         renderDist();
+
+        // ── Subject distribution chart ──────────────────────
+        const broadSubjectData = @json($broadSubjectStats);
+        const specificSubjectData = @json($specificSubjectStats);
+
+        const BROAD_COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#06b6d4', '#F37021'];
+
+        let subjectChart;
+        let activeSubjectTab = 'broad';
+
+        const SUBJECT_BAR_HEIGHTS = { broad: 240, specific: 520 };
+        const SUBJECT_WC_HEIGHT = 400;
+
+        const getSubjectVal = (r, series) =>
+            series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
+
+        const getSubjectRows = (limitBar) => {
+            const sort   = document.getElementById('subjectChartSort').value;
+            const series = document.getElementById('subjectChartSeries').value;
+            let raw = activeSubjectTab === 'broad' ? [...broadSubjectData] : [...specificSubjectData];
+
+            if (sort !== 'default') {
+                raw.sort((a, b) => sort === 'desc'
+                    ? getSubjectVal(b, series) - getSubjectVal(a, series)
+                    : getSubjectVal(a, series) - getSubjectVal(b, series));
+            }
+            // Bar/Line: cap at 15 for specific; Card/Wordcloud: show all
+            if (limitBar && activeSubjectTab === 'specific') raw = raw.slice(0, 15);
+            return raw;
+        };
+
+        const destroySubjectChart = () => {
+            if (subjectChart) { subjectChart.destroy(); subjectChart = null; }
+        };
+
+
+        const renderSubjectBar = (rows, series, chartType, labelMode) => {
+            const wrap = document.getElementById('subjectChartWrap');
+            wrap.style.height = SUBJECT_BAR_HEIGHTS[activeSubjectTab] + 'px';
+            wrap.style.display = 'block';
+            document.getElementById('subjectCardGrid').style.display = 'none';
+
+            const lineOpts = chartType === 'line'
+                ? { fill: false, tension: .32, pointRadius: 3, pointHoverRadius: 5 }
+                : { borderRadius: 4, borderSkipped: false };
+
+            const ds = (key, label, color) => ({
+                label, data: rows.map(r => Number(r[key])),
+                backgroundColor: chartType === 'line' ? color + '33' : color,
+                borderColor: color, borderWidth: chartType === 'line' ? 2 : 0,
+                ...lineOpts,
+            });
+
+            let datasets;
+            if (series === 'academic')      datasets = [ds('academic', 'Academic', '#3b82f6')];
+            else if (series === 'employer') datasets = [ds('employer', 'Employer', '#F37021')];
+            else                            datasets = [ds('academic', 'Academic', '#3b82f6'), ds('employer', 'Employer', '#F37021')];
+
+            destroySubjectChart();
+            subjectChart = new Chart(document.getElementById('subjectChart'), {
+                type: chartType === 'line' ? 'line' : 'bar',
+                data: { labels: rows.map(r => truncate(r.label, 40)), datasets },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { right: 20 } },
+                    plugins: {
+                        percentLabelPlugin: { mode: labelMode },
+                        legend: { position: 'top', labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 } },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => { const r = rows[items[0].dataIndex]; return r ? r.label : ''; },
+                                afterBody: (items) => { const r = rows[items[0].dataIndex]; return r ? [`Total: ${r.total}`] : []; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } },
+                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
+                    }
+                }
+            });
+        };
+
+        const renderSubjectWordcloud = (rows, series, labelMode) => {
+            const wrap = document.getElementById('subjectChartWrap');
+            wrap.style.height = SUBJECT_WC_HEIGHT + 'px';
+            wrap.style.display = 'block';
+            document.getElementById('subjectCardGrid').style.display = 'none';
+
+            const vals     = rows.map(r => getSubjectVal(r, series));
+            const totalVal = vals.reduce((s, v) => s + v, 0);
+
+            const colors = activeSubjectTab === 'broad'
+                ? rows.map((_, i) => BROAD_COLORS[i % BROAD_COLORS.length])
+                : rows.map(r => {
+                    if (series === 'academic') return '#3b82f6';
+                    if (series === 'employer') return '#F37021';
+                    const ratio = Number(r.total) > 0 ? Number(r.academic) / Number(r.total) : 0.5;
+                    return ratio > 0.65 ? '#3b82f6' : ratio < 0.35 ? '#F37021' : '#8b5cf6';
+                });
+
+            destroySubjectChart();
+            subjectChart = new Chart(document.getElementById('subjectChart'), {
+                type: 'wordCloud',
+                data: {
+                    labels: rows.map(r => r.label),
+                    datasets: [{
+                        label: 'Subjects',
+                        data: vals,
+                        color: colors,
+                        hoverColor: '#F37021',
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        wcValuePlugin: { mode: labelMode, rows, vals, total: totalVal },
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (ctx) => { const r = rows[ctx.dataIndex]; return r ? r.label : ''; },
+                                label: (ctx) => {
+                                    const r = rows[ctx.dataIndex];
+                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : [];
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        word: {
+                            minFontSize: activeSubjectTab === 'broad' ? 18 : 10,
+                            maxFontSize: activeSubjectTab === 'broad' ? 52 : 40,
+                            fontFamily: 'Montserrat, sans-serif',
+                            fontStyle: 'normal',
+                            fontWeight: '700',
+                            padding: 4,
+                            rotate: 0,
+                            rotationSteps: 1,
+                            shrinkToFit: true,
+                            fit: true,
+                        }
+                    }
+                }
+            });
+        };
+
+        const renderSubjectCards = (rows, series) => {
+            document.getElementById('subjectChartWrap').style.display = 'none';
+            const grid = document.getElementById('subjectCardGrid');
+            grid.style.display = 'flex';
+
+            const mainColor = series === 'academic' ? '#3b82f6' : '#F37021';
+            const isBroad = activeSubjectTab === 'broad';
+
+            grid.innerHTML = rows.map((r, i) => {
+                const mainVal = getSubjectVal(r, series);
+                const acad = Number(r.academic), empl = Number(r.employer), tot = Number(r.total);
+                const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
+                const color = isBroad ? BROAD_COLORS[i % BROAD_COLORS.length] : mainColor;
+
+                const metaHtml = series === 'all'
+                    ? `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>`
+                    : `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
+
+                return `<div class="subj-card">
+                    <div class="subj-card-name">${r.label}</div>
+                    <div class="subj-card-total" style="color:${color};">${mainVal}</div>
+                    <div class="subj-card-meta">${metaHtml}</div>
+                    <div class="subj-card-bar">
+                        <div class="subj-card-bar-fill" style="width:${acadPct}%;background:${isBroad ? color : 'linear-gradient(90deg,#3b82f6,#F37021)'};"></div>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        const renderSubjectChart = () => {
+            const chartType  = document.getElementById('subjectChartType').value;
+            const series     = document.getElementById('subjectChartSeries').value;
+            const labelMode  = document.getElementById('subjectChartLabel').value;
+            const empty      = document.getElementById('subjectEmpty');
+            const isBarLine  = chartType === 'bar' || chartType === 'line';
+            const isCard     = chartType === 'card';
+
+            document.getElementById('subjectSortControl').style.visibility  = isBarLine ? 'visible' : 'hidden';
+            document.getElementById('subjectLabelControl').style.visibility = isCard    ? 'hidden'  : 'visible';
+
+            const rows = getSubjectRows(isBarLine);
+
+            if (!rows.length) {
+                empty.style.display = 'block';
+                document.getElementById('subjectChartWrap').style.display = 'none';
+                document.getElementById('subjectCardGrid').style.display = 'none';
+                destroySubjectChart();
+                return;
+            }
+            empty.style.display = 'none';
+
+            if (isCard) {
+                destroySubjectChart();
+                renderSubjectCards(rows, series);
+            } else if (chartType === 'wordcloud') {
+                renderSubjectWordcloud(rows, series, labelMode);
+            } else {
+                renderSubjectBar(rows, series, chartType, labelMode);
+            }
+        };
+
+        document.querySelectorAll('.subj-tab').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.subj-tab').forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                activeSubjectTab = btn.dataset.stab;
+                renderSubjectChart();
+            });
+        });
+
+        ['subjectChartType', 'subjectChartSeries', 'subjectChartSort', 'subjectChartLabel'].forEach(function(id) {
+            document.getElementById(id).addEventListener('change', renderSubjectChart);
+        });
+
+        renderSubjectChart();
 
     </script>
 </x-app-layout>

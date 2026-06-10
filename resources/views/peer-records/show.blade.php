@@ -31,6 +31,17 @@
                     <p class="mt-1 text-yellow-800">{{ $peerRecord->revision_note }}</p>
                 </div>
                 @endif
+                @if($peerRecord->submitter_name)
+                <div class="md:col-span-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <span class="text-blue-700 font-medium text-xs uppercase tracking-wide">Dikirim via Form Publik (QS Academic Survey)</span>
+                    <p class="mt-1 text-blue-800 text-sm">
+                        <strong>Pengirim:</strong> {{ $peerRecord->submitter_name }}
+                        @if($peerRecord->submitter_email)
+                            &lt;{{ $peerRecord->submitter_email }}&gt;
+                        @endif
+                    </p>
+                </div>
+                @endif
             </div>
             <div class="px-6 py-4 border-t border-gray-200 flex gap-2">
                 @if(!Auth::user()->isFaculty() || $peerRecord->isEditableByFaculty())

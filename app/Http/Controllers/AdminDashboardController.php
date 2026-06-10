@@ -4,59 +4,86 @@ namespace App\Http\Controllers;
 
 use App\Models\Faculty;
 use App\Models\PeerRecord;
-use App\Models\BroadSubject;
 use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $year = (int) $request->integer('year', now()->year);
+        $year      = (int) $request->integer('year', now()->year);
+        $facultyId = $request->integer('faculty_id') ?: null;
 
         $faculties = Faculty::where('is_active', true)
             ->orderBy('code')
             ->get();
-        $totalFaculties = $faculties->count();
+
+        $selectedFaculty = $facultyId ? $faculties->firstWhere('id', $facultyId) : null;
+
+        // If facultyId not found in active faculties, reset it
+        if ($facultyId && !$selectedFaculty) {
+            $facultyId = null;
+        }
+
+        $totalFaculties = $facultyId ? 1 : $faculties->count();
 
         $facultiesWithData = PeerRecord::where('year', $year)
+            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
             ->distinct('faculty_id')
             ->count('faculty_id');
 
-        $base = PeerRecord::query()->when($year, fn($q) => $q->where('year', $year));
+        $base = PeerRecord::query()
+            ->when($year, fn($q) => $q->where('year', $year))
+            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId));
+
         $academicTotal = (clone $base)->where('peer_type', 'academic')->count();
         $employerTotal = (clone $base)->where('peer_type', 'employer')->count();
 
         $stats = [
-            'year' => $year,
-            'total_faculties' => $totalFaculties,
-            'faculties_with_data' => $facultiesWithData,
+            'year'                   => $year,
+            'total_faculties'        => $totalFaculties,
+            'faculties_with_data'    => $facultiesWithData,
             'faculties_without_data' => $totalFaculties - $facultiesWithData,
-            'academic_total' => $academicTotal,
-            'employer_total' => $employerTotal,
-            'total' => $academicTotal + $employerTotal,
-            'validated' => (clone $base)->where('status', 'validated')->count(),
-            'locked' => (clone $base)->where('status', 'locked')->count(),
-            'need_revision' => (clone $base)->where('status', 'need_revision')->count(),
-            'submitted' => (clone $base)->where('status', 'submitted')->count(),
-            'draft' => (clone $base)->where('status', 'draft')->count(),
+            'academic_total'         => $academicTotal,
+            'employer_total'         => $employerTotal,
+            'total'                  => $academicTotal + $employerTotal,
+            'validated'              => (clone $base)->where('status', 'validated')->count(),
+            'locked'                 => (clone $base)->where('status', 'locked')->count(),
+            'need_revision'          => (clone $base)->where('status', 'need_revision')->count(),
+            'submitted'              => (clone $base)->where('status', 'submitted')->count(),
+            'draft'                  => (clone $base)->where('status', 'draft')->count(),
         ];
 
+        $facultiesForStats = $facultyId
+            ? $faculties->where('id', $facultyId)
+            : $faculties;
+
         $facultyStats = [];
-        foreach ($faculties as $faculty) {
-            $fBase = PeerRecord::where('faculty_id', $faculty->id)->when($year, fn($q) => $q->where('year', $year));
+        foreach ($facultiesForStats as $faculty) {
+            $fBase = PeerRecord::where('faculty_id', $faculty->id)
+                ->when($year, fn($q) => $q->where('year', $year));
 
             $facultyStats[] = [
-                'faculty' => $faculty,
+                'faculty'  => $faculty,
                 'academic' => (clone $fBase)->where('peer_type', 'academic')->count(),
                 'employer' => (clone $fBase)->where('peer_type', 'employer')->count(),
-                'total' => (clone $fBase)->count(),
+                'total'    => (clone $fBase)->count(),
             ];
         }
 
-        $subjectStats = BroadSubject::withCount(['specificSubjects as peer_count' => function ($q) use ($year) {
-            $q->join('peer_records', 'specific_subjects.id', '=', 'peer_records.specific_subject_id')
-              ->when($year, fn($q2) => $q2->where('peer_records.year', $year));
-        }])->orderBy('name')->get();
+        $broadSubjectStats = (clone $base)
+            ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
+            ->join('broad_subjects', 'specific_subjects.broad_subject_id', '=', 'broad_subjects.id')
+            ->selectRaw("broad_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('broad_subjects.id', 'broad_subjects.name')
+            ->orderBy('broad_subjects.sort_order')
+            ->get();
+
+        $specificSubjectStats = (clone $base)
+            ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
+            ->selectRaw("specific_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('specific_subjects.id', 'specific_subjects.name')
+            ->orderByDesc('total')
+            ->get();
 
         $topN = fn(string $field) => (clone $base)
             ->whereNotNull($field)
@@ -77,13 +104,19 @@ class AdminDashboardController extends Controller
             ->sortDesc()
             ->values();
 
-        $chartFacultyLabels = $faculties->pluck('code')->toJson();
-        $chartAcademic = collect($facultyStats)->pluck('academic')->toJson();
-        $chartEmployer = collect($facultyStats)->pluck('employer')->toJson();
+        $chartFacultyRows = collect($facultyStats)->map(fn($fs) => [
+            'code'     => $fs['faculty']->code,
+            'name'     => $fs['faculty']->name,
+            'academic' => $fs['academic'],
+            'employer' => $fs['employer'],
+            'total'    => $fs['total'],
+        ])->values();
 
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
-            'chartFacultyLabels', 'chartAcademic', 'chartEmployer', 'subjectStats',
+            'faculties', 'facultyId', 'selectedFaculty',
+            'chartFacultyRows',
+            'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories'
         ));
     }

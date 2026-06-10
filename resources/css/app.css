@@ -89,6 +89,86 @@
         transition: border-color .15s, box-shadow .15s;
     }
 
+    .select2-container--default .select2-selection--multiple {
+        align-items: center;
+        background: #fff !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.5rem !important;
+        display: flex;
+        min-height: 2.5rem !important;
+        padding: 0.18rem 0.5rem 0.18rem 0.65rem;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        align-items: center;
+        background: #fff7f0;
+        border: 1px solid #fed7aa;
+        border-radius: 0.375rem;
+        color: #9a3412;
+        display: inline-flex;
+        font-size: 0.75rem;
+        font-weight: 500;
+        gap: 0.2rem;
+        line-height: 1.4;
+        margin: 0;
+        padding: 0.12rem 0.45rem 0.12rem 0.3rem;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        align-items: center;
+        background: none;
+        border: none;
+        color: #ea580c;
+        cursor: pointer;
+        display: inline-flex;
+        font-size: 1rem;
+        font-weight: 700;
+        justify-content: center;
+        left: auto;
+        line-height: 1;
+        opacity: 0.6;
+        padding: 0;
+        position: static;
+        transition: opacity 0.15s;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+        color: #9a3412;
+        opacity: 1;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__placeholder {
+        color: #9ca3af;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.875rem;
+        line-height: 2rem;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+    }
+
+    .select2-container .select2-search--inline .select2-search__field,
+    .select2-container--default .select2-selection--multiple .select2-search__field {
+        box-sizing: border-box;
+        color: #1f2937;
+        font-family: 'Montserrat', sans-serif !important;
+        font-size: 0.875rem;
+        height: auto;
+        line-height: 1.5rem;
+        padding: 0;
+        vertical-align: middle;
+    }
+
     .select2-container--default .select2-selection--single .select2-selection__rendered {
         color: #1f2937;
         font-size: 0.875rem;
@@ -118,7 +198,9 @@
     }
 
     .select2-container--default.select2-container--focus .select2-selection--single,
-    .select2-container--default.select2-container--open .select2-selection--single {
+    .select2-container--default.select2-container--open .select2-selection--single,
+    .select2-container--default.select2-container--focus .select2-selection--multiple,
+    .select2-container--default.select2-container--open .select2-selection--multiple {
         border-color: #fb923c !important;
         box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12);
     }
@@ -141,6 +223,7 @@
 
     .select2-search--dropdown .select2-search__field:focus {
         border-color: #fb923c !important;
+        font-family: 'Montserrat', sans-serif;
         box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.12);
     }
 
@@ -216,5 +299,33 @@
         .swal-validation-title {
             font-size: 1.25rem;
         }
+    }
+
+    /* Shimmer state for multi-selects before Select2 initializes */
+    select[data-filter-multiple]:not(.select2-hidden-accessible) {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        animation: select2-shimmer 1.4s ease-in-out infinite;
+        background: linear-gradient(90deg, #f9fafb 25%, #ebebeb 50%, #f9fafb 75%);
+        background-size: 400% 100%;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 0.5rem;
+        color: transparent;
+        height: 2.5rem !important;
+        max-height: 2.5rem !important;
+        overflow: hidden;
+        pointer-events: none;
+        resize: none;
+    }
+}
+
+@keyframes select2-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+
+    100% {
+        background-position: -100% 0;
     }
 }

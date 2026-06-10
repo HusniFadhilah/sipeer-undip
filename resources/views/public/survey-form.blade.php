@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>QS Academic Survey – SIPEER UNDIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+<style>
+*, *::before, *::after { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; }
+
+.pub-header {
+    background: linear-gradient(135deg, #001040 0%, #002878 60%, #0040c8 100%);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.pub-header img { width: 52px; height: 52px; object-fit: contain; }
+.pub-header-brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+.pub-header-sub { font-size: .75rem; color: rgba(255,255,255,.7); margin-top: 3px; }
+.pub-header-badge {
+    margin-left: auto;
+    background: #F37021;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 99px;
+}
+
+.pub-wrap { max-width: 780px; margin: 32px auto; padding: 0 16px 48px; }
+
+.pub-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.pub-card-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.pub-card-head-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #F37021;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.pub-card-head-title { font-size: .9rem; font-weight: 700; color: #1e293b; }
+.pub-card-body { padding: 20px; }
+
+.pub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .pub-grid { grid-template-columns: 1fr; } }
+.pub-full { grid-column: 1 / -1; }
+
+label.pub-label {
+    display: block;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 5px;
+}
+label.pub-label span.req { color: #ef4444; margin-left: 2px; }
+
+input.pub-input, select.pub-select, textarea.pub-textarea {
+    width: 100%;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: .83rem;
+    color: #1e293b;
+    background: #fff;
+    font-family: 'Montserrat', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
+    border-color: #F37021;
+    box-shadow: 0 0 0 3px rgba(243,112,33,.12);
+}
+.pub-err { color: #dc2626; font-size: .73rem; margin-top: 4px; }
+
+.consent-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: .82rem;
+    color: #374151;
+    line-height: 1.7;
+}
+.consent-check-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+}
+.consent-check-wrap input[type="checkbox"] {
+    width: 18px; height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #F37021;
+    cursor: pointer;
+}
+.consent-check-wrap label {
+    font-size: .82rem;
+    color: #1e293b;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.pub-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #F37021;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: .9rem;
+    font-weight: 700;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+    box-shadow: 0 3px 10px rgba(243,112,33,.35);
+}
+.pub-submit-btn:hover { background: #d45f10; box-shadow: 0 4px 14px rgba(243,112,33,.45); }
+.pub-submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.pub-info-banner {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: .78rem;
+    color: #1d4ed8;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.other-wrap { margin-top: 8px; display: none; }
+.other-wrap.visible { display: block; }
+</style>
+</head>
+<body>
+
+<header class="pub-header">
+    <img src="/images/logo-undip.png" alt="UNDIP" onerror="this.style.display='none'">
+    <div>
+        <div class="pub-header-brand">SIPEER</div>
+        <div class="pub-header-sub">Sistem Informasi Academic & Employer Peer – Universitas Diponegoro</div>
+    </div>
+    <span class="pub-header-badge">QS Academic Survey</span>
+</header>
+
+<div class="pub-wrap">
+
+    <div class="pub-info-banner">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Formulir ini digunakan untuk nominasi akademisi peer untuk keperluan QS World University Rankings. Data yang Anda kirimkan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.</span>
+    </div>
+
+    @if($errors->any())
+    <div style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:12px 16px;border-radius:8px;font-size:.82rem;margin-bottom:16px;">
+        <strong>Terdapat kesalahan pada form:</strong>
+        <ul style="margin:6px 0 0 0;padding-left:18px;">
+            @foreach($errors->all() as $err)
+            <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
+    <form method="POST" action="{{ route('public.survey.store') }}">
+        @csrf
+
+        {{-- SECTION 1: Persetujuan --}}
+        <div class="pub-card">
+            <div class="pub-card-head">
+                <div class="pub-card-head-num">1</div>
+                <div class="pub-card-head-title">Pernyataan Persetujuan (Consent)</div>
+            </div>
+            <div class="pub-card-body">
+                <div class="consent-box">
+                    <p style="margin:0 0 10px;font-weight:600;color:#1e293b;">Persetujuan Penggunaan Data Pribadi</p>
+                    <p style="margin:0 0 8px;">Dengan mengisi dan mengirimkan formulir ini, Anda menyatakan bahwa:</p>
+                    <ol style="margin:0;padding-left:20px;">
+                        <li>Data yang Anda berikan adalah benar dan akurat sepengetahuan Anda.</li>
+                        <li>Anda menyetujui penggunaan data pribadi yang Anda berikan untuk keperluan survei akademik QS (QS World University Rankings) oleh Universitas Diponegoro.</li>
+                        <li>Anda menyetujui bahwa informasi mengenai akademisi yang Anda nominasikan akan digunakan sebagai bagian dari proses penilaian peer dalam survei QS.</li>
+                        <li>Data akan dikelola sesuai dengan kebijakan privasi Universitas Diponegoro.</li>
+                    </ol>
+                    <div class="consent-check-wrap">
+                        <input type="checkbox" name="consent" id="consent" value="1" {{ old('consent') ? 'checked' : '' }}>
+                        <label for="consent">Saya telah membaca, memahami, dan menyetujui pernyataan persetujuan di atas. <span style="color:#ef4444">*</span></label>
+                    </div>
+                    @error('consent')<p class="pub-err">{{ $message }}</p>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- SECTION 2: Info Anda (Submitter) --}}
+        <div class="pub-card">
+            <div class="pub-card-head">
+                <div class="pub-card-head-num">2</div>
+                <div class="pub-card-head-title">Informasi Anda (Pengirim Nominasi)</div>
+            </div>
+            <div class="pub-card-body">
+                <div class="pub-grid">
+                    <div>
+                        <label class="pub-label" for="submitter_name">Nama Lengkap <span class="req">*</span></label>
+                        <input type="text" id="submitter_name" name="submitter_name" value="{{ old('submitter_name') }}"
+                               class="pub-input" placeholder="Nama lengkap Anda" required>
+                        @error('submitter_name')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="pub-label" for="submitter_email">Email <span class="req">*</span></label>
+                        <input type="email" id="submitter_email" name="submitter_email" value="{{ old('submitter_email') }}"
+                               class="pub-input" placeholder="email@institusi.ac.id" required>
+                        @error('submitter_email')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- SECTION 3: Info Peer yang Dinominasikan --}}
+        <div class="pub-card">
+            <div class="pub-card-head">
+                <div class="pub-card-head-num">3</div>
+                <div class="pub-card-head-title">Informasi Akademisi yang Dinominasikan</div>
+            </div>
+            <div class="pub-card-body">
+                <div class="pub-grid">
+
+                    <div>
+                        <label class="pub-label" for="faculty_id">Fakultas UNDIP <span class="req">*</span></label>
+                        <select name="faculty_id" id="faculty_id" class="pub-select" required>
+                            <option value="">Pilih Fakultas</option>
+                            @foreach($faculties as $f)
+                                <option value="{{ $f->id }}" {{ old('faculty_id') == $f->id ? 'selected' : '' }}>{{ $f->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('faculty_id')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="title">Title / Gelar</label>
+                        <input type="text" id="title" name="title" value="{{ old('title') }}"
+                               class="pub-input" placeholder="Prof., Dr., Mr., Ms., dll.">
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="first_name">First Name <span class="req">*</span></label>
+                        <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
+                               class="pub-input" required>
+                        @error('first_name')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
+                               class="pub-input">
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="job_title">Job Title / Jabatan <span class="req">*</span></label>
+                        <input type="text" id="job_title" name="job_title" value="{{ old('job_title') }}"
+                               class="pub-input" placeholder="Professor, Associate Professor, dll." required>
+                        @error('job_title')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="department">Department / Jurusan</label>
+                        <input type="text" id="department" name="department" value="{{ old('department') }}"
+                               class="pub-input" placeholder="Department atau jurusan">
+                    </div>
+
+                    <div class="pub-full">
+                        <label class="pub-label" for="institution">Institution / Institusi <span class="req">*</span></label>
+                        <input type="text" id="institution" name="institution" value="{{ old('institution') }}"
+                               class="pub-input" placeholder="Nama universitas atau institusi" required>
+                        @error('institution')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="broad_subject_id">Broad Subject <span class="req">*</span></label>
+                        <select name="broad_subject_id" id="broad_subject_id" class="pub-select" required>
+                            <option value="">Pilih Broad Subject</option>
+                            @foreach($broadSubjects as $bs)
+                                <option value="{{ $bs->id }}" {{ old('broad_subject_id') == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
+                            @endforeach
+                            <option value="__other" {{ old('broad_subject_id') === '__other' ? 'selected' : '' }}>Other</option>
+                        </select>
+                        @error('broad_subject_id')<p class="pub-err">{{ $message }}</p>@enderror
+                        <div class="other-wrap {{ old('broad_subject_id') === '__other' ? 'visible' : '' }}" id="broad_other_wrap">
+                            <input type="text" name="broad_subject_other" value="{{ old('broad_subject_other') }}"
+                                   class="pub-input" placeholder="Tulis broad subject lainnya">
+                            @error('broad_subject_other')<p class="pub-err">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="specific_subject_id">Specific Subject <span class="req">*</span></label>
+                        <select name="specific_subject_id" id="specific_subject_id" class="pub-select" required>
+                            <option value="">Pilih Specific Subject</option>
+                            @if(old('specific_subject_id') === '__other')
+                                <option value="__other" selected>Other</option>
+                            @endif
+                        </select>
+                        @error('specific_subject_id')<p class="pub-err">{{ $message }}</p>@enderror
+                        <div class="other-wrap {{ old('specific_subject_id') === '__other' ? 'visible' : '' }}" id="specific_other_wrap">
+                            <input type="text" name="specific_subject_other" value="{{ old('specific_subject_other') }}"
+                                   class="pub-input" placeholder="Tulis specific subject lainnya">
+                            @error('specific_subject_other')<p class="pub-err">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="country-select">Negara</label>
+                        <select name="country" id="country-select" data-select2="false"
+                                class="pub-select">
+                            @if(old('country'))
+                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
+                            @endif
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="territory-select">Territory / Wilayah</label>
+                        <select name="territory" id="territory-select" data-select2="false"
+                                class="pub-select">
+                            @if(old('territory'))
+                                <option value="{{ old('territory') }}" selected>{{ old('territory') }}</option>
+                            @endif
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="email">Email Akademisi</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                               class="pub-input" placeholder="email@university.edu">
+                        @error('email')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
+                        <label class="pub-label" for="phone">Nomor Telepon</label>
+                        <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
+                               class="pub-input" placeholder="+62...">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {{-- Submit --}}
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <p style="font-size:.75rem;color:#94a3b8;margin:0;">
+                Data akan tersimpan dengan status <strong>Submitted</strong> dan akan divalidasi oleh tim DRKKG UNDIP.
+            </p>
+            <button type="submit" class="pub-submit-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                Kirim Nominasi
+            </button>
+        </div>
+    </form>
+
+    <p style="text-align:center;color:#94a3b8;font-size:.7rem;margin-top:32px;">
+        &copy; 2026 SIPEER Universitas Diponegoro – Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)
+    </p>
+</div>
+
+@php
+    $pubSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
+@endphp
+<script>
+(() => {
+    const broadSelect       = document.getElementById('broad_subject_id');
+    const specificSelect    = document.getElementById('specific_subject_id');
+    const broadOtherWrap    = document.getElementById('broad_other_wrap');
+    const specificOtherWrap = document.getElementById('specific_other_wrap');
+    const oldSpecificId     = @json(old('specific_subject_id'));
+    const allSpecific       = @json($pubSpecificSubjects);
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
+        ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[c]);
+    const otherOpt = '<option value="__other">Other</option>';
+
+    const toggleOthers = () => {
+        broadOtherWrap.classList.toggle('visible',    broadSelect.value    === '__other');
+        specificOtherWrap.classList.toggle('visible', specificSelect.value === '__other');
+    };
+
+    // After changing options, re-sync Select2 UI (if loaded)
+    const refreshSpecific = () => {
+        if (!window.jQuery?.fn?.select2) return;
+        const $s = window.jQuery(specificSelect);
+        if ($s.hasClass('select2-hidden-accessible')) $s.select2('destroy');
+        $s.select2({ allowClear: true, placeholder: 'Pilih Specific Subject', width: '100%' });
+        // Re-attach jQuery change listener (survives destroy but re-attach to be safe)
+        $s.off('change.pubSurvey').on('change.pubSurvey', toggleOthers);
+    };
+
+    const setSpecificOptions = (html, selected = '') => {
+        specificSelect.innerHTML = html;
+        if (selected) specificSelect.value = selected;
+        refreshSpecific();
+        toggleOthers();
+    };
+
+    const loadSpecificSubjects = (selected = '') => {
+        const broadId = broadSelect.value;
+        toggleOthers();
+        if (!broadId) {
+            setSpecificOptions('<option value="">Pilih Specific Subject</option>');
+            return;
+        }
+        if (broadId === '__other') {
+            setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOpt}`, '__other');
+            return;
+        }
+        const subs = allSpecific.filter(s => String(s.broad_subject_id) === String(broadId));
+        const opts = subs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+        setSpecificOptions(`<option value="">Pilih Specific Subject</option>${opts}${otherOpt}`, selected);
+    };
+
+    let inited = false;
+    const init = () => {
+        if (inited) return;
+        inited = true;
+
+        if (window.jQuery?.fn?.select2) {
+            // Use jQuery events — Select2 triggers these when user picks a value
+            window.jQuery(broadSelect).off('change.pubSurvey').on('change.pubSurvey', () => loadSpecificSubjects());
+            window.jQuery(specificSelect).off('change.pubSurvey').on('change.pubSurvey', toggleOthers);
+        } else {
+            broadSelect.addEventListener('change', () => loadSpecificSubjects());
+            specificSelect.addEventListener('change', toggleOthers);
+        }
+
+        loadSpecificSubjects(oldSpecificId);
+    };
+
+    // sipeer:ready fires after app.js initSelect2() — Select2 is guaranteed ready
+    window.addEventListener('sipeer:ready', init, { once: true });
+    // Fallback: if sipeer:ready already fired or no Select2
+    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
+})();
+
+// Country / Territory — initialized here after sipeer:ready so app.js doesn't override
+window.addEventListener('sipeer:ready', function () {
+    if (!window.jQuery?.fn?.select2) return;
+    const $ = window.jQuery;
+
+    function s2ajax(url, placeholder, getExtra) {
+        return {
+            placeholder,
+            allowClear: true,
+            tags: true,
+            width: '100%',
+            ajax: {
+                url,
+                delay: 200,
+                data: (params) => Object.assign({ q: params.term || '' }, getExtra ? getExtra() : {}),
+                processResults: (data) => ({ results: data.map(r => ({ id: r.name, text: r.name })) }),
+                cache: true,
+            },
+            minimumInputLength: 0,
+        };
+    }
+
+    $('#country-select').select2(s2ajax('/public-api/countries', 'Ketik atau pilih negara', null));
+    $('#territory-select').select2(s2ajax('/public-api/territories', 'Ketik atau pilih territory', () => ({
+        country: $('#country-select').val() || '',
+    })));
+
+    $('#country-select').on('change', function () {
+        $('#territory-select').val(null).trigger('change.select2');
+    });
+});
+</script>
+</body>
+</html>

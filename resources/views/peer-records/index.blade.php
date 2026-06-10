@@ -36,23 +36,35 @@
                 @endfor
             </select>
             @if(Auth::user()->isAdmin())
-            <select name="faculty_id" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                <option value="">Semua Fakultas</option>
+            <select name="faculty_ids[]" multiple data-filter-multiple data-placeholder="Semua Fakultas" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach($faculties as $f)
-                    <option value="{{ $f->id }}" {{ request('faculty_id') == $f->id ? 'selected' : '' }}>{{ $f->code }}</option>
+                    <option value="{{ $f->id }}" {{ in_array((string) $f->id, array_map('strval', $selectedFacultyIds), true) ? 'selected' : '' }}>{{ $f->code }}</option>
                 @endforeach
             </select>
             @endif
-            <select name="broad_subject_id" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                <option value="">Broad Subject</option>
+            <select name="broad_subject_ids[]" id="filter-broad-subjects" multiple data-filter-multiple data-placeholder="Broad Subject" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach($broadSubjects as $bs)
-                    <option value="{{ $bs->id }}" {{ request('broad_subject_id') == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
+                    <option value="{{ $bs->id }}" {{ in_array((string) $bs->id, array_map('strval', $selectedBroadSubjectIds), true) ? 'selected' : '' }}>{{ $bs->name }}</option>
                 @endforeach
             </select>
-            <select name="status" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                <option value="">Semua Status</option>
+            <select name="specific_subject_ids[]" id="filter-specific-subjects" multiple data-filter-multiple data-placeholder="Specific Subject" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                @foreach($specificSubjects as $ss)
+                    <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
+                @endforeach
+            </select>
+            <select name="statuses[]" multiple data-filter-multiple data-placeholder="Semua Status" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach(['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $s)
-                    <option value="{{ $s }}" {{ request('status') == $s ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                    <option value="{{ $s }}" {{ in_array($s, $selectedStatuses, true) ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                @endforeach
+            </select>
+            <select name="countries[]" id="filter-countries" multiple data-filter-multiple data-placeholder="Semua Country" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                @foreach($countries as $country)
+                    <option value="{{ $country->name }}" data-country-id="{{ $country->id }}" {{ in_array($country->name, $selectedCountries, true) ? 'selected' : '' }}>{{ $country->name }}</option>
+                @endforeach
+            </select>
+            <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="Semua Territory" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                @foreach($territories as $territory)
+                    <option value="{{ $territory->name }}" {{ in_array($territory->name, $selectedTerritories, true) ? 'selected' : '' }}>{{ $territory->name }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn-sipeer text-sm justify-center">Filter</button>
@@ -202,7 +214,120 @@
         </div>
     </div>
 
+    @php
+        $filterSpecificSubjects = $allSpecificSubjects
+            ->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])
+            ->values();
+        $filterTerritories = $allTerritories
+            ->map(fn($t) => ['country_id' => $t->country_id, 'name' => $t->name])
+            ->values();
+    @endphp
     <script>
+    (() => {
+        const allSpecificSubjects = @json($filterSpecificSubjects);
+        const allTerritories = @json($filterTerritories);
+        const selectedSpecificSubjects = @json(array_map('strval', $selectedSpecificSubjectIds));
+        const selectedTerritories = @json($selectedTerritories);
+
+        const broadSelect = document.getElementById('filter-broad-subjects');
+        const specificSelect = document.getElementById('filter-specific-subjects');
+        const countrySelect = document.getElementById('filter-countries');
+        const territorySelect = document.getElementById('filter-territories');
+
+        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        })[char]);
+
+        const selectedValues = (select) => Array.from(select?.selectedOptions ?? []).map((option) => String(option.value));
+
+        const refreshSelect2 = (select) => {
+            if (!select || !window.jQuery?.fn?.select2) return;
+            const $select = window.jQuery(select);
+            if ($select.hasClass('select2-hidden-accessible')) $select.select2('destroy');
+            $select.select2({
+                allowClear: true,
+                closeOnSelect: false,
+                placeholder: select.dataset.placeholder || 'Pilih data',
+                width: '100%',
+            });
+        };
+
+        const setOptions = (select, items, activeValues) => {
+            const active = new Set(activeValues.map(String));
+            select.innerHTML = items.map((item) => {
+                const value = String(item.value);
+                const selected = active.has(value) ? ' selected' : '';
+                return `<option value="${escapeHtml(value)}"${selected}>${escapeHtml(item.text)}</option>`;
+            }).join('');
+            refreshSelect2(select);
+        };
+
+        const syncSpecificSubjects = (initialValues = null) => {
+            const broadIds = selectedValues(broadSelect);
+            const currentValues = initialValues ?? selectedValues(specificSelect);
+            const subjects = broadIds.length
+                ? allSpecificSubjects.filter((subject) => broadIds.includes(String(subject.broad_subject_id)))
+                : allSpecificSubjects;
+
+            setOptions(
+                specificSelect,
+                subjects.map((subject) => ({ value: subject.id, text: subject.name })),
+                currentValues
+            );
+        };
+
+        const syncTerritories = (initialValues = null) => {
+            const selectedCountryNames = new Set(selectedValues(countrySelect));
+            const selectedCountryIds = new Set(
+                Array.from(countrySelect.selectedOptions)
+                    .map((option) => option.dataset.countryId)
+                    .filter(Boolean)
+                    .map(String)
+            );
+            const currentValues = initialValues ?? selectedValues(territorySelect);
+            const territories = selectedCountryNames.size
+                ? allTerritories.filter((territory) => selectedCountryIds.has(String(territory.country_id)))
+                : allTerritories;
+
+            setOptions(
+                territorySelect,
+                territories.map((territory) => ({ value: territory.name, text: territory.name })),
+                currentValues
+            );
+        };
+
+        let filtersInitialized = false;
+        const initFilters = () => {
+            if (filtersInitialized) return;
+            filtersInitialized = true;
+
+            document.querySelectorAll('[data-filter-multiple]').forEach(refreshSelect2);
+            syncSpecificSubjects(selectedSpecificSubjects);
+            syncTerritories(selectedTerritories);
+
+            if (window.jQuery) {
+                window.jQuery(broadSelect).off('change.peerFilter').on('change.peerFilter', () => syncSpecificSubjects());
+                window.jQuery(countrySelect).off('change.peerFilter').on('change.peerFilter', () => syncTerritories());
+            } else {
+                broadSelect?.addEventListener('change', () => syncSpecificSubjects());
+                countrySelect?.addEventListener('change', () => syncTerritories());
+            }
+        };
+
+        if (window.jQuery?.fn?.select2) {
+            initFilters();
+        } else {
+            window.addEventListener('sipeer:ready', initFilters, { once: true });
+            document.addEventListener('DOMContentLoaded', () => {
+                if (window.jQuery?.fn?.select2) initFilters();
+            }, { once: true });
+        }
+    })();
+
     (() => {
         const selectedIds = new Set();
         const bar = document.getElementById('bulk-action-bar');

@@ -223,7 +223,8 @@ class PeerRecordSeeder extends Seeder
                     'broad_subject_id'   => $broad->id,
                     'specific_subject_id'=> $specific->id,
                     'status'             => $row['status'],
-                    'notes'              => null,
+                    'phone'              => $row['phone'] ?? null,
+                    'notes'              => $row['notes'] ?? null,
                     'created_by'         => $createdBy,
                     'updated_by'         => $createdBy,
                 ]);
@@ -237,110 +238,334 @@ class PeerRecordSeeder extends Seeder
             return $rows;
         }
 
-        $firstNames = [
-            'Adi', 'Agus', 'Ahmad', 'Andi', 'Anisa', 'Anindya', 'Arif', 'Ayu',
-            'Bagus', 'Bambang', 'Bayu', 'Citra', 'Damar', 'Dewi', 'Dian', 'Dimas',
-            'Dwi', 'Eka', 'Eko', 'Fahmi', 'Fajar', 'Farida', 'Galih', 'Gilang',
-            'Hadi', 'Hana', 'Hendra', 'Indah', 'Intan', 'Kartika', 'Laras', 'Lestari',
-            'Maya', 'Mega', 'Mira', 'Nabila', 'Nadia', 'Niken', 'Nugroho', 'Putri',
-            'Raka', 'Rangga', 'Ratih', 'Reza', 'Rina', 'Rizky', 'Sari', 'Sekar',
-            'Sri', 'Surya', 'Taufik', 'Teguh', 'Wahyu', 'Wulan', 'Yudha', 'Yusuf',
+        // ── Name pools ───────────────────────────────────────────────────────
+        $indoFirst = [
+            'Adi','Agus','Ahmad','Aldi','Andi','Anindya','Arief','Arif','Ayu','Aziz',
+            'Bagus','Bambang','Bayu','Budi','Citra','Damar','Dewi','Dian','Dimas','Dwi',
+            'Eka','Eko','Fadhil','Fahmi','Fajar','Farida','Galih','Gilang','Hadi','Hana',
+            'Hendra','Ilham','Indah','Intan','Irfan','Joko','Kartika','Laras','Lestari',
+            'Maya','Mega','Mira','Mutiara','Nabila','Nadia','Niken','Nugroho','Putri',
+            'Raka','Rangga','Ratih','Reza','Rina','Rizki','Rizky','Sari','Sekar',
+            'Sri','Surya','Taufik','Teguh','Ulfa','Wahyu','Wulan','Yudha','Yusuf','Zahra',
+        ];
+        $indoLast = [
+            'Adinata','Amalia','Anggraini','Ardiansyah','Cahyadi','Cahyani','Dewantara',
+            'Firmansyah','Handayani','Herlambang','Hidayat','Jatmiko','Kartika','Kurniawan',
+            'Kusuma','Laksana','Lestari','Mahendra','Maulana','Ningrum','Nugraha',
+            'Pamungkas','Permana','Prabawa','Prakoso','Prasetyo','Pratama','Prawira',
+            'Puspitasari','Putra','Rahardjo','Rahayu','Ramadhan','Saputra','Saraswati',
+            'Setiawan','Siregar','Sulistyo','Susanto','Syahputra','Utami','Wardhana',
+            'Wibisana','Wibowo','Widodo','Wijaya','Wiratama','Wulandari','Yulianto','Zulkifli',
+        ];
+        $intlFirst = [
+            'Aisha','Alessandro','Ali','Anna','Carlos','Chen','David','Elena','Emma',
+            'Fatima','Hans','Hiroshi','James','Jean','Jennifer','Johan','Kenji','Laura',
+            'Li','Liang','Maria','Michael','Mohammed','Nguyen','Nina','Priya','Rachel',
+            'Rajesh','Robert','Sara','Sarah','Sophie','Thomas','Tomás','Wang','Wei','Yuki',
+        ];
+        $intlLast = [
+            'Al-Rashid','Anderson','Berg','Brown','Chang','Chen','Dupont','Ferrari',
+            'Garcia','González','Green','Hansen','Johnson','Kim','Kumar','Laurent',
+            'Lee','Li','Liu','Martinez','Menon','Müller','Murphy','Nair','Nielsen',
+            'Park','Patel','Rahman','Schmidt','Singh','Smith','Tanaka','Thompson',
+            'Yamamoto','Yang','Zhang',
         ];
 
-        $lastNames = [
-            'Adinata', 'Amalia', 'Anggraini', 'Ardiansyah', 'Cahyadi', 'Cahyani',
-            'Firmansyah', 'Handayani', 'Herlambang', 'Hidayat', 'Jatmiko', 'Kartika',
-            'Kurniawan', 'Kusuma', 'Laksana', 'Lestari', 'Mahendra', 'Maulana',
-            'Ningrum', 'Nugraha', 'Pamungkas', 'Permana', 'Prabawa', 'Prakoso',
-            'Prasetyo', 'Pratama', 'Prawira', 'Puspitasari', 'Putra', 'Putri',
-            'Rahardjo', 'Rahayu', 'Ramadhan', 'Saputra', 'Saraswati', 'Setiawan',
-            'Siregar', 'Sulistyo', 'Susanto', 'Utami', 'Wardhana', 'Wibisana',
-            'Wibowo', 'Widodo', 'Wijaya', 'Wiratama', 'Wulandari', 'Yulianto',
-        ];
+        // ── Weighted status pool (realistic: most validated/submitted, few outliers) ──
+        $statusPool = array_merge(
+            array_fill(0, 38, 'validated'),
+            array_fill(0, 24, 'submitted'),
+            array_fill(0, 18, 'locked'),
+            array_fill(0, 12, 'draft'),
+            array_fill(0, 8,  'need_revision')
+        );
 
-        $years = [2021, 2022, 2023, 2024, 2025, 2026];
-        $statuses = ['draft', 'submitted', 'need_revision', 'validated', 'locked'];
-        $titles = $peerType === 'academic'
-            ? ['Prof.', 'Dr.', 'Prof. Dr.', 'Assoc. Prof.', 'Dr. Ir.']
-            : ['Mr.', 'Ms.', 'Mrs.', 'Ir.', 'Dr.'];
+        // ── Weighted year pool (skewed recent, outlier years via separate roll) ──
+        $yearPool = array_merge(
+            array_fill(0, 35, 2025),
+            array_fill(0, 30, 2024),
+            array_fill(0, 18, 2023),
+            array_fill(0, 10, 2026),
+            array_fill(0, 5,  2022)
+        );
+        $outlierYears = [2019, 2020, 2021];
 
+        // ── Title pools (weighted) ───────────────────────────────────────────
+        $titlePool = $peerType === 'academic'
+            ? $this->weightedPool(['Prof.' => 22, 'Dr.' => 38, 'Prof. Dr.' => 10, 'Assoc. Prof.' => 14, 'Dr. Ir.' => 9, 'Ir.' => 4, 'Dra.' => 3])
+            : $this->weightedPool(['Mr.' => 30, 'Ms.' => 28, 'Mrs.' => 10, 'Ir.' => 12, 'Dr.' => 12, 'Drs.' => 5, 'Dra.' => 3]);
+
+        // ── Profiles (faculty → subject → job pool) ──────────────────────────
         $profiles = [
-            ['faculty'=>'FH','broad'=>'Social Sciences & Management','specific'=>'Law','academic_department'=>'Faculty of Law','employer_department'=>'Legal and Compliance','academic_jobs'=>['Professor of Constitutional Law','Lecturer in Business Law','Associate Professor of Criminal Law'],'employer_jobs'=>['Corporate Counsel','Head of Legal Affairs','Compliance Manager']],
-            ['faculty'=>'FEB','broad'=>'Social Sciences & Management','specific'=>'Accounting & Finance','academic_department'=>'Accounting and Finance','employer_department'=>'Finance','academic_jobs'=>['Professor of Finance','Lecturer in Accounting','Associate Professor of Economics'],'employer_jobs'=>['Finance Manager','Investment Analyst','Corporate Banking Lead']],
-            ['faculty'=>'FT','broad'=>'Engineering & Technology','specific'=>'Civil Engineering','academic_department'=>'Civil Engineering','employer_department'=>'Engineering','academic_jobs'=>['Professor of Civil Engineering','Lecturer in Infrastructure Engineering','Researcher in Coastal Engineering'],'employer_jobs'=>['Project Engineering Manager','Infrastructure Lead','Construction Planning Manager']],
-            ['faculty'=>'FK','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery','academic_department'=>'Medical Sciences','employer_department'=>'Medical Services','academic_jobs'=>['Clinical Lecturer','Professor of Internal Medicine','Researcher in Tropical Medicine'],'employer_jobs'=>['Medical Director','Clinical Operations Lead','Hospital Quality Manager']],
-            ['faculty'=>'FPP','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences','academic_department'=>'Animal and Agricultural Sciences','employer_department'=>'Agribusiness','academic_jobs'=>['Professor of Animal Nutrition','Lecturer in Agribusiness','Researcher in Food Sciences'],'employer_jobs'=>['Agronomy Lead','Livestock Program Manager','Agribusiness Manager']],
-            ['faculty'=>'FIB','broad'=>'Arts & Humanities','specific'=>'Languages & Literature','academic_department'=>'Humanities','employer_department'=>'Culture Program','academic_jobs'=>['Professor of Indonesian Literature','Lecturer in History','Researcher in Cultural Studies'],'employer_jobs'=>['Cultural Program Coordinator','Museum Education Manager','Content and Heritage Manager']],
-            ['faculty'=>'FISIP','broad'=>'Social Sciences & Management','specific'=>'Public Administration','academic_department'=>'Public Administration','employer_department'=>'Policy and Government Relations','academic_jobs'=>['Professor of Public Policy','Lecturer in Political Science','Researcher in Governance'],'employer_jobs'=>['Policy Analyst','Government Relations Lead','Regional Development Analyst']],
-            ['faculty'=>'FSM','broad'=>'Natural Sciences','specific'=>'Statistics','academic_department'=>'Statistics and Data Science','employer_department'=>'Analytics','academic_jobs'=>['Professor of Statistics','Lecturer in Data Science','Researcher in Applied Mathematics'],'employer_jobs'=>['Data Scientist','Business Intelligence Manager','Research Data Analyst']],
-            ['faculty'=>'FKM','broad'=>'Life Sciences & Medicine','specific'=>'Public Health','academic_department'=>'Public Health','employer_department'=>'Health Program','academic_jobs'=>['Professor of Epidemiology','Lecturer in Occupational Health','Public Health Researcher'],'employer_jobs'=>['Public Health Program Manager','Health Promotion Coordinator','Disease Prevention Lead']],
-            ['faculty'=>'FPIK','broad'=>'Natural Sciences','specific'=>'Marine Sciences','academic_department'=>'Marine Science','employer_department'=>'Marine Operations','academic_jobs'=>['Professor of Marine Science','Lecturer in Aquaculture','Researcher in Coastal Resources'],'employer_jobs'=>['Marine Conservation Manager','Aquaculture Business Manager','Port Operations Manager']],
-            ['faculty'=>'FPSI','broad'=>'Social Sciences & Management','specific'=>'Psychology','academic_department'=>'Psychology','employer_department'=>'Human Capital','academic_jobs'=>['Clinical Psychologist and Lecturer','Lecturer in Organizational Psychology','Researcher in Educational Psychology'],'employer_jobs'=>['People Analytics Manager','Talent Development Lead','Organizational Development Manager']],
-            ['faculty'=>'SPS','broad'=>'Natural Sciences','specific'=>'Environmental Sciences','academic_department'=>'Graduate School','employer_department'=>'Sustainability','academic_jobs'=>['Professor of Environmental Governance','Lecturer in Development Studies','Researcher in Sustainability Science'],'employer_jobs'=>['Sustainability Director','ESG Reporting Manager','Strategic Planning Manager']],
-            ['faculty'=>'SV','broad'=>'Engineering & Technology','specific'=>'Industrial Engineering','academic_department'=>'Applied Technology','employer_department'=>'Operations','academic_jobs'=>['Lecturer of Applied Engineering','Vocational Education Lecturer','Researcher in Industrial Technology'],'employer_jobs'=>['Industrial Automation Supervisor','Applied Logistics Manager','Operations Excellence Lead']],
+            ['faculty'=>'FH','broad'=>'Social Sciences & Management','specific'=>'Law',
+                'academic_department'=>'Faculty of Law','employer_department'=>'Legal and Compliance',
+                'academic_jobs'=>['Professor of Constitutional Law','Lecturer in Business Law','Associate Professor of Criminal Law','Senior Researcher in International Law','Lecturer in Administrative Law','Adjunct Professor of Environmental Law'],
+                'employer_jobs'=>['Corporate Counsel','Head of Legal Affairs','Compliance Manager','Senior Legal Advisor','Contract Management Lead','General Counsel']],
+            ['faculty'=>'FEB','broad'=>'Social Sciences & Management','specific'=>'Accounting & Finance',
+                'academic_department'=>'Accounting and Finance','employer_department'=>'Finance',
+                'academic_jobs'=>['Professor of Finance','Lecturer in Accounting','Associate Professor of Economics','Researcher in Capital Markets','Lecturer in Financial Management','Assistant Professor of Taxation'],
+                'employer_jobs'=>['Finance Manager','Investment Analyst','Corporate Banking Lead','Chief Financial Officer','Treasury Manager','Head of Internal Audit']],
+            ['faculty'=>'FT','broad'=>'Engineering & Technology','specific'=>'Civil Engineering',
+                'academic_department'=>'Civil Engineering','employer_department'=>'Engineering',
+                'academic_jobs'=>['Professor of Civil Engineering','Lecturer in Infrastructure Engineering','Researcher in Coastal Engineering','Associate Professor of Structural Analysis','Lecturer in Geotechnics','Assistant Professor of Transportation Engineering'],
+                'employer_jobs'=>['Project Engineering Manager','Infrastructure Lead','Construction Planning Manager','Site Engineer Supervisor','Technical Director Civil','Senior Structural Engineer']],
+            ['faculty'=>'FK','broad'=>'Life Sciences & Medicine','specific'=>'Medicine & Surgery',
+                'academic_department'=>'Medical Sciences','employer_department'=>'Medical Services',
+                'academic_jobs'=>['Clinical Lecturer','Professor of Internal Medicine','Researcher in Tropical Medicine','Associate Professor of Surgery','Lecturer in Pathology','Assistant Professor of Neurology'],
+                'employer_jobs'=>['Medical Director','Clinical Operations Lead','Hospital Quality Manager','Chief Medical Officer','Clinical Research Coordinator','Head of Specialist Clinic']],
+            ['faculty'=>'FPP','broad'=>'Life Sciences & Medicine','specific'=>'Agriculture & Food Sciences',
+                'academic_department'=>'Animal and Agricultural Sciences','employer_department'=>'Agribusiness',
+                'academic_jobs'=>['Professor of Animal Nutrition','Lecturer in Agribusiness','Researcher in Food Sciences','Associate Professor of Crop Science','Lecturer in Soil Science','Assistant Professor of Horticulture'],
+                'employer_jobs'=>['Agronomy Lead','Livestock Program Manager','Agribusiness Manager','Food Technology Director','Supply Chain Agri Manager','Quality Assurance Manager Agri']],
+            ['faculty'=>'FIB','broad'=>'Arts & Humanities','specific'=>'Languages & Literature',
+                'academic_department'=>'Humanities','employer_department'=>'Culture Program',
+                'academic_jobs'=>['Professor of Indonesian Literature','Lecturer in History','Researcher in Cultural Studies','Associate Professor of Linguistics','Lecturer in Archaeology','Assistant Professor of Comparative Literature'],
+                'employer_jobs'=>['Cultural Program Coordinator','Museum Education Manager','Content and Heritage Manager','Editorial Director','Research Communications Manager','Curator of Cultural Collections']],
+            ['faculty'=>'FISIP','broad'=>'Social Sciences & Management','specific'=>'Public Administration',
+                'academic_department'=>'Public Administration','employer_department'=>'Policy and Government Relations',
+                'academic_jobs'=>['Professor of Public Policy','Lecturer in Political Science','Researcher in Governance','Associate Professor of International Relations','Lecturer in Sociology','Assistant Professor of Development Studies'],
+                'employer_jobs'=>['Policy Analyst','Government Relations Lead','Regional Development Analyst','Strategic Policy Advisor','Public Affairs Manager','Legislative Affairs Coordinator']],
+            ['faculty'=>'FSM','broad'=>'Natural Sciences','specific'=>'Statistics',
+                'academic_department'=>'Statistics and Data Science','employer_department'=>'Analytics',
+                'academic_jobs'=>['Professor of Statistics','Lecturer in Data Science','Researcher in Applied Mathematics','Associate Professor of Computational Science','Lecturer in Bioinformatics','Assistant Professor of Machine Learning'],
+                'employer_jobs'=>['Data Scientist','Business Intelligence Manager','Research Data Analyst','Quantitative Analyst','AI Research Lead','Chief Data Officer']],
+            ['faculty'=>'FKM','broad'=>'Life Sciences & Medicine','specific'=>'Public Health',
+                'academic_department'=>'Public Health','employer_department'=>'Health Program',
+                'academic_jobs'=>['Professor of Epidemiology','Lecturer in Occupational Health','Public Health Researcher','Associate Professor of Health Policy','Lecturer in Biostatistics','Assistant Professor of Community Nutrition'],
+                'employer_jobs'=>['Public Health Program Manager','Health Promotion Coordinator','Disease Prevention Lead','Community Health Director','Global Health Advisor','Epidemiologist Program Officer']],
+            ['faculty'=>'FPIK','broad'=>'Natural Sciences','specific'=>'Marine Sciences',
+                'academic_department'=>'Marine Science','employer_department'=>'Marine Operations',
+                'academic_jobs'=>['Professor of Marine Science','Lecturer in Aquaculture','Researcher in Coastal Resources','Associate Professor of Oceanography','Lecturer in Fisheries Management','Assistant Professor of Marine Biotechnology'],
+                'employer_jobs'=>['Marine Conservation Manager','Aquaculture Business Manager','Port Operations Manager','Marine Environmental Officer','Fisheries Program Lead','Coastal Resource Planner']],
+            ['faculty'=>'FPSI','broad'=>'Social Sciences & Management','specific'=>'Psychology',
+                'academic_department'=>'Psychology','employer_department'=>'Human Capital',
+                'academic_jobs'=>['Clinical Psychologist and Lecturer','Lecturer in Organizational Psychology','Researcher in Educational Psychology','Associate Professor of Cognitive Science','Lecturer in Social Psychology','Assistant Professor of Neuropsychology'],
+                'employer_jobs'=>['People Analytics Manager','Talent Development Lead','Organizational Development Manager','Chief People Officer','HR Business Partner Lead','Workforce Planning Manager']],
+            ['faculty'=>'SPS','broad'=>'Natural Sciences','specific'=>'Environmental Sciences',
+                'academic_department'=>'Graduate School','employer_department'=>'Sustainability',
+                'academic_jobs'=>['Professor of Environmental Governance','Lecturer in Development Studies','Researcher in Sustainability Science','Associate Professor of Climate Science','Lecturer in Environmental Policy','Assistant Professor of Urban Ecology'],
+                'employer_jobs'=>['Sustainability Director','ESG Reporting Manager','Strategic Planning Manager','Climate Strategy Advisor','Green Finance Coordinator','Carbon Accounting Lead']],
+            ['faculty'=>'SV','broad'=>'Engineering & Technology','specific'=>'Industrial Engineering',
+                'academic_department'=>'Applied Technology','employer_department'=>'Operations',
+                'academic_jobs'=>['Lecturer of Applied Engineering','Vocational Education Lecturer','Researcher in Industrial Technology','Instructor in Manufacturing Systems','Lecturer in Quality Engineering','Applied Technology Researcher'],
+                'employer_jobs'=>['Industrial Automation Supervisor','Applied Logistics Manager','Operations Excellence Lead','Lean Manufacturing Manager','Production Systems Engineer','Process Improvement Specialist']],
         ];
 
-        $academicOrgs = [
-            ['institution'=>'Universitas Diponegoro','territory'=>'Semarang','domain'=>'undip.ac.id'],
-            ['institution'=>'Universitas Indonesia','territory'=>'Depok','domain'=>'ui.ac.id'],
-            ['institution'=>'Universitas Gadjah Mada','territory'=>'Yogyakarta','domain'=>'ugm.ac.id'],
-            ['institution'=>'Institut Teknologi Bandung','territory'=>'Bandung','domain'=>'itb.ac.id'],
-            ['institution'=>'Institut Teknologi Sepuluh Nopember','territory'=>'Surabaya','domain'=>'its.ac.id'],
-            ['institution'=>'IPB University','territory'=>'Bogor','domain'=>'ipb.ac.id'],
-            ['institution'=>'Universitas Airlangga','territory'=>'Surabaya','domain'=>'unair.ac.id'],
-            ['institution'=>'Universitas Padjadjaran','territory'=>'Bandung','domain'=>'unpad.ac.id'],
-            ['institution'=>'Universitas Sebelas Maret','territory'=>'Surakarta','domain'=>'uns.ac.id'],
-            ['institution'=>'Universitas Negeri Semarang','territory'=>'Semarang','domain'=>'unnes.ac.id'],
-            ['institution'=>'BRIN','territory'=>'Jakarta','domain'=>'brin.go.id'],
+        // ── Org pools: Indonesia ────────────────────────────────────────────
+        $academicOrgsIndo = [
+            ['institution'=>'Universitas Diponegoro','country'=>'Indonesia','territory'=>'Semarang','domain'=>'undip.ac.id'],
+            ['institution'=>'Universitas Indonesia','country'=>'Indonesia','territory'=>'Depok','domain'=>'ui.ac.id'],
+            ['institution'=>'Universitas Gadjah Mada','country'=>'Indonesia','territory'=>'Yogyakarta','domain'=>'ugm.ac.id'],
+            ['institution'=>'Institut Teknologi Bandung','country'=>'Indonesia','territory'=>'Bandung','domain'=>'itb.ac.id'],
+            ['institution'=>'Institut Teknologi Sepuluh Nopember','country'=>'Indonesia','territory'=>'Surabaya','domain'=>'its.ac.id'],
+            ['institution'=>'IPB University','country'=>'Indonesia','territory'=>'Bogor','domain'=>'ipb.ac.id'],
+            ['institution'=>'Universitas Airlangga','country'=>'Indonesia','territory'=>'Surabaya','domain'=>'unair.ac.id'],
+            ['institution'=>'Universitas Padjadjaran','country'=>'Indonesia','territory'=>'Bandung','domain'=>'unpad.ac.id'],
+            ['institution'=>'Universitas Sebelas Maret','country'=>'Indonesia','territory'=>'Surakarta','domain'=>'uns.ac.id'],
+            ['institution'=>'Universitas Negeri Semarang','country'=>'Indonesia','territory'=>'Semarang','domain'=>'unnes.ac.id'],
+            ['institution'=>'Universitas Brawijaya','country'=>'Indonesia','territory'=>'Malang','domain'=>'ub.ac.id'],
+            ['institution'=>'Universitas Hasanuddin','country'=>'Indonesia','territory'=>'Makassar','domain'=>'unhas.ac.id'],
+            ['institution'=>'Universitas Udayana','country'=>'Indonesia','territory'=>'Denpasar','domain'=>'unud.ac.id'],
+            ['institution'=>'BRIN','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'brin.go.id'],
+            ['institution'=>'Universitas Negeri Yogyakarta','country'=>'Indonesia','territory'=>'Yogyakarta','domain'=>'uny.ac.id'],
+            ['institution'=>'Universitas Lambung Mangkurat','country'=>'Indonesia','territory'=>'Banjarmasin','domain'=>'ulm.ac.id'],
+            ['institution'=>'Universitas Syiah Kuala','country'=>'Indonesia','territory'=>'Banda Aceh','domain'=>'usk.ac.id'],
+            ['institution'=>'Universitas Sumatera Utara','country'=>'Indonesia','territory'=>'Medan','domain'=>'usu.ac.id'],
+            ['institution'=>'Politeknik Negeri Semarang','country'=>'Indonesia','territory'=>'Semarang','domain'=>'polines.ac.id'],
+            ['institution'=>'Universitas Muhammadiyah Yogyakarta','country'=>'Indonesia','territory'=>'Yogyakarta','domain'=>'umy.ac.id'],
         ];
 
-        $employerOrgs = [
-            ['institution'=>'RSUP Dr. Kariadi Semarang','territory'=>'Semarang','domain'=>'rskariadi.co.id'],
-            ['institution'=>'RS Nasional Diponegoro','territory'=>'Semarang','domain'=>'rsnd.undip.ac.id'],
-            ['institution'=>'PT Telkom Indonesia Tbk','territory'=>'Bandung','domain'=>'telkom.co.id'],
-            ['institution'=>'PT PLN (Persero)','territory'=>'Jakarta','domain'=>'pln.co.id'],
-            ['institution'=>'Bank Jateng','territory'=>'Semarang','domain'=>'bankjateng.co.id'],
-            ['institution'=>'PT Bank Mandiri Tbk','territory'=>'Jakarta','domain'=>'bankmandiri.co.id'],
-            ['institution'=>'PT Pertamina (Persero)','territory'=>'Jakarta','domain'=>'pertamina.com'],
-            ['institution'=>'PT Pelabuhan Indonesia (Persero)','territory'=>'Semarang','domain'=>'pelindo.co.id'],
-            ['institution'=>'Kementerian Kelautan dan Perikanan','territory'=>'Jakarta','domain'=>'kkp.go.id'],
-            ['institution'=>'Pemerintah Provinsi Jawa Tengah','territory'=>'Semarang','domain'=>'jatengprov.go.id'],
-            ['institution'=>'PT Paragon Technology and Innovation','territory'=>'Tangerang','domain'=>'paragon-innovation.com'],
-            ['institution'=>'PT Bio Farma (Persero)','territory'=>'Bandung','domain'=>'biofarma.co.id'],
-            ['institution'=>'PT Kawasan Industri Kendal','territory'=>'Kendal','domain'=>'kik.co.id'],
+        // ── Org pools: International ────────────────────────────────────────
+        $academicOrgsIntl = [
+            ['institution'=>'University of Cambridge','country'=>'United Kingdom','territory'=>'Cambridge','domain'=>'cam.ac.uk'],
+            ['institution'=>'Massachusetts Institute of Technology','country'=>'United States','territory'=>'Massachusetts','domain'=>'mit.edu'],
+            ['institution'=>'University of Oxford','country'=>'United Kingdom','territory'=>'Oxford','domain'=>'ox.ac.uk'],
+            ['institution'=>'National University of Singapore','country'=>'Singapore','territory'=>'Singapore','domain'=>'nus.edu.sg'],
+            ['institution'=>'University of Tokyo','country'=>'Japan','territory'=>'Tokyo','domain'=>'u-tokyo.ac.jp'],
+            ['institution'=>'Seoul National University','country'=>'South Korea','territory'=>'Seoul','domain'=>'snu.ac.kr'],
+            ['institution'=>'Tsinghua University','country'=>'China','territory'=>'Beijing','domain'=>'tsinghua.edu.cn'],
+            ['institution'=>'Peking University','country'=>'China','territory'=>'Beijing','domain'=>'pku.edu.cn'],
+            ['institution'=>'University of Melbourne','country'=>'Australia','territory'=>'Victoria','domain'=>'unimelb.edu.au'],
+            ['institution'=>'University of Queensland','country'=>'Australia','territory'=>'Queensland','domain'=>'uq.edu.au'],
+            ['institution'=>'Wageningen University','country'=>'Netherlands','territory'=>'Wageningen','domain'=>'wur.nl'],
+            ['institution'=>'Technical University of Denmark','country'=>'Denmark','territory'=>'Lyngby','domain'=>'dtu.dk'],
+            ['institution'=>'RWTH Aachen University','country'=>'Germany','territory'=>'Aachen','domain'=>'rwth-aachen.de'],
+            ['institution'=>'Mahidol University','country'=>'Thailand','territory'=>'Bangkok','domain'=>'mahidol.ac.th'],
+            ['institution'=>'Universiti Malaya','country'=>'Malaysia','territory'=>'Kuala Lumpur','domain'=>'um.edu.my'],
+            ['institution'=>'Universiti Sains Malaysia','country'=>'Malaysia','territory'=>'Penang','domain'=>'usm.my'],
+            ['institution'=>'University of the Philippines','country'=>'Philippines','territory'=>'Quezon City','domain'=>'up.edu.ph'],
+            ['institution'=>'Indian Institute of Technology Delhi','country'=>'India','territory'=>'Delhi','domain'=>'iitd.ac.in'],
+            ['institution'=>'Kasetsart University','country'=>'Thailand','territory'=>'Bangkok','domain'=>'ku.ac.th'],
+            ['institution'=>'Chulalongkorn University','country'=>'Thailand','territory'=>'Bangkok','domain'=>'chula.ac.th'],
+            ['institution'=>'Ghent University','country'=>'Belgium','territory'=>'Ghent','domain'=>'ugent.be'],
+            ['institution'=>'Can Tho University','country'=>'Vietnam','territory'=>'Can Tho','domain'=>'ctu.edu.vn'],
+            ['institution'=>'Hanoi University of Science and Technology','country'=>'Vietnam','territory'=>'Hanoi','domain'=>'hust.edu.vn'],
+            ['institution'=>'Osaka University','country'=>'Japan','territory'=>'Osaka','domain'=>'osaka-u.ac.jp'],
+            ['institution'=>'University of Auckland','country'=>'New Zealand','territory'=>'Auckland','domain'=>'auckland.ac.nz'],
         ];
 
-        $start = count($rows);
-        $orgs = $peerType === 'academic' ? $academicOrgs : $employerOrgs;
+        $employerOrgsIndo = [
+            ['institution'=>'RSUP Dr. Kariadi Semarang','country'=>'Indonesia','territory'=>'Semarang','domain'=>'rskariadi.co.id'],
+            ['institution'=>'RS Nasional Diponegoro','country'=>'Indonesia','territory'=>'Semarang','domain'=>'rsnd.undip.ac.id'],
+            ['institution'=>'PT Telkom Indonesia Tbk','country'=>'Indonesia','territory'=>'Bandung','domain'=>'telkom.co.id'],
+            ['institution'=>'PT PLN (Persero)','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'pln.co.id'],
+            ['institution'=>'Bank Jateng','country'=>'Indonesia','territory'=>'Semarang','domain'=>'bankjateng.co.id'],
+            ['institution'=>'PT Bank Mandiri Tbk','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'bankmandiri.co.id'],
+            ['institution'=>'PT Pertamina (Persero)','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'pertamina.com'],
+            ['institution'=>'PT Pelabuhan Indonesia (Persero)','country'=>'Indonesia','territory'=>'Semarang','domain'=>'pelindo.co.id'],
+            ['institution'=>'Kementerian Kelautan dan Perikanan','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'kkp.go.id'],
+            ['institution'=>'Pemerintah Provinsi Jawa Tengah','country'=>'Indonesia','territory'=>'Semarang','domain'=>'jatengprov.go.id'],
+            ['institution'=>'PT Paragon Technology and Innovation','country'=>'Indonesia','territory'=>'Tangerang','domain'=>'paragon-innovation.com'],
+            ['institution'=>'PT Bio Farma (Persero)','country'=>'Indonesia','territory'=>'Bandung','domain'=>'biofarma.co.id'],
+            ['institution'=>'PT Kawasan Industri Kendal','country'=>'Indonesia','territory'=>'Kendal','domain'=>'kik.co.id'],
+            ['institution'=>'PT Astra International Tbk','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'astra.co.id'],
+            ['institution'=>'PT Bank Rakyat Indonesia Tbk','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'bri.co.id'],
+            ['institution'=>'PT Bank Negara Indonesia Tbk','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'bni.co.id'],
+            ['institution'=>'PT Gojek Indonesia','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'gojek.com'],
+            ['institution'=>'PT Tokopedia','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'tokopedia.com'],
+            ['institution'=>'PT Kalbe Farma Tbk','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'kalbe.co.id'],
+            ['institution'=>'RSUP Dr. Sardjito','country'=>'Indonesia','territory'=>'Yogyakarta','domain'=>'rsardjito.co.id'],
+            ['institution'=>'Dinas Kesehatan Provinsi Jawa Tengah','country'=>'Indonesia','territory'=>'Semarang','domain'=>'jatengprov.go.id'],
+            ['institution'=>'PT Krakatau Steel (Persero) Tbk','country'=>'Indonesia','territory'=>'Cilegon','domain'=>'krakatausteel.com'],
+            ['institution'=>'PT Pupuk Indonesia (Persero)','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'pupuk-indonesia.com'],
+            ['institution'=>'PT Kereta Api Indonesia (Persero)','country'=>'Indonesia','territory'=>'Bandung','domain'=>'kai.id'],
+            ['institution'=>'Pemerintah Kota Semarang','country'=>'Indonesia','territory'=>'Semarang','domain'=>'semarangkota.go.id'],
+            ['institution'=>'BMKG','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'bmkg.go.id'],
+            ['institution'=>'PT Semen Indonesia (Persero) Tbk','country'=>'Indonesia','territory'=>'Gresik','domain'=>'sig.id'],
+            ['institution'=>'PT Pos Indonesia (Persero)','country'=>'Indonesia','territory'=>'Bandung','domain'=>'posindonesia.co.id'],
+            ['institution'=>'PT Perkebunan Nusantara','country'=>'Indonesia','territory'=>'Jakarta','domain'=>'ptpn.co.id'],
+        ];
+
+        $employerOrgsIntl = [
+            ['institution'=>'Shell International','country'=>'Netherlands','territory'=>'The Hague','domain'=>'shell.com'],
+            ['institution'=>'Unilever Asia Pacific','country'=>'Singapore','territory'=>'Singapore','domain'=>'unilever.com'],
+            ['institution'=>'DBS Bank','country'=>'Singapore','territory'=>'Singapore','domain'=>'dbs.com'],
+            ['institution'=>'McKinsey & Company','country'=>'Singapore','territory'=>'Singapore','domain'=>'mckinsey.com'],
+            ['institution'=>'Astellas Pharma Asia Pacific','country'=>'Japan','territory'=>'Tokyo','domain'=>'astellas.com'],
+            ['institution'=>'Samsung Electronics','country'=>'South Korea','territory'=>'Suwon','domain'=>'samsung.com'],
+            ['institution'=>'Accenture ASEAN','country'=>'Singapore','territory'=>'Singapore','domain'=>'accenture.com'],
+            ['institution'=>'Infosys Limited','country'=>'India','territory'=>'Bangalore','domain'=>'infosys.com'],
+            ['institution'=>'PATH International','country'=>'United States','territory'=>'Washington D.C.','domain'=>'path.org'],
+            ['institution'=>'Pacific Andes International Holdings','country'=>'Hong Kong','territory'=>'Hong Kong','domain'=>'pacandes.com'],
+            ['institution'=>'Aramco','country'=>'Saudi Arabia','territory'=>'Dhahran','domain'=>'aramco.com'],
+            ['institution'=>'Asian Development Bank','country'=>'Philippines','territory'=>'Manila','domain'=>'adb.org'],
+            ['institution'=>'FAO Asia Pacific','country'=>'Thailand','territory'=>'Bangkok','domain'=>'fao.org'],
+            ['institution'=>'WHO Regional Office for South-East Asia','country'=>'India','territory'=>'Delhi','domain'=>'who.int'],
+            ['institution'=>'World Bank Group','country'=>'United States','territory'=>'Washington D.C.','domain'=>'worldbank.org'],
+            ['institution'=>'USAID','country'=>'United States','territory'=>'Washington D.C.','domain'=>'usaid.gov'],
+        ];
+
+        $notesPool = [
+            'Referral dari kerjasama bilateral UNDIP.',
+            'Direkomendasikan oleh Dekan Fakultas.',
+            'Pernah menjadi visiting lecturer di UNDIP.',
+            'Kontak melalui program joint research.',
+            'Alumni program doktor UNDIP.',
+            'Partner penelitian hibah DRTPM.',
+            'Referral dari konferensi internasional.',
+            'Data belum terverifikasi lengkap — menunggu konfirmasi.',
+            'Menunggu konfirmasi email dari bersangkutan.',
+            'Diidentifikasi dari publikasi bersama di Scopus.',
+            'Kontribusi sebagai reviewer jurnal UNDIP.',
+            'Rekomendasi dari program Merdeka Belajar Kampus Merdeka.',
+        ];
+
+        $start        = count($rows);
+        $indoOrgs     = $peerType === 'academic' ? $academicOrgsIndo : $employerOrgsIndo;
+        $intlOrgs     = $peerType === 'academic' ? $academicOrgsIntl : $employerOrgsIntl;
+        $lastIndoIdx  = count($indoOrgs) - 1;
+        $lastIntlIdx  = count($intlOrgs) - 1;
+        $lastProfIdx  = count($profiles) - 1;
+        $lastTitleIdx = count($titlePool) - 1;
+        $lastStatusIdx = count($statusPool) - 1;
+        $lastYearIdx  = count($yearPool) - 1;
+        $lastIndoF    = count($indoFirst) - 1;
+        $lastIndoL    = count($indoLast)  - 1;
+        $lastIntlF    = count($intlFirst) - 1;
+        $lastIntlL    = count($intlLast)  - 1;
+        $lastOutlier  = count($outlierYears) - 1;
+        $lastNotes    = count($notesPool)  - 1;
 
         for ($i = $start; $i < $targetCount; $i++) {
-            $profile = $profiles[$i % count($profiles)];
-            $org = $orgs[intdiv($i, count($profiles)) % count($orgs)];
-            $first = $firstNames[$i % count($firstNames)];
-            $last = $lastNames[(intdiv($i, count($firstNames)) + $i) % count($lastNames)];
-            $title = $titles[$i % count($titles)];
+            $isIntl        = mt_rand(1, 100) <= 38;
+            $noEmail       = mt_rand(1, 100) <= 20;
+            $personalEmail = !$noEmail && mt_rand(1, 100) <= 6;
+            $noDept        = mt_rand(1, 100) <= 12;
+            $hasPhone      = mt_rand(1, 100) <= 28;
+            $hasNotes      = mt_rand(1, 100) <= 15;
+            $isOutlierYr   = mt_rand(1, 100) <= 3;
+            $noTerritory   = mt_rand(1, 100) <= 8;
+
+            $profile = $profiles[mt_rand(0, $lastProfIdx)];
+            $org     = $isIntl
+                ? $intlOrgs[mt_rand(0, $lastIntlIdx)]
+                : $indoOrgs[mt_rand(0, $lastIndoIdx)];
+
+            [$first, $last] = $isIntl
+                ? [$intlFirst[mt_rand(0, $lastIntlF)], $intlLast[mt_rand(0, $lastIntlL)]]
+                : [$indoFirst[mt_rand(0, $lastIndoF)], $indoLast[mt_rand(0, $lastIndoL)]];
+
+            $year   = $isOutlierYr
+                ? $outlierYears[mt_rand(0, $lastOutlier)]
+                : $yearPool[mt_rand(0, $lastYearIdx)];
+            $status = $statusPool[mt_rand(0, $lastStatusIdx)];
+            $title  = $titlePool[mt_rand(0, $lastTitleIdx)];
+
+            // Email
+            if ($noEmail) {
+                $email = null;
+            } elseif ($personalEmail) {
+                $freemail = ['gmail.com','yahoo.com','hotmail.com','outlook.com'];
+                $slug = strtolower($first) . '.' . strtolower(preg_replace('/[^a-zA-Z]/', '', $last));
+                $email = $slug . '@' . $freemail[mt_rand(0, 3)];
+            } else {
+                $slug  = strtolower($first[0]) . '.' . strtolower(preg_replace('/[^a-zA-Z]/', '', $last));
+                $email = $slug . '@' . $org['domain'];
+            }
+
+            // Phone (realistic format)
+            if ($hasPhone) {
+                $phone = $org['country'] === 'Indonesia'
+                    ? '+628' . mt_rand(10, 99) . '-' . mt_rand(1000, 9999) . '-' . mt_rand(1000, 9999)
+                    : '+' . mt_rand(1, 99) . '-' . mt_rand(100, 999) . '-' . mt_rand(1000000, 9999999);
+            } else {
+                $phone = null;
+            }
+
             $jobPool = $peerType === 'academic' ? $profile['academic_jobs'] : $profile['employer_jobs'];
-            $department = $peerType === 'academic' ? $profile['academic_department'] : $profile['employer_department'];
-            $emailName = strtolower($first . '.' . $last . '.' . $peerType . $i);
+            $lastJob = count($jobPool) - 1;
 
             $rows[] = [
-                'title' => $title,
-                'first_name' => $first,
-                'last_name' => $last,
-                'job_title' => $jobPool[$i % count($jobPool)],
-                'department' => $department,
+                'title'       => $title,
+                'first_name'  => $first,
+                'last_name'   => $last,
+                'job_title'   => $jobPool[mt_rand(0, $lastJob)],
+                'department'  => $noDept ? null : ($peerType === 'academic' ? $profile['academic_department'] : $profile['employer_department']),
                 'institution' => $org['institution'],
-                'country' => 'Indonesia',
-                'territory' => $org['territory'],
-                'email' => $emailName . '@' . $org['domain'],
-                'broad' => $profile['broad'],
-                'specific' => $profile['specific'],
-                'faculty' => $profile['faculty'],
-                'year' => $years[$i % count($years)],
-                'status' => $statuses[$i % count($statuses)],
+                'country'     => $org['country'],
+                'territory'   => $noTerritory ? null : ($org['territory'] ?? null),
+                'email'       => $email,
+                'phone'       => $phone,
+                'notes'       => $hasNotes ? $notesPool[mt_rand(0, $lastNotes)] : null,
+                'broad'       => $profile['broad'],
+                'specific'    => $profile['specific'],
+                'faculty'     => $profile['faculty'],
+                'year'        => $year,
+                'status'      => $status,
             ];
         }
 
         return $rows;
+    }
+
+    private function weightedPool(array $weights): array
+    {
+        $pool = [];
+        foreach ($weights as $item => $weight) {
+            for ($i = 0; $i < $weight; $i++) {
+                $pool[] = $item;
+            }
+        }
+        return $pool;
     }
 }

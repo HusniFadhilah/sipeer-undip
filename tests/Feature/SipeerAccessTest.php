@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\BroadSubject;
+use App\Models\Country;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
+use App\Models\Territory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -54,9 +56,9 @@ class SipeerAccessTest extends TestCase
         ]);
     }
 
-    private function createPeerRecord(Faculty $faculty, string $status = 'draft'): PeerRecord
+    private function createPeerRecord(Faculty $faculty, string $status = 'draft', array $attributes = []): PeerRecord
     {
-        return PeerRecord::create([
+        return PeerRecord::create(array_merge([
             'faculty_id' => $faculty->id,
             'source_faculty_id' => $faculty->id,
             'year' => 2026,
@@ -69,7 +71,7 @@ class SipeerAccessTest extends TestCase
             'broad_subject_id' => $this->broad->id,
             'specific_subject_id' => $this->specific->id,
             'status' => $status,
-        ]);
+        ], $attributes));
     }
 
     public function test_faculty_cannot_see_other_faculty_data(): void
@@ -134,6 +136,57 @@ class SipeerAccessTest extends TestCase
             ]);
 
         $response->assertSessionHasErrors('specific_subject_id');
+    }
+
+    public function test_admin_can_filter_peer_records_with_multiple_values(): void
+    {
+        $countryUs = Country::create(['name' => 'United States', 'code' => 'US', 'is_active' => true]);
+        $countryId = Country::create(['name' => 'Indonesia', 'code' => 'ID', 'is_active' => true]);
+        Territory::create(['name' => 'Boston', 'country_id' => $countryUs->id, 'is_active' => true]);
+        Territory::create(['name' => 'Semarang', 'country_id' => $countryId->id, 'is_active' => true]);
+
+        $otherBroad = BroadSubject::create(['name' => 'Arts', 'sort_order' => 2, 'is_active' => true]);
+        $otherSpecific = SpecificSubject::create([
+            'broad_subject_id' => $otherBroad->id,
+            'name' => 'Design',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->createPeerRecord($this->facultyA, 'draft', [
+            'first_name' => 'Alice',
+            'country' => 'United States',
+            'territory' => 'Boston',
+        ]);
+        $this->createPeerRecord($this->facultyB, 'validated', [
+            'first_name' => 'Bob',
+            'broad_subject_id' => $otherBroad->id,
+            'specific_subject_id' => $otherSpecific->id,
+            'country' => 'Indonesia',
+            'territory' => 'Semarang',
+        ]);
+        $this->createPeerRecord($this->facultyB, 'locked', [
+            'first_name' => 'Carol',
+            'country' => 'China',
+            'territory' => 'Beijing',
+        ]);
+
+        $response = $this->actingAs($this->adminUser)
+            ->get(route('peer-records.index', [
+                'peerType' => 'academic',
+                'faculty_ids' => [$this->facultyA->id, $this->facultyB->id],
+                'broad_subject_ids' => [$this->broad->id, $otherBroad->id],
+                'specific_subject_ids' => [$this->specific->id, $otherSpecific->id],
+                'statuses' => ['draft', 'validated'],
+                'countries' => ['United States', 'Indonesia'],
+                'territories' => ['Boston', 'Semarang'],
+            ]));
+
+        $response->assertOk();
+        $response->assertSee('2 data ditemukan');
+        $response->assertSee('Alice');
+        $response->assertSee('Bob');
+        $response->assertDontSee('Carol');
     }
 
     public function test_inactive_user_cannot_login(): void

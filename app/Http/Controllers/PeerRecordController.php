@@ -19,14 +19,23 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
 
+        $selectedFacultyIds = $this->filterValues($request, 'faculty_ids', 'faculty_id');
+        $selectedBroadSubjectIds = $this->filterValues($request, 'broad_subject_ids', 'broad_subject_id');
+        $selectedSpecificSubjectIds = $this->filterValues($request, 'specific_subject_ids', 'specific_subject_id');
+        $selectedStatuses = $this->filterValues($request, 'statuses', 'status');
+        $selectedCountries = $this->filterValues($request, 'countries', 'country');
+        $selectedTerritories = $this->filterValues($request, 'territories', 'territory');
+
         $query = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->where('peer_type', $peerType)
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->when($request->year, fn($q) => $q->where('year', $request->year))
-            ->when($request->faculty_id && $user->isAdmin(), fn($q) => $q->where('faculty_id', $request->faculty_id))
-            ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))
-            ->when($request->specific_subject_id, fn($q) => $q->where('specific_subject_id', $request->specific_subject_id))
-            ->when($request->status, fn($q) => $q->where('status', $request->status))
+            ->when($selectedFacultyIds && $user->isAdmin(), fn($q) => $q->whereIn('faculty_id', $selectedFacultyIds))
+            ->when($selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
+            ->when($selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
+            ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
+            ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
+            ->when($selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
             ->when($request->search, function ($q) use ($request) {
                 $q->where(function ($q2) use ($request) {
                     $q2->where('first_name', 'like', '%'.$request->search.'%')
@@ -44,10 +53,43 @@ class PeerRecordController extends Controller
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
-            ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))
+            ->when($selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
             ->orderBy('sort_order')->get();
+        $allSpecificSubjects = SpecificSubject::where('is_active', true)
+            ->orderBy('broad_subject_id')
+            ->orderBy('sort_order')
+            ->get();
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+        $countryIds = $selectedCountries
+            ? $countries->whereIn('name', $selectedCountries)->pluck('id')->all()
+            : [];
+        $territories = Territory::where('is_active', true)
+            ->when($countryIds, fn($q) => $q->whereIn('country_id', $countryIds))
+            ->orderBy('country_id')
+            ->orderBy('name')
+            ->get();
+        $allTerritories = Territory::where('is_active', true)
+            ->orderBy('country_id')
+            ->orderBy('name')
+            ->get();
 
-        return view('peer-records.index', compact('records', 'peerType', 'faculties', 'broadSubjects', 'specificSubjects'));
+        return view('peer-records.index', compact(
+            'records',
+            'peerType',
+            'faculties',
+            'broadSubjects',
+            'specificSubjects',
+            'allSpecificSubjects',
+            'countries',
+            'territories',
+            'allTerritories',
+            'selectedFacultyIds',
+            'selectedBroadSubjectIds',
+            'selectedSpecificSubjectIds',
+            'selectedStatuses',
+            'selectedCountries',
+            'selectedTerritories'
+        ));
     }
 
     public function create(Request $request, string $peerType)
@@ -377,6 +419,21 @@ class PeerRecordController extends Controller
         if ($user->isFaculty() && $record->faculty_id !== $user->faculty_id) {
             abort(403);
         }
+    }
+
+    private function filterValues(Request $request, string $arrayKey, ?string $legacyKey = null): array
+    {
+        $values = $request->input($arrayKey, []);
+
+        if (!is_array($values)) {
+            $values = [$values];
+        }
+
+        if ($legacyKey && $request->filled($legacyKey)) {
+            $values[] = $request->input($legacyKey);
+        }
+
+        return array_values(array_unique(array_filter($values, fn($value) => $value !== null && $value !== '')));
     }
 
     private function validatePeerData(Request $request, string $peerType, $user, PeerRecord $existing = null): array
