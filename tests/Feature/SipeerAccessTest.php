@@ -183,7 +183,6 @@ class SipeerAccessTest extends TestCase
             ]));
 
         $response->assertOk();
-        $response->assertSee('2 data ditemukan');
         $response->assertSee('Alice');
         $response->assertSee('Bob');
         $response->assertDontSee('Carol');

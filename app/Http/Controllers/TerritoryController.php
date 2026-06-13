@@ -33,7 +33,7 @@ class TerritoryController extends Controller
         $territory = Territory::create($data);
         AuditLogService::log('create_territory', 'Territory', $territory->id, ['name' => $territory->name]);
 
-        return redirect()->route('territories.index')->with('success', 'Territory berhasil ditambahkan.');
+        return redirect()->route('territories.index')->with('success', __('admin.territory_created'));
     }
 
     public function edit(Territory $territory)
@@ -54,7 +54,7 @@ class TerritoryController extends Controller
         $territory->update($data);
         AuditLogService::log('update_territory', 'Territory', $territory->id, ['name' => $territory->name]);
 
-        return redirect()->route('territories.index')->with('success', 'Territory berhasil diperbarui.');
+        return redirect()->route('territories.index')->with('success', __('admin.territory_updated'));
     }
 
     public function destroy(Territory $territory)
@@ -62,6 +62,6 @@ class TerritoryController extends Controller
         AuditLogService::log('delete_territory', 'Territory', $territory->id, ['name' => $territory->name]);
         $territory->delete();
 
-        return redirect()->route('territories.index')->with('success', 'Territory berhasil dihapus.');
+        return redirect()->route('territories.index')->with('success', __('admin.territory_deleted'));
     }
 }

@@ -31,6 +31,6 @@ class ImportColumnSettingController extends Controller
         ]);
 
         return redirect()->route('import-column-settings.edit')
-            ->with('success', 'Pengaturan kolom import berhasil diperbarui.');
+            ->with('success', __('admin.import_settings_updated'));
     }
 }

@@ -195,39 +195,57 @@ class PeerRecordSeeder extends Seeder
 
         $createdBy = $adminUser?->id ?? 1;
 
+        $broadToIndustry = [
+            'Engineering & Technology'    => 'Technology & Engineering',
+            'Life Sciences & Medicine'    => 'Healthcare & Pharmaceutical',
+            'Natural Sciences'            => 'Science & Research',
+            'Social Sciences & Management'=> 'Finance & Management',
+            'Arts & Humanities'           => 'Culture & Media',
+        ];
+
         foreach (['academic' => $academic, 'employer' => $employer] as $typeStr => $dataset) {
             foreach ($dataset as $row) {
                 $faculty = $faculties[$row['faculty']] ?? null;
                 if (!$faculty) continue;
 
-                $broad    = $bs($row['broad']);
-                $specific = $ss($row['broad'], $row['specific']);
+                $baseRecord = [
+                    'faculty_id'        => $faculty->id,
+                    'source_faculty_id' => $faculty->id,
+                    'year'              => $row['year'],
+                    'peer_type'         => $typeStr,
+                    'title'             => $row['title'],
+                    'first_name'        => $row['first_name'],
+                    'last_name'         => $row['last_name'],
+                    'full_name'         => trim("{$row['title']} {$row['first_name']} {$row['last_name']}"),
+                    'country'           => $row['country'],
+                    'email'             => $row['email'] ?? null,
+                    'phone'             => $row['phone'] ?? null,
+                    'notes'             => $row['notes'] ?? null,
+                    'status'            => $row['status'],
+                    'created_by'        => $createdBy,
+                    'updated_by'        => $createdBy,
+                ];
 
-                if (!$broad || !$specific) continue;
+                if ($typeStr === 'employer') {
+                    PeerRecord::create(array_merge($baseRecord, [
+                        'position' => $row['job_title'],
+                        'company'  => $row['institution'],
+                        'industry' => $broadToIndustry[$row['broad']] ?? 'General Industry',
+                    ]));
+                } else {
+                    $broad    = $bs($row['broad']);
+                    $specific = $ss($row['broad'], $row['specific']);
+                    if (!$broad || !$specific) continue;
 
-                PeerRecord::create([
-                    'faculty_id'         => $faculty->id,
-                    'source_faculty_id'  => $faculty->id,
-                    'year'               => $row['year'],
-                    'peer_type'          => $typeStr,
-                    'title'              => $row['title'],
-                    'first_name'         => $row['first_name'],
-                    'last_name'          => $row['last_name'],
-                    'full_name'          => trim("{$row['title']} {$row['first_name']} {$row['last_name']}"),
-                    'job_title'          => $row['job_title'],
-                    'department'         => $row['department'] ?? null,
-                    'institution'        => $row['institution'],
-                    'country'            => $row['country'],
-                    'territory'          => $row['territory'] ?? null,
-                    'email'              => $row['email'] ?? null,
-                    'broad_subject_id'   => $broad->id,
-                    'specific_subject_id'=> $specific->id,
-                    'status'             => $row['status'],
-                    'phone'              => $row['phone'] ?? null,
-                    'notes'              => $row['notes'] ?? null,
-                    'created_by'         => $createdBy,
-                    'updated_by'         => $createdBy,
-                ]);
+                    PeerRecord::create(array_merge($baseRecord, [
+                        'job_title'          => $row['job_title'],
+                        'department'         => $row['department'] ?? null,
+                        'institution'        => $row['institution'],
+                        'territory'          => $row['territory'] ?? null,
+                        'broad_subject_id'   => $broad->id,
+                        'specific_subject_id'=> $specific->id,
+                    ]));
+                }
             }
         }
     }

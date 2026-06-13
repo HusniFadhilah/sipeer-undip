@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>QS Academic Survey – SIPEER UNDIP</title>
+<title>{{ __('survey.page_title') }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -35,6 +35,18 @@ body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; }
     padding: 4px 12px;
     border-radius: 99px;
 }
+.pub-header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* Language switcher in pub header */
+.pub-lang-switcher { display:flex; align-items:center; gap:3px; }
+.pub-lang-btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:3px 9px; border-radius:5px; font-size:.72rem; font-weight:700;
+    text-decoration:none; border:1.5px solid rgba(255,255,255,.35);
+    color:rgba(255,255,255,.75); background:transparent; transition:all .15s;
+}
+.pub-lang-btn:hover { border-color:#fff; color:#fff; background:rgba(255,255,255,.12); }
+.pub-lang-btn.active { background:#F37021; color:#fff; border-color:#F37021; }
 
 .pub-wrap { max-width: 780px; margin: 32px auto; padding: 0 16px 48px; }
 
@@ -168,21 +180,29 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     <img src="/images/logo-undip.png" alt="UNDIP" onerror="this.style.display='none'">
     <div>
         <div class="pub-header-brand">SIPEER</div>
-        <div class="pub-header-sub">Sistem Informasi Academic & Employer Peer – Universitas Diponegoro</div>
+        <div class="pub-header-sub">{{ __('survey.header_sub') }}</div>
     </div>
-    <span class="pub-header-badge">QS Academic Survey</span>
+    <div class="pub-header-right">
+        <span class="pub-header-badge">{{ __('survey.header_badge') }}</span>
+        <div class="pub-lang-switcher">
+            <a href="{{ route('locale.switch', 'id') }}"
+               class="pub-lang-btn {{ app()->getLocale() === 'id' ? 'active' : '' }}">ID</a>
+            <a href="{{ route('locale.switch', 'en') }}"
+               class="pub-lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+        </div>
+    </div>
 </header>
 
 <div class="pub-wrap">
 
     <div class="pub-info-banner">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>Formulir ini digunakan untuk nominasi akademisi peer untuk keperluan QS World University Rankings. Data yang Anda kirimkan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.</span>
+        <span>{{ __('survey.info_banner') }}</span>
     </div>
 
     @if($errors->any())
     <div style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:12px 16px;border-radius:8px;font-size:.82rem;margin-bottom:16px;">
-        <strong>Terdapat kesalahan pada form:</strong>
+        <strong>{{ __('survey.error_heading') }}</strong>
         <ul style="margin:6px 0 0 0;padding-left:18px;">
             @foreach($errors->all() as $err)
             <li>{{ $err }}</li>
@@ -194,47 +214,47 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     <form method="POST" action="{{ route('public.survey.store') }}">
         @csrf
 
-        {{-- SECTION 1: Persetujuan --}}
+        {{-- SECTION 1: Consent --}}
         <div class="pub-card">
             <div class="pub-card-head">
                 <div class="pub-card-head-num">1</div>
-                <div class="pub-card-head-title">Pernyataan Persetujuan (Consent)</div>
+                <div class="pub-card-head-title">{{ __('survey.section_consent_title') }}</div>
             </div>
             <div class="pub-card-body">
                 <div class="consent-box">
-                    <p style="margin:0 0 10px;font-weight:600;color:#1e293b;">Persetujuan Penggunaan Data Pribadi</p>
-                    <p style="margin:0 0 8px;">Dengan mengisi dan mengirimkan formulir ini, Anda menyatakan bahwa:</p>
+                    <p style="margin:0 0 10px;font-weight:600;color:#1e293b;">{{ __('survey.consent_heading') }}</p>
+                    <p style="margin:0 0 8px;">{{ __('survey.consent_intro') }}</p>
                     <ol style="margin:0;padding-left:20px;">
-                        <li>Data yang Anda berikan adalah benar dan akurat sepengetahuan Anda.</li>
-                        <li>Anda menyetujui penggunaan data pribadi yang Anda berikan untuk keperluan survei akademik QS (QS World University Rankings) oleh Universitas Diponegoro.</li>
-                        <li>Anda menyetujui bahwa informasi mengenai akademisi yang Anda nominasikan akan digunakan sebagai bagian dari proses penilaian peer dalam survei QS.</li>
-                        <li>Data akan dikelola sesuai dengan kebijakan privasi Universitas Diponegoro.</li>
+                        <li>{{ __('survey.consent_item_1') }}</li>
+                        <li>{{ __('survey.consent_item_2') }}</li>
+                        <li>{{ __('survey.consent_item_3') }}</li>
+                        <li>{{ __('survey.consent_item_4') }}</li>
                     </ol>
                     <div class="consent-check-wrap">
                         <input type="checkbox" name="consent" id="consent" value="1" {{ old('consent') ? 'checked' : '' }}>
-                        <label for="consent">Saya telah membaca, memahami, dan menyetujui pernyataan persetujuan di atas. <span style="color:#ef4444">*</span></label>
+                        <label for="consent">{{ __('survey.consent_checkbox') }} <span style="color:#ef4444">*</span></label>
                     </div>
                     @error('consent')<p class="pub-err">{{ $message }}</p>@enderror
                 </div>
             </div>
         </div>
 
-        {{-- SECTION 2: Info Anda (Submitter) --}}
+        {{-- SECTION 2: Submitter --}}
         <div class="pub-card">
             <div class="pub-card-head">
                 <div class="pub-card-head-num">2</div>
-                <div class="pub-card-head-title">Informasi Anda (Pengirim Nominasi)</div>
+                <div class="pub-card-head-title">{{ __('survey.section_submitter_title') }}</div>
             </div>
             <div class="pub-card-body">
                 <div class="pub-grid">
                     <div>
-                        <label class="pub-label" for="submitter_name">Nama Lengkap <span class="req">*</span></label>
+                        <label class="pub-label" for="submitter_name">{{ __('survey.submitter_name') }} <span class="req">*</span></label>
                         <input type="text" id="submitter_name" name="submitter_name" value="{{ old('submitter_name') }}"
-                               class="pub-input" placeholder="Nama lengkap Anda" required>
+                               class="pub-input" placeholder="{{ __('survey.submitter_name_placeholder') }}" required>
                         @error('submitter_name')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="pub-label" for="submitter_email">Email <span class="req">*</span></label>
+                        <label class="pub-label" for="submitter_email">{{ __('survey.submitter_email') }} <span class="req">*</span></label>
                         <input type="email" id="submitter_email" name="submitter_email" value="{{ old('submitter_email') }}"
                                class="pub-input" placeholder="email@institusi.ac.id" required>
                         @error('submitter_email')<p class="pub-err">{{ $message }}</p>@enderror
@@ -243,19 +263,19 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
             </div>
         </div>
 
-        {{-- SECTION 3: Info Peer yang Dinominasikan --}}
+        {{-- SECTION 3: Peer info --}}
         <div class="pub-card">
             <div class="pub-card-head">
                 <div class="pub-card-head-num">3</div>
-                <div class="pub-card-head-title">Informasi Akademisi yang Dinominasikan</div>
+                <div class="pub-card-head-title">{{ __('survey.section_peer_title') }}</div>
             </div>
             <div class="pub-card-body">
                 <div class="pub-grid">
 
                     <div>
-                        <label class="pub-label" for="faculty_id">Fakultas UNDIP <span class="req">*</span></label>
+                        <label class="pub-label" for="faculty_id">{{ __('survey.faculty_undip') }} <span class="req">*</span></label>
                         <select name="faculty_id" id="faculty_id" class="pub-select" required>
-                            <option value="">Pilih Fakultas</option>
+                            <option value="">{{ __('survey.select_faculty') }}</option>
                             @foreach($faculties as $f)
                                 <option value="{{ $f->id }}" {{ old('faculty_id') == $f->id ? 'selected' : '' }}>{{ $f->name }}</option>
                             @endforeach
@@ -264,48 +284,48 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     </div>
 
                     <div>
-                        <label class="pub-label" for="title">Title / Gelar</label>
+                        <label class="pub-label" for="title">{{ __('survey.title_field') }}</label>
                         <input type="text" id="title" name="title" value="{{ old('title') }}"
-                               class="pub-input" placeholder="Prof., Dr., Mr., Ms., dll.">
+                               class="pub-input" placeholder="{{ __('survey.title_placeholder') }}">
                     </div>
 
                     <div>
-                        <label class="pub-label" for="first_name">First Name <span class="req">*</span></label>
+                        <label class="pub-label" for="first_name">{{ __('survey.first_name') }} <span class="req">*</span></label>
                         <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
                                class="pub-input" required>
                         @error('first_name')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="pub-label" for="last_name">Last Name</label>
+                        <label class="pub-label" for="last_name">{{ __('survey.last_name') }}</label>
                         <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
                                class="pub-input">
                     </div>
 
                     <div>
-                        <label class="pub-label" for="job_title">Job Title / Jabatan <span class="req">*</span></label>
+                        <label class="pub-label" for="job_title">{{ __('survey.job_title') }} <span class="req">*</span></label>
                         <input type="text" id="job_title" name="job_title" value="{{ old('job_title') }}"
-                               class="pub-input" placeholder="Professor, Associate Professor, dll." required>
+                               class="pub-input" placeholder="{{ __('survey.job_title_placeholder') }}" required>
                         @error('job_title')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="pub-label" for="department">Department / Jurusan</label>
+                        <label class="pub-label" for="department">{{ __('survey.department') }}</label>
                         <input type="text" id="department" name="department" value="{{ old('department') }}"
-                               class="pub-input" placeholder="Department atau jurusan">
+                               class="pub-input" placeholder="{{ __('survey.department_placeholder') }}">
                     </div>
 
                     <div class="pub-full">
-                        <label class="pub-label" for="institution">Institution / Institusi <span class="req">*</span></label>
+                        <label class="pub-label" for="institution">{{ __('survey.institution') }} <span class="req">*</span></label>
                         <input type="text" id="institution" name="institution" value="{{ old('institution') }}"
-                               class="pub-input" placeholder="Nama universitas atau institusi" required>
+                               class="pub-input" placeholder="{{ __('survey.institution_placeholder') }}" required>
                         @error('institution')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="pub-label" for="broad_subject_id">Broad Subject <span class="req">*</span></label>
+                        <label class="pub-label" for="broad_subject_id">{{ __('survey.broad_subject') }} <span class="req">*</span></label>
                         <select name="broad_subject_id" id="broad_subject_id" class="pub-select" required>
-                            <option value="">Pilih Broad Subject</option>
+                            <option value="">{{ __('survey.select_broad_subject') }}</option>
                             @foreach($broadSubjects as $bs)
                                 <option value="{{ $bs->id }}" {{ old('broad_subject_id') == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
                             @endforeach
@@ -314,15 +334,15 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('broad_subject_id')<p class="pub-err">{{ $message }}</p>@enderror
                         <div class="other-wrap {{ old('broad_subject_id') === '__other' ? 'visible' : '' }}" id="broad_other_wrap">
                             <input type="text" name="broad_subject_other" value="{{ old('broad_subject_other') }}"
-                                   class="pub-input" placeholder="Tulis broad subject lainnya">
+                                   class="pub-input" placeholder="{{ __('survey.broad_other_placeholder') }}">
                             @error('broad_subject_other')<p class="pub-err">{{ $message }}</p>@enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="pub-label" for="specific_subject_id">Specific Subject <span class="req">*</span></label>
+                        <label class="pub-label" for="specific_subject_id">{{ __('survey.specific_subject') }} <span class="req">*</span></label>
                         <select name="specific_subject_id" id="specific_subject_id" class="pub-select" required>
-                            <option value="">Pilih Specific Subject</option>
+                            <option value="">{{ __('survey.select_specific_subject') }}</option>
                             @if(old('specific_subject_id') === '__other')
                                 <option value="__other" selected>Other</option>
                             @endif
@@ -330,13 +350,13 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('specific_subject_id')<p class="pub-err">{{ $message }}</p>@enderror
                         <div class="other-wrap {{ old('specific_subject_id') === '__other' ? 'visible' : '' }}" id="specific_other_wrap">
                             <input type="text" name="specific_subject_other" value="{{ old('specific_subject_other') }}"
-                                   class="pub-input" placeholder="Tulis specific subject lainnya">
+                                   class="pub-input" placeholder="{{ __('survey.specific_other_placeholder') }}">
                             @error('specific_subject_other')<p class="pub-err">{{ $message }}</p>@enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="pub-label" for="country-select">Negara</label>
+                        <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
                         <select name="country" id="country-select" data-select2="false"
                                 class="pub-select">
                             @if(old('country'))
@@ -346,7 +366,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     </div>
 
                     <div>
-                        <label class="pub-label" for="territory-select">Territory / Wilayah</label>
+                        <label class="pub-label" for="territory-select">{{ __('survey.territory') }}</label>
                         <select name="territory" id="territory-select" data-select2="false"
                                 class="pub-select">
                             @if(old('territory'))
@@ -356,14 +376,14 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     </div>
 
                     <div>
-                        <label class="pub-label" for="email">Email Akademisi</label>
+                        <label class="pub-label" for="email">{{ __('survey.peer_email') }}</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                                class="pub-input" placeholder="email@university.edu">
                         @error('email')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="pub-label" for="phone">Nomor Telepon</label>
+                        <label class="pub-label" for="phone">{{ __('survey.phone') }}</label>
                         <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
                                class="pub-input" placeholder="+62...">
                     </div>
@@ -375,22 +395,23 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         {{-- Submit --}}
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
             <p style="font-size:.75rem;color:#94a3b8;margin:0;">
-                Data akan tersimpan dengan status <strong>Submitted</strong> dan akan divalidasi oleh tim DRKKG UNDIP.
+                {!! __('survey.submit_note') !!}
             </p>
             <button type="submit" class="pub-submit-btn">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                Kirim Nominasi
+                {{ __('survey.btn_submit') }}
             </button>
         </div>
     </form>
 
     <p style="text-align:center;color:#94a3b8;font-size:.7rem;margin-top:32px;">
-        &copy; 2026 SIPEER Universitas Diponegoro – Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)
+        {{ __('survey.footer', ['year' => date('Y')]) }}
     </p>
 </div>
 
 @php
     $pubSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
+    $selectSpecificPlaceholder = __('survey.select_specific_subject');
 @endphp
 <script>
 (() => {
@@ -400,6 +421,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     const specificOtherWrap = document.getElementById('specific_other_wrap');
     const oldSpecificId     = @json(old('specific_subject_id'));
     const allSpecific       = @json($pubSpecificSubjects);
+    const selectPlaceholder = @json($selectSpecificPlaceholder);
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
         ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[c]);
@@ -410,13 +432,11 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         specificOtherWrap.classList.toggle('visible', specificSelect.value === '__other');
     };
 
-    // After changing options, re-sync Select2 UI (if loaded)
     const refreshSpecific = () => {
         if (!window.jQuery?.fn?.select2) return;
         const $s = window.jQuery(specificSelect);
         if ($s.hasClass('select2-hidden-accessible')) $s.select2('destroy');
-        $s.select2({ allowClear: true, placeholder: 'Pilih Specific Subject', width: '100%' });
-        // Re-attach jQuery change listener (survives destroy but re-attach to be safe)
+        $s.select2({ allowClear: true, placeholder: selectPlaceholder, width: '100%' });
         $s.off('change.pubSurvey').on('change.pubSurvey', toggleOthers);
     };
 
@@ -431,16 +451,16 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         const broadId = broadSelect.value;
         toggleOthers();
         if (!broadId) {
-            setSpecificOptions('<option value="">Pilih Specific Subject</option>');
+            setSpecificOptions(`<option value="">${esc(selectPlaceholder)}</option>`);
             return;
         }
         if (broadId === '__other') {
-            setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOpt}`, '__other');
+            setSpecificOptions(`<option value="">${esc(selectPlaceholder)}</option>${otherOpt}`, '__other');
             return;
         }
         const subs = allSpecific.filter(s => String(s.broad_subject_id) === String(broadId));
         const opts = subs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-        setSpecificOptions(`<option value="">Pilih Specific Subject</option>${opts}${otherOpt}`, selected);
+        setSpecificOptions(`<option value="">${esc(selectPlaceholder)}</option>${opts}${otherOpt}`, selected);
     };
 
     let inited = false;
@@ -449,7 +469,6 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         inited = true;
 
         if (window.jQuery?.fn?.select2) {
-            // Use jQuery events — Select2 triggers these when user picks a value
             window.jQuery(broadSelect).off('change.pubSurvey').on('change.pubSurvey', () => loadSpecificSubjects());
             window.jQuery(specificSelect).off('change.pubSurvey').on('change.pubSurvey', toggleOthers);
         } else {
@@ -460,16 +479,17 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         loadSpecificSubjects(oldSpecificId);
     };
 
-    // sipeer:ready fires after app.js initSelect2() — Select2 is guaranteed ready
     window.addEventListener('sipeer:ready', init, { once: true });
-    // Fallback: if sipeer:ready already fired or no Select2
     document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
 })();
 
-// Country / Territory — initialized here after sipeer:ready so app.js doesn't override
+// Country / Territory — locale-aware placeholders
 window.addEventListener('sipeer:ready', function () {
     if (!window.jQuery?.fn?.select2) return;
     const $ = window.jQuery;
+    const i18n = window.SIPEER_I18N || {};
+    const countryPh   = i18n.selectCountry   || @json(__('app.select_country'));
+    const territoryPh = i18n.selectTerritory || @json(__('app.select_territory'));
 
     function s2ajax(url, placeholder, getExtra) {
         return {
@@ -488,8 +508,8 @@ window.addEventListener('sipeer:ready', function () {
         };
     }
 
-    $('#country-select').select2(s2ajax('/public-api/countries', 'Ketik atau pilih negara', null));
-    $('#territory-select').select2(s2ajax('/public-api/territories', 'Ketik atau pilih territory', () => ({
+    $('#country-select').select2(s2ajax('/public-api/countries', countryPh, null));
+    $('#territory-select').select2(s2ajax('/public-api/territories', territoryPh, () => ({
         country: $('#country-select').val() || '',
     })));
 

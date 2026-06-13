@@ -124,7 +124,7 @@ class PeerRecordController extends Controller
         AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType]);
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', 'Data peer berhasil ditambahkan.');
+            ->with('success', __('peer.created'));
     }
 
     public function show(string $peerType, PeerRecord $peerRecord)
@@ -144,7 +144,7 @@ class PeerRecordController extends Controller
 
         $user = Auth::user();
         if ($user->isFaculty() && $peerRecord->isLocked()) {
-            return back()->with('error', 'Data locked tidak dapat diedit.');
+            return back()->with('error', __('peer.locked_cannot_edit'));
         }
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
@@ -169,7 +169,7 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         if ($user->isFaculty() && $peerRecord->isLocked()) {
-            abort(403, 'Data locked tidak dapat diedit.');
+            abort(403, __('peer.locked_cannot_edit'));
         }
 
         $data = $this->validatePeerData($request, $peerType, $user, $peerRecord);
@@ -179,7 +179,7 @@ class PeerRecordController extends Controller
         AuditLogService::log('update_peer', 'PeerRecord', $peerRecord->id);
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', 'Data peer berhasil diperbarui.');
+            ->with('success', __('peer.updated'));
     }
 
     public function destroy(string $peerType, PeerRecord $peerRecord)
@@ -189,14 +189,14 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         if ($user->isFaculty() && $peerRecord->isLocked()) {
-            abort(403, 'Data locked tidak dapat dihapus.');
+            abort(403, __('peer.locked_cannot_delete'));
         }
 
         AuditLogService::log('delete_peer', 'PeerRecord', $peerRecord->id);
         $peerRecord->delete();
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', 'Data peer berhasil dihapus.');
+            ->with('success', __('peer.deleted'));
     }
 
     public function createMultiple(Request $request, string $peerType)
@@ -239,12 +239,12 @@ class PeerRecordController extends Controller
             'rows.*.phone' => 'nullable|string|max:50',
             'rows.*.broad_subject_id' => ['required', function ($attribute, $value, $fail) {
                 if ($value === '__other') return;
-                if (!BroadSubject::whereKey($value)->exists()) $fail('Broad subject tidak valid.');
+                if (!BroadSubject::whereKey($value)->exists()) $fail(__('peer.broad_subject_invalid'));
             }],
             'rows.*.broad_subject_other' => 'nullable|string|max:255',
             'rows.*.specific_subject_id' => ['required', function ($attribute, $value, $fail) {
                 if ($value === '__other') return;
-                if (!SpecificSubject::whereKey($value)->exists()) $fail('Specific subject tidak valid.');
+                if (!SpecificSubject::whereKey($value)->exists()) $fail(__('peer.specific_subject_invalid'));
             }],
             'rows.*.specific_subject_other' => 'nullable|string|max:255',
         ];
@@ -258,12 +258,12 @@ class PeerRecordController extends Controller
         foreach ($validated['rows'] as $i => $row) {
             if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    "rows.$i.broad_subject_other" => ['Broad subject lainnya wajib diisi.'],
+                    "rows.$i.broad_subject_other" => [__('peer.broad_other_required')],
                 ]);
             }
             if (($row['specific_subject_id'] ?? null) === '__other' && empty(trim($row['specific_subject_other'] ?? ''))) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    "rows.$i.specific_subject_other" => ['Specific subject lainnya wajib diisi.'],
+                    "rows.$i.specific_subject_other" => [__('peer.specific_other_required')],
                 ]);
             }
         }
@@ -320,10 +320,10 @@ class PeerRecordController extends Controller
             $created++;
         }
 
-        $statusLabel = $status === 'submitted' ? 'disubmit' : 'disimpan sebagai draft';
+        $msgKey = $status === 'submitted' ? 'peer.multiple_saved_submitted' : 'peer.multiple_saved_draft';
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', "{$created} data peer berhasil {$statusLabel}.");
+            ->with('success', __($msgKey, ['count' => $created]));
     }
 
     public function bulkDelete(Request $request, string $peerType)
@@ -348,7 +348,7 @@ class PeerRecordController extends Controller
         }
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', "{$deleted} data peer berhasil dihapus.");
+            ->with('success', __('peer.bulk_deleted', ['count' => $deleted]));
     }
 
     public function bulkUpdateStatus(Request $request, string $peerType)
@@ -378,7 +378,7 @@ class PeerRecordController extends Controller
         }
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', "{$updated} status data peer berhasil diperbarui.");
+            ->with('success', __('peer.bulk_status_updated', ['count' => $updated]));
     }
 
     public function updateStatus(Request $request, string $peerType, PeerRecord $peerRecord)
@@ -403,7 +403,7 @@ class PeerRecordController extends Controller
             AuditLogService::log('change_peer_status', 'PeerRecord', $peerRecord->id, ['status' => $request->status]);
         }
 
-        return back()->with('success', 'Status data berhasil diperbarui.');
+        return back()->with('success', __('peer.status_updated'));
     }
 
     private function validatePeerType(string $type): void
@@ -438,41 +438,52 @@ class PeerRecordController extends Controller
 
     private function validatePeerData(Request $request, string $peerType, $user, PeerRecord $existing = null): array
     {
-        $rules = [
+        $baseRules = [
             'year' => 'required|integer|digits:4',
             'peer_type' => 'required|in:academic,employer',
             'title' => 'nullable|string|max:50',
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
-            'job_title' => 'required|string|max:255',
-            'department' => 'nullable|string|max:255',
-            'institution' => 'required|string|max:255',
-            'broad_subject_id' => ['required', function ($attribute, $value, $fail) {
-                if ($value === '__other') {
-                    return;
-                }
-
-                if (!BroadSubject::whereKey($value)->exists()) {
-                    $fail('Broad subject tidak valid.');
-                }
-            }],
-            'broad_subject_other' => 'required_if:broad_subject_id,__other|nullable|string|max:255',
-            'specific_subject_id' => ['required', function ($attribute, $value, $fail) {
-                if ($value === '__other') {
-                    return;
-                }
-
-                if (!SpecificSubject::whereKey($value)->exists()) {
-                    $fail('Specific subject tidak valid.');
-                }
-            }],
-            'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
             'email' => 'nullable|email|max:255',
             'country' => 'nullable|string|max:100',
-            'territory' => 'nullable|string|max:100',
             'phone' => 'nullable|string|max:50',
             'notes' => 'nullable|string',
         ];
+
+        if ($peerType === 'employer') {
+            $typeRules = [
+                'position' => 'required|string|max:255',
+                'industry' => 'required|string|max:255',
+                'company' => 'required|string|max:255',
+            ];
+        } else {
+            $typeRules = [
+                'job_title' => 'required|string|max:255',
+                'department' => 'nullable|string|max:255',
+                'institution' => 'required|string|max:255',
+                'territory' => 'nullable|string|max:100',
+                'broad_subject_id' => ['required', function ($attribute, $value, $fail) {
+                    if ($value === '__other') {
+                        return;
+                    }
+                    if (!BroadSubject::whereKey($value)->exists()) {
+                        $fail(__('peer.broad_subject_invalid'));
+                    }
+                }],
+                'broad_subject_other' => 'required_if:broad_subject_id,__other|nullable|string|max:255',
+                'specific_subject_id' => ['required', function ($attribute, $value, $fail) {
+                    if ($value === '__other') {
+                        return;
+                    }
+                    if (!SpecificSubject::whereKey($value)->exists()) {
+                        $fail('Specific subject tidak valid.');
+                    }
+                }],
+                'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
+            ];
+        }
+
+        $rules = array_merge($baseRules, $typeRules);
 
         if ($user->isAdmin()) {
             $rules['faculty_id'] = 'required|exists:faculties,id';
@@ -482,30 +493,44 @@ class PeerRecordController extends Controller
 
         $data = $request->validate($rules);
 
-        // source_faculty_id mirrors faculty_id
         $data['source_faculty_id'] = $data['faculty_id'] ?? $user->faculty_id;
 
-        if ($data['broad_subject_id'] === '__other') {
-            $data['broad_subject_other'] = trim($data['broad_subject_other'] ?? '');
+        if ($peerType === 'employer') {
+            $data['job_title'] = null;
+            $data['department'] = null;
+            $data['institution'] = null;
+            $data['territory'] = null;
             $data['broad_subject_id'] = null;
-            $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
-            $data['specific_subject_id'] = null;
-        } elseif ($data['specific_subject_id'] === '__other') {
-            $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
-            $data['specific_subject_id'] = null;
             $data['broad_subject_other'] = null;
-        } else {
-            $data['broad_subject_id'] = (int) $data['broad_subject_id'];
-            $data['broad_subject_other'] = null;
+            $data['specific_subject_id'] = null;
             $data['specific_subject_other'] = null;
-        }
+        } else {
+            $data['position'] = null;
+            $data['company'] = null;
+            $data['industry'] = null;
 
-        if ($data['specific_subject_id'] !== null && $data['broad_subject_id'] !== null) {
-            $specific = SpecificSubject::find($data['specific_subject_id']);
-            if (!$specific || $specific->broad_subject_id != $data['broad_subject_id']) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'specific_subject_id' => 'Specific subject tidak sesuai dengan broad subject.',
-                ]);
+            if ($data['broad_subject_id'] === '__other') {
+                $data['broad_subject_other'] = trim($data['broad_subject_other'] ?? '');
+                $data['broad_subject_id'] = null;
+                $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
+                $data['specific_subject_id'] = null;
+            } elseif ($data['specific_subject_id'] === '__other') {
+                $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
+                $data['specific_subject_id'] = null;
+                $data['broad_subject_other'] = null;
+            } else {
+                $data['broad_subject_id'] = (int) $data['broad_subject_id'];
+                $data['broad_subject_other'] = null;
+                $data['specific_subject_other'] = null;
+            }
+
+            if ($data['specific_subject_id'] !== null && $data['broad_subject_id'] !== null) {
+                $specific = SpecificSubject::find($data['specific_subject_id']);
+                if (!$specific || $specific->broad_subject_id != $data['broad_subject_id']) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'specific_subject_id' => 'Specific subject tidak sesuai dengan broad subject.',
+                    ]);
+                }
             }
         }
 

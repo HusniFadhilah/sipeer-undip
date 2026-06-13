@@ -21,7 +21,7 @@ class ActiveUserMiddleware
                 // no session in non-web context
             }
 
-            return redirect()->route('login')->withErrors(['email' => 'Akun Anda tidak aktif.']);
+            return redirect()->route('login')->withErrors(['email' => __('auth.account_inactive')]);
         }
 
         return $next($request);

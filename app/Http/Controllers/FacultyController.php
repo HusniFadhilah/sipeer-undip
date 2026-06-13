@@ -33,7 +33,7 @@ class FacultyController extends Controller
         $faculty = Faculty::create($data);
         AuditLogService::log('create_faculty', 'Faculty', $faculty->id, ['name' => $faculty->name]);
 
-        return redirect()->route('faculties.index')->with('success', 'Fakultas berhasil ditambahkan.');
+        return redirect()->route('faculties.index')->with('success', __('admin.faculty_created'));
     }
 
     public function show(Faculty $faculty)
@@ -61,7 +61,7 @@ class FacultyController extends Controller
         $faculty->update($data);
         AuditLogService::log('update_faculty', 'Faculty', $faculty->id, ['name' => $faculty->name]);
 
-        return redirect()->route('faculties.index')->with('success', 'Fakultas berhasil diperbarui.');
+        return redirect()->route('faculties.index')->with('success', __('admin.faculty_updated'));
     }
 
     public function destroy(Faculty $faculty)
@@ -69,6 +69,6 @@ class FacultyController extends Controller
         AuditLogService::log('delete_faculty', 'Faculty', $faculty->id, ['name' => $faculty->name]);
         $faculty->delete();
 
-        return redirect()->route('faculties.index')->with('success', 'Fakultas berhasil dihapus.');
+        return redirect()->route('faculties.index')->with('success', __('admin.faculty_deleted'));
     }
 }

@@ -2,7 +2,7 @@
     <div class="max-w-3xl space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-800">Kolom Wajib Import Excel</h2>
+                <h2 class="font-semibold text-gray-800">{{ __('admin.import_required_columns') }}</h2>
                 <p class="text-xs text-gray-500 mt-1">Centang kolom yang wajib diisi saat preview/import Excel. Default sistem: semua wajib kecuali Phone.</p>
             </div>
 
@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="px-5 py-4 border-t border-gray-200 flex items-center justify-end gap-3">
-                    <button type="submit" class="btn-sipeer">Simpan Pengaturan</button>
+                    <button type="submit" class="btn-sipeer">{{ __('admin.save_settings') }}</button>
                 </div>
             </form>
         </div>

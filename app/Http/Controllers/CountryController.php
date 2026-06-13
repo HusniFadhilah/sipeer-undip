@@ -31,7 +31,7 @@ class CountryController extends Controller
         $country = Country::create($data);
         AuditLogService::log('create_country', 'Country', $country->id, ['name' => $country->name]);
 
-        return redirect()->route('countries.index')->with('success', 'Negara berhasil ditambahkan.');
+        return redirect()->route('countries.index')->with('success', __('admin.country_created'));
     }
 
     public function edit(Country $country)
@@ -51,7 +51,7 @@ class CountryController extends Controller
         $country->update($data);
         AuditLogService::log('update_country', 'Country', $country->id, ['name' => $country->name]);
 
-        return redirect()->route('countries.index')->with('success', 'Negara berhasil diperbarui.');
+        return redirect()->route('countries.index')->with('success', __('admin.country_updated'));
     }
 
     public function destroy(Country $country)
@@ -59,6 +59,6 @@ class CountryController extends Controller
         AuditLogService::log('delete_country', 'Country', $country->id, ['name' => $country->name]);
         $country->delete();
 
-        return redirect()->route('countries.index')->with('success', 'Negara berhasil dihapus.');
+        return redirect()->route('countries.index')->with('success', __('admin.country_deleted'));
     }
 }

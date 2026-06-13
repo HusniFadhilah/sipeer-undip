@@ -30,8 +30,8 @@ class DataResetController extends Controller
             'reset_batches' => 'nullable|boolean',
             'confirmation'  => 'required|in:RESET',
         ], [
-            'peer_types.required'  => 'Pilih minimal satu tipe peer.',
-            'confirmation.in'      => 'Ketik RESET (huruf kapital) untuk konfirmasi.',
+            'peer_types.required'  => __('admin.reset_peer_types_required'),
+            'confirmation.in'      => __('admin.reset_confirm_in'),
         ]);
 
         $peerTypes     = $request->peer_types;
@@ -57,6 +57,6 @@ class DataResetController extends Controller
             : ucfirst($peerTypes[0]);
 
         return redirect()->route('data-reset.index')
-            ->with('success', "Data {$typeLabel} Peer berhasil dihapus." . ($resetBatches ? ' Riwayat upload juga dihapus.' : ''));
+            ->with('success', __('admin.data_reset_success', ['type' => $typeLabel]) . ($resetBatches ? __('admin.data_reset_with_batches') : ''));
     }
 }

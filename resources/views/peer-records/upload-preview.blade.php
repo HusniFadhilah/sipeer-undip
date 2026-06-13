@@ -1,4 +1,4 @@
-<x-app-layout :title="'Preview Upload ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('peer.preview_upload') . ' ' . ucfirst($peerType) . ' Peer'">
 <style>
 .prev-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
 .prev-kpi { background:#fff; border-radius:12px; padding:18px 20px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.07); }
@@ -50,15 +50,15 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
 <div class="prev-summary">
     <div class="prev-kpi" style="border-top:4px solid #64748b;">
         <div class="val" style="color:#1e293b;">{{ $batch->total_rows }}</div>
-        <div class="lbl">Total Baris</div>
+        <div class="lbl">{{ __('peer.preview_total_rows') }}</div>
     </div>
     <div class="prev-kpi" style="border-top:4px solid #16a34a;">
         <div class="val" style="color:#15803d;">{{ $batch->valid_rows }}</div>
-        <div class="lbl">Baris Valid – siap import</div>
+        <div class="lbl">{{ __('peer.preview_valid_rows') }}</div>
     </div>
     <div class="prev-kpi" style="border-top:4px solid #dc2626;">
         <div class="val" style="color:#b91c1c;">{{ $batch->invalid_rows }}</div>
-        <div class="lbl">Baris Invalid – perlu diperbaiki</div>
+        <div class="lbl">{{ __('peer.preview_invalid_rows') }}</div>
     </div>
 </div>
 
@@ -73,21 +73,21 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                 @csrf
                 <input type="hidden" name="batch_id" value="{{ $batch->id }}">
                 <button type="button" class="prev-btn prev-btn-success"
-                    onclick="swalConfirm(this.closest('form'), 'Konfirmasi Import', 'Import {{ $batch->valid_rows }} baris valid? Baris invalid akan diabaikan.', 'Ya, import', '#16a34a')">
+                    onclick="swalConfirm(this.closest('form'), @json(__('peer.confirm_import')), @json(__('peer.import_valid_only')), @json(__('app.btn_import')), '#16a34a')">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Import {{ $batch->valid_rows }} Baris Valid
+                    {{ __('peer.preview_import_btn', ['count' => $batch->valid_rows]) }}
                 </button>
             </form>
             @else
             <span style="display:inline-flex; align-items:center; gap:7px; padding:9px 16px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:.82rem; font-weight:600;">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Tidak ada baris valid
+                {{ __('peer.preview_no_valid') }}
             </span>
             @endif
 
             <a href="{{ route('peer-records.upload', $peerType) }}" class="prev-btn prev-btn-secondary">
                 <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                Upload File Lain
+                {{ __('peer.preview_upload_other') }}
             </a>
         </div>
 
@@ -95,11 +95,11 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
         <div style="display:flex; align-items:center; gap:8px;">
             <a href="{{ route('peer-records.template', $peerType) }}" class="prev-btn prev-btn-dark prev-btn-sm">
                 <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-                Download Template
+                {{ __('app.btn_download_template') }}
             </a>
             <a href="{{ route('peer-records.index', $peerType) }}" class="prev-btn prev-btn-ghost prev-btn-sm">
                 <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                Kembali
+                {{ __('app.btn_back') }}
             </a>
         </div>
     </div>
@@ -107,7 +107,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
     @if($batch->invalid_rows > 0)
     <div style="padding:12px 18px; background:#fffbeb; border-bottom:1px solid #fde68a; display:flex; align-items:flex-start; gap:10px; font-size:.8rem; color:#92400e;">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0; margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span><strong>Petunjuk perbaikan:</strong> Buka kembali file Excel, perbaiki baris yang bermasalah sesuai keterangan di kolom terakhir, lalu upload ulang. Pastikan kolom wajib diisi dan kolom dropdown dipilih dari daftar yang tersedia di template.</span>
+        <span><strong>{{ __('peer.preview_errors') }}:</strong> {{ __('peer.preview_fix_hint') }}</span>
     </div>
     @endif
 </div>
@@ -116,13 +116,13 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
 <div class="sp-card">
     <div class="sp-card-head">
         <span class="sp-card-title">
-            Hasil Validasi
+            {{ __('peer.preview_validation_result') }}
             <span style="color:#64748b; font-weight:400; font-size:.78rem; margin-left:6px;">{{ $batch->original_filename }}</span>
         </span>
         <div style="display:flex; gap:8px;">
-            <span class="tag-valid">{{ $batch->valid_rows }} valid</span>
+            <span class="tag-valid">{{ $batch->valid_rows }} {{ __('peer.preview_valid') }}</span>
             @if($batch->invalid_rows > 0)
-            <span class="tag-invalid">{{ $batch->invalid_rows }} invalid</span>
+            <span class="tag-invalid">{{ $batch->invalid_rows }} {{ __('peer.preview_invalid') }}</span>
             @endif
         </div>
     </div>
@@ -131,19 +131,19 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
         <table class="data-table js-data-table" data-dt-page-length="25" data-dt-filters="false" style="width:100%;">
             <thead>
                 <tr>
-                    <th style="width:50px; text-align:center;" data-dt-searchable="false">Baris</th>
-                    <th style="width:96px; text-align:center;" data-dt-searchable="false">Status</th>
-                    <th style="width:90px;">Fakultas</th>
-                    <th style="width:65px;">Title</th>
-                    <th style="width:130px;">First Name</th>
-                    <th style="width:120px;">Last Name</th>
-                    <th style="width:170px;">Job Title</th>
-                    <th style="width:160px;">Institution</th>
-                    <th style="width:100px;">Country</th>
-                    <th style="width:140px;">Email</th>
-                    <th style="width:160px;">Broad Subject</th>
-                    <th style="width:160px;">Specific Subject</th>
-                    <th style="min-width:220px;" data-dt-orderable="false" data-dt-searchable="false">Error / Peringatan</th>
+                    <th style="width:50px; text-align:center;" data-dt-searchable="false">{{ __('peer.preview_row') }}</th>
+                    <th style="width:96px; text-align:center;" data-dt-searchable="false">{{ __('peer.status') }}</th>
+                    <th style="width:90px;">{{ __('peer.faculty') }}</th>
+                    <th style="width:65px;">{{ __('peer.title') }}</th>
+                    <th style="width:130px;">{{ __('peer.first_name') }}</th>
+                    <th style="width:120px;">{{ __('peer.last_name') }}</th>
+                    <th style="width:170px;">{{ __('peer.job_title') }}</th>
+                    <th style="width:160px;">{{ __('peer.institution') }}</th>
+                    <th style="width:100px;">{{ __('peer.country') }}</th>
+                    <th style="width:140px;">{{ __('peer.email') }}</th>
+                    <th style="width:160px;">{{ __('peer.broad_subject') }}</th>
+                    <th style="width:160px;">{{ __('peer.specific_subject') }}</th>
+                    <th style="min-width:220px;" data-dt-orderable="false" data-dt-searchable="false">{{ __('peer.preview_errors') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -170,14 +170,14 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                             @if($hasWarning)
                                 <span class="tag-warn">⚠ Warning</span>
                             @else
-                                <span class="tag-valid">✓ Valid</span>
+                                <span class="tag-valid">✓ {{ __('peer.preview_valid') }}</span>
                             @endif
                         @else
-                            <span class="tag-invalid">✗ Invalid</span>
+                            <span class="tag-invalid">✗ {{ __('peer.preview_invalid') }}</span>
                         @endif
                     </td>
 
-                    {{-- Fakultas --}}
+                    {{-- Faculty --}}
                     <td>
                         @if($facName)
                             <span style="display:inline-block; background:#f1f5f9; color:#475569; font-size:.7rem; font-weight:600; padding:2px 7px; border-radius:99px; white-space:nowrap;">
@@ -196,7 +196,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     {{-- First Name --}}
                     <td style="font-weight:600; color:#1e293b; font-size:.8rem; white-space:nowrap; max-width:125px; overflow:hidden; text-overflow:ellipsis;"
                         title="{{ $row['data']['first_name'] ?? '' }}">
-                        {{ $row['data']['first_name'] ?: '(kosong)' }}
+                        {{ $row['data']['first_name'] ?: __('peer.preview_empty') }}
                     </td>
 
                     {{-- Last Name --}}
@@ -259,7 +259,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                         </div>
                         @endforeach
                         @if(empty($row['errors']) && empty($row['warnings']))
-                            <span style="color:#16a34a; font-size:.73rem; font-weight:600;">Siap diimport</span>
+                            <span style="color:#16a34a; font-size:.73rem; font-weight:600;">{{ __('peer.preview_ready') }}</span>
                         @endif
                     </td>
                 </tr>

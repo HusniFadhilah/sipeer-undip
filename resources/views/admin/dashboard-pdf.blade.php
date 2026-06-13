@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>Overview Dashboard — SIPEER UNDIP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8pt;
+            color: #111;
+            background: #fff;
+        }
+
+        /* ── Kop Surat ── */
+        .kop {
+            display: table;
+            width: 100%;
+            border-bottom: 2.5pt solid #F37021;
+            padding-bottom: 6pt;
+            margin-bottom: 8pt;
+        }
+        .kop-logo { display: table-cell; width: 60pt; vertical-align: middle; }
+        .kop-logo img { width: 52pt; height: auto; }
+        .kop-text { display: table-cell; vertical-align: middle; padding-left: 8pt; }
+        .kop-title { font-size: 13pt; font-weight: bold; color: #002060; margin-bottom: 1pt; }
+        .kop-sub { font-size: 9pt; font-weight: bold; color: #F37021; }
+        .kop-doc { font-size: 8pt; color: #444; margin-top: 2pt; }
+        .kop-right {
+            display: table-cell; vertical-align: middle;
+            text-align: right; font-size: 7.5pt; color: #555; white-space: nowrap;
+        }
+
+        /* ── Filter bar ── */
+        .filter-bar {
+            background: #fff7f0; border: 0.5pt solid #ffd4a8;
+            border-radius: 3pt; padding: 4pt 8pt; margin-bottom: 8pt;
+            font-size: 7.5pt; color: #555;
+        }
+        .filter-bar span { margin-right: 14pt; }
+        .filter-label { font-weight: bold; color: #333; }
+
+        /* ── KPI strip ── */
+        .kpi-row {
+            display: table; width: 100%; margin-bottom: 8pt;
+        }
+        .kpi-cell {
+            display: table-cell; text-align: center;
+            padding: 6pt 4pt; border-radius: 3pt;
+            border: 0.5pt solid #e0e0e0;
+        }
+        .kpi-cell + .kpi-cell { border-left: none; }
+        .kpi-num { font-size: 14pt; font-weight: bold; line-height: 1; }
+        .kpi-lbl { font-size: 6.5pt; color: #666; margin-top: 2pt; font-weight: bold; }
+
+        .kpi-blue   { background: #eff6ff; }
+        .kpi-green  { background: #f0fdf4; }
+        .kpi-red    { background: #fef2f2; }
+        .kpi-orange { background: #fff7ed; }
+        .kpi-indigo { background: #eef2ff; }
+        .kpi-purple { background: #faf5ff; }
+        .kpi-amber  { background: #fffbeb; }
+
+        .kpi-num-blue   { color: #1d4ed8; }
+        .kpi-num-green  { color: #15803d; }
+        .kpi-num-red    { color: #dc2626; }
+        .kpi-num-orange { color: #F37021; }
+        .kpi-num-indigo { color: #4338ca; }
+        .kpi-num-purple { color: #7c3aed; }
+        .kpi-num-amber  { color: #d97706; }
+
+        /* ── Section title ── */
+        .section-title {
+            font-size: 8.5pt; font-weight: bold; color: #1e293b;
+            border-left: 3pt solid #F37021; padding-left: 5pt;
+            margin-bottom: 5pt; margin-top: 10pt;
+        }
+
+        /* ── Tables ── */
+        table.overview {
+            width: 100%; border-collapse: collapse; font-size: 7.5pt;
+        }
+        table.overview thead tr {
+            background: #F37021; color: #fff;
+        }
+        table.overview thead th {
+            padding: 4pt 5pt; text-align: center; font-size: 7.5pt;
+            font-weight: bold; border: 0.5pt solid #C25010;
+        }
+        table.overview tbody tr:nth-child(even) { background: #fff9f5; }
+        table.overview tbody tr:nth-child(odd)  { background: #fff; }
+        table.overview tbody td {
+            padding: 3.5pt 5pt; border: 0.5pt solid #e0e0e0; vertical-align: middle;
+        }
+        .text-center { text-align: center; }
+        .text-right  { text-align: right; }
+        .fw-bold { font-weight: bold; }
+        .color-blue   { color: #1d4ed8; font-weight: bold; }
+        .color-orange { color: #c2410c; font-weight: bold; }
+        .color-dark   { color: #1e293b; font-weight: bold; }
+
+        /* ── Two-column layout for bottom tables ── */
+        .two-col { display: table; width: 100%; margin-top: 10pt; }
+        .col-half {
+            display: table-cell; width: 50%; vertical-align: top;
+        }
+        .col-half + .col-half { padding-left: 8pt; }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: 10pt; display: table; width: 100%;
+            font-size: 7pt; color: #777;
+            border-top: 0.5pt solid #ddd; padding-top: 4pt;
+        }
+        .footer-left  { display: table-cell; }
+        .footer-right { display: table-cell; text-align: right; }
+
+        /* ── Progress bar ── */
+        .prog-wrap {
+            background: #f1f5f9; height: 6pt; border-radius: 99pt;
+            overflow: hidden; margin-top: 2pt;
+        }
+        .prog-fill { height: 100%; border-radius: 99pt; background: #16a34a; }
+
+        /* ── Badge ── */
+        .badge {
+            display: inline-block; padding: 1pt 4pt;
+            border-radius: 2pt; font-size: 6.5pt; font-weight: bold;
+        }
+        .badge-ok { background: #f0fdf4; color: #16a34a; }
+        .badge-no { background: #fff9f0; color: #F37021; }
+
+        /* ── Rank column ── */
+        .rank { color: #94a3b8; font-size: 6.5pt; }
+    </style>
+</head>
+<body>
+
+    <!-- KOP -->
+    <div class="kop">
+        <div class="kop-logo">
+            <img src="{{ $logoBase64 }}" alt="Logo UNDIP">
+        </div>
+        <div class="kop-text">
+            <div class="kop-title">Universitas Diponegoro</div>
+            <div class="kop-sub">SIPEER — Sistem Informasi Peer Review</div>
+            <div class="kop-doc">{{ __('admin.pdf_doc_subtitle') }}</div>
+        </div>
+        <div class="kop-right">
+            {{ __('admin.pdf_print_date') }}: {{ now()->format('d/m/Y H:i') }}<br>
+            {{ __('admin.pdf_printed_by') }}: {{ auth()->user()->name }}
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+        <span><span class="filter-label">{{ __('admin.pdf_year_label') }}:</span> {{ $year }}</span>
+        @if($selectedFaculty)
+        <span><span class="filter-label">{{ __('admin.pdf_faculty_label') }}:</span> {{ $selectedFaculty->name }} ({{ $selectedFaculty->code }})</span>
+        @else
+        <span><span class="filter-label">{{ __('admin.pdf_faculty_label') }}:</span> {{ __('admin.all_faculties') }}</span>
+        @endif
+    </div>
+
+    <!-- KPI ROW 1 -->
+    <div class="kpi-row">
+        <div class="kpi-cell kpi-blue">
+            <div class="kpi-num kpi-num-blue">{{ $stats['total_faculties'] }}</div>
+            <div class="kpi-lbl">{{ $selectedFaculty ? __('admin.pdf_faculty_selected') : __('admin.total_faculties') }}</div>
+        </div>
+        <div class="kpi-cell kpi-green">
+            <div class="kpi-num kpi-num-green">{{ $stats['faculties_with_data'] }}</div>
+            <div class="kpi-lbl">{{ __('admin.pdf_uploaded_year', ['year' => $year]) }}</div>
+        </div>
+        <div class="kpi-cell kpi-red">
+            <div class="kpi-num kpi-num-red">{{ $stats['faculties_without_data'] }}</div>
+            <div class="kpi-lbl">{{ __('admin.pdf_not_uploaded') }}</div>
+        </div>
+        <div class="kpi-cell kpi-orange">
+            <div class="kpi-num kpi-num-orange">{{ $stats['total'] }}</div>
+            <div class="kpi-lbl">{{ __('admin.pdf_total_peer_year', ['year' => $year]) }}</div>
+        </div>
+    </div>
+
+    <!-- KPI ROW 2 -->
+    <div class="kpi-row">
+        <div class="kpi-cell kpi-blue">
+            <div class="kpi-num kpi-num-blue">{{ $stats['academic_total'] }}</div>
+            <div class="kpi-lbl">Academic</div>
+        </div>
+        <div class="kpi-cell kpi-orange">
+            <div class="kpi-num kpi-num-orange">{{ $stats['employer_total'] }}</div>
+            <div class="kpi-lbl">Employer</div>
+        </div>
+        <div class="kpi-cell kpi-green">
+            <div class="kpi-num kpi-num-green">{{ $stats['validated'] }}</div>
+            <div class="kpi-lbl">{{ __('app.status_validated') }}</div>
+        </div>
+        <div class="kpi-cell kpi-purple">
+            <div class="kpi-num kpi-num-purple">{{ $stats['locked'] }}</div>
+            <div class="kpi-lbl">{{ __('app.status_locked') }}</div>
+        </div>
+        <div class="kpi-cell kpi-amber">
+            <div class="kpi-num kpi-num-amber">{{ $stats['need_revision'] }}</div>
+            <div class="kpi-lbl">{{ __('app.status_need_revision') }}</div>
+        </div>
+        <div class="kpi-cell kpi-indigo">
+            <div class="kpi-num kpi-num-indigo">{{ $stats['submitted'] }}</div>
+            <div class="kpi-lbl">{{ __('app.status_submitted') }}</div>
+        </div>
+        <div class="kpi-cell" style="background:#f8fafc;">
+            <div class="kpi-num" style="color:#64748b;">{{ $stats['draft'] }}</div>
+            <div class="kpi-lbl">{{ __('app.status_draft') }}</div>
+        </div>
+    </div>
+
+    <!-- FACULTY TABLE -->
+    <div class="section-title">{{ __('admin.pdf_faculty_status_title', ['year' => $year]) }}</div>
+    @php $maxTotal = max(1, collect($facultyStats)->max('total')); @endphp
+    <table class="overview">
+        <thead>
+            <tr>
+                <th style="width:3%;">#</th>
+                <th style="text-align:left; width:8%;">{{ __('admin.code') }}</th>
+                <th style="text-align:left;">{{ __('admin.faculty_name') }}</th>
+                <th style="width:10%;">Academic</th>
+                <th style="width:10%;">Employer</th>
+                <th style="width:10%;">Total</th>
+                <th style="width:22%;">{{ __('admin.pdf_col_progress') }}</th>
+                <th style="width:8%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($facultyStats as $i => $fs)
+            @php $pct = min(100, round($fs['total'] / $maxTotal * 100)); @endphp
+            <tr>
+                <td class="text-center rank">{{ $i + 1 }}</td>
+                <td class="fw-bold" style="color:#F37021;">{{ $fs['faculty']->code }}</td>
+                <td>{{ $fs['faculty']->name }}</td>
+                <td class="text-center color-blue">{{ $fs['academic'] }}</td>
+                <td class="text-center color-orange">{{ $fs['employer'] }}</td>
+                <td class="text-center color-dark">{{ $fs['total'] }}</td>
+                <td>
+                    <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $pct }}%</div>
+                    <div class="prog-wrap"><div class="prog-fill" style="width:{{ $pct }}%;"></div></div>
+                </td>
+                <td class="text-center">
+                    @if($fs['total'] > 0)
+                    <span class="badge badge-ok">{{ __('admin.pdf_uploaded_yes') }}</span>
+                    @else
+                    <span class="badge badge-no">{{ __('admin.pdf_not_yet') }}</span>
+                    @endif
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <!-- BROAD SUBJECT + TOP COUNTRIES -->
+    <div class="two-col">
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_broad_subject_dist') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">Broad Subject</th>
+                        <th style="width:15%;">Acad</th>
+                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($broadSubjectStats as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-blue">{{ $row->academic }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                        <td class="text-center color-dark">{{ $row->total }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_countries') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('admin.country_label') }}</th>
+                        <th style="width:15%;">Acad</th>
+                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topCountries as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-blue">{{ $row->academic }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                        <td class="text-center color-dark">{{ $row->total }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOP INSTITUTIONS + TOP DEPARTMENTS -->
+    <div class="two-col">
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_institutions') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('admin.pdf_institution') }}</th>
+                        <th style="width:15%;">Acad</th>
+                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topInstitutions as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-blue">{{ $row->academic }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                        <td class="text-center color-dark">{{ $row->total }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_departments') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('admin.pdf_department') }}</th>
+                        <th style="width:15%;">Acad</th>
+                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topDepartments as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-blue">{{ $row->academic }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                        <td class="text-center color-dark">{{ $row->total }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div class="footer-left">
+            SIPEER — Sistem Informasi Peer Review Universitas Diponegoro &nbsp;|&nbsp;
+            {{ __('admin.pdf_auto_generated') }} — {{ now()->format('d F Y') }}
+        </div>
+        <div class="footer-right">
+            {{ __('admin.pdf_year_label') }}: {{ $year }} &nbsp;|&nbsp; {{ __('admin.pdf_total_peer_footer') }}: {{ $stats['total'] }}
+        </div>
+    </div>
+
+</body>
+</html>

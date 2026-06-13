@@ -29,4 +29,9 @@ class Faculty extends Model
     {
         return $this->hasMany(PeerRecord::class, 'source_faculty_id');
     }
+
+    public function downloads()
+    {
+        return $this->hasMany(FacultyDownload::class);
+    }
 }

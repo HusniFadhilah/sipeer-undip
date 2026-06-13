@@ -49,7 +49,7 @@ class UserController extends Controller
         $user = User::create($data);
         AuditLogService::log('create_user', 'User', $user->id, ['email' => $user->email]);
 
-        return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('users.index')->with('success', __('admin.user_created'));
     }
 
     public function show(User $user)
@@ -91,18 +91,18 @@ class UserController extends Controller
         $user->update($data);
         AuditLogService::log('update_user', 'User', $user->id, ['email' => $user->email]);
 
-        return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
+        return redirect()->route('users.index')->with('success', __('admin.user_updated'));
     }
 
     public function destroy(User $user)
     {
         if ($user->id === Auth::id()) {
-            return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
+            return back()->with('error', __('admin.user_cannot_delete_self'));
         }
 
         AuditLogService::log('delete_user', 'User', $user->id, ['email' => $user->email]);
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+        return redirect()->route('users.index')->with('success', __('admin.user_deleted'));
     }
 }

@@ -38,7 +38,7 @@ class SpecificSubjectController extends Controller
         $subject = SpecificSubject::create($data);
         AuditLogService::log('create_specific_subject', 'SpecificSubject', $subject->id);
 
-        return redirect()->route('specific-subjects.index')->with('success', 'Specific Subject berhasil ditambahkan.');
+        return redirect()->route('specific-subjects.index')->with('success', __('admin.specific_subject_created'));
     }
 
     public function edit(SpecificSubject $specificSubject)
@@ -59,7 +59,7 @@ class SpecificSubjectController extends Controller
         $specificSubject->update($data);
         AuditLogService::log('update_specific_subject', 'SpecificSubject', $specificSubject->id);
 
-        return redirect()->route('specific-subjects.index')->with('success', 'Specific Subject berhasil diperbarui.');
+        return redirect()->route('specific-subjects.index')->with('success', __('admin.specific_subject_updated'));
     }
 
     public function destroy(SpecificSubject $specificSubject)
@@ -67,7 +67,7 @@ class SpecificSubjectController extends Controller
         AuditLogService::log('delete_specific_subject', 'SpecificSubject', $specificSubject->id);
         $specificSubject->delete();
 
-        return redirect()->route('specific-subjects.index')->with('success', 'Specific Subject berhasil dihapus.');
+        return redirect()->route('specific-subjects.index')->with('success', __('admin.specific_subject_deleted'));
     }
 
     public function show(SpecificSubject $specificSubject)

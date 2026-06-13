@@ -1,4 +1,4 @@
-<x-app-layout title="Dashboard Admin">
+<x-app-layout :title="__('admin.admin_dashboard')">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
         .adb-header {
@@ -990,28 +990,28 @@
 
     <div class="adb-header">
         <div class="adb-title">
-            <h2>Dashboard DRKKG / Admin</h2>
+            <h2>{{ __('admin.admin_dashboard') }}</h2>
             @if($selectedFaculty)
             <p>
-                Ringkasan <strong>{{ $selectedFaculty->name }}</strong> tahun <strong>{{ $year }}</strong>
-                <a href="{{ route('admin.dashboard', ['year' => $year]) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; Reset filter</a>
+                {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong> {{ __('peer.year') }} <strong>{{ $year }}</strong>
+                <a href="{{ route('admin.dashboard', ['year' => $year]) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; {{ __('app.btn_reset') }}</a>
             </p>
             @else
-            <p>Ringkasan pengumpulan data seluruh fakultas tahun <strong>{{ $year }}</strong></p>
+            <p>{{ __('admin.overview') }} {{ __('peer.year') }} <strong>{{ $year }}</strong></p>
             @endif
         </div>
 
         <div class="adb-actions">
             <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form" id="dashFilterForm">
-                <label for="dashboard-year" class="adb-year-label">Tahun</label>
+                <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
                 <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()" data-select2="false">
                     @foreach(range(now()->year, 2020) as $y)
                     <option value="{{ $y }}" @selected((int) $y===(int) $year)>{{ $y }}</option>
                     @endforeach
                 </select>
-                <label for="dashboard-faculty" class="adb-year-label" style="margin-left:4px;">Fakultas</label>
+                <label for="dashboard-faculty" class="adb-year-label" style="margin-left:4px;">{{ __('app.nav_faculty') }}</label>
                 <select id="dashboard-faculty" name="faculty_id" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:140px;max-width:220px;">
-                    <option value="">Semua Fakultas</option>
+                    <option value="">{{ __('app.nav_faculty') }}</option>
                     @foreach($faculties as $fac)
                     <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} – {{ $fac->name }}</option>
                     @endforeach
@@ -1020,7 +1020,13 @@
             <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
-                Export Excel
+                {{ __('app.btn_export_excel') }}
+            </a>
+            <a href="{{ route('admin.dashboard.export-pdf', request()->query() + ['year' => $year]) }}" class="adb-export" style="background:#dc2626; box-shadow:0 2px 8px rgba(220,38,38,.25);">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6" /></svg>
+                {{ __('app.btn_export_pdf') }}
             </a>
         </div>
     </div>
@@ -1032,7 +1038,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
             <div class="adb-kpi-value">{{ $stats['total_faculties'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Fakultas Dipilih' : 'Total Fakultas' }}</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_faculties') : __('admin.total_faculties') }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#14532d,#16a34a);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1040,7 +1046,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_with_data'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Ada Data '.$year : 'Sudah Upload '.$year }}</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_records').' '.$year : __('admin.total_records').' '.$year }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1048,7 +1054,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_without_data'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? 'Tanpa Data' : 'Belum Upload' }}</div>
+            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_records') : __('admin.total_records') }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7c2d12,#F37021);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1056,18 +1062,18 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" /></svg>
             <div class="adb-kpi-value">{{ $stats['total'] }}</div>
-            <div class="adb-kpi-label">Total Peer {{ $year }}</div>
+            <div class="adb-kpi-label">{{ __('admin.total_records') }} {{ $year }}</div>
         </div>
     </div>
 
     <div class="adb-kpi-mini">
         @php
         $miniCards = [
-        ['value' => $stats['academic_total'], 'label' => 'Academic', 'color' => '#1d4ed8', 'border' => '#3b82f6'],
-        ['value' => $stats['employer_total'], 'label' => 'Employer', 'color' => '#c2410c', 'border' => '#F37021'],
-        ['value' => $stats['validated'], 'label' => 'Validated', 'color' => '#15803d', 'border' => '#16a34a'],
-        ['value' => $stats['locked'], 'label' => 'Locked', 'color' => '#6d28d9', 'border' => '#7c3aed'],
-        ['value' => $stats['need_revision'], 'label' => 'Need Revision', 'color' => '#92400e', 'border' => '#f59e0b'],
+        ['value' => $stats['academic_total'], 'label' => __('admin.total_academic'), 'color' => '#1d4ed8', 'border' => '#3b82f6'],
+        ['value' => $stats['employer_total'], 'label' => __('admin.total_employer'), 'color' => '#c2410c', 'border' => '#F37021'],
+        ['value' => $stats['validated'], 'label' => __('app.status_validated'), 'color' => '#15803d', 'border' => '#16a34a'],
+        ['value' => $stats['locked'], 'label' => __('app.status_locked'), 'color' => '#6d28d9', 'border' => '#7c3aed'],
+        ['value' => $stats['need_revision'], 'label' => __('app.status_need_revision'), 'color' => '#92400e', 'border' => '#f59e0b'],
         ];
         @endphp
         @foreach($miniCards as $card)
@@ -1106,7 +1112,7 @@
                     </div>
                     <div class="adb-chart-control">
                         <select id="facultyChartSeries" class="adb-chart-select" data-select2="false">
-                            <option value="all">Semua Data</option>
+                            <option value="all">{{ __('admin.all_data') }}</option>
                             <option value="academic">Academic</option>
                             <option value="employer">Employer</option>
                         </select>
@@ -1115,8 +1121,8 @@
                         <label class="sr-only">Urut</label>
                         <select id="facultyChartSort" class="adb-chart-select adb-native-select" data-select2="false">
                             <option value="alpha">Default</option>
-                            <option value="desc">Menurun</option>
-                            <option value="asc">Menaik</option>
+                            <option value="desc">{{ __('admin.sort_desc') }}</option>
+                            <option value="asc">{{ __('admin.sort_asc') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartSort">
                             <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
@@ -1127,19 +1133,19 @@
                                 <button type="button" class="adb-icon-option" data-value="alpha"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
                                 <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>Menurun</button>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
                                 <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>Menaik</button>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
                             </div>
                         </div>
                     </div>
                     <div class="adb-chart-control">
                         <label class="sr-only">Label</label>
                         <select id="facultyChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
-                            <option value="value">Angka</option>
-                            <option value="percent">Persen</option>
-                            <option value="both">Keduanya</option>
-                            <option value="none">Sembunyi</option>
+                            <option value="value">{{ __('admin.label_number') }}</option>
+                            <option value="percent">{{ __('admin.label_percent') }}</option>
+                            <option value="both">{{ __('admin.label_both') }}</option>
+                            <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartLabel">
                             <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
@@ -1147,10 +1153,10 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="value">Angka</button>
-                                <button type="button" class="adb-icon-option" data-value="percent">Persentase</button>
-                                <button type="button" class="adb-icon-option" data-value="both">Keduanya</button>
-                                <button type="button" class="adb-icon-option" data-value="none">Sembunyikan</button>
+                                <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
                             </div>
                         </div>
                     </div>
@@ -1193,7 +1199,7 @@
                     <div class="adb-chart-control">
                         <label class="sr-only">Data</label>
                         <select id="typeChartSeries" class="adb-chart-select adb-native-select" data-select2="false">
-                            <option value="all">Semua</option>
+                            <option value="all">{{ __('admin.label_all') }}</option>
                             <option value="academic">Academic</option>
                             <option value="employer">Employer</option>
                         </select>
@@ -1204,7 +1210,7 @@
                             </button>
                             <div class="adb-icon-menu">
                                 <button type="button" class="adb-icon-option" data-value="all"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" /></svg>Semua</button>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" /></svg>{{ __('admin.label_all') }}</button>
                                 <button type="button" class="adb-icon-option" data-value="academic"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13M7.5 5C5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253" /></svg>Academic</button>
                                 <button type="button" class="adb-icon-option" data-value="employer"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1215,10 +1221,10 @@
                     <div class="adb-chart-control">
                         <label class="sr-only">Label</label>
                         <select id="typeChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
-                            <option value="value">Angka</option>
-                            <option value="percent">Persen</option>
-                            <option value="both">Keduanya</option>
-                            <option value="none">Sembunyi</option>
+                            <option value="value">{{ __('admin.label_number') }}</option>
+                            <option value="percent">{{ __('admin.label_percent') }}</option>
+                            <option value="both">{{ __('admin.label_both') }}</option>
+                            <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartLabel">
                             <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
@@ -1226,10 +1232,10 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="value">Angka</button>
-                                <button type="button" class="adb-icon-option" data-value="percent">Persentase</button>
-                                <button type="button" class="adb-icon-option" data-value="both">Keduanya</button>
-                                <button type="button" class="adb-icon-option" data-value="none">Sembunyikan</button>
+                                <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
                             </div>
                         </div>
                     </div>
@@ -1251,13 +1257,13 @@
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;">
                 <div class="adb-chart-control">
                     <select id="distChartSeries" class="adb-chart-select" data-select2="false">
-                        <option value="all">Semua Data</option>
+                        <option value="all">{{ __('admin.all_data') }}</option>
                         <option value="academic">Academic</option>
                         <option value="employer">Employer</option>
                     </select>
                 </div>
                 {{-- Gear icon: tampil hanya saat tab peta --}}
-                <button type="button" id="distSettingsBtn" class="dist-settings-btn" title="Pengaturan Peta">
+                <button type="button" id="distSettingsBtn" class="dist-settings-btn" title="{{ __('admin.map_settings') }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.607 2.296.07 2.572-1.065z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -1286,7 +1292,7 @@
                 {{-- Settings panel (floating overlay on map) --}}
                 <div class="dist-settings-panel" id="distSettingsPanel">
                     <div class="dist-sp-head">
-                        <span>Pengaturan Peta</span>
+                        <span>{{ __('admin.map_settings') }}</span>
                         <button type="button" class="dist-sp-close" id="distSettingsClose" aria-label="Tutup">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -1311,7 +1317,7 @@
                     <div class="dist-sp-section">
                         <div class="dist-sp-label">Data</div>
                         <div class="dist-sp-btns">
-                            <button type="button" class="dist-sp-btn active" data-series="all">Semua</button>
+                            <button type="button" class="dist-sp-btn active" data-series="all">{{ __('admin.label_all') }}</button>
                             <button type="button" class="dist-sp-btn" data-series="academic">Academic</button>
                             <button type="button" class="dist-sp-btn" data-series="employer">Employer</button>
                         </div>
@@ -1329,14 +1335,14 @@
                         </div>
                     </div>
                     <div class="dist-sp-section">
-                        <div class="dist-sp-label">Cari Negara / Wilayah</div>
-                        <input type="search" id="distMapSearch" class="dist-map-search" placeholder="Ketik nama…">
+                        <div class="dist-sp-label">{{ __('admin.map_search_label') }}</div>
+                        <input type="search" id="distMapSearch" class="dist-map-search" placeholder="{{ __('admin.map_search_placeholder') }}">
                     </div>
                 </div>
 
                 {{-- Density legend (choropleth) --}}
                 <div class="dist-density-legend" id="distDensityLegend">
-                    <div class="dist-density-legend-title" id="distDensityTitle">Densitas</div>
+                    <div class="dist-density-legend-title" id="distDensityTitle">{{ __('admin.map_density_label') }}</div>
                 </div>
                 {{-- Peer type legend (territory bubbles) --}}
                 <div class="dist-map-legend" id="distMapLegend">
@@ -1375,7 +1381,7 @@
                 </div>
                 <div class="adb-chart-control">
                     <select id="subjectChartSeries" class="adb-chart-select" data-select2="false">
-                        <option value="all">Semua Data</option>
+                        <option value="all">{{ __('admin.all_data') }}</option>
                         <option value="academic">Academic</option>
                         <option value="employer">Employer</option>
                     </select>
@@ -1384,8 +1390,8 @@
                     <label class="sr-only">Urut</label>
                     <select id="subjectChartSort" class="adb-chart-select adb-native-select" data-select2="false">
                         <option value="default">Default</option>
-                        <option value="desc">Menurun</option>
-                        <option value="asc">Menaik</option>
+                        <option value="desc">{{ __('admin.sort_desc') }}</option>
+                        <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartSort">
                         <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
@@ -1393,28 +1399,28 @@
                         </button>
                         <div class="adb-icon-menu">
                             <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>Menurun</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>Menaik</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
                 <div class="adb-chart-control" id="subjectLabelControl">
                     <label class="sr-only">Label</label>
                     <select id="subjectChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
-                        <option value="value">Angka</option>
-                        <option value="percent">Persen</option>
-                        <option value="both">Keduanya</option>
-                        <option value="none">Sembunyi</option>
+                        <option value="value">{{ __('admin.label_number') }}</option>
+                        <option value="percent">{{ __('admin.label_percent') }}</option>
+                        <option value="both">{{ __('admin.label_both') }}</option>
+                        <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartLabel">
                         <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="value">Angka</button>
-                            <button type="button" class="adb-icon-option" data-value="percent">Persentase</button>
-                            <button type="button" class="adb-icon-option" data-value="both">Keduanya</button>
-                            <button type="button" class="adb-icon-option" data-value="none">Sembunyikan</button>
+                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1440,21 +1446,21 @@
 
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">{{ $selectedFaculty ? 'Status '.$selectedFaculty->code : 'Status Pengumpulan Per Fakultas' }} - {{ $year }}</span>
-            <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">Kelola Fakultas</a>
+            <span class="adb-panel-title">{{ __('admin.stats_by_faculty') }} - {{ $year }}</span>
+            <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">{{ __('app.nav_faculty') }}</a>
         </div>
         <div class="adb-table-wrap">
             @php $maxFacultyTotal = max(1, collect($facultyStats)->max('total')); @endphp
             <table class="data-table js-data-table adb-table" data-dt-page-length="10">
                 <thead>
                     <tr>
-                        <th>Fakultas</th>
-                        <th style="text-align:center;">Academic</th>
-                        <th style="text-align:center;">Employer</th>
-                        <th style="text-align:center;">Total</th>
+                        <th>{{ __('app.nav_faculty') }}</th>
+                        <th style="text-align:center;">{{ __('admin.total_academic') }}</th>
+                        <th style="text-align:center;">{{ __('admin.total_employer') }}</th>
+                        <th style="text-align:center;">{{ __('admin.total_records') }}</th>
                         <th>Progress</th>
-                        <th style="text-align:center;">Status</th>
-                        <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">Aksi</th>
+                        <th style="text-align:center;">{{ __('app.status') }}</th>
+                        <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1486,13 +1492,13 @@
                         </td>
                         <td style="text-align:center;">
                             @if($fs['total'] > 0)
-                            <span class="badge badge-validated">Sudah</span>
+                            <span class="badge badge-validated">{{ __('app.active') }}</span>
                             @else
-                            <span class="badge badge-need_revision">Belum</span>
+                            <span class="badge badge-need_revision">{{ __('app.inactive') }}</span>
                             @endif
                         </td>
                         <td style="text-align:center;">
-                            <a href="{{ route('peer-records.index', 'academic') }}?faculty_id={{ $fs['faculty']->id }}" class="btn btn-secondary btn-sm">Lihat Data</a>
+                            <a href="{{ route('peer-records.index', 'academic') }}?faculty_id={{ $fs['faculty']->id }}" class="btn btn-secondary btn-sm">{{ __('admin.recent_records') }}</a>
                         </td>
                     </tr>
                     @endforeach

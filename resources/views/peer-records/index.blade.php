@@ -9,34 +9,34 @@
             <div class="flex gap-2 flex-wrap">
                 <a href="{{ route('peer-records.upload', $peerType) }}" class="inline-flex items-center gap-1.5 bg-gray-700 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                    Upload Excel
+                    {{ __('peer.upload_excel') }}
                 </a>
                 <a href="{{ route('peer-records.create-multiple', $peerType) }}" class="btn-sipeer text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Tambah Data
+                    {{ __('app.btn_add_data') }}
                 </a>
                 <a href="{{ route('reports.export', array_merge(request()->query(), ['peer_type' => $peerType])) }}" data-export-table="#peer-records-table" class="js-export-current inline-flex items-center gap-1.5 bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-green-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    Export Excel
+                    {{ __('app.btn_export_excel') }}
                 </a>
                 <a href="{{ route('reports.export-pdf', array_merge(request()->query(), ['peer_type' => $peerType])) }}" class="inline-flex items-center gap-1.5 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-red-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    Export PDF
+                    {{ __('app.btn_export_pdf') }}
                 </a>
             </div>
         </div>
 
         <!-- Filters -->
         <form method="GET" action="{{ route('peer-records.index', $peerType) }}" class="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, institusi..." class="col-span-2 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('app.search_name_inst') }}" class="col-span-2 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
             <select name="year" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                <option value="">Semua Tahun</option>
+                <option value="">{{ __('admin.all_years') }}</option>
                 @for($y = date('Y'); $y >= 2020; $y--)
                     <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>{{ $y }}</option>
                 @endfor
             </select>
             @if(Auth::user()->isAdmin())
-            <select name="faculty_ids[]" multiple data-filter-multiple data-placeholder="Semua Fakultas" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+            <select name="faculty_ids[]" multiple data-filter-multiple data-placeholder="{{ __('admin.all_faculties') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach($faculties as $f)
                     <option value="{{ $f->id }}" {{ in_array((string) $f->id, array_map('strval', $selectedFacultyIds), true) ? 'selected' : '' }}>{{ $f->code }}</option>
                 @endforeach
@@ -52,28 +52,28 @@
                     <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
                 @endforeach
             </select>
-            <select name="statuses[]" multiple data-filter-multiple data-placeholder="Semua Status" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+            <select name="statuses[]" multiple data-filter-multiple data-placeholder="{{ __('admin.all_statuses') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach(['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $s)
-                    <option value="{{ $s }}" {{ in_array($s, $selectedStatuses, true) ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                    <option value="{{ $s }}" {{ in_array($s, $selectedStatuses, true) ? 'selected' : '' }}>{{ __('app.status_' . $s) }}</option>
                 @endforeach
             </select>
-            <select name="countries[]" id="filter-countries" multiple data-filter-multiple data-placeholder="Semua Country" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+            <select name="countries[]" id="filter-countries" multiple data-filter-multiple data-placeholder="{{ __('app.all_countries') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach($countries as $country)
                     <option value="{{ $country->name }}" data-country-id="{{ $country->id }}" {{ in_array($country->name, $selectedCountries, true) ? 'selected' : '' }}>{{ $country->name }}</option>
                 @endforeach
             </select>
-            <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="Semua Territory" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+            <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="{{ __('app.all_territories') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach($territories as $territory)
                     <option value="{{ $territory->name }}" {{ in_array($territory->name, $selectedTerritories, true) ? 'selected' : '' }}>{{ $territory->name }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="btn-sipeer text-sm justify-center">Filter</button>
-            <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">Reset</a>
+            <button type="submit" class="btn-sipeer text-sm justify-center">{{ __('app.btn_filter') }}</button>
+            <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">{{ __('app.btn_reset') }}</a>
         </form>
 
         <!-- Bulk Action Bar -->
         <div id="bulk-action-bar" class="hidden bg-orange-50 border border-orange-200 rounded-xl px-5 py-3 flex items-center justify-between flex-wrap gap-3">
-            <span class="text-sm font-medium text-orange-700"><span id="selected-count">0</span> data dipilih</span>
+            <span class="text-sm font-medium text-orange-700"><span id="selected-count">0</span> {{ __('app.items_selected_suffix') }}</span>
             <div class="flex items-center gap-2 flex-wrap">
                 <form id="bulk-status-form" method="POST" action="{{ route('peer-records.bulk-status', $peerType) }}" class="flex items-center gap-2">
                     @csrf
@@ -83,12 +83,12 @@
                             <option value="submitted">Submit</option>
                         @else
                             @foreach(['validated', 'need_revision', 'locked', 'draft', 'submitted'] as $s)
-                                <option value="{{ $s }}">{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                                <option value="{{ $s }}">{{ __('app.status_' . $s) }}</option>
                             @endforeach
                         @endif
                     </select>
                     <button type="submit" class="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-700">
-                        Ubah Status
+                        {{ __('app.btn_change_status') }}
                     </button>
                 </form>
                 <form id="bulk-delete-form" method="POST" action="{{ route('peer-records.bulk-delete', $peerType) }}">
@@ -96,17 +96,17 @@
                     <div id="bulk-ids-delete"></div>
                     <button type="submit" class="inline-flex items-center gap-1.5 bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-700">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        Hapus Terpilih
+                        {{ __('peer.bulk_delete') }}
                     </button>
                 </form>
-                <button type="button" id="clear-selection" class="text-sm text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-300 rounded-lg">Batalkan</button>
+                <button type="button" id="clear-selection" class="text-sm text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-300 rounded-lg">{{ __('app.btn_cancel_selection') }}</button>
             </div>
         </div>
 
         <!-- Table -->
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-                <span class="text-sm text-gray-500">{{ $records->count() }} data ditemukan</span>
+                <span class="text-sm text-gray-500">{{ $records->count() }} {{ __('app.records_found') }}</span>
             </div>
             <div class="overflow-x-auto">
                 <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25">
@@ -115,7 +115,7 @@
                             <th class="px-3 py-3 w-8" data-dt-orderable="false" data-dt-searchable="false">
                                 <input type="checkbox" id="select-all" class="rounded border-gray-300 cursor-pointer">
                             </th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Fakultas</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('app.lbl_faculty') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">Title</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">First Name</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Last Name</th>
@@ -128,7 +128,7 @@
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Broad Subject</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Specific Subject</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">Status</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false" data-dt-searchable="false">Aksi</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -164,7 +164,7 @@
                                 @endif
                             </td>
                             <td class="px-3 py-2">
-                                <span class="badge-{{ $record->status }}">{{ ucfirst(str_replace('_', ' ', $record->status)) }}</span>
+                                <span class="badge-{{ $record->status }}">{{ __('app.status_' . $record->status) }}</span>
                             </td>
                             <td class="px-3 py-2">
                                 <div class="flex items-center justify-center gap-1">
@@ -251,7 +251,7 @@
             $select.select2({
                 allowClear: true,
                 closeOnSelect: false,
-                placeholder: select.dataset.placeholder || 'Pilih data',
+                placeholder: select.dataset.placeholder || (window.SIPEER_I18N?.selectPlaceholder) || 'Select',
                 width: '100%',
             });
         };
@@ -378,15 +378,16 @@
         document.getElementById('bulk-delete-form').addEventListener('submit', function (e) {
             e.preventDefault();
             const form = this;
+            const _i18n = window.SIPEER_I18N || {};
             Swal.fire({
-                title: 'Konfirmasi Hapus Massal',
-                text: `Hapus ${selectedIds.size} data? Tindakan ini tidak dapat dibatalkan.`,
+                title: _i18n.confirmBulkDeleteTitle || 'Confirm Bulk Delete',
+                text: `${@json(__('app.btn_delete'))} ${selectedIds.size} ${_i18n.data || 'records'}? ${_i18n.actionIrreversible || ''}`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc2626',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Ya, hapus semua',
-                cancelButtonText: 'Batal',
+                confirmButtonText: _i18n.btnYesDeleteAll || 'Yes, delete all',
+                cancelButtonText: _i18n.btnCancel || 'Cancel',
                 reverseButtons: true
             }).then(r => {
                 if (r.isConfirmed) {

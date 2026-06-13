@@ -1,8 +1,8 @@
-<x-app-layout title="Audit Log">
+<x-app-layout :title="__('admin.audit_log')">
     <div class="space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-3 border-b border-gray-200">
-                <h3 class="font-semibold text-gray-800">Riwayat Aktivitas</h3>
+                <h3 class="font-semibold text-gray-800">{{ __('admin.audit_log') }}</h3>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm js-data-table" data-dt-page-length="25">
@@ -10,7 +10,7 @@
                         <tr>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600">Waktu</th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600">User</th>
-                            <th class="text-left px-4 py-3 font-semibold text-gray-600">Aksi</th>
+                            <th class="text-left px-4 py-3 font-semibold text-gray-600">{{ __('app.actions') }}</th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600">Entity</th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600">IP</th>
                         </tr>

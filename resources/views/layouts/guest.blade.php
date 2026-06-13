@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Login – SIPEER UNDIP</title>
+    <title>{{ __('auth.login') }} – SIPEER UNDIP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -953,10 +953,10 @@
                 {{-- Feature list --}}
                 <div class="login-features">
                     @foreach([
-                    ['📚', 'Kelola Academic Peer List seluruh fakultas'],
-                    ['🏢', 'Kelola Employer Peer List dari industri'],
-                    ['📊', 'Dashboard &amp; Reporting terpusat DRKKG'],
-                    ['📤', 'Upload Excel &amp; validasi otomatis per baris'],
+                    ['📚', __('auth.feature_academic')],
+                    ['🏢', __('auth.feature_employer')],
+                    ['📊', __('auth.feature_dashboard')],
+                    ['📤', __('auth.feature_upload')],
                     ] as [$icon, $text])
                     <div class="login-feat">
                         <div class="login-feat-icon">{!! $icon !!}</div>
@@ -972,8 +972,8 @@
         <div class="login-right">
             <div class="login-card">
                 {{-- <img src="/images/logo-undip.png" alt="Logo UNDIP" class="login-card-logo" onerror="this.src='/images/logo-undip.svg'"> --}}
-                <h2>Selamat datang 👋</h2>
-                <p class="sub">Masuk ke portal SIPEER Universitas Diponegoro</p>
+                <h2>{{ __('auth.welcome') }}</h2>
+                <p class="sub">{{ __('auth.login_subtitle') }}</p>
                 {{ $slot }}
                 <p class="lf-footer">
                     &copy; {{ $yr }} SIPEER Universitas Diponegoro<br>

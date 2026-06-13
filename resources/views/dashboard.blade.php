@@ -51,12 +51,12 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
 {{-- ── Header ── --}}
 <div class="adb-header">
     <div class="adb-title">
-        <h2>Halo, {{ Str::words(Auth::user()->name, 2, '') }}</h2>
-        <p>{{ Auth::user()->faculty?->name ?? 'SIPEER' }} - data tahun <strong>{{ $year }}</strong></p>
+        <h2>{{ __('app.hello') }} {{ Str::words(Auth::user()->name, 2, '') }}</h2>
+        <p>{{ Auth::user()->faculty?->name ?? 'SIPEER' }} — {{ __('app.data_for_year') }} <strong>{{ $year }}</strong></p>
     </div>
     <div class="adb-actions">
         <form method="GET" action="{{ route('dashboard') }}" class="adb-year-form">
-            <label for="db-year" class="adb-year-label">Tahun</label>
+            <label for="db-year" class="adb-year-label">{{ __('app.year') }}</label>
             <select id="db-year" name="year" class="adb-year-select" onchange="this.form.submit()" data-select2="false">
                 @foreach($years as $y)
                     <option value="{{ $y }}" @selected((int)$y === $year)>{{ $y }}</option>
@@ -65,15 +65,15 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
         </form>
         <a href="{{ route('peer-records.create', 'academic') }}" class="adb-btn">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
-            Tambah Peer
+            {{ __('app.add_peer') }}
         </a>
         <a href="{{ route('peer-records.upload', 'academic') }}" class="adb-btn adb-btn-sec">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.9A5 5 0 0115.9 6M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-            Upload Excel
+            {{ __('peer.upload_excel') }}
         </a>
         <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-            Export Excel
+            {{ __('app.btn_export_excel') }}
         </a>
     </div>
 </div>
@@ -110,11 +110,11 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
 <div class="adb-kpi-mini">
     @php
         $miniCards = [
-            ['value' => $stats['draft'],         'label' => 'Draft',        'color' => '#64748b', 'border' => '#94a3b8'],
-            ['value' => $stats['submitted'],      'label' => 'Submitted',    'color' => '#1d4ed8', 'border' => '#3b82f6'],
-            ['value' => $stats['need_revision'],  'label' => 'Need Revision','color' => '#92400e', 'border' => '#f59e0b'],
-            ['value' => $stats['validated'],      'label' => 'Validated',    'color' => '#15803d', 'border' => '#16a34a'],
-            ['value' => $stats['locked'],         'label' => 'Locked',       'color' => '#6d28d9', 'border' => '#7c3aed'],
+            ['value' => $stats['draft'],         'label' => __('app.status_draft'),         'color' => '#64748b', 'border' => '#94a3b8'],
+            ['value' => $stats['submitted'],      'label' => __('app.status_submitted'),      'color' => '#1d4ed8', 'border' => '#3b82f6'],
+            ['value' => $stats['need_revision'],  'label' => __('app.status_need_revision'),  'color' => '#92400e', 'border' => '#f59e0b'],
+            ['value' => $stats['validated'],      'label' => __('app.status_validated'),      'color' => '#15803d', 'border' => '#16a34a'],
+            ['value' => $stats['locked'],         'label' => __('app.status_locked'),         'color' => '#6d28d9', 'border' => '#7c3aed'],
         ];
     @endphp
     @foreach($miniCards as $card)
@@ -130,7 +130,7 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
 <div class="adb-chart-row">
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">Status per Tipe Peer — {{ $year }}</span>
+            <span class="adb-panel-title">{{ __('app.status_by_type') }} — {{ $year }}</span>
         </div>
         <div class="adb-panel-body">
             <canvas id="statusChart" height="90"></canvas>
@@ -138,7 +138,7 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
     </div>
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">Komposisi Peer</span>
+            <span class="adb-panel-title">{{ __('app.peer_composition') }}</span>
         </div>
         <div class="adb-panel-body" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
             <canvas id="typeChart" width="170" height="170"></canvas>
@@ -153,7 +153,7 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
 {{-- ── Recent Records Table ── --}}
 <div class="adb-panel">
     <div class="adb-panel-head">
-        <span class="adb-panel-title">Data Terbaru — {{ $year }}</span>
+        <span class="adb-panel-title">{{ __('admin.recent_records') }} — {{ $year }}</span>
         <div style="display:flex;gap:8px;">
             <a href="{{ route('peer-records.index', 'academic') }}" class="adb-btn adb-btn-sec" style="font-size:.75rem; min-height:32px; padding:6px 12px;">Academic</a>
             <a href="{{ route('peer-records.index', 'employer') }}" class="adb-btn adb-btn-sec" style="font-size:.75rem; min-height:32px; padding:6px 12px;">Employer</a>
@@ -163,13 +163,13 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
         <table class="w-full text-sm js-data-table adb-table" data-dt-page-length="10" data-dt-filters="false">
             <thead>
                 <tr>
-                    <th class="text-left px-3 py-3">Nama</th>
-                    <th class="text-left px-3 py-3">Tipe</th>
-                    <th class="text-left px-3 py-3">Institusi</th>
-                    <th class="text-left px-3 py-3">Country</th>
-                    <th class="text-left px-3 py-3">Broad Subject</th>
-                    <th class="text-center px-3 py-3">Status</th>
-                    <th class="text-center px-3 py-3" data-dt-orderable="false" data-dt-searchable="false">Aksi</th>
+                    <th class="text-left px-3 py-3">{{ __('app.col_name') }}</th>
+                    <th class="text-left px-3 py-3">{{ __('app.col_type') }}</th>
+                    <th class="text-left px-3 py-3">{{ __('app.col_institution') }}</th>
+                    <th class="text-left px-3 py-3">{{ __('app.nav_country') }}</th>
+                    <th class="text-left px-3 py-3">{{ __('app.nav_broad_subject') }}</th>
+                    <th class="text-center px-3 py-3">{{ __('app.col_status') }}</th>
+                    <th class="text-center px-3 py-3" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -184,13 +184,13 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
                     <td class="px-3 py-2.5 text-gray-600">{{ Str::limit($rec->institution, 32) }}</td>
                     <td class="px-3 py-2.5 text-gray-500">{{ $rec->country ?? '—' }}</td>
                     <td class="px-3 py-2.5 text-gray-500 text-xs">{{ Str::limit($rec->broadSubject?->name ?? $rec->broad_subject_other, 28) ?? '—' }}</td>
-                    <td class="px-3 py-2.5 text-center"><span class="badge badge-{{ $rec->status }}">{{ ucfirst(str_replace('_',' ',$rec->status)) }}</span></td>
+                    <td class="px-3 py-2.5 text-center"><span class="badge badge-{{ $rec->status }}">{{ __('app.status_' . $rec->status) }}</span></td>
                     <td class="px-3 py-2.5 text-center">
-                        <a href="{{ route('peer-records.show', [$rec->peer_type, $rec]) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Lihat</a>
+                        <a href="{{ route('peer-records.show', [$rec->peer_type, $rec]) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">{{ __('app.btn_view') }}</a>
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="px-3 py-6 text-center text-gray-400 text-sm">Belum ada data untuk tahun {{ $year }}.</td></tr>
+                <tr><td colspan="7" class="px-3 py-6 text-center text-gray-400 text-sm">{{ __('app.no_data_year', ['year' => $year]) }}</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -200,7 +200,7 @@ table.dataTable.adb-table > tbody > tr:hover > * { background:#fff9f5; }
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <script>
 const statusBreakdown = @json($statusBreakdown);
-const statLabels  = ['Draft', 'Submitted', 'Need Revision', 'Validated', 'Locked'];
+const statLabels  = @json([__('app.status_draft'), __('app.status_submitted'), __('app.status_need_revision'), __('app.status_validated'), __('app.status_locked')]);
 const statKeys    = ['draft', 'submitted', 'need_revision', 'validated', 'locked'];
 const statColors  = ['#94a3b8', '#3b82f6', '#f59e0b', '#16a34a', '#7c3aed'];
 

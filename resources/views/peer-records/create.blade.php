@@ -1,9 +1,9 @@
-<x-app-layout :title="'Tambah ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('app.btn_add') . ' ' . ucfirst($peerType) . ' Peer'">
     <div class="max-w-4xl">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="font-semibold text-gray-800">Tambah {{ ucfirst($peerType) }} Peer</h2>
-                <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">← Kembali</a>
+                <h2 class="font-semibold text-gray-800">{{ __('app.btn_add') }} {{ ucfirst($peerType) }} Peer</h2>
+                <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
             </div>
             <form method="POST" action="{{ route('peer-records.store', $peerType) }}" class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-5">
                 @csrf
@@ -11,9 +11,9 @@
 
                 @if($user->isAdmin())
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('app.lbl_faculty') }} <span class="text-red-500">*</span></label>
                     <select name="faculty_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        <option value="">Pilih Fakultas</option>
+                        <option value="">{{ __('peer.select_faculty') }}</option>
                         @foreach($faculties as $f)
                             <option value="{{ $f->id }}" {{ old('faculty_id') == $f->id ? 'selected' : '' }}>{{ $f->name }}</option>
                         @endforeach
@@ -22,7 +22,7 @@
                 </div>
                 @else
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Fakultas</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('app.lbl_faculty') }}</label>
                     <input type="text" value="{{ $user->faculty?->name }}" disabled class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500">
                 </div>
                 @endif
@@ -49,6 +49,46 @@
                     <input type="text" name="last_name" value="{{ old('last_name') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
+                @if($peerType === 'employer')
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Position <span class="text-red-500">*</span></label>
+                    <input type="text" name="position" value="{{ old('position') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @error('position')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Industry <span class="text-red-500">*</span></label>
+                    <input type="text" name="industry" value="{{ old('industry') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @error('industry')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Company <span class="text-red-500">*</span></label>
+                    <input type="text" name="company" value="{{ old('company') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @error('company')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                    <select name="country" id="country-select" data-select2="false"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @if(old('country'))
+                            <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
+                        @endif
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" name="email" value="{{ old('email') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                </div>
+                @else
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Job Title <span class="text-red-500">*</span></label>
                     <input type="text" name="job_title" value="{{ old('job_title') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
@@ -100,7 +140,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Broad Subject <span class="text-red-500">*</span></label>
                     <select name="broad_subject_id" id="broad_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        <option value="">Pilih Broad Subject</option>
+                        <option value="">{{ __('peer.select_broad_subject') }}</option>
                         @foreach($broadSubjects as $bs)
                             <option value="{{ $bs->id }}" {{ old('broad_subject_id') == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
                         @endforeach
@@ -108,7 +148,7 @@
                     </select>
                     @error('broad_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <div id="broad_subject_other_wrap" class="mt-2 hidden">
-                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other') }}" placeholder="Tulis Broad Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other') }}" placeholder="{{ __('peer.placeholder_broad_other') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @error('broad_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
@@ -116,24 +156,25 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Specific Subject <span class="text-red-500">*</span></label>
                     <select name="specific_subject_id" id="specific_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        <option value="">Pilih Specific Subject</option>
+                        <option value="">{{ __('peer.select_specific_subject') }}</option>
                         @if(old('specific_subject_id') === '__other')
                             <option value="__other" selected>Other</option>
                         @endif
                     </select>
                     @error('specific_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <div id="specific_subject_other_wrap" class="mt-2 hidden">
-                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other') }}" placeholder="Tulis Specific Subject lainnya" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other') }}" placeholder="{{ __('peer.placeholder_specific_other') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @error('specific_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
+                @endif
 
                 @if($user->isAdmin())
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
                     <select name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         @foreach(['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $s)
-                            <option value="{{ $s }}" {{ old('status', 'draft') == $s ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                            <option value="{{ $s }}" {{ old('status', 'draft') == $s ? 'selected' : '' }}>{{ __('app.status_' . $s) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -152,13 +193,14 @@
                 @endif
 
                 <div class="md:col-span-2 flex gap-3 pt-2">
-                    <button type="submit" class="btn-sipeer">Simpan Data</button>
-                    <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</a>
+                    <button type="submit" class="btn-sipeer">{{ __('app.btn_save_data') }}</button>
+                    <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
                 </div>
             </form>
         </div>
     </div>
 
+    @if($peerType === 'academic')
     @php
         $createSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
     @endphp
@@ -206,7 +248,7 @@
                 specificSelect.value = selected;
             }
             toggleOtherInputs();
-            refreshSelect2(specificSelect, 'Pilih Specific Subject');
+            refreshSelect2(specificSelect, @json(__('peer.select_specific_subject')));
         };
 
         const loadSpecificSubjects = (selected = '') => {
@@ -214,18 +256,18 @@
             toggleOtherInputs();
 
             if (!broadId) {
-                setSpecificOptions('<option value="">Pilih Specific Subject</option>');
+                setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>`);
                 return;
             }
 
             if (broadId === '__other') {
-                setSpecificOptions(`<option value="">Pilih Specific Subject</option>${otherOption}`, '__other');
+                setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>${otherOption}`, '__other');
                 return;
             }
 
             const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
             const options = subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('');
-            setSpecificOptions(`<option value="">Pilih Specific Subject</option>${options}${otherOption}`, selected);
+            setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>${options}${otherOption}`, selected);
         };
 
         let subjectFieldsInitialized = false;
@@ -233,7 +275,7 @@
             if (subjectFieldsInitialized) return;
             subjectFieldsInitialized = true;
 
-            refreshSelect2(broadSelect, 'Pilih Broad Subject');
+            refreshSelect2(broadSelect, @json(__('peer.select_broad_subject')));
 
             if (window.jQuery) {
                 window.jQuery(broadSelect).off('change.peerSubject').on('change.peerSubject', () => loadSpecificSubjects());
@@ -255,7 +297,10 @@
             }, { once: true });
         }
     })();
+    </script>
+    @endif
 
+    <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
 
@@ -283,6 +328,7 @@
         }
 
         $('#country-select').select2(select2Opts('/api/countries', 'Ketik atau pilih negara', null));
+        @if($peerType === 'academic')
         $('#territory-select').select2(select2Opts('/api/territories', 'Ketik atau pilih territory', function() {
             return { country: $('#country-select').val() || '' };
         }));
@@ -290,6 +336,7 @@
         $('#country-select').on('change', function() {
             $('#territory-select').val(null).trigger('change.select2');
         });
+        @endif
     });
     </script>
 </x-app-layout>

@@ -1,6 +1,6 @@
 @props(['title' => null])
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -184,7 +184,51 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 
 .form-control { border:1.5px solid #e2e8f0; border-radius:8px; padding:7px 12px; font-size:.83rem; color:#1e293b; background:#fff; font-family:'Montserrat',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; }
 .form-control:focus { border-color:#F37021; box-shadow:0 0 0 3px rgba(243,112,33,.1); }
+
+/* ── Language switcher ── */
+.sp-lang-switcher { display:flex; align-items:center; gap:3px; }
+.sp-lang-btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:3px 8px; border-radius:5px; font-size:.72rem; font-weight:700;
+    text-decoration:none; transition:all .15s; border:1.5px solid #e5e9f0;
+    color:#64748b; background:#f8fafc;
+}
+.sp-lang-btn:hover { border-color:#F37021; color:#F37021; background:#fff9f5; }
+.sp-lang-btn.active { background:#F37021; color:#fff; border-color:#F37021; }
 </style>
+<script>
+window.SIPEER_I18N = {
+    emptyTable:   @json(__('app.no_data')),
+    info:         @json(__('app.showing') . ' _START_ – _END_ ' . __('app.of') . ' _TOTAL_ ' . __('app.data')),
+    infoEmpty:    @json(__('app.showing') . ' 0 ' . __('app.data')),
+    infoFiltered: @json('(' . __('app.showing') . ' _MAX_ ' . __('app.data') . ')'),
+    lengthMenu:   @json(__('app.showing') . ' _MENU_ ' . __('app.data')),
+    loadingRecords: @json(__('app.dt_loading')),
+    paginate: {
+        first:    @json(__('app.dt_paginate_first')),
+        last:     @json(__('app.dt_paginate_last')),
+        next:     @json(__('app.dt_paginate_next')),
+        previous: @json(__('app.dt_paginate_previous')),
+    },
+    search:       @json(__('app.dt_search')),
+    zeroRecords:  @json(__('app.dt_zero_records')),
+    selectPlaceholder: @json(__('app.select_placeholder')),
+    selectCountry:     @json(__('app.select_country')),
+    selectTerritory:   @json(__('app.select_territory')),
+    validationFailed:  @json(__('app.validation_failed')),
+    confirmDeleteTitle:@json(__('app.confirm_delete_title')),
+    confirmDeleteText: @json(__('app.confirm_delete_text')),
+    confirmTitle:      @json(__('app.confirm_title')),
+    confirmText:       @json(__('app.confirm_text')),
+    btnYesDelete:      @json(__('app.btn_yes_delete')),
+    btnYesContinue:    @json(__('app.btn_yes_continue')),
+    btnCancel:         @json(__('app.btn_cancel')),
+    confirmBulkDeleteTitle: @json(__('app.confirm_bulk_delete_title')),
+    btnYesDeleteAll:   @json(__('app.btn_yes_delete_all')),
+    actionIrreversible:@json(__('app.action_irreversible')),
+    data:              @json(__('app.data')),
+};
+</script>
 </head>
 <body>
 
@@ -195,7 +239,7 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
         <img src="/images/logo-undip.png" alt="UNDIP">
         <div>
             <div class="sp-brand-name">SIPEER</div>
-            <div class="sp-brand-sub">Sistem Informasi<br>Academic &amp; Employer Peer</div>
+            <div class="sp-brand-sub">{{ __('app.sidebar_subtitle') }}</div>
         </div>
     </div>
 
@@ -210,34 +254,34 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
     <nav class="sp-nav">
         <a href="{{ Auth::user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="sp-link {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2"/></svg>
-            Dashboard
+            {{ __('app.dashboard') }}
         </a>
 
-        <div class="sp-section">Data Peer</div>
+        <div class="sp-section">{{ __('app.section_data_peer') }}</div>
         <a href="{{ route('peer-records.index','academic') }}" class="sp-link {{ request()->is('peer-records/academic*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            Academic Peer
+            {{ __('app.nav_academic_peer') }}
         </a>
         <a href="{{ route('peer-records.index','employer') }}" class="sp-link {{ request()->is('peer-records/employer*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            Employer Peer
+            {{ __('app.nav_employer_peer') }}
         </a>
 
-        <div class="sp-section">Laporan</div>
+        <div class="sp-section">{{ __('app.section_reports') }}</div>
         <a href="{{ route('reports.index') }}" class="sp-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Reporting &amp; Export
+            {{ __('app.nav_reporting') }}
         </a>
 
         @if(Auth::user()->isAdmin())
-        <div class="sp-section">Master Data</div>
+        <div class="sp-section">{{ __('app.section_master_data') }}</div>
         <a href="{{ route('faculties.index') }}" class="sp-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-            Fakultas
+            {{ __('app.nav_faculty') }}
         </a>
         <a href="{{ route('users.index') }}" class="sp-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            Users
+            {{ __('app.nav_users') }}
         </a>
 
         <details class="sp-dropdown {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'active' : '' }}" {{ request()->routeIs('broad-subjects.*') || request()->routeIs('specific-subjects.*') ? 'open' : '' }}>
@@ -245,14 +289,14 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                        Subject
+                        {{ __('app.nav_subject') }}
                     </span>
                     <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </span>
             </summary>
             <div class="sp-dropdown-menu">
-                <a href="{{ route('broad-subjects.index') }}" class="sp-sublink {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">Broad Subject</a>
-                <a href="{{ route('specific-subjects.index') }}" class="sp-sublink {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">Specific Subject</a>
+                <a href="{{ route('broad-subjects.index') }}" class="sp-sublink {{ request()->routeIs('broad-subjects.*') ? 'active' : '' }}">{{ __('app.nav_broad_subject') }}</a>
+                <a href="{{ route('specific-subjects.index') }}" class="sp-sublink {{ request()->routeIs('specific-subjects.*') ? 'active' : '' }}">{{ __('app.nav_specific_subject') }}</a>
             </div>
         </details>
 
@@ -261,14 +305,14 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-4.438 7-11a7 7 0 10-14 0c0 6.562 7 11 7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="2"/></svg>
-                        Wilayah
+                        {{ __('app.nav_region') }}
                     </span>
                     <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </span>
             </summary>
             <div class="sp-dropdown-menu">
-                <a href="{{ route('countries.index') }}" class="sp-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">Negara</a>
-                <a href="{{ route('territories.index') }}" class="sp-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">Territory</a>
+                <a href="{{ route('countries.index') }}" class="sp-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">{{ __('app.nav_country') }}</a>
+                <a href="{{ route('territories.index') }}" class="sp-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">{{ __('app.nav_territory') }}</a>
             </div>
         </details>
 
@@ -277,16 +321,16 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.757.426 1.757 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.757-2.924 1.757-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.757-.426-1.757-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        Pengaturan
+                        {{ __('app.nav_settings') }}
                     </span>
                     <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </span>
             </summary>
             <div class="sp-dropdown-menu">
-                <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">Audit Log</a>
+                <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                 @if(Auth::user()->isSuperAdmin())
-                <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">Pengaturan Import</a>
-                <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">Reset Data</a>
+                <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
+                <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
                 @endif
             </div>
         </details>
@@ -298,7 +342,7 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
             @csrf
             <button type="submit" class="sp-logout-btn">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                Logout
+                {{ __('app.logout') }}
             </button>
         </form>
     </div>
@@ -307,8 +351,17 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 <!-- ── MAIN ─────────────────────────────────────── -->
 <div id="sp-main">
     <header id="sp-topbar">
-        <span class="sp-topbar-title">{{ $title ?? 'Dashboard' }}</span>
-        <span class="sp-topbar-date">{{ now()->translatedFormat('l, d F Y') }}</span>
+        <span class="sp-topbar-title">{{ $title ?? __('app.dashboard') }}</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+            {{-- Language switcher --}}
+            <div class="sp-lang-switcher">
+                <a href="{{ route('locale.switch', 'id') }}"
+                   class="sp-lang-btn {{ app()->getLocale() === 'id' ? 'active' : '' }}">ID</a>
+                <a href="{{ route('locale.switch', 'en') }}"
+                   class="sp-lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+            </div>
+            <span class="sp-topbar-date">{{ now()->translatedFormat('l, d F Y') }}</span>
+        </div>
     </header>
 
     <main id="sp-content">
@@ -316,36 +369,38 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
     </main>
 
     <footer id="sp-footer">
-        &copy; 2026 SIPEER Universitas Diponegoro - Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)
+        {{ __('app.footer_copyright', ['year' => date('Y')]) }}
     </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+var _i18n = window.SIPEER_I18N || {};
+
 function swalDelete(form, text) {
     Swal.fire({
-        title: 'Konfirmasi Hapus',
-        text: text || 'Item ini akan dihapus permanen.',
+        title: _i18n.confirmDeleteTitle || 'Konfirmasi Hapus',
+        text: text || _i18n.confirmDeleteText || 'Item ini akan dihapus permanen.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',
         cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Ya, hapus',
-        cancelButtonText: 'Batal',
+        confirmButtonText: _i18n.btnYesDelete || 'Ya, hapus',
+        cancelButtonText: _i18n.btnCancel || 'Batal',
         reverseButtons: true
     }).then(r => { if (r.isConfirmed) form.submit(); });
 }
 
 function swalConfirm(form, title, text, btnText, btnColor) {
     Swal.fire({
-        title: title || 'Konfirmasi',
-        text: text || 'Apakah Anda yakin?',
+        title: title || _i18n.confirmTitle || 'Konfirmasi',
+        text: text || _i18n.confirmText || 'Apakah Anda yakin?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: btnColor || '#F37021',
         cancelButtonColor: '#6b7280',
-        confirmButtonText: btnText || 'Ya, lanjutkan',
-        cancelButtonText: 'Batal',
+        confirmButtonText: btnText || _i18n.btnYesContinue || 'Ya, lanjutkan',
+        cancelButtonText: _i18n.btnCancel || 'Batal',
         reverseButtons: true
     }).then(r => { if (r.isConfirmed) form.submit(); });
 }
@@ -365,7 +420,7 @@ function swalConfirm(form, title, text, btnText, btnColor) {
         @if($errors->any())
         Swal.fire({
             icon: 'error',
-            title: 'Validasi Gagal',
+            title: _i18n.validationFailed || 'Validasi Gagal',
             html: {!! json_encode('<ul class="swal-validation-list"><li>' . implode('</li><li>', $errors->all()) . '</li></ul>') !!},
             confirmButtonColor: '#F37021',
             customClass: {
@@ -378,7 +433,7 @@ function swalConfirm(form, title, text, btnText, btnColor) {
         @endif
     }
     window.addEventListener('sipeer:ready', _showFlash, { once: true });
-    setTimeout(_showFlash, 800); // fallback jika sipeer:ready tidak terpicu
+    setTimeout(_showFlash, 800);
 })();
 @endif
 </script>

@@ -87,7 +87,7 @@ class PeerUploadController extends Controller
         $batch = UploadBatch::findOrFail($request->batch_id);
 
         if ($batch->status !== 'preview') {
-            return back()->with('error', 'Batch ini sudah diproses.');
+            return back()->with('error', __('peer.batch_processed'));
         }
 
         $service = new PeerImportPreviewService();
@@ -113,7 +113,7 @@ class PeerUploadController extends Controller
         AuditLogService::log('import_excel', 'UploadBatch', $batch->id, ['imported' => $imported]);
 
         return redirect()->route('peer-records.index', $peerType)
-            ->with('success', "{$imported} data berhasil diimport.");
+            ->with('success', __('peer.imported', ['count' => $imported]));
     }
 
     public function downloadTemplate(string $peerType)

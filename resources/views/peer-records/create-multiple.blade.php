@@ -1,4 +1,4 @@
-<x-app-layout :title="'Tambah Data ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('peer.add_multiple') . ' ' . ucfirst($peerType) . ' Peer'">
     <style>
         /* Ensure Select2 dropdowns have a minimum width */
         .select2-dropdown {
@@ -40,12 +40,12 @@
 
     <div class="space-y-4">
         <div class="flex justify-end">
-            <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">← Kembali</a>
+            <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
         </div>
 
         @if($errors->any())
         <div class="bg-red-50 border border-red-200 rounded-xl px-5 py-3">
-            <p class="text-sm font-medium text-red-700 mb-1">Terdapat kesalahan:</p>
+            <p class="text-sm font-medium text-red-700 mb-1">{{ __('app.errors_title') }}</p>
             <ul class="list-disc list-inside text-sm text-red-600 space-y-0.5">
                 @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -60,15 +60,15 @@
 
             <!-- Row count control -->
             <div class="bg-white rounded-xl border border-gray-200 px-5 py-3 mb-4 flex items-center justify-between flex-wrap gap-3">
-                <span class="text-sm font-semibold text-gray-700">Data Peer
-                    <span class="text-xs font-normal text-gray-400 ml-2">Klik <strong>salin↓</strong> di samping label untuk menyalin nilai ke semua baris</span>
+                <span class="text-sm font-semibold text-gray-700">{{ __('peer.add_multiple') }}
+                    <span class="text-xs font-normal text-gray-400 ml-2">{{ __('app.copy_hint') }}</span>
                 </span>
                 <div class="flex items-center gap-2">
-                    <label class="text-sm text-gray-600 whitespace-nowrap">Jumlah baris:</label>
+                    <label class="text-sm text-gray-600 whitespace-nowrap">{{ __('app.row_count_label') }}</label>
                     <button type="button" id="btn-dec" class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">−</button>
                     <input type="number" id="row-count" value="1" min="1" max="50" class="w-14 text-center border border-gray-300 rounded px-1 py-1 text-sm focus:outline-none focus:border-orange-400">
                     <button type="button" id="btn-inc" class="w-7 h-7 flex items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-100">+</button>
-                    <span class="text-xs text-gray-400">Maks. 50</span>
+                    <span class="text-xs text-gray-400">{{ __('app.max_50') }}</span>
                 </div>
             </div>
 
@@ -79,14 +79,14 @@
                 <button type="submit" name="action" value="draft" class="btn-sipeer" style="background:#475569;">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
-                    Simpan Draft
+                    {{ __('app.btn_draft') }}
                 </button>
                 <button type="submit" name="action" value="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    Submit
+                    {{ __('app.btn_submit') }}
                 </button>
-                <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</a>
+                <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
             </div>
         </form>
     </div>
@@ -103,6 +103,27 @@
     'defaultYear' => (int) date('Y'),
     'oldRows' => array_values(old('rows', [])),
     ];
+    $cm = [
+        'rowLabel'              => __('app.row_label'),
+        'deleteRow'             => __('app.btn_delete'),
+        'selectDefault'         => __('app.select_placeholder'),
+        'selectFaculty'         => __('peer.select_faculty'),
+        'selectCountry'         => __('peer.select_country_opt'),
+        'selectBroadFirst'      => __('peer.select_broad_first'),
+        'selectCountryFirst'    => __('peer.select_country_first'),
+        'selectBroadSubject'    => __('peer.select_broad_subject'),
+        'selectSpecificSubject' => __('peer.select_specific_subject'),
+        'selectTerritory'       => __('peer.select_territory_opt'),
+        'phFirstName'           => __('peer.placeholder_first_name'),
+        'phLastName'            => __('peer.placeholder_last_name'),
+        'phInstitution'         => __('peer.placeholder_institution'),
+        'phBroadOther'          => __('peer.placeholder_broad_other'),
+        'phSpecificOther'       => __('peer.placeholder_specific_other'),
+        'copyTitle'             => __('app.copy_to_all_title'),
+        'copyText'              => __('app.copy_text'),
+        'facultyLabel'          => __('app.lbl_faculty'),
+        'yearLabel'             => __('peer.year'),
+    ];
     @endphp
     <script>
         (() => {
@@ -115,6 +136,7 @@
             const facultyName     = @json($jsData['facultyName']);
             const defaultYear     = @json($jsData['defaultYear']);
             const oldRows         = @json($jsData['oldRows']);
+            const cm              = @json($cm);
 
             let rowIndex = 0;
             const container = document.getElementById('rows-container');
@@ -137,7 +159,7 @@
                 $(el).find('select').each(function() {
                     const $s = $(this);
                     if ($s.hasClass('select2-hidden-accessible')) return;
-                    const ph = $s.find('option[value=""]').first().text() || 'Pilih';
+                    const ph = $s.find('option[value=""]').first().text() || cm.selectDefault;
                     $s.select2(s2Opts(ph));
                 });
             }
@@ -176,7 +198,7 @@
             function copyBtn(idx, field, label) {
                 return `<button type="button" data-copy-from="${idx}" data-copy-field="${field}"
                             class="copy-btn ml-1 text-xs text-gray-400 hover:text-orange-500 font-normal"
-                            title="Salin ke semua baris">salin↓</button>`;
+                            title="${escapeHtml(cm.copyTitle)}">${escapeHtml(cm.copyText)}</button>`;
             }
 
             /* ── Add row ────────────────────────────────── */
@@ -189,32 +211,32 @@
                 const yearValue = fieldValue(initialData, 'year', defaultYear);
                 const facultyField = isAdmin ?
                     `<div>
-                       <label class="${lc}">Fakultas <span class="text-red-500">*</span> ${copyBtn(idx,'faculty_id','Fakultas')}</label>
+                       <label class="${lc}">${escapeHtml(cm.facultyLabel)} <span class="text-red-500">*</span> ${copyBtn(idx,'faculty_id',cm.facultyLabel)}</label>
                        <select name="rows[${idx}][faculty_id]" data-copy-field="faculty_id" required class="${ic}">
-                           ${opts(faculties, 'Pilih Fakultas')}
+                           ${opts(faculties, cm.selectFaculty)}
                        </select>
                    </div>` :
                     `<div>
-                       <label class="${lc}">Fakultas</label>
+                       <label class="${lc}">${escapeHtml(cm.facultyLabel)}</label>
                        <input type="text" value="${facultyName}" disabled
                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500">
                    </div>`;
 
                 div.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-100">
-                    <span class="text-sm font-semibold text-gray-500">Baris <span class="row-num"></span></span>
+                    <span class="text-sm font-semibold text-gray-500">${escapeHtml(cm.rowLabel)} <span class="row-num"></span></span>
                     <button type="button" onclick="removeRow(${idx})"
                             class="text-xs text-red-400 hover:text-red-600 flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                         </svg>
-                        Hapus
+                        ${escapeHtml(cm.deleteRow)}
                     </button>
                 </div>
                 <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                        <label class="${lc}">Tahun <span class="text-red-500">*</span> ${copyBtn(idx,'year','Tahun')}</label>
+                        <label class="${lc}">${escapeHtml(cm.yearLabel)} <span class="text-red-500">*</span> ${copyBtn(idx,'year',cm.yearLabel)}</label>
                         <input type="number" name="rows[${idx}][year]" data-copy-field="year"
                                value="${escapeHtml(yearValue)}" required min="2000" max="2099" class="${ic}">
                     </div>
@@ -225,11 +247,11 @@
                     </div>
                     <div>
                         <label class="${lc}">First Name <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" required placeholder="Nama depan" class="${ic}">
+                        <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" required placeholder="${escapeHtml(cm.phFirstName)}" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Last Name</label>
-                        <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="Nama belakang" class="${ic}">
+                        <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="${escapeHtml(cm.phLastName)}" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Job Title <span class="text-red-500">*</span></label>
@@ -241,18 +263,18 @@
                     </div>
                     <div>
                         <label class="${lc}">Institution <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="Nama universitas / perusahaan" class="${ic}">
+                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="${escapeHtml(cm.phInstitution)}" class="${ic}">
                     </div>
                     <div>
                         <label class="${lc}">Country</label>
                         <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}" onchange="window.loadTerritories(${idx})">
-                            ${nameOpts(countries, 'Pilih Country')}
+                            ${nameOpts(countries, cm.selectCountry)}
                         </select>
                     </div>
                     <div>
                         <label class="${lc}">Territory</label>
                         <select name="rows[${idx}][territory]" id="territory-${idx}" class="${ic}">
-                            <option value="">Pilih country dulu</option>
+                            <option value="">${escapeHtml(cm.selectCountryFirst)}</option>
                         </select>
                     </div>
                     <div>
@@ -266,22 +288,22 @@
                     <div>
                         <label class="${lc}">Broad Subject <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
-                            ${opts(broadSubjects, 'Pilih Broad Subject')}
+                            ${opts(broadSubjects, cm.selectBroadSubject)}
                             <option value="__other">Other</option>
                         </select>
                         <div id="broad-other-wrap-${idx}" class="mt-1 hidden">
                             <input type="text" name="rows[${idx}][broad_subject_other]" id="broad-other-${idx}"
-                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="Tulis Broad Subject lainnya" class="${ic}">
+                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="${escapeHtml(cm.phBroadOther)}" class="${ic}">
                         </div>
                     </div>
                     <div>
                         <label class="${lc}">Specific Subject <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
-                            <option value="">Pilih broad dulu</option>
+                            <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
                         </select>
                         <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
                             <input type="text" name="rows[${idx}][specific_subject_other]" id="specific-other-${idx}"
-                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="Tulis Specific Subject lainnya" class="${ic}">
+                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="${escapeHtml(cm.phSpecificOther)}" class="${ic}">
                         </div>
                     </div>
                 </div>`;
@@ -322,15 +344,15 @@
                 if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
 
                 if (!broadId) {
-                    $specific.html('<option value="">Pilih broad dulu</option>');
-                    $specific.select2(s2Opts('Pilih broad dulu'));
+                    $specific.html(`<option value="">${escapeHtml(cm.selectBroadFirst)}</option>`);
+                    $specific.select2(s2Opts(cm.selectBroadFirst));
                     $specificOtherWrap.addClass('hidden');
                     return;
                 }
 
                 if (broadId === '__other') {
-                    $specific.html('<option value="">Pilih Specific Subject</option><option value="__other" selected>Other</option>');
-                    $specific.select2(s2Opts('Pilih Specific Subject'));
+                    $specific.html(`<option value="">${escapeHtml(cm.selectSpecificSubject)}</option><option value="__other" selected>Other</option>`);
+                    $specific.select2(s2Opts(cm.selectSpecificSubject));
                     $specific.val('__other').trigger('change.select2');
                     $specificOtherWrap.removeClass('hidden');
                     return;
@@ -339,11 +361,11 @@
                 const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
                 if ($specific.hasClass('select2-hidden-accessible')) $specific.select2('destroy');
                 $specific.html(
-                    '<option value="">Pilih Specific Subject</option>' +
+                    `<option value="">${escapeHtml(cm.selectSpecificSubject)}</option>` +
                     subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('') +
                     '<option value="__other">Other</option>'
                 );
-                $specific.select2(s2Opts('Pilih Specific Subject'));
+                $specific.select2(s2Opts(cm.selectSpecificSubject));
                 if (selectedValue) {
                     $specific.val(String(selectedValue)).trigger('change.select2');
                 }
@@ -357,8 +379,8 @@
                 if ($territory.hasClass('select2-hidden-accessible')) $territory.select2('destroy');
 
                 if (!countryName) {
-                    $territory.html('<option value="">Pilih country dulu</option>');
-                    $territory.select2(s2Opts('Pilih country dulu'));
+                    $territory.html(`<option value="">${escapeHtml(cm.selectCountryFirst)}</option>`);
+                    $territory.select2(s2Opts(cm.selectCountryFirst));
                     return;
                 }
 
@@ -366,8 +388,8 @@
                 const filteredTerritories = country ?
                     territories.filter((item) => String(item.country_id) === String(country.id)) : [];
 
-                $territory.html(nameOpts(filteredTerritories, 'Pilih Territory'));
-                $territory.select2(s2Opts('Pilih Territory'));
+                $territory.html(nameOpts(filteredTerritories, cm.selectTerritory));
+                $territory.select2(s2Opts(cm.selectTerritory));
                 if (selectedValue) {
                     $territory.val(String(selectedValue)).trigger('change.select2');
                 }

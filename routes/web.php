@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\FacultyDownloadController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\DataResetController;
 use App\Http\Controllers\AuditLogController;
@@ -24,6 +25,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
 
+Route::get('/locale/{locale}', function (string $locale) {
+    if (in_array($locale, ['id', 'en'])) {
+        session(['locale' => $locale]);
+    }
+    return back();
+})->name('locale.switch');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -41,6 +49,11 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/countries', CountryController::class)->except(['show']);
         Route::resource('/territories', TerritoryController::class)->except(['show']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdf'])->name('admin.dashboard.export-pdf');
+
+        // Faculty downloads — view & download (admin + super_admin)
+        Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');
+        Route::get('/faculties/{faculty}/downloads/{download}/download', [FacultyDownloadController::class, 'download'])->name('faculty-downloads.download');
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
@@ -51,6 +64,13 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/admin/data-reset', [DataResetController::class, 'index'])->name('data-reset.index');
         Route::delete('/admin/data-reset', [DataResetController::class, 'destroy'])->name('data-reset.destroy');
+
+        // Faculty downloads — manage (super_admin only)
+        Route::get('/faculties/{faculty}/downloads/create', [FacultyDownloadController::class, 'create'])->name('faculty-downloads.create');
+        Route::post('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'store'])->name('faculty-downloads.store');
+        Route::get('/faculties/{faculty}/downloads/{download}/edit', [FacultyDownloadController::class, 'edit'])->name('faculty-downloads.edit');
+        Route::put('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'update'])->name('faculty-downloads.update');
+        Route::delete('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'destroy'])->name('faculty-downloads.destroy');
     });
 
     // Peer records (faculty + admin)

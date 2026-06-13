@@ -35,9 +35,11 @@ const whenReady = (callback) => {
 
 const initSelect2 = () => {
     if (!$.fn.select2) {
-        console.warn('Select2 gagal dimuat.');
+        console.warn('Select2 not loaded.');
         return;
     }
+
+    const _i18n = window.SIPEER_I18N || {};
 
     // Exclude DataTables-generated selects (.dt-container select)
     $('select:not([data-select2="false"])').not('.dt-container select').each(function () {
@@ -52,7 +54,7 @@ const initSelect2 = () => {
         $select.select2({
             allowClear: hasEmptyOption,
             dropdownAutoWidth: false,
-            placeholder: $select.find('option[value=""]').first().text() || 'Pilih data',
+            placeholder: $select.find('option[value=""]').first().text() || _i18n.selectPlaceholder || 'Select',
             width: '100%',
         });
     });
@@ -99,23 +101,25 @@ const initDataTables = () => {
             searchable: cell.dataset.dtSearchable !== 'false',
         }));
 
+        const _i18n = window.SIPEER_I18N || {};
+
         const dataTable = new DataTable(table, {
             columns,
             language: {
-                emptyTable: 'Tidak ada data.',
-                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
-                infoEmpty: 'Menampilkan 0 data',
-                infoFiltered: '(difilter dari _MAX_ total data)',
-                lengthMenu: 'Tampilkan _MENU_ data',
-                loadingRecords: 'Memuat...',
+                emptyTable:    _i18n.emptyTable    || 'No data.',
+                info:          _i18n.info          || 'Showing _START_ to _END_ of _TOTAL_',
+                infoEmpty:     _i18n.infoEmpty     || 'Showing 0 entries',
+                infoFiltered:  _i18n.infoFiltered  || '(filtered from _MAX_)',
+                lengthMenu:    _i18n.lengthMenu    || 'Show _MENU_',
+                loadingRecords:_i18n.loadingRecords|| 'Loading...',
                 paginate: {
-                    first: 'Pertama',
-                    last: 'Terakhir',
-                    next: 'Berikutnya',
-                    previous: 'Sebelumnya',
+                    first:    _i18n.paginate?.first    || 'First',
+                    last:     _i18n.paginate?.last     || 'Last',
+                    next:     _i18n.paginate?.next     || 'Next',
+                    previous: _i18n.paginate?.previous || 'Previous',
                 },
-                search: 'Cari:',
-                zeroRecords: 'Data tidak ditemukan.',
+                search:      _i18n.search      || 'Search:',
+                zeroRecords: _i18n.zeroRecords || 'No records found.',
             },
             orderCellsTop: true,
             pageLength: Number(table.dataset.dtPageLength || 10),
