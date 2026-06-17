@@ -1,3 +1,4 @@
+@php $chartImages = $chartImages ?? []; @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -145,7 +146,7 @@
         </div>
         <div class="kop-text">
             <div class="kop-title">Universitas Diponegoro</div>
-            <div class="kop-sub">SIPEER — Sistem Informasi Peer Review</div>
+            <div class="kop-sub">SIPEER — Sistem Informasi Academic &amp; Employer Peer</div>
             <div class="kop-doc">{{ __('admin.pdf_doc_subtitle') }}</div>
         </div>
         <div class="kop-right">
@@ -215,6 +216,50 @@
             <div class="kpi-lbl">{{ __('app.status_draft') }}</div>
         </div>
     </div>
+
+    {{-- ── CHARTS (Faculty + Peer Type) ──────────────────────────── --}}
+    @if(!empty($chartImages['fac']) || !empty($chartImages['type']))
+    <div class="two-col" style="margin-bottom:8pt;">
+        @if(!empty($chartImages['fac']))
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.stats_by_faculty') }}</div>
+            <img src="{{ $chartImages['fac'] }}" style="width:100%; height:auto; max-height:160pt; display:block;">
+        </div>
+        @endif
+        @if(!empty($chartImages['type']))
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.stats_by_subject') }}</div>
+            <img src="{{ $chartImages['type'] }}" style="width:100%; height:auto; max-height:160pt; display:block; margin:auto;">
+        </div>
+        @endif
+    </div>
+    @endif
+
+    {{-- ── CHARTS (Distribution + Map) ───────────────────────────── --}}
+    @if(!empty($chartImages['dist']) || !empty($chartImages['map']))
+    <div class="two-col" style="margin-bottom:8pt;">
+        @if(!empty($chartImages['dist']))
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_broad_subject_dist') }}</div>
+            <img src="{{ $chartImages['dist'] }}" style="width:100%; height:auto; max-height:150pt; display:block;">
+        </div>
+        @endif
+        @if(!empty($chartImages['map']))
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.map_settings') }}</div>
+            <img src="{{ $chartImages['map'] }}" style="width:100%; height:auto; max-height:150pt; display:block;">
+        </div>
+        @endif
+    </div>
+    @endif
+
+    {{-- ── SUBJECT CHART ────────────────────────────────────────── --}}
+    @if(!empty($chartImages['subject']))
+    <div style="margin-bottom:8pt;">
+        <div class="section-title">{{ __('admin.stats_by_subject') }}</div>
+        <img src="{{ $chartImages['subject'] }}" style="width:100%; height:auto; max-height:170pt; display:block;">
+    </div>
+    @endif
 
     <!-- FACULTY TABLE -->
     <div class="section-title">{{ __('admin.pdf_faculty_status_title', ['year' => $year]) }}</div>
@@ -377,7 +422,7 @@
     <!-- FOOTER -->
     <div class="footer">
         <div class="footer-left">
-            SIPEER — Sistem Informasi Peer Review Universitas Diponegoro &nbsp;|&nbsp;
+            SIPEER — Sistem Informasi Academic &amp; Employer Peer Universitas Diponegoro &nbsp;|&nbsp;
             {{ __('admin.pdf_auto_generated') }} — {{ now()->format('d F Y') }}
         </div>
         <div class="footer-right">

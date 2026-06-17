@@ -97,15 +97,33 @@ class ReportController extends Controller
             ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
             ->when($filters['search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['search']))
             ->when($filters['dt_search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['dt_search']))
-            ->when($filters['dt_columns'] ?? null, fn($q) => $this->applyDataTableColumnFilters($q, $filters['dt_columns']))
+            ->when($filters['dt_columns'] ?? null, fn($q) => $this->applyDataTableColumnFilters($q, $filters['dt_columns'], $filters['peer_type'] ?? null))
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->orderBy('year')
             ->orderBy('peer_type')
             ->orderBy('institution')
             ->get();
 
-        $templatePeerType = in_array($peerType, ['academic', 'employer'], true) ? $peerType : 'academic';
-        $spreadsheet = app(ExcelTemplateService::class)->generate($templatePeerType, $records);
+        if (in_array($peerType, ['academic', 'employer'], true)) {
+            $spreadsheet = app(ExcelTemplateService::class)->generate($peerType, $records);
+        } else {
+            $academicRecs = $records->where('peer_type', 'academic');
+            $employerRecs = $records->where('peer_type', 'employer');
+
+            if ($academicRecs->isEmpty()) {
+                $spreadsheet = app(ExcelTemplateService::class)->generate('employer', $records);
+            } elseif ($employerRecs->isEmpty()) {
+                $spreadsheet = app(ExcelTemplateService::class)->generate('academic', $records);
+            } else {
+                $academicBook = app(ExcelTemplateService::class)->generate('academic', $academicRecs);
+                $employerBook = app(ExcelTemplateService::class)->generate('employer', $employerRecs);
+                $academicBook->getSheetByName('Template')->setTitle('Academic');
+                $employerSheet = clone $employerBook->getSheetByName('Template');
+                $employerSheet->setTitle('Employer');
+                $academicBook->addSheet($employerSheet, 2);
+                $spreadsheet = $academicBook;
+            }
+        }
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
@@ -202,9 +220,13 @@ class ReportController extends Controller
                 ->orWhere('job_title', 'like', $like)
                 ->orWhere('department', 'like', $like)
                 ->orWhere('institution', 'like', $like)
+                ->orWhere('position', 'like', $like)
+                ->orWhere('industry', 'like', $like)
+                ->orWhere('company', 'like', $like)
                 ->orWhere('country', 'like', $like)
                 ->orWhere('territory', 'like', $like)
                 ->orWhere('email', 'like', $like)
+                ->orWhere('phone', 'like', $like)
                 ->orWhere('status', 'like', $like)
                 ->orWhereHas('faculty', fn($faculty) => $faculty
                     ->where('code', 'like', $like)
@@ -214,14 +236,14 @@ class ReportController extends Controller
         });
     }
 
-    private function applyDataTableColumnFilters($query, ?string $encodedFilters)
+    private function applyDataTableColumnFilters($query, ?string $encodedFilters, ?string $peerType = null)
     {
         $filters = json_decode((string) $encodedFilters, true);
         if (!is_array($filters)) {
             return $query;
         }
 
-        $columnHandlers = [
+        $academicColumnHandlers = [
             1 => fn($q, $term) => $q->whereHas('faculty', fn($faculty) => $faculty
                 ->where('code', 'like', '%'.$term.'%')
                 ->orWhere('name', 'like', '%'.$term.'%')),
@@ -236,8 +258,27 @@ class ReportController extends Controller
             10 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
             11 => fn($q, $term) => $q->whereHas('broadSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
             12 => fn($q, $term) => $q->whereHas('specificSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
-            13 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            13 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
+            14 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
         ];
+
+        $employerColumnHandlers = [
+            1 => fn($q, $term) => $q->whereHas('faculty', fn($faculty) => $faculty
+                ->where('code', 'like', '%'.$term.'%')
+                ->orWhere('name', 'like', '%'.$term.'%')),
+            2 => fn($q, $term) => $q->where('title', 'like', '%'.$term.'%'),
+            3 => fn($q, $term) => $q->where('first_name', 'like', '%'.$term.'%'),
+            4 => fn($q, $term) => $q->where('last_name', 'like', '%'.$term.'%'),
+            5 => fn($q, $term) => $q->where('position', 'like', '%'.$term.'%'),
+            6 => fn($q, $term) => $q->where('industry', 'like', '%'.$term.'%'),
+            7 => fn($q, $term) => $q->where('company', 'like', '%'.$term.'%'),
+            8 => fn($q, $term) => $q->where('country', 'like', '%'.$term.'%'),
+            9 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
+            10 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
+            11 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+        ];
+
+        $columnHandlers = $peerType === 'employer' ? $employerColumnHandlers : $academicColumnHandlers;
 
         foreach ($filters as $columnIndex => $term) {
             $term = trim((string) $term);

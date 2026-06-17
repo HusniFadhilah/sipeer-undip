@@ -1,4 +1,4 @@
-<x-app-layout :title="ucfirst($peerType) . ' Peer List'">
+<x-app-layout :title="__('peer.peer_list', ['type' => __('peer.' . $peerType . '_peer')])">
     <div class="space-y-4">
         <!-- Header Actions -->
         <div class="flex items-center justify-between flex-wrap gap-3">
@@ -42,16 +42,18 @@
                 @endforeach
             </select>
             @endif
-            <select name="broad_subject_ids[]" id="filter-broad-subjects" multiple data-filter-multiple data-placeholder="Broad Subject" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                @foreach($broadSubjects as $bs)
-                    <option value="{{ $bs->id }}" {{ in_array((string) $bs->id, array_map('strval', $selectedBroadSubjectIds), true) ? 'selected' : '' }}>{{ $bs->name }}</option>
-                @endforeach
-            </select>
-            <select name="specific_subject_ids[]" id="filter-specific-subjects" multiple data-filter-multiple data-placeholder="Specific Subject" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                @foreach($specificSubjects as $ss)
-                    <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
-                @endforeach
-            </select>
+            @if($peerType === 'academic')
+                <select name="broad_subject_ids[]" id="filter-broad-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.broad_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @foreach($broadSubjects as $bs)
+                        <option value="{{ $bs->id }}" {{ in_array((string) $bs->id, array_map('strval', $selectedBroadSubjectIds), true) ? 'selected' : '' }}>{{ $bs->name }}</option>
+                    @endforeach
+                </select>
+                <select name="specific_subject_ids[]" id="filter-specific-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.specific_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @foreach($specificSubjects as $ss)
+                        <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
+                    @endforeach
+                </select>
+            @endif
             <select name="statuses[]" multiple data-filter-multiple data-placeholder="{{ __('admin.all_statuses') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach(['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $s)
                     <option value="{{ $s }}" {{ in_array($s, $selectedStatuses, true) ? 'selected' : '' }}>{{ __('app.status_' . $s) }}</option>
@@ -62,11 +64,13 @@
                     <option value="{{ $country->name }}" data-country-id="{{ $country->id }}" {{ in_array($country->name, $selectedCountries, true) ? 'selected' : '' }}>{{ $country->name }}</option>
                 @endforeach
             </select>
-            <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="{{ __('app.all_territories') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                @foreach($territories as $territory)
-                    <option value="{{ $territory->name }}" {{ in_array($territory->name, $selectedTerritories, true) ? 'selected' : '' }}>{{ $territory->name }}</option>
-                @endforeach
-            </select>
+            @if($peerType === 'academic')
+                <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="{{ __('app.all_territories') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @foreach($territories as $territory)
+                        <option value="{{ $territory->name }}" {{ in_array($territory->name, $selectedTerritories, true) ? 'selected' : '' }}>{{ $territory->name }}</option>
+                    @endforeach
+                </select>
+            @endif
             <button type="submit" class="btn-sipeer text-sm justify-center">{{ __('app.btn_filter') }}</button>
             <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">{{ __('app.btn_reset') }}</a>
         </form>
@@ -80,7 +84,7 @@
                     <div id="bulk-ids-status"></div>
                     <select name="status" class="border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-orange-400">
                         @if(Auth::user()->isFaculty())
-                            <option value="submitted">Submit</option>
+                            <option value="submitted">{{ __('app.btn_submit') }}</option>
                         @else
                             @foreach(['validated', 'need_revision', 'locked', 'draft', 'submitted'] as $s)
                                 <option value="{{ $s }}">{{ __('app.status_' . $s) }}</option>
@@ -116,18 +120,28 @@
                                 <input type="checkbox" id="select-all" class="rounded border-gray-300 cursor-pointer">
                             </th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('app.lbl_faculty') }}</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Title</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">First Name</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Last Name</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Job Title</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Department</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Institution</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Country</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Territory</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Email</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Broad Subject</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">Specific Subject</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600">Status</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.title') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.first_name') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.last_name') }}</th>
+                            @if($peerType === 'employer')
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.position') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.industry') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.company') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.country') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.email') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.phone') }}</th>
+                            @else
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.job_title') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.department') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.institution') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.country') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.territory') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.email') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.broad_subject') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.specific_subject') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.phone') }}</th>
+                            @endif
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.status') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
                     </thead>
@@ -143,36 +157,46 @@
                             <td class="px-3 py-2">{{ $record->title }}</td>
                             <td class="px-3 py-2 font-medium whitespace-nowrap">{{ $record->first_name }}</td>
                             <td class="px-3 py-2">{{ $record->last_name }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap max-w-xs truncate">{{ $record->job_title }}</td>
-                            <td class="px-3 py-2 max-w-xs truncate">{{ $record->department }}</td>
-                            <td class="px-3 py-2 max-w-xs truncate">{{ $record->institution }}</td>
-                            <td class="px-3 py-2">{{ $record->country }}</td>
-                            <td class="px-3 py-2">{{ $record->territory }}</td>
-                            <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap text-xs">
-                                @if($record->broadSubject)
-                                    {{ $record->broadSubject->name }}
-                                @elseif($record->broad_subject_other)
-                                    <span class="italic text-gray-500">{{ $record->broad_subject_other }}</span>
-                                @endif
-                            </td>
-                            <td class="px-3 py-2 whitespace-nowrap text-xs">
-                                @if($record->specificSubject)
-                                    {{ $record->specificSubject->name }}
-                                @elseif($record->specific_subject_other)
-                                    <span class="italic text-gray-500">{{ $record->specific_subject_other }}</span>
-                                @endif
-                            </td>
+                            @if($peerType === 'employer')
+                                <td class="px-3 py-2 whitespace-nowrap max-w-xs truncate">{{ $record->position }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->industry }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->company }}</td>
+                                <td class="px-3 py-2">{{ $record->country }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
+                                <td class="px-3 py-2">{{ $record->phone }}</td>
+                            @else
+                                <td class="px-3 py-2 whitespace-nowrap max-w-xs truncate">{{ $record->job_title }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->department }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->institution }}</td>
+                                <td class="px-3 py-2">{{ $record->country }}</td>
+                                <td class="px-3 py-2">{{ $record->territory }}</td>
+                                <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
+                                <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                    @if($record->broadSubject)
+                                        {{ $record->broadSubject->name }}
+                                    @elseif($record->broad_subject_other)
+                                        <span class="italic text-gray-500">{{ $record->broad_subject_other }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                    @if($record->specificSubject)
+                                        {{ $record->specificSubject->name }}
+                                    @elseif($record->specific_subject_other)
+                                        <span class="italic text-gray-500">{{ $record->specific_subject_other }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-2">{{ $record->phone }}</td>
+                            @endif
                             <td class="px-3 py-2">
                                 <span class="badge-{{ $record->status }}">{{ __('app.status_' . $record->status) }}</span>
                             </td>
                             <td class="px-3 py-2">
                                 <div class="flex items-center justify-center gap-1">
-                                    <a href="{{ route('peer-records.show', [$peerType, $record]) }}" class="text-gray-500 hover:text-gray-700 p-1" title="Detail">
+                                    <a href="{{ route('peer-records.show', [$peerType, $record]) }}" class="text-gray-500 hover:text-gray-700 p-1" title="{{ __('peer.detail_record') }}">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
                                     @if(!Auth::user()->isFaculty() || $record->isEditableByFaculty())
-                                    <a href="{{ route('peer-records.edit', [$peerType, $record]) }}" class="text-blue-500 hover:text-blue-700 p-1" title="Edit">
+                                    <a href="{{ route('peer-records.edit', [$peerType, $record]) }}" class="text-blue-500 hover:text-blue-700 p-1" title="{{ __('app.btn_edit') }}">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </a>
                                     @endif
@@ -180,7 +204,7 @@
                                     <form method="POST" action="{{ route('peer-records.status', [$peerType, $record]) }}" class="inline">
                                         @csrf
                                         <input type="hidden" name="status" value="submitted">
-                                        <button type="submit" class="text-green-500 hover:text-green-700 p-1" title="Submit">
+                                        <button type="submit" class="text-green-500 hover:text-green-700 p-1" title="{{ __('app.btn_submit') }}">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         </button>
                                     </form>
@@ -189,9 +213,9 @@
                                     <form method="POST" action="{{ route('peer-records.status', [$peerType, $record]) }}" class="inline">
                                         @csrf
                                         <select name="status" onchange="this.form.submit()" class="text-xs border border-gray-300 rounded px-1 py-0.5 focus:outline-none">
-                                            <option value="">Ubah status</option>
+                                            <option value="">{{ __('peer.bulk_change_status') }}</option>
                                             @foreach(['validated', 'need_revision', 'locked', 'draft', 'submitted'] as $s)
-                                                <option value="{{ $s }}">{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                                                <option value="{{ $s }}">{{ __('app.status_' . $s) }}</option>
                                             @endforeach
                                         </select>
                                     </form>
@@ -199,7 +223,7 @@
                                     @if(!Auth::user()->isFaculty() || $record->isEditableByFaculty())
                                     <form method="POST" action="{{ route('peer-records.destroy', [$peerType, $record]) }}" class="inline">
                                         @csrf @method('DELETE')
-                                        <button type="button" onclick="swalDelete(this.closest('form'), 'Data peer ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 p-1" title="Hapus">
+                                        <button type="button" onclick="swalDelete(this.closest('form'), 'Data peer ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 p-1" title="{{ __('app.btn_delete') }}">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>
@@ -251,7 +275,7 @@
             $select.select2({
                 allowClear: true,
                 closeOnSelect: false,
-                placeholder: select.dataset.placeholder || (window.SIPEER_I18N?.selectPlaceholder) || 'Select',
+                placeholder: select.dataset.placeholder || (window.SIPEER_I18N?.selectPlaceholder) || @json(__('app.select')),
                 width: '100%',
             });
         };
@@ -267,6 +291,7 @@
         };
 
         const syncSpecificSubjects = (initialValues = null) => {
+            if (!broadSelect || !specificSelect) return;
             const broadIds = selectedValues(broadSelect);
             const currentValues = initialValues ?? selectedValues(specificSelect);
             const subjects = broadIds.length
@@ -281,6 +306,7 @@
         };
 
         const syncTerritories = (initialValues = null) => {
+            if (!countrySelect || !territorySelect) return;
             const selectedCountryNames = new Set(selectedValues(countrySelect));
             const selectedCountryIds = new Set(
                 Array.from(countrySelect.selectedOptions)
@@ -380,14 +406,14 @@
             const form = this;
             const _i18n = window.SIPEER_I18N || {};
             Swal.fire({
-                title: _i18n.confirmBulkDeleteTitle || 'Confirm Bulk Delete',
-                text: `${@json(__('app.btn_delete'))} ${selectedIds.size} ${_i18n.data || 'records'}? ${_i18n.actionIrreversible || ''}`,
+                title: _i18n.confirmBulkDeleteTitle || @json(__('app.confirm_bulk_delete_title')),
+                text: `${@json(__('app.btn_delete'))} ${selectedIds.size} ${_i18n.data || @json(__('app.data'))}? ${_i18n.actionIrreversible || ''}`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc2626',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: _i18n.btnYesDeleteAll || 'Yes, delete all',
-                cancelButtonText: _i18n.btnCancel || 'Cancel',
+                confirmButtonText: _i18n.btnYesDeleteAll || @json(__('app.btn_yes_delete_all')),
+                cancelButtonText: _i18n.btnCancel || @json(__('app.btn_cancel')),
                 reverseButtons: true
             }).then(r => {
                 if (r.isConfirmed) {

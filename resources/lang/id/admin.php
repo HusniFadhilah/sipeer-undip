@@ -36,6 +36,15 @@ return [
     'territory_updated'             => 'Territory berhasil diperbarui.',
     'territory_deleted'             => 'Territory berhasil dihapus.',
     'territory_name'                => 'Nama Territory',
+    'employer_positions'            => 'Employer Position',
+    'employer_position_created'     => 'Employer position berhasil ditambahkan.',
+    'employer_position_updated'     => 'Employer position berhasil diperbarui.',
+    'employer_position_deleted'     => 'Employer position berhasil dihapus.',
+    'add_employer_position'         => 'Tambah Employer Position',
+    'edit_employer_position'        => 'Edit Employer Position',
+    'position_name'                 => 'Nama Position',
+    'position_category'             => 'Kategori',
+    'sort_order'                    => 'Urutan',
 
     // ── Broad Subject ───────────────────────────────────────────────
     'broad_subject_created'         => 'Broad subject berhasil ditambahkan.',

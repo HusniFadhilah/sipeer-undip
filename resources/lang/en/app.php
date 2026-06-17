@@ -27,9 +27,11 @@ return [
     'nav_region'            => 'Region',
     'nav_country'           => 'Country',
     'nav_territory'         => 'Territory',
+    'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Settings',
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Import Settings',
+    'nav_survey_links'      => 'Survey Links',
     'nav_reset_data'        => 'Reset Data',
 
     // Topbar / user dropdown

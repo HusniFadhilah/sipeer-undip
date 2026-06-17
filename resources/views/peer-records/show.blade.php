@@ -11,7 +11,7 @@
             <div class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><span class="text-gray-500">{{ __('peer.faculty') }}:</span> <span class="font-medium">{{ $peerRecord->faculty?->name }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.year') }}:</span> <span class="font-medium">{{ $peerRecord->year }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.peer_type') }}:</span> <span class="font-medium">{{ ucfirst($peerRecord->peer_type) }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.peer_type') }}:</span> <span class="font-medium">{{ __('peer.' . $peerRecord->peer_type . '_peer') }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.title') }}:</span> <span class="font-medium">{{ $peerRecord->title }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.first_name') }}:</span> <span class="font-medium">{{ $peerRecord->first_name }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.last_name') }}:</span> <span class="font-medium">{{ $peerRecord->last_name }}</span></div>
@@ -30,8 +30,8 @@
                 <div><span class="text-gray-500">{{ __('peer.territory') }}:</span> <span class="font-medium">{{ $peerRecord->territory }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.email') }}:</span> <span class="font-medium">{{ $peerRecord->email }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.phone') }}:</span> <span class="font-medium">{{ $peerRecord->phone }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.broad_subject') }}:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name ?? ($peerRecord->broad_subject_other ? 'Other: '.$peerRecord->broad_subject_other : '–') }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.specific_subject') }}:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name ?? ($peerRecord->specific_subject_other ? 'Other: '.$peerRecord->specific_subject_other : '–') }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.broad_subject') }}:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name ?? ($peerRecord->broad_subject_other ? __('peer.other_prefix').' '.$peerRecord->broad_subject_other : '–') }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.specific_subject') }}:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name ?? ($peerRecord->specific_subject_other ? __('peer.other_prefix').' '.$peerRecord->specific_subject_other : '–') }}</span></div>
                 @endif
                 <div class="md:col-span-2"><span class="text-gray-500">{{ __('peer.notes') }}:</span> <p class="mt-1 text-gray-800">{{ $peerRecord->notes ?: '-' }}</p></div>
                 @if($peerRecord->revision_note)

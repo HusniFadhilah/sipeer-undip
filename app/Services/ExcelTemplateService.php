@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BroadSubject;
 use App\Models\Country;
+use App\Models\EmployerPosition;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
 use App\Models\SpecificSubject;
@@ -29,7 +30,7 @@ class ExcelTemplateService
     private const EXPORT_DATA_START_ROW = 6;
     private const MAX_ROW = 506; // title rows(1-4) + header(5) + sample(6) + 500 data rows
 
-    public function generate(string $peerType, iterable $records = null): Spreadsheet
+    public function generate(string $peerType, ?iterable $records = null): Spreadsheet
     {
         $faculties      = Faculty::where('is_active', true)->orderBy('code')->get();
         $broadSubjects  = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
@@ -40,6 +41,7 @@ class ExcelTemplateService
             ->get();
         $countries   = Country::where('is_active', true)->orderBy('name')->get();
         $territories = Territory::where('is_active', true)->orderBy('name')->get();
+        $positions   = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $requiredMap = ImportColumnSetting::requiredMap();
         $isRequired = fn(string $key): bool => (bool) ($requiredMap[$key] ?? true);
         $titleLastColumn = $peerType === 'employer' ? self::EMPLOYER_LAST_COLUMN : self::ACADEMIC_LAST_COLUMN;
@@ -155,6 +157,12 @@ class ExcelTemplateService
             }
         }
 
+        $positionCol = Coordinate::stringFromColumnIndex(8 + $broadCount + 3 + $countryCount);
+        $positionCount = $positions->count();
+        foreach ($positions as $i => $position) {
+            $lk->setCellValue($positionCol . ($i + 1), $position->name);
+        }
+
         /* ─────────────────────────────────────────────────────
          |  SHEET 2: Template (main data entry)
          ───────────────────────────────────────────────────── */
@@ -177,7 +185,7 @@ class ExcelTemplateService
         $ws->getRowDimension(2)->setRowHeight(24);
         $ws->getRowDimension(3)->setRowHeight(21);
         $ws->getRowDimension(4)->setRowHeight(18);
-        $ws->setCellValue('D2', 'Sistem Informasi Peer Review (SIPEER) Universitas Diponegoro');
+        $ws->setCellValue('D2', 'Sistem Informasi Academic & Employer Peer (SIPEER) Universitas Diponegoro');
         $ws->setCellValue('D3', $documentLabel);
         $ws->setCellValue('D4', $isExport ? 'Data hasil export dari SIPEER UNDIP (' . date('Y-m-d H:i') . ')' : 'Gunakan baris header dan dropdown resmi pada template ini');
 
@@ -470,16 +478,15 @@ class ExcelTemplateService
         if ($peerType === 'employer') {
             // G: Position (required)
             $ws->getDataValidation("G{$validationStartRow}:G{$lastRow}")
-                ->setType(DataValidation::TYPE_TEXTLENGTH)
-                ->setErrorStyle(DataValidation::STYLE_STOP)
-                ->setAllowBlank(false)
-                ->setShowInputMessage(true)->setShowErrorMessage(true)
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_INFORMATION)
+                ->setAllowBlank(!$isRequired('position'))
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
                 ->setPromptTitle('💼 Position (Wajib)')
-                ->setPrompt("Jabatan/posisi di perusahaan.\nWajib diisi.\nContoh: CEO, Director, Manager, Engineer")
-                ->setErrorTitle('Position Kosong')
-                ->setError("Position wajib diisi.")
-                ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
-                ->setFormula1('1');
+                ->setPrompt("Jabatan responden employer.\nPilih dari daftar QS-oriented atau ketik manual.\nContoh: HR Manager, Talent Acquisition Manager, Director")
+                ->setErrorTitle('Position')
+                ->setError("Position belum ada di daftar master, namun data tetap tersimpan.")
+                ->setFormula1("Lookup!\${$positionCol}\$1:\${$positionCol}\${$positionCount}");
 
             // H: Industry (required)
             $ws->getDataValidation("H{$validationStartRow}:H{$lastRow}")

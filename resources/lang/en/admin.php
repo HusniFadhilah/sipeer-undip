@@ -36,6 +36,15 @@ return [
     'territory_updated'             => 'Territory updated successfully.',
     'territory_deleted'             => 'Territory deleted successfully.',
     'territory_name'                => 'Territory Name',
+    'employer_positions'            => 'Employer Positions',
+    'employer_position_created'     => 'Employer position created successfully.',
+    'employer_position_updated'     => 'Employer position updated successfully.',
+    'employer_position_deleted'     => 'Employer position deleted successfully.',
+    'add_employer_position'         => 'Add Employer Position',
+    'edit_employer_position'        => 'Edit Employer Position',
+    'position_name'                 => 'Position Name',
+    'position_category'             => 'Category',
+    'sort_order'                    => 'Sort Order',
 
     // ── Broad Subject ───────────────────────────────────────────────
     'broad_subject_created'         => 'Broad subject created successfully.',

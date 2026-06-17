@@ -1022,12 +1022,23 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
                 {{ __('app.btn_export_excel') }}
             </a>
-            <a href="{{ route('admin.dashboard.export-pdf', request()->query() + ['year' => $year]) }}" class="adb-export" style="background:#dc2626; box-shadow:0 2px 8px rgba(220,38,38,.25);">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button type="button" id="pdfExportBtn" onclick="exportDashboardPdf()" class="adb-export" style="background:#dc2626; box-shadow:0 2px 8px rgba(220,38,38,.25);">
+                <svg id="pdfBtnIcon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6" /></svg>
-                {{ __('app.btn_export_pdf') }}
-            </a>
+                <span id="pdfBtnLabel">{{ __('app.btn_export_pdf') }}</span>
+            </button>
+            {{-- Hidden form for PDF with captured chart images --}}
+            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;">
+                @csrf
+                <input type="hidden" name="year" value="{{ $year }}">
+                <input type="hidden" name="faculty_id" value="{{ $facultyId ?? '' }}">
+                <input type="hidden" id="chartFacInput" name="chart_fac">
+                <input type="hidden" id="chartTypeInput" name="chart_type">
+                <input type="hidden" id="chartDistInput" name="chart_dist">
+                <input type="hidden" id="chartSubjectInput" name="chart_subject">
+                <input type="hidden" id="chartMapInput" name="chart_map">
+            </form>
         </div>
     </div>
 
@@ -1510,6 +1521,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-wordcloud@4/build/index.umd.min.js"></script>
     <script>
         const facultyRows = @json($chartFacultyRows);
@@ -3015,5 +3027,53 @@
 
         renderSubjectChart();
 
+    </script>
+
+    <script>
+    async function exportDashboardPdf() {
+        const btn   = document.getElementById('pdfExportBtn');
+        const label = document.getElementById('pdfBtnLabel');
+        const icon  = document.getElementById('pdfBtnIcon');
+        const orig  = label.textContent;
+        btn.disabled = true;
+        label.textContent = '...';
+        icon.style.opacity = '.4';
+
+        function getChartImg(canvasId) {
+            const el = document.getElementById(canvasId);
+            if (!el) return '';
+            const chart = (typeof Chart !== 'undefined') ? Chart.getChart(el) : null;
+            if (!chart) return '';
+            try { return chart.toBase64Image('image/png', 1.0); } catch(e) { return ''; }
+        }
+
+        document.getElementById('chartFacInput').value     = getChartImg('facChart');
+        document.getElementById('chartTypeInput').value    = getChartImg('typeChart');
+        document.getElementById('chartDistInput').value    = getChartImg('distChart');
+        document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
+
+        // Capture Leaflet map via html2canvas
+        try {
+            const mapEl = document.getElementById('distMap');
+            if (mapEl && typeof html2canvas !== 'undefined') {
+                const mapCanvas = await html2canvas(mapEl, {
+                    useCORS: true,
+                    allowTaint: true,
+                    scale: 1.5,
+                    backgroundColor: '#f8fafc',
+                });
+                document.getElementById('chartMapInput').value = mapCanvas.toDataURL('image/png');
+            }
+        } catch(e) {
+            document.getElementById('chartMapInput').value = '';
+        }
+
+        document.getElementById('pdfExportForm').submit();
+        setTimeout(function() {
+            btn.disabled = false;
+            label.textContent = orig;
+            icon.style.opacity = '';
+        }, 5000);
+    }
     </script>
 </x-app-layout>

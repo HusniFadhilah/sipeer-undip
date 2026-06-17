@@ -1,4 +1,4 @@
-<x-app-layout :title="__('peer.preview_upload') . ' ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('peer.preview_upload') . ' ' . __('peer.' . $peerType . '_peer')">
 <style>
 .prev-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
 .prev-kpi { background:#fff; border-radius:12px; padding:18px 20px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.07); }
@@ -137,12 +137,20 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     <th style="width:65px;">{{ __('peer.title') }}</th>
                     <th style="width:130px;">{{ __('peer.first_name') }}</th>
                     <th style="width:120px;">{{ __('peer.last_name') }}</th>
+                    @if($peerType === 'employer')
+                    <th style="width:160px;">{{ __('peer.position') }}</th>
+                    <th style="width:140px;">{{ __('peer.industry') }}</th>
+                    <th style="width:160px;">{{ __('peer.company') }}</th>
+                    <th style="width:100px;">{{ __('peer.country') }}</th>
+                    <th style="width:140px;">{{ __('peer.email') }}</th>
+                    @else
                     <th style="width:170px;">{{ __('peer.job_title') }}</th>
                     <th style="width:160px;">{{ __('peer.institution') }}</th>
                     <th style="width:100px;">{{ __('peer.country') }}</th>
                     <th style="width:140px;">{{ __('peer.email') }}</th>
                     <th style="width:160px;">{{ __('peer.broad_subject') }}</th>
                     <th style="width:160px;">{{ __('peer.specific_subject') }}</th>
+                    @endif
                     <th style="min-width:220px;" data-dt-orderable="false" data-dt-searchable="false">{{ __('peer.preview_errors') }}</th>
                 </tr>
             </thead>
@@ -168,7 +176,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     <td style="text-align:center;">
                         @if($row['valid'])
                             @if($hasWarning)
-                                <span class="tag-warn">⚠ Warning</span>
+                                <span class="tag-warn">⚠ Peringatan</span>
                             @else
                                 <span class="tag-valid">✓ {{ __('peer.preview_valid') }}</span>
                             @endif
@@ -205,6 +213,36 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                         {{ $row['data']['last_name'] ?: '–' }}
                     </td>
 
+                    @if($peerType === 'employer')
+                    {{-- Position --}}
+                    <td style="color:#374151; font-size:.78rem; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['position'] ?? '' }}">
+                        {{ $row['data']['position'] ?: '–' }}
+                    </td>
+
+                    {{-- Industry --}}
+                    <td style="color:#374151; font-size:.78rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['industry'] ?? '' }}">
+                        {{ $row['data']['industry'] ?: '–' }}
+                    </td>
+
+                    {{-- Company --}}
+                    <td style="color:#374151; font-size:.78rem; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['company'] ?? '' }}">
+                        {{ $row['data']['company'] ?: '–' }}
+                    </td>
+
+                    {{-- Country --}}
+                    <td style="color:#64748b; font-size:.75rem; white-space:nowrap;">
+                        {{ $row['data']['country'] ?: '–' }}
+                    </td>
+
+                    {{-- Email --}}
+                    <td style="color:#64748b; font-size:.75rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['email'] ?? '' }}">
+                        {{ $row['data']['email'] ?: '–' }}
+                    </td>
+                    @else
                     {{-- Job Title --}}
                     <td style="color:#374151; font-size:.78rem; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
                         title="{{ $row['data']['job_title'] ?? '' }}">
@@ -232,7 +270,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     <td style="font-size:.75rem;">
                         @if($bsName)
                             <span style="font-weight:600; color:{{ $bsIsOther ? '#9333ea' : '#3b82f6' }};">
-                                {{ $bsIsOther ? 'Other: ' : '' }}{{ $bsName }}
+                                {{ $bsIsOther ? __('peer.other_prefix').' ' : '' }}{{ $bsName }}
                             </span>
                         @else
                             <span style="color:#9ca3af; font-style:italic;">–</span>
@@ -241,8 +279,9 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
 
                     {{-- Specific Subject --}}
                     <td style="font-size:.75rem; color:{{ $ssIsOther ? '#9333ea' : '#64748b' }};">
-                        @if($ssIsOther)Other: @endif{{ $ssName ?? '–' }}
+                        @if($ssIsOther){{ __('peer.other_prefix') }} @endif{{ $ssName ?? '–' }}
                     </td>
+                    @endif
 
                     {{-- Errors + warnings --}}
                     <td>

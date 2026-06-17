@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\EmailController;
 use App\Http\Controllers\FacultyDownloadController;
 use App\Http\Controllers\PublicSurveyController;
+use App\Http\Controllers\SurveyLinkController;
 use App\Http\Controllers\DataResetController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BroadSubjectController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployerPositionController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\ImportColumnSettingController;
 use App\Http\Controllers\PeerRecordController;
@@ -18,6 +21,7 @@ use App\Http\Controllers\SpecificSubjectController;
 use App\Http\Controllers\TerritoryController;
 use App\Http\Controllers\UserController;
 use App\Models\Country;
+use App\Models\EmployerPosition;
 use App\Models\SpecificSubject;
 use App\Models\Territory;
 use Illuminate\Http\Request;
@@ -48,8 +52,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/specific-subjects', SpecificSubjectController::class);
         Route::resource('/countries', CountryController::class)->except(['show']);
         Route::resource('/territories', TerritoryController::class)->except(['show']);
+        Route::resource('/employer-positions', EmployerPositionController::class)->except(['show']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdf'])->name('admin.dashboard.export-pdf');
+        Route::post('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdfPost'])->name('admin.dashboard.export-pdf-post');
 
         // Faculty downloads — view & download (admin + super_admin)
         Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');
@@ -64,6 +70,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/admin/data-reset', [DataResetController::class, 'index'])->name('data-reset.index');
         Route::delete('/admin/data-reset', [DataResetController::class, 'destroy'])->name('data-reset.destroy');
+
+        // Survey links management
+        Route::get('/admin/survey-links', [SurveyLinkController::class, 'index'])->name('survey-links.index');
+        Route::post('/admin/survey-links', [SurveyLinkController::class, 'store'])->name('survey-links.store');
+        Route::patch('/admin/survey-links/{surveyLink}/toggle', [SurveyLinkController::class, 'toggle'])->name('survey-links.toggle');
+        Route::delete('/admin/survey-links/{surveyLink}', [SurveyLinkController::class, 'destroy'])->name('survey-links.destroy');
 
         // Faculty downloads — manage (super_admin only)
         Route::get('/faculties/{faculty}/downloads/create', [FacultyDownloadController::class, 'create'])->name('faculty-downloads.create');
@@ -93,6 +105,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/peer-records/{peerType}/upload/import', [PeerUploadController::class, 'import'])->name('peer-records.upload.import');
     Route::get('/peer-records/{peerType}/template/download', [PeerUploadController::class, 'downloadTemplate'])->name('peer-records.template');
 
+    // Email blast (admin only)
+    Route::middleware(['role:admin,super_admin'])->group(function () {
+        Route::get('/emails/compose', [EmailController::class, 'compose'])->name('emails.compose');
+        Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
+        Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
+    });
+
     // Reports & export
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
@@ -117,6 +136,16 @@ Route::middleware(['auth'])->group(function () {
             return response()->json($countries);
         });
 
+        Route::get('/employer-positions', function (Request $request) {
+            $positions = EmployerPosition::where('is_active', true)
+                ->when($request->q, fn($q) => $q->where('name', 'like', '%'.$request->q.'%'))
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->limit(50)
+                ->get(['id', 'name', 'category']);
+            return response()->json($positions);
+        });
+
         Route::get('/territories', function (Request $request) {
             $territories = Territory::where('is_active', true)
                 ->when($request->q, fn($q) => $q->where('name', 'like', '%'.$request->q.'%'))
@@ -135,9 +164,11 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Public survey (no auth required)
-Route::get('/qs-academic-survey-consent-form', [PublicSurveyController::class, 'show'])->name('public.survey.show');
-Route::post('/qs-academic-survey-consent-form', [PublicSurveyController::class, 'store'])->name('public.survey.store');
-Route::get('/qs-academic-survey-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');
+Route::get('/qs/{token}', [PublicSurveyController::class, 'show'])->name('public.survey.show');
+Route::post('/qs/{token}', [PublicSurveyController::class, 'store'])->name('public.survey.store');
+Route::get('/qs-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');
+// Legacy URL — kept for backward compatibility
+Route::get('/qs-academic-survey-consent-form', fn() => abort(410))->name('public.survey.legacy');
 
 // Public API for survey form dropdowns (mirrors /api/* but without auth)
 Route::prefix('public-api')->group(function () {
@@ -173,5 +204,23 @@ Route::prefix('public-api')->group(function () {
         return response()->json($territories);
     });
 });
+
+// Locale prefix routes — set session locale then redirect to same path without prefix
+// e.g. /id/admin/dashboard → sets locale=id → redirects to /admin/dashboard
+Route::get('/{locale}', function (string $locale) {
+    if (in_array($locale, ['id', 'en'])) {
+        session(['locale' => $locale]);
+    }
+    $qs = request()->getQueryString();
+    return redirect('/' . ($qs ? '?' . $qs : ''));
+})->where('locale', 'id|en');
+
+Route::get('/{locale}/{any}', function (string $locale, string $any) {
+    if (in_array($locale, ['id', 'en'])) {
+        session(['locale' => $locale]);
+    }
+    $qs = request()->getQueryString();
+    return redirect('/' . $any . ($qs ? '?' . $qs : ''));
+})->where(['locale' => 'id|en', 'any' => '.*']);
 
 require __DIR__.'/auth.php';

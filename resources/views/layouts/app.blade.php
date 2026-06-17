@@ -89,16 +89,31 @@
         .sidebar-toggle-btn:hover { border-color: #F37021; color: #F37021; background: #fff9f5; }
         .sidebar-toggle-btn svg { width: 16px; height: 16px; transition: transform .25s; }
 
-        /* ── Language switcher ── */
-        .lang-switcher { display:flex; align-items:center; gap:3px; }
-        .lang-btn {
-            display:inline-flex; align-items:center; justify-content:center;
-            padding:3px 8px; border-radius:5px; font-size:.72rem; font-weight:700;
-            text-decoration:none; transition:all .15s; border:1.5px solid #e5e9f0;
-            color:#64748b; background:#f8fafc;
+        /* ── Language switcher dropdown ── */
+        .lang-dd { position:relative; }
+        .lang-toggle {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 10px; border-radius:6px; font-size:.73rem; font-weight:700;
+            border:1.5px solid #e5e9f0; color:#64748b; background:#f8fafc;
+            cursor:pointer; transition:all .15s; line-height:1;
         }
-        .lang-btn:hover { border-color:#F37021; color:#F37021; background:#fff9f5; }
-        .lang-btn.active { background:#F37021; color:#fff; border-color:#F37021; }
+        .lang-toggle:hover, .lang-dd.open .lang-toggle {
+            border-color:#F37021; color:#F37021; background:#fff9f5;
+        }
+        .lang-menu {
+            position:absolute; right:0; top:calc(100% + 5px);
+            background:#fff; border:1.5px solid #e5e9f0; border-radius:8px;
+            box-shadow:0 6px 20px rgba(0,0,0,.1); min-width:165px;
+            display:none; z-index:9999; overflow:hidden;
+        }
+        .lang-dd.open .lang-menu { display:block; }
+        .lang-menu a {
+            display:flex; align-items:center; gap:9px;
+            padding:9px 13px; font-size:.78rem; color:#374151;
+            text-decoration:none; transition:background .1s;
+        }
+        .lang-menu a:hover { background:#fff9f5; color:#F37021; }
+        .lang-menu a.active { color:#F37021; font-weight:700; background:#fff4ed; }
 
         /* ── Sidebar collapsed state ── */
         #sidebarAside { transition: width 0.25s ease; overflow: hidden; }
@@ -246,7 +261,7 @@
                 </div>
             </details>
 
-            <details class="sidebar-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'open' : '' }}>
+            <details class="sidebar-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'open' : '' }}>
                 <summary data-tip="{{ __('app.nav_region') }}">
                     <span class="sidebar-link sidebar-dropdown-toggle">
                         <span class="sidebar-dropdown-label">
@@ -259,10 +274,11 @@
                 <div class="sidebar-dropdown-menu">
                     <a href="{{ route('countries.index') }}" class="sidebar-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">{{ __('app.nav_country') }}</a>
                     <a href="{{ route('territories.index') }}" class="sidebar-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">{{ __('app.nav_territory') }}</a>
+                    <a href="{{ route('employer-positions.index') }}" class="sidebar-sublink {{ request()->routeIs('employer-positions.*') ? 'active' : '' }}">{{ __('app.nav_employer_position') }}</a>
                 </div>
             </details>
 
-            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'open' : '' }}>
+            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') ? 'open' : '' }}>
                 <summary data-tip="{{ __('app.nav_settings') }}">
                     <span class="sidebar-link sidebar-dropdown-toggle">
                         <span class="sidebar-dropdown-label">
@@ -276,6 +292,7 @@
                     <a href="{{ route('audit-logs.index') }}" class="sidebar-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                     @if(Auth::user()->isSuperAdmin())
                     <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
+                    <a href="{{ route('survey-links.index') }}" class="sidebar-sublink {{ request()->routeIs('survey-links.*') ? 'active' : '' }}">{{ __('app.nav_survey_links') }}</a>
                     <a href="{{ route('data-reset.index') }}" class="sidebar-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
                     @endif
                 </div>
@@ -309,12 +326,23 @@
             </div>
 
             <div class="flex items-center gap-3">
-                {{-- Language switcher --}}
-                <div class="lang-switcher">
-                    <a href="{{ route('locale.switch', 'id') }}"
-                       class="lang-btn {{ app()->getLocale() === 'id' ? 'active' : '' }}">ID</a>
-                    <a href="{{ route('locale.switch', 'en') }}"
-                       class="lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+                {{-- Language switcher dropdown --}}
+                @php
+                    $__lp = trim(request()->path(), '/');
+                    $__lqs = request()->getQueryString() ? '?' . request()->getQueryString() : '';
+                    $__idUrl = $__lp ? "/id/{$__lp}{$__lqs}" : "/id{$__lqs}";
+                    $__enUrl = $__lp ? "/en/{$__lp}{$__lqs}" : "/en{$__lqs}";
+                @endphp
+                <div class="lang-dd" id="langDd">
+                    <button class="lang-toggle" type="button" onclick="document.getElementById('langDd').classList.toggle('open')">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                        {{ strtoupper(app()->getLocale()) }}
+                        <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="lang-menu">
+                        <a href="{{ $__idUrl }}" class="{{ app()->getLocale() === 'id' ? 'active' : '' }}">🇮🇩 Bahasa Indonesia</a>
+                        <a href="{{ $__enUrl }}" class="{{ app()->getLocale() === 'en' ? 'active' : '' }}">🇬🇧 English</a>
+                    </div>
                 </div>
 
                 {{-- User dropdown --}}
@@ -463,6 +491,11 @@ function toggleSidebar() {
         if (icon) icon.style.transform = 'scaleX(-1)';
     }
 })();
+
+document.addEventListener('click', function(e) {
+    var dd = document.getElementById('langDd');
+    if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
 </script>
 </body>
 </html>

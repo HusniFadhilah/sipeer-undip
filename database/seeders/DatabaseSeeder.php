@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             BroadSubjectSeeder::class,
             SpecificSubjectSeeder::class,
             ImportColumnSettingSeeder::class,
+            EmployerPositionSeeder::class,
             UserSeeder::class,
             PeerRecordSeeder::class,
             CountrySeeder::class,

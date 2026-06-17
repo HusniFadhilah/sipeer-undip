@@ -125,7 +125,48 @@ class AdminDashboardController extends Controller
     public function exportOverviewPdf(Request $request)
     {
         ini_set('memory_limit', '256M');
+        [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+         $year, $selectedFaculty, $logoBase64] = $this->buildPdfData($request);
 
+        $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
+            'stats', 'facultyStats', 'broadSubjectStats',
+            'topDepartments', 'topInstitutions', 'topCountries',
+            'year', 'selectedFaculty', 'logoBase64'
+        ) + ['chartImages' => []])->setPaper('A4', 'portrait');
+
+        $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
+        $filename    = "SIPEER_Overview_{$facultyCode}_{$year}_" . now()->format('Y-m-d') . ".pdf";
+        return $pdf->download($filename);
+    }
+
+    public function exportOverviewPdfPost(Request $request)
+    {
+        ini_set('memory_limit', '512M');
+        [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+         $year, $selectedFaculty, $logoBase64] = $this->buildPdfData($request);
+
+        // Collect captured chart images (base64 PNG from JS canvas capture)
+        $chartImages = [];
+        foreach (['fac', 'type', 'dist', 'subject', 'map'] as $key) {
+            $val = $request->input("chart_{$key}", '');
+            if ($val && str_starts_with($val, 'data:image/')) {
+                $chartImages[$key] = $val;
+            }
+        }
+
+        $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
+            'stats', 'facultyStats', 'broadSubjectStats',
+            'topDepartments', 'topInstitutions', 'topCountries',
+            'year', 'selectedFaculty', 'logoBase64', 'chartImages'
+        ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
+
+        $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
+        $filename    = "SIPEER_Overview_{$facultyCode}_{$year}_" . now()->format('Y-m-d') . ".pdf";
+        return $pdf->download($filename);
+    }
+
+    private function buildPdfData(Request $request): array
+    {
         $year      = (int) $request->integer('year', now()->year);
         $facultyId = $request->integer('faculty_id') ?: null;
 
@@ -197,16 +238,7 @@ class AdminDashboardController extends Controller
             ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
             : '';
 
-        $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
-            'stats', 'facultyStats', 'broadSubjectStats',
-            'topDepartments', 'topInstitutions', 'topCountries',
-            'year', 'selectedFaculty', 'logoBase64'
-        ))->setPaper('A4', 'portrait');
-
-        $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
-        $date        = now()->format('Y-m-d');
-        $filename    = "SIPEER_Overview_{$facultyCode}_{$year}_{$date}.pdf";
-
-        return $pdf->download($filename);
+        return [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+                $year, $selectedFaculty, $logoBase64];
     }
 }

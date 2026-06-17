@@ -211,7 +211,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     </div>
     @endif
 
-    <form method="POST" action="{{ route('public.survey.store') }}">
+    <form method="POST" action="{{ route('public.survey.store', $token) }}">
         @csrf
 
         {{-- SECTION 1: Consent --}}
@@ -267,11 +267,18 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         <div class="pub-card">
             <div class="pub-card-head">
                 <div class="pub-card-head-num">3</div>
-                <div class="pub-card-head-title">{{ __('survey.section_peer_title') }}</div>
+                <div class="pub-card-head-title">
+                    @if($peerType === 'employer')
+                        {{ __('survey.section_peer_title_employer') }}
+                    @else
+                        {{ __('survey.section_peer_title') }}
+                    @endif
+                </div>
             </div>
             <div class="pub-card-body">
                 <div class="pub-grid">
 
+                    {{-- Common: Fakultas --}}
                     <div>
                         <label class="pub-label" for="faculty_id">{{ __('survey.faculty_undip') }} <span class="req">*</span></label>
                         <select name="faculty_id" id="faculty_id" class="pub-select" required>
@@ -283,12 +290,14 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('faculty_id')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
+                    {{-- Common: Title --}}
                     <div>
                         <label class="pub-label" for="title">{{ __('survey.title_field') }}</label>
                         <input type="text" id="title" name="title" value="{{ old('title') }}"
                                class="pub-input" placeholder="{{ __('survey.title_placeholder') }}">
                     </div>
 
+                    {{-- Common: First Name --}}
                     <div>
                         <label class="pub-label" for="first_name">{{ __('survey.first_name') }} <span class="req">*</span></label>
                         <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
@@ -296,12 +305,65 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('first_name')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
+                    {{-- Common: Last Name --}}
                     <div>
                         <label class="pub-label" for="last_name">{{ __('survey.last_name') }}</label>
                         <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
                                class="pub-input">
                     </div>
 
+                    @if($peerType === 'employer')
+                    {{-- Employer: Position --}}
+                    <div>
+                        <label class="pub-label" for="position">{{ __('survey.position') }} <span class="req">*</span></label>
+                        <input type="text" id="position" name="position" value="{{ old('position') }}"
+                               class="pub-input" placeholder="{{ __('survey.position_placeholder') }}" required>
+                        @error('position')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Employer: Industry --}}
+                    <div>
+                        <label class="pub-label" for="industry">{{ __('survey.industry') }} <span class="req">*</span></label>
+                        <input type="text" id="industry" name="industry" value="{{ old('industry') }}"
+                               class="pub-input" placeholder="{{ __('survey.industry_placeholder') }}" required>
+                        @error('industry')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Employer: Company --}}
+                    <div class="pub-full">
+                        <label class="pub-label" for="company">{{ __('survey.company') }} <span class="req">*</span></label>
+                        <input type="text" id="company" name="company" value="{{ old('company') }}"
+                               class="pub-input" placeholder="{{ __('survey.company_placeholder') }}" required>
+                        @error('company')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Employer: Country --}}
+                    <div>
+                        <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
+                        <select name="country" id="country-select" data-select2="false" class="pub-select">
+                            @if(old('country'))
+                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
+                            @endif
+                        </select>
+                    </div>
+
+                    {{-- Employer: Email --}}
+                    <div>
+                        <label class="pub-label" for="email">{{ __('survey.peer_email_employer') }}</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                               class="pub-input" placeholder="email@company.com">
+                        @error('email')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Employer: Phone --}}
+                    <div>
+                        <label class="pub-label" for="phone">{{ __('survey.phone') }}</label>
+                        <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
+                               class="pub-input" placeholder="+62...">
+                    </div>
+
+                    @else
+                    {{-- Academic: Job Title --}}
                     <div>
                         <label class="pub-label" for="job_title">{{ __('survey.job_title') }} <span class="req">*</span></label>
                         <input type="text" id="job_title" name="job_title" value="{{ old('job_title') }}"
@@ -309,12 +371,14 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('job_title')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
+                    {{-- Academic: Department --}}
                     <div>
                         <label class="pub-label" for="department">{{ __('survey.department') }}</label>
                         <input type="text" id="department" name="department" value="{{ old('department') }}"
                                class="pub-input" placeholder="{{ __('survey.department_placeholder') }}">
                     </div>
 
+                    {{-- Academic: Institution --}}
                     <div class="pub-full">
                         <label class="pub-label" for="institution">{{ __('survey.institution') }} <span class="req">*</span></label>
                         <input type="text" id="institution" name="institution" value="{{ old('institution') }}"
@@ -322,6 +386,35 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         @error('institution')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
 
+                    {{-- Academic: Country --}}
+                    <div>
+                        <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
+                        <select name="country" id="country-select" data-select2="false" class="pub-select">
+                            @if(old('country'))
+                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
+                            @endif
+                        </select>
+                    </div>
+
+                    {{-- Academic: Territory --}}
+                    <div>
+                        <label class="pub-label" for="territory-select">{{ __('survey.territory') }}</label>
+                        <select name="territory" id="territory-select" data-select2="false" class="pub-select">
+                            @if(old('territory'))
+                                <option value="{{ old('territory') }}" selected>{{ old('territory') }}</option>
+                            @endif
+                        </select>
+                    </div>
+
+                    {{-- Academic: Email --}}
+                    <div>
+                        <label class="pub-label" for="email">{{ __('survey.peer_email') }}</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                               class="pub-input" placeholder="email@university.edu">
+                        @error('email')<p class="pub-err">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Academic: Broad Subject --}}
                     <div>
                         <label class="pub-label" for="broad_subject_id">{{ __('survey.broad_subject') }} <span class="req">*</span></label>
                         <select name="broad_subject_id" id="broad_subject_id" class="pub-select" required>
@@ -339,6 +432,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         </div>
                     </div>
 
+                    {{-- Academic: Specific Subject --}}
                     <div>
                         <label class="pub-label" for="specific_subject_id">{{ __('survey.specific_subject') }} <span class="req">*</span></label>
                         <select name="specific_subject_id" id="specific_subject_id" class="pub-select" required>
@@ -355,38 +449,13 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         </div>
                     </div>
 
-                    <div>
-                        <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
-                        <select name="country" id="country-select" data-select2="false"
-                                class="pub-select">
-                            @if(old('country'))
-                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
-                            @endif
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="pub-label" for="territory-select">{{ __('survey.territory') }}</label>
-                        <select name="territory" id="territory-select" data-select2="false"
-                                class="pub-select">
-                            @if(old('territory'))
-                                <option value="{{ old('territory') }}" selected>{{ old('territory') }}</option>
-                            @endif
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="pub-label" for="email">{{ __('survey.peer_email') }}</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}"
-                               class="pub-input" placeholder="email@university.edu">
-                        @error('email')<p class="pub-err">{{ $message }}</p>@enderror
-                    </div>
-
+                    {{-- Academic: Phone --}}
                     <div>
                         <label class="pub-label" for="phone">{{ __('survey.phone') }}</label>
                         <input type="text" id="phone" name="phone" value="{{ old('phone') }}"
                                class="pub-input" placeholder="+62...">
                     </div>
+                    @endif
 
                 </div>
             </div>
@@ -409,11 +478,14 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     </p>
 </div>
 
+@if($peerType === 'academic')
 @php
     $pubSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
     $selectSpecificPlaceholder = __('survey.select_specific_subject');
 @endphp
+@endif
 <script>
+@if($peerType === 'academic')
 (() => {
     const broadSelect       = document.getElementById('broad_subject_id');
     const specificSelect    = document.getElementById('specific_subject_id');
@@ -482,8 +554,9 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     window.addEventListener('sipeer:ready', init, { once: true });
     document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
 })();
+@endif
 
-// Country / Territory — locale-aware placeholders
+// Country select — always needed
 window.addEventListener('sipeer:ready', function () {
     if (!window.jQuery?.fn?.select2) return;
     const $ = window.jQuery;
@@ -509,6 +582,8 @@ window.addEventListener('sipeer:ready', function () {
     }
 
     $('#country-select').select2(s2ajax('/public-api/countries', countryPh, null));
+
+    @if($peerType === 'academic')
     $('#territory-select').select2(s2ajax('/public-api/territories', territoryPh, () => ({
         country: $('#country-select').val() || '',
     })));
@@ -516,6 +591,7 @@ window.addEventListener('sipeer:ready', function () {
     $('#country-select').on('change', function () {
         $('#territory-select').val(null).trigger('change.select2');
     });
+    @endif
 });
 </script>
 </body>

@@ -18,7 +18,7 @@ return [
     'consent_intro'             => 'By completing and submitting this form, you declare that:',
     'consent_item_1'            => 'The information you provide is true and accurate to the best of your knowledge.',
     'consent_item_2'            => 'You consent to the use of the personal data you provide for QS academic survey purposes (QS World University Rankings) by Universitas Diponegoro.',
-    'consent_item_3'            => 'You agree that information about the academic you nominate will be used as part of the peer review process in the QS survey.',
+    'consent_item_3'            => 'You agree that information about the academic you nominate will be used for QS Academic Survey purposes.',
     'consent_item_4'            => 'Data will be managed in accordance with the privacy policy of Universitas Diponegoro.',
     'consent_checkbox'          => 'I have read, understood, and agree to the consent statement above.',
     'consent_required'          => 'You must agree to the consent statement to continue.',
@@ -30,7 +30,8 @@ return [
     'submitter_name_placeholder'=> 'Your full name',
 
     // Section 3 - Peer info
-    'section_peer_title'        => 'Nominated Academic Information',
+    'section_peer_title'         => 'Nominated Academic Information',
+    'section_peer_title_employer'=> 'Nominated Employer Information',
     'faculty_undip'             => 'UNDIP Faculty',
     'select_faculty'            => 'Select Faculty',
     'title_field'               => 'Title',
@@ -49,9 +50,16 @@ return [
     'specific_subject'          => 'Specific Subject',
     'select_specific_subject'   => 'Select Specific Subject',
     'specific_other_placeholder'=> 'Enter other specific subject',
+    'position'                  => 'Position',
+    'position_placeholder'      => 'CEO, Manager, Director, etc.',
+    'industry'                  => 'Industry',
+    'industry_placeholder'      => 'Technology, Manufacturing, Finance, etc.',
+    'company'                   => 'Company / Organization',
+    'company_placeholder'       => 'Company or organization name',
     'country'                   => 'Country',
     'territory'                 => 'Territory',
     'peer_email'                => 'Academic Email',
+    'peer_email_employer'       => 'Work Email',
     'phone'                     => 'Phone Number',
 
     // Submit area

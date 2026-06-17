@@ -1,4 +1,4 @@
-<x-app-layout :title="__('peer.add_multiple') . ' ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('peer.add_multiple') . ' ' . __('peer.' . $peerType . '_peer')">
     <style>
         /* Ensure Select2 dropdowns have a minimum width */
         .select2-dropdown {
@@ -95,6 +95,7 @@
     $jsData = [
     'broadSubjects' => $broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name])->values(),
     'specificSubjects'=> $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values(),
+    'positions' => $positions->map(fn($p) => ['id' => $p->name, 'name' => $p->name])->values(),
     'faculties' => $faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name])->values(),
     'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values(),
     'territories' => $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values(),
@@ -123,12 +124,33 @@
         'copyText'              => __('app.copy_text'),
         'facultyLabel'          => __('app.lbl_faculty'),
         'yearLabel'             => __('peer.year'),
+        'titleLabel'            => __('peer.title'),
+        'firstNameLabel'        => __('peer.first_name'),
+        'lastNameLabel'         => __('peer.last_name'),
+        'positionLabel'         => __('peer.position'),
+        'industryLabel'         => __('peer.industry'),
+        'companyLabel'          => __('peer.company'),
+        'countryLabel'          => __('peer.country'),
+        'emailLabel'            => __('peer.email'),
+        'phoneLabel'            => __('peer.phone'),
+        'jobTitleLabel'         => __('peer.job_title'),
+        'departmentLabel'       => __('peer.department'),
+        'institutionLabel'      => __('peer.institution'),
+        'territoryLabel'        => __('peer.territory'),
+        'broadSubjectLabel'     => __('peer.broad_subject'),
+        'specificSubjectLabel'  => __('peer.specific_subject'),
+        'otherLabel'            => __('peer.other'),
+        'phTitle'               => __('peer.placeholder_title'),
+        'phJobTitle'            => __('peer.placeholder_job_title'),
+        'phDepartment'          => __('peer.placeholder_department'),
+        'phPosition'            => __('peer.placeholder_position'),
     ];
     @endphp
     <script>
         (() => {
             const broadSubjects   = @json($jsData['broadSubjects']);
             const specificSubjects= @json($jsData['specificSubjects']);
+            const positions       = @json($jsData['positions']);
             const faculties       = @json($jsData['faculties']);
             const countries       = @json($jsData['countries']);
             const territories     = @json($jsData['territories']);
@@ -137,6 +159,8 @@
             const defaultYear     = @json($jsData['defaultYear']);
             const oldRows         = @json($jsData['oldRows']);
             const cm              = @json($cm);
+            const peerType        = @json($peerType);
+            const isEmployer      = peerType === 'employer';
 
             let rowIndex = 0;
             const container = document.getElementById('rows-container');
@@ -146,12 +170,13 @@
             const lc = 'block text-xs font-medium text-gray-600 mb-1'; // label class
 
             /* ── Select2 helpers ────────────────────────── */
-            function s2Opts(placeholder) {
+            function s2Opts(placeholder, tags = false) {
                 return {
                     allowClear: true
                     , placeholder
                     , width: '100%'
                     , dropdownAutoWidth: false
+                    , tags
                 };
             }
 
@@ -160,7 +185,7 @@
                     const $s = $(this);
                     if ($s.hasClass('select2-hidden-accessible')) return;
                     const ph = $s.find('option[value=""]').first().text() || cm.selectDefault;
-                    $s.select2(s2Opts(ph));
+                    $s.select2(s2Opts(ph, $s.data('tags') === true || $s.data('tags') === 'true'));
                 });
             }
 
@@ -221,6 +246,90 @@
                        <input type="text" value="${facultyName}" disabled
                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-500">
                    </div>`;
+                const peerSpecificFields = isEmployer ? `
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.positionLabel)} <span class="text-red-500">*</span></label>
+                        <select name="rows[${idx}][position]" data-tags="true" required class="${ic}">
+                            ${opts(positions, cm.phPosition)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.industryLabel)} <span class="text-red-500">*</span></label>
+                        <input type="text" name="rows[${idx}][industry]" value="${escapeHtml(fieldValue(initialData, 'industry'))}" required class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.companyLabel)} <span class="text-red-500">*</span></label>
+                        <input type="text" name="rows[${idx}][company]" value="${escapeHtml(fieldValue(initialData, 'company'))}" required class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.countryLabel)}</label>
+                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}">
+                            ${nameOpts(countries, cm.selectCountry)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
+                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
+                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" class="${ic}">
+                    </div>
+                ` : `
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.jobTitleLabel)} <span class="text-red-500">*</span></label>
+                        <input type="text" name="rows[${idx}][job_title]" value="${escapeHtml(fieldValue(initialData, 'job_title'))}" required placeholder="${escapeHtml(cm.phJobTitle)}" class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.departmentLabel)}</label>
+                        <input type="text" name="rows[${idx}][department]" value="${escapeHtml(fieldValue(initialData, 'department'))}" placeholder="${escapeHtml(cm.phDepartment)}" class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.institutionLabel)} <span class="text-red-500">*</span></label>
+                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="${escapeHtml(cm.phInstitution)}" class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.countryLabel)}</label>
+                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}" onchange="window.loadTerritories(${idx})">
+                            ${nameOpts(countries, cm.selectCountry)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.territoryLabel)}</label>
+                        <select name="rows[${idx}][territory]" id="territory-${idx}" class="${ic}">
+                            <option value="">${escapeHtml(cm.selectCountryFirst)}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
+                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" placeholder="nama@institusi.edu" class="${ic}">
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)} <span class="text-red-500">*</span></label>
+                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
+                            ${opts(broadSubjects, cm.selectBroadSubject)}
+                            <option value="__other">${escapeHtml(cm.otherLabel)}</option>
+                        </select>
+                        <div id="broad-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][broad_subject_other]" id="broad-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="${escapeHtml(cm.phBroadOther)}" class="${ic}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)} <span class="text-red-500">*</span></label>
+                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
+                            <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
+                        </select>
+                        <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][specific_subject_other]" id="specific-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="${escapeHtml(cm.phSpecificOther)}" class="${ic}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
+                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" placeholder="+62-21-5550100" class="${ic}">
+                    </div>
+                `;
 
                 div.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-100">
@@ -242,70 +351,18 @@
                     </div>
                     ${facultyField}
                     <div>
-                        <label class="${lc}">Title</label>
-                        <input type="text" name="rows[${idx}][title]" value="${escapeHtml(fieldValue(initialData, 'title'))}" placeholder="Prof., Dr., Mr." class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.titleLabel)}</label>
+                        <input type="text" name="rows[${idx}][title]" value="${escapeHtml(fieldValue(initialData, 'title'))}" placeholder="${escapeHtml(cm.phTitle)}" class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">First Name <span class="text-red-500">*</span></label>
+                        <label class="${lc}">${escapeHtml(cm.firstNameLabel)} <span class="text-red-500">*</span></label>
                         <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" required placeholder="${escapeHtml(cm.phFirstName)}" class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">Last Name</label>
+                        <label class="${lc}">${escapeHtml(cm.lastNameLabel)}</label>
                         <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="${escapeHtml(cm.phLastName)}" class="${ic}">
                     </div>
-                    <div>
-                        <label class="${lc}">Job Title <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][job_title]" value="${escapeHtml(fieldValue(initialData, 'job_title'))}" required placeholder="Professor, CEO, Researcher..." class="${ic}">
-                    </div>
-                    <div>
-                        <label class="${lc}">Department</label>
-                        <input type="text" name="rows[${idx}][department]" value="${escapeHtml(fieldValue(initialData, 'department'))}" placeholder="Dept. of Computer Science" class="${ic}">
-                    </div>
-                    <div>
-                        <label class="${lc}">Institution <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="${escapeHtml(cm.phInstitution)}" class="${ic}">
-                    </div>
-                    <div>
-                        <label class="${lc}">Country</label>
-                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}" onchange="window.loadTerritories(${idx})">
-                            ${nameOpts(countries, cm.selectCountry)}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="${lc}">Territory</label>
-                        <select name="rows[${idx}][territory]" id="territory-${idx}" class="${ic}">
-                            <option value="">${escapeHtml(cm.selectCountryFirst)}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="${lc}">Email</label>
-                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" placeholder="nama@institusi.edu" class="${ic}">
-                    </div>
-                    <div>
-                        <label class="${lc}">Phone</label>
-                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" placeholder="+62-21-5550100" class="${ic}">
-                    </div>
-                    <div>
-                        <label class="${lc}">Broad Subject <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
-                            ${opts(broadSubjects, cm.selectBroadSubject)}
-                            <option value="__other">Other</option>
-                        </select>
-                        <div id="broad-other-wrap-${idx}" class="mt-1 hidden">
-                            <input type="text" name="rows[${idx}][broad_subject_other]" id="broad-other-${idx}"
-                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="${escapeHtml(cm.phBroadOther)}" class="${ic}">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="${lc}">Specific Subject <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
-                            <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
-                        </select>
-                        <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
-                            <input type="text" name="rows[${idx}][specific_subject_other]" id="specific-other-${idx}"
-                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="${escapeHtml(cm.phSpecificOther)}" class="${ic}">
-                        </div>
-                    </div>
+                    ${peerSpecificFields}
                 </div>`;
 
                 container.appendChild(div);
@@ -351,7 +408,7 @@
                 }
 
                 if (broadId === '__other') {
-                    $specific.html(`<option value="">${escapeHtml(cm.selectSpecificSubject)}</option><option value="__other" selected>Other</option>`);
+                    $specific.html(`<option value="">${escapeHtml(cm.selectSpecificSubject)}</option><option value="__other" selected>${escapeHtml(cm.otherLabel)}</option>`);
                     $specific.select2(s2Opts(cm.selectSpecificSubject));
                     $specific.val('__other').trigger('change.select2');
                     $specificOtherWrap.removeClass('hidden');
@@ -363,7 +420,7 @@
                 $specific.html(
                     `<option value="">${escapeHtml(cm.selectSpecificSubject)}</option>` +
                     subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('') +
-                    '<option value="__other">Other</option>'
+                    `<option value="__other">${escapeHtml(cm.otherLabel)}</option>`
                 );
                 $specific.select2(s2Opts(cm.selectSpecificSubject));
                 if (selectedValue) {
@@ -469,6 +526,7 @@
             const _pendingRows = [];
 
             function bindRowEvents(idx) {
+                if (isEmployer) return;
                 $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
                     loadSpecific(idx);
                 });
@@ -484,6 +542,7 @@
                 if (!initialData || Object.keys(initialData).length === 0) return;
 
                 const facultyId = fieldValue(initialData, 'faculty_id');
+                const position = fieldValue(initialData, 'position');
                 const country = fieldValue(initialData, 'country');
                 const territory = fieldValue(initialData, 'territory');
                 const broadSubjectId = fieldValue(initialData, 'broad_subject_id');
@@ -493,12 +552,23 @@
                     $(`[name="rows[${idx}][faculty_id]"]`).val(String(facultyId)).trigger('change.select2');
                 }
 
-                if (country) {
-                    $(`#country-${idx}`).val(String(country)).trigger('change.select2');
-                    loadTerritories(idx, territory);
+                if (position) {
+                    const $position = $(`[name="rows[${idx}][position]"]`);
+                    const hasPositionOption = $position.find('option').toArray().some((option) => option.value === String(position));
+                    if (!hasPositionOption) {
+                        $position.append(new Option(position, position, true, true));
+                    }
+                    $position.val(String(position)).trigger('change.select2');
                 }
 
-                if (broadSubjectId) {
+                if (country) {
+                    $(`#country-${idx}`).val(String(country)).trigger('change.select2');
+                    if (!isEmployer) {
+                        loadTerritories(idx, territory);
+                    }
+                }
+
+                if (!isEmployer && broadSubjectId) {
                     $(`#broad-${idx}`).val(String(broadSubjectId)).trigger('change.select2');
                     loadSpecific(idx, specificSubjectId);
                 }

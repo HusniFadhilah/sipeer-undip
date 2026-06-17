@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BroadSubject;
 use App\Models\Country;
+use App\Models\EmployerPosition;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
@@ -26,16 +27,22 @@ class PeerRecordController extends Controller
         $selectedCountries = $this->filterValues($request, 'countries', 'country');
         $selectedTerritories = $this->filterValues($request, 'territories', 'territory');
 
+        if ($peerType === 'employer') {
+            $selectedBroadSubjectIds = [];
+            $selectedSpecificSubjectIds = [];
+            $selectedTerritories = [];
+        }
+
         $query = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->where('peer_type', $peerType)
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->when($request->year, fn($q) => $q->where('year', $request->year))
             ->when($selectedFacultyIds && $user->isAdmin(), fn($q) => $q->whereIn('faculty_id', $selectedFacultyIds))
-            ->when($selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
-            ->when($selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
+            ->when($peerType === 'academic' && $selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
+            ->when($peerType === 'academic' && $selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
             ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
             ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
-            ->when($selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
+            ->when($peerType === 'academic' && $selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
             ->when($request->search, function ($q) use ($request) {
                 $q->where(function ($q2) use ($request) {
                     $q2->where('first_name', 'like', '%'.$request->search.'%')
@@ -51,6 +58,7 @@ class PeerRecordController extends Controller
         $records = $query->orderByDesc('created_at')->get();
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->when($selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
@@ -104,7 +112,7 @@ class PeerRecordController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'user'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'user'));
     }
 
     public function store(Request $request, string $peerType)
@@ -148,6 +156,7 @@ class PeerRecordController extends Controller
         }
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->orderBy('broad_subject_id')
@@ -159,7 +168,7 @@ class PeerRecordController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
     }
 
     public function update(Request $request, string $peerType, PeerRecord $peerRecord)
@@ -204,6 +213,7 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->orderBy('broad_subject_id')
@@ -215,7 +225,7 @@ class PeerRecordController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
     }
 
     public function storeMultiple(Request $request, string $peerType)
@@ -230,24 +240,35 @@ class PeerRecordController extends Controller
             'rows.*.title' => 'nullable|string|max:50',
             'rows.*.first_name' => 'required|string|max:255',
             'rows.*.last_name' => 'nullable|string|max:255',
-            'rows.*.job_title' => 'required|string|max:255',
-            'rows.*.department' => 'nullable|string|max:255',
-            'rows.*.institution' => 'required|string|max:255',
             'rows.*.country' => 'nullable|string|max:100',
-            'rows.*.territory' => 'nullable|string|max:100',
             'rows.*.email' => 'nullable|email|max:255',
             'rows.*.phone' => 'nullable|string|max:50',
-            'rows.*.broad_subject_id' => ['required', function ($attribute, $value, $fail) {
-                if ($value === '__other') return;
-                if (!BroadSubject::whereKey($value)->exists()) $fail(__('peer.broad_subject_invalid'));
-            }],
-            'rows.*.broad_subject_other' => 'nullable|string|max:255',
-            'rows.*.specific_subject_id' => ['required', function ($attribute, $value, $fail) {
-                if ($value === '__other') return;
-                if (!SpecificSubject::whereKey($value)->exists()) $fail(__('peer.specific_subject_invalid'));
-            }],
-            'rows.*.specific_subject_other' => 'nullable|string|max:255',
         ];
+
+        if ($peerType === 'employer') {
+            $rules = array_merge($rules, [
+                'rows.*.position' => 'required|string|max:255',
+                'rows.*.industry' => 'required|string|max:255',
+                'rows.*.company' => 'required|string|max:255',
+            ]);
+        } else {
+            $rules = array_merge($rules, [
+                'rows.*.job_title' => 'required|string|max:255',
+                'rows.*.department' => 'nullable|string|max:255',
+                'rows.*.institution' => 'required|string|max:255',
+                'rows.*.territory' => 'nullable|string|max:100',
+                'rows.*.broad_subject_id' => ['required', function ($attribute, $value, $fail) {
+                    if ($value === '__other') return;
+                    if (!BroadSubject::whereKey($value)->exists()) $fail(__('peer.broad_subject_invalid'));
+                }],
+                'rows.*.broad_subject_other' => 'nullable|string|max:255',
+                'rows.*.specific_subject_id' => ['required', function ($attribute, $value, $fail) {
+                    if ($value === '__other') return;
+                    if (!SpecificSubject::whereKey($value)->exists()) $fail(__('peer.specific_subject_invalid'));
+                }],
+                'rows.*.specific_subject_other' => 'nullable|string|max:255',
+            ]);
+        }
 
         if ($user->isAdmin()) {
             $rules['rows.*.faculty_id'] = 'required|exists:faculties,id';
@@ -255,36 +276,38 @@ class PeerRecordController extends Controller
 
         $validated = $request->validate($rules);
 
-        foreach ($validated['rows'] as $i => $row) {
-            if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    "rows.$i.broad_subject_other" => [__('peer.broad_other_required')],
-                ]);
+        if ($peerType === 'academic') {
+            foreach ($validated['rows'] as $i => $row) {
+                if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "rows.$i.broad_subject_other" => [__('peer.broad_other_required')],
+                    ]);
+                }
+                if (($row['specific_subject_id'] ?? null) === '__other' && empty(trim($row['specific_subject_other'] ?? ''))) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "rows.$i.specific_subject_other" => [__('peer.specific_other_required')],
+                    ]);
+                }
             }
-            if (($row['specific_subject_id'] ?? null) === '__other' && empty(trim($row['specific_subject_other'] ?? ''))) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    "rows.$i.specific_subject_other" => [__('peer.specific_other_required')],
-                ]);
-            }
-        }
 
-        foreach ($validated['rows'] as &$row) {
-            if ($row['broad_subject_id'] === '__other') {
-                $row['broad_subject_other'] = trim($row['broad_subject_other'] ?? '');
-                $row['broad_subject_id'] = null;
-                $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
-                $row['specific_subject_id'] = null;
-            } elseif ($row['specific_subject_id'] === '__other') {
-                $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
-                $row['specific_subject_id'] = null;
-                $row['broad_subject_other'] = null;
-            } else {
-                $row['broad_subject_id'] = (int) $row['broad_subject_id'];
-                $row['broad_subject_other'] = null;
-                $row['specific_subject_other'] = null;
+            foreach ($validated['rows'] as &$row) {
+                if ($row['broad_subject_id'] === '__other') {
+                    $row['broad_subject_other'] = trim($row['broad_subject_other'] ?? '');
+                    $row['broad_subject_id'] = null;
+                    $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
+                    $row['specific_subject_id'] = null;
+                } elseif ($row['specific_subject_id'] === '__other') {
+                    $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
+                    $row['specific_subject_id'] = null;
+                    $row['broad_subject_other'] = null;
+                } else {
+                    $row['broad_subject_id'] = (int) $row['broad_subject_id'];
+                    $row['broad_subject_other'] = null;
+                    $row['specific_subject_other'] = null;
+                }
             }
+            unset($row);
         }
-        unset($row);
 
         $isSubmit = $request->input('action') === 'submit';
         $status   = $isSubmit
@@ -293,7 +316,7 @@ class PeerRecordController extends Controller
         $created = 0;
 
         foreach ($validated['rows'] as $row) {
-            $record = PeerRecord::create([
+            $recordData = [
                 'peer_type' => $peerType,
                 'faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
                 'source_faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
@@ -301,21 +324,45 @@ class PeerRecordController extends Controller
                 'title' => $row['title'] ?? null,
                 'first_name' => $row['first_name'],
                 'last_name' => $row['last_name'] ?? null,
-                'job_title' => $row['job_title'],
-                'department' => $row['department'] ?? null,
-                'institution' => $row['institution'],
                 'country' => $row['country'] ?? null,
-                'territory' => $row['territory'] ?? null,
                 'email' => $row['email'] ?? null,
                 'phone' => $row['phone'] ?? null,
-                'broad_subject_id' => $row['broad_subject_id'],
-                'broad_subject_other' => $row['broad_subject_other'] ?? null,
-                'specific_subject_id' => $row['specific_subject_id'],
-                'specific_subject_other' => $row['specific_subject_other'] ?? null,
                 'status' => $status,
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
-            ]);
+            ];
+
+            if ($peerType === 'employer') {
+                $recordData = array_merge($recordData, [
+                    'position' => $row['position'],
+                    'industry' => $row['industry'],
+                    'company' => $row['company'],
+                    'job_title' => null,
+                    'department' => null,
+                    'institution' => null,
+                    'territory' => null,
+                    'broad_subject_id' => null,
+                    'broad_subject_other' => null,
+                    'specific_subject_id' => null,
+                    'specific_subject_other' => null,
+                ]);
+            } else {
+                $recordData = array_merge($recordData, [
+                    'job_title' => $row['job_title'],
+                    'department' => $row['department'] ?? null,
+                    'institution' => $row['institution'],
+                    'territory' => $row['territory'] ?? null,
+                    'position' => null,
+                    'company' => null,
+                    'industry' => null,
+                    'broad_subject_id' => $row['broad_subject_id'],
+                    'broad_subject_other' => $row['broad_subject_other'] ?? null,
+                    'specific_subject_id' => $row['specific_subject_id'],
+                    'specific_subject_other' => $row['specific_subject_other'] ?? null,
+                ]);
+            }
+
+            $record = PeerRecord::create($recordData);
             AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType, 'bulk' => true, 'status' => $status]);
             $created++;
         }
@@ -436,7 +483,7 @@ class PeerRecordController extends Controller
         return array_values(array_unique(array_filter($values, fn($value) => $value !== null && $value !== '')));
     }
 
-    private function validatePeerData(Request $request, string $peerType, $user, PeerRecord $existing = null): array
+    private function validatePeerData(Request $request, string $peerType, $user, ?PeerRecord $existing = null): array
     {
         $baseRules = [
             'year' => 'required|integer|digits:4',

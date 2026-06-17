@@ -171,7 +171,7 @@
         </div>
         <div class="kop-text">
             <div class="kop-title">Universitas Diponegoro</div>
-            <div class="kop-sub">SIPEER — Sistem Informasi Peer Review</div>
+            <div class="kop-sub">SIPEER — Sistem Informasi Academic &amp; Employer Peer</div>
             <div class="kop-doc">{{ $docTitle }}</div>
         </div>
         <div class="kop-right">
@@ -214,23 +214,31 @@
     </div>
 
     <!-- ══ TABLE ══════════════════════════════════════════════════ -->
+@php
+    $isEmployerOnly = $filterPeerType === 'Employer';
+    $isAcademicOnly = $filterPeerType === 'Academic';
+    $isMixed        = !$isEmployerOnly && !$isAcademicOnly;
+    $academicRecords = $isMixed ? $records->where('peer_type', 'academic') : collect();
+    $employerRecords = $isMixed ? $records->where('peer_type', 'employer') : collect();
+@endphp
+
+@if($isEmployerOnly)
     <table class="data">
         <thead>
             <tr>
-                <th class="no-col">#</th>
-                <th class="sm-col">Year</th>
-                <th class="sm-col">Type</th>
-                <th class="md-col">Fakultas</th>
-                <th class="sm-col">Title</th>
-                <th class="xl-col">First Name</th>
-                <th class="xl-col">Last Name</th>
-                <th class="xl-col">Job Title</th>
-                <th class="xl-col">Institution</th>
-                <th class="md-col">Country</th>
-                <th class="lg-col">Email</th>
-                <th class="lg-col">Broad Subject</th>
-                <th class="lg-col">Specific Subject</th>
-                <th class="md-col">Status</th>
+                <th style="width:2%; text-align:center;">#</th>
+                <th style="width:4%;">Year</th>
+                <th style="width:7%;">Fakultas</th>
+                <th style="width:4%;">Title</th>
+                <th style="width:11%;">First Name</th>
+                <th style="width:11%;">Last Name</th>
+                <th style="width:12%;">Position</th>
+                <th style="width:10%;">Industry</th>
+                <th style="width:12%;">Company</th>
+                <th style="width:7%;">Country</th>
+                <th style="width:11%;">Email</th>
+                <th style="width:7%;">Phone</th>
+                <th style="width:2%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -238,7 +246,54 @@
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
                 <td class="text-center">{{ $r->year }}</td>
-                <td class="text-center">{{ ucfirst($r->peer_type) }}</td>
+                <td>{{ $r->faculty?->code }}</td>
+                <td class="text-center">{{ $r->title }}</td>
+                <td>{{ $r->first_name }}</td>
+                <td>{{ $r->last_name }}</td>
+                <td>{{ $r->position }}</td>
+                <td>{{ $r->industry }}</td>
+                <td>{{ $r->company }}</td>
+                <td class="text-center">{{ $r->country }}</td>
+                <td>{{ $r->email }}</td>
+                <td class="text-center">{{ $r->phone }}</td>
+                <td class="text-center">
+                    <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="13" class="text-center" style="padding:12pt; color:#999;">
+                    Tidak ada data ditemukan
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+@elseif($isAcademicOnly)
+    <table class="data">
+        <thead>
+            <tr>
+                <th style="width:2%; text-align:center;">#</th>
+                <th style="width:4%;">Year</th>
+                <th style="width:7%;">Fakultas</th>
+                <th style="width:4%;">Title</th>
+                <th style="width:11%;">First Name</th>
+                <th style="width:11%;">Last Name</th>
+                <th style="width:11%;">Job Title</th>
+                <th style="width:11%;">Institution</th>
+                <th style="width:7%;">Country</th>
+                <th style="width:10%;">Email</th>
+                <th style="width:10%;">Broad Subject</th>
+                <th style="width:10%;">Specific Subject</th>
+                <th style="width:2%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $i => $r)
+            <tr>
+                <td class="text-center">{{ $i + 1 }}</td>
+                <td class="text-center">{{ $r->year }}</td>
                 <td>{{ $r->faculty?->code }}</td>
                 <td class="text-center">{{ $r->title }}</td>
                 <td>{{ $r->first_name }}</td>
@@ -255,7 +310,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="14" class="text-center" style="padding:12pt; color:#999;">
+                <td colspan="13" class="text-center" style="padding:12pt; color:#999;">
                     Tidak ada data ditemukan
                 </td>
             </tr>
@@ -263,10 +318,120 @@
         </tbody>
     </table>
 
+@else
+    {{-- Mixed: academic section --}}
+    @if($academicRecords->isNotEmpty())
+    <div style="font-size:8pt; font-weight:bold; color:#002060; margin-bottom:3pt; margin-top:2pt;">
+        Academic Peer ({{ $academicRecords->count() }} data)
+    </div>
+    <table class="data" style="margin-bottom:8pt;">
+        <thead>
+            <tr>
+                <th style="width:2%; text-align:center;">#</th>
+                <th style="width:4%;">Year</th>
+                <th style="width:7%;">Fakultas</th>
+                <th style="width:4%;">Title</th>
+                <th style="width:11%;">First Name</th>
+                <th style="width:11%;">Last Name</th>
+                <th style="width:11%;">Job Title</th>
+                <th style="width:11%;">Institution</th>
+                <th style="width:7%;">Country</th>
+                <th style="width:10%;">Email</th>
+                <th style="width:10%;">Broad Subject</th>
+                <th style="width:10%;">Specific Subject</th>
+                <th style="width:2%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($academicRecords->values() as $i => $r)
+            <tr>
+                <td class="text-center">{{ $i + 1 }}</td>
+                <td class="text-center">{{ $r->year }}</td>
+                <td>{{ $r->faculty?->code }}</td>
+                <td class="text-center">{{ $r->title }}</td>
+                <td>{{ $r->first_name }}</td>
+                <td>{{ $r->last_name }}</td>
+                <td>{{ $r->job_title }}</td>
+                <td>{{ $r->institution }}</td>
+                <td class="text-center">{{ $r->country }}</td>
+                <td>{{ $r->email }}</td>
+                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
+                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
+                <td class="text-center">
+                    <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="13" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    @endif
+
+    {{-- Mixed: employer section --}}
+    @if($employerRecords->isNotEmpty())
+    <div style="font-size:8pt; font-weight:bold; color:#002060; margin-bottom:3pt;">
+        Employer Peer ({{ $employerRecords->count() }} data)
+    </div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th style="width:2%; text-align:center;">#</th>
+                <th style="width:4%;">Year</th>
+                <th style="width:7%;">Fakultas</th>
+                <th style="width:4%;">Title</th>
+                <th style="width:11%;">First Name</th>
+                <th style="width:11%;">Last Name</th>
+                <th style="width:12%;">Position</th>
+                <th style="width:10%;">Industry</th>
+                <th style="width:12%;">Company</th>
+                <th style="width:7%;">Country</th>
+                <th style="width:11%;">Email</th>
+                <th style="width:7%;">Phone</th>
+                <th style="width:2%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($employerRecords->values() as $i => $r)
+            <tr>
+                <td class="text-center">{{ $i + 1 }}</td>
+                <td class="text-center">{{ $r->year }}</td>
+                <td>{{ $r->faculty?->code }}</td>
+                <td class="text-center">{{ $r->title }}</td>
+                <td>{{ $r->first_name }}</td>
+                <td>{{ $r->last_name }}</td>
+                <td>{{ $r->position }}</td>
+                <td>{{ $r->industry }}</td>
+                <td>{{ $r->company }}</td>
+                <td class="text-center">{{ $r->country }}</td>
+                <td>{{ $r->email }}</td>
+                <td class="text-center">{{ $r->phone }}</td>
+                <td class="text-center">
+                    <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="13" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    @endif
+
+    @if($records->isEmpty())
+    <table class="data">
+        <tbody>
+            <tr>
+                <td class="text-center" style="padding:12pt; color:#999;">Tidak ada data ditemukan</td>
+            </tr>
+        </tbody>
+    </table>
+    @endif
+@endif
+
     <!-- ══ FOOTER ═════════════════════════════════════════════════ -->
     <div class="footer">
         <div class="footer-left">
-            SIPEER — Sistem Informasi Peer Review Universitas Diponegoro &nbsp;|&nbsp;
+            SIPEER — Sistem Informasi Academic &amp; Employer Peer Universitas Diponegoro &nbsp;|&nbsp;
             Dokumen ini digenerate otomatis — {{ now()->format('d F Y') }}
         </div>
         <div class="footer-right">

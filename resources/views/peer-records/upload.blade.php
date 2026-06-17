@@ -1,8 +1,8 @@
-<x-app-layout :title="__('peer.upload_excel') . ' ' . ucfirst($peerType) . ' Peer'">
+<x-app-layout :title="__('peer.upload_excel') . ' ' . __('peer.' . $peerType . '_peer')">
     <div class="max-w-2xl">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="font-semibold text-gray-800">{{ __('peer.upload_excel') }} {{ ucfirst($peerType) }} Peer</h2>
+                <h2 class="font-semibold text-gray-800">{{ __('peer.upload_excel') }} {{ __('peer.' . $peerType . '_peer') }}</h2>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('peer-records.template', $peerType) }}" class="text-sm text-sipeer hover:underline">{{ __('app.btn_download_template') }}</a>
                     <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>

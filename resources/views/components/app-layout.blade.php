@@ -185,16 +185,31 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 .form-control { border:1.5px solid #e2e8f0; border-radius:8px; padding:7px 12px; font-size:.83rem; color:#1e293b; background:#fff; font-family:'Montserrat',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; }
 .form-control:focus { border-color:#F37021; box-shadow:0 0 0 3px rgba(243,112,33,.1); }
 
-/* ── Language switcher ── */
-.sp-lang-switcher { display:flex; align-items:center; gap:3px; }
-.sp-lang-btn {
-    display:inline-flex; align-items:center; justify-content:center;
-    padding:3px 8px; border-radius:5px; font-size:.72rem; font-weight:700;
-    text-decoration:none; transition:all .15s; border:1.5px solid #e5e9f0;
-    color:#64748b; background:#f8fafc;
+/* ── Language switcher dropdown ── */
+.sp-lang-dd { position:relative; }
+.sp-lang-toggle {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:6px; font-size:.73rem; font-weight:700;
+    border:1.5px solid #e5e9f0; color:#64748b; background:#f8fafc;
+    cursor:pointer; transition:all .15s; line-height:1;
 }
-.sp-lang-btn:hover { border-color:#F37021; color:#F37021; background:#fff9f5; }
-.sp-lang-btn.active { background:#F37021; color:#fff; border-color:#F37021; }
+.sp-lang-toggle:hover, .sp-lang-dd.open .sp-lang-toggle {
+    border-color:#F37021; color:#F37021; background:#fff9f5;
+}
+.sp-lang-menu {
+    position:absolute; right:0; top:calc(100% + 5px);
+    background:#fff; border:1.5px solid #e5e9f0; border-radius:8px;
+    box-shadow:0 6px 20px rgba(0,0,0,.1); min-width:165px;
+    display:none; z-index:9999; overflow:hidden;
+}
+.sp-lang-dd.open .sp-lang-menu { display:block; }
+.sp-lang-menu a {
+    display:flex; align-items:center; gap:9px;
+    padding:9px 13px; font-size:.78rem; color:#374151;
+    text-decoration:none; transition:background .1s;
+}
+.sp-lang-menu a:hover { background:#fff9f5; color:#F37021; }
+.sp-lang-menu a.active { color:#F37021; font-weight:700; background:#fff4ed; }
 </style>
 <script>
 window.SIPEER_I18N = {
@@ -272,6 +287,12 @@ window.SIPEER_I18N = {
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             {{ __('app.nav_reporting') }}
         </a>
+        @if(Auth::user()->isAdmin())
+        <a href="{{ route('emails.compose') }}" class="sp-link {{ request()->routeIs('emails.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Kirim Email
+        </a>
+        @endif
 
         @if(Auth::user()->isAdmin())
         <div class="sp-section">{{ __('app.section_master_data') }}</div>
@@ -300,7 +321,7 @@ window.SIPEER_I18N = {
             </div>
         </details>
 
-        <details class="sp-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'open' : '' }}>
+        <details class="sp-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'open' : '' }}>
             <summary>
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
@@ -313,6 +334,7 @@ window.SIPEER_I18N = {
             <div class="sp-dropdown-menu">
                 <a href="{{ route('countries.index') }}" class="sp-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">{{ __('app.nav_country') }}</a>
                 <a href="{{ route('territories.index') }}" class="sp-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">{{ __('app.nav_territory') }}</a>
+                <a href="{{ route('employer-positions.index') }}" class="sp-sublink {{ request()->routeIs('employer-positions.*') ? 'active' : '' }}">{{ __('app.nav_employer_position') }}</a>
             </div>
         </details>
 
@@ -353,12 +375,23 @@ window.SIPEER_I18N = {
     <header id="sp-topbar">
         <span class="sp-topbar-title">{{ $title ?? __('app.dashboard') }}</span>
         <div style="display:flex;align-items:center;gap:12px;">
-            {{-- Language switcher --}}
-            <div class="sp-lang-switcher">
-                <a href="{{ route('locale.switch', 'id') }}"
-                   class="sp-lang-btn {{ app()->getLocale() === 'id' ? 'active' : '' }}">ID</a>
-                <a href="{{ route('locale.switch', 'en') }}"
-                   class="sp-lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+            {{-- Language switcher dropdown --}}
+            @php
+                $__lp = trim(request()->path(), '/');
+                $__lqs = request()->getQueryString() ? '?' . request()->getQueryString() : '';
+                $__idUrl = $__lp ? "/id/{$__lp}{$__lqs}" : "/id{$__lqs}";
+                $__enUrl = $__lp ? "/en/{$__lp}{$__lqs}" : "/en{$__lqs}";
+            @endphp
+            <div class="sp-lang-dd" id="spLangDd">
+                <button class="sp-lang-toggle" type="button" onclick="document.getElementById('spLangDd').classList.toggle('open')">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                    {{ strtoupper(app()->getLocale()) }}
+                    <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="sp-lang-menu">
+                    <a href="{{ $__idUrl }}" class="{{ app()->getLocale() === 'id' ? 'active' : '' }}">🇮🇩 Bahasa Indonesia</a>
+                    <a href="{{ $__enUrl }}" class="{{ app()->getLocale() === 'en' ? 'active' : '' }}">🇬🇧 English</a>
+                </div>
             </div>
             <span class="sp-topbar-date">{{ now()->translatedFormat('l, d F Y') }}</span>
         </div>
@@ -436,6 +469,12 @@ function swalConfirm(form, title, text, btnText, btnColor) {
     setTimeout(_showFlash, 800);
 })();
 @endif
+
+// Close language dropdown on outside click
+document.addEventListener('click', function(e) {
+    var dd = document.getElementById('spLangDd');
+    if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
 </script>
 </body>
 </html>
