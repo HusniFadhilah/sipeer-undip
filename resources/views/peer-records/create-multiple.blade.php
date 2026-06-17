@@ -96,6 +96,8 @@
     'broadSubjects' => $broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name])->values(),
     'specificSubjects'=> $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values(),
     'positions' => $positions->map(fn($p) => ['id' => $p->name, 'name' => $p->name])->values(),
+    'industries' => $industries->map(fn($i) => ['id' => $i->name, 'name' => $i->name])->values(),
+    'jobTitles' => $jobTitles->map(fn($j) => ['id' => $j->name, 'name' => $j->name])->values(),
     'faculties' => $faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name])->values(),
     'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values(),
     'territories' => $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values(),
@@ -147,10 +149,18 @@
     ];
     @endphp
     <script>
+    function cmToggleOther(select, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (wrap) wrap.classList.toggle('hidden', select.value !== 'Other');
+    }
+    </script>
+    <script>
         (() => {
             const broadSubjects   = @json($jsData['broadSubjects']);
             const specificSubjects= @json($jsData['specificSubjects']);
             const positions       = @json($jsData['positions']);
+            const industries      = @json($jsData['industries']);
+            const jobTitles       = @json($jsData['jobTitles']);
             const faculties       = @json($jsData['faculties']);
             const countries       = @json($jsData['countries']);
             const territories     = @json($jsData['territories']);
@@ -249,13 +259,25 @@
                 const peerSpecificFields = isEmployer ? `
                     <div>
                         <label class="${lc}">${escapeHtml(cm.positionLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][position]" data-tags="true" required class="${ic}">
-                            ${opts(positions, cm.phPosition)}
+                        <select name="rows[${idx}][position]" required class="${ic}"
+                                onchange="cmToggleOther(this,'pos-other-${idx}')">
+                            <option value="">-- Pilih Position --</option>
+                            ${positions.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('')}
                         </select>
+                        <div id="pos-other-${idx}" class="hidden mt-1">
+                            <input type="text" name="rows[${idx}][position_other]" placeholder="Specify position..." class="${ic}">
+                        </div>
                     </div>
                     <div>
                         <label class="${lc}">${escapeHtml(cm.industryLabel)} <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][industry]" value="${escapeHtml(fieldValue(initialData, 'industry'))}" required class="${ic}">
+                        <select name="rows[${idx}][industry]" required class="${ic}"
+                                onchange="cmToggleOther(this,'ind-other-${idx}')">
+                            <option value="">-- Pilih Industry --</option>
+                            ${industries.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('')}
+                        </select>
+                        <div id="ind-other-${idx}" class="hidden mt-1">
+                            <input type="text" name="rows[${idx}][industry_other]" placeholder="Specify industry..." class="${ic}">
+                        </div>
                     </div>
                     <div>
                         <label class="${lc}">${escapeHtml(cm.companyLabel)} <span class="text-red-500">*</span></label>
@@ -278,7 +300,14 @@
                 ` : `
                     <div>
                         <label class="${lc}">${escapeHtml(cm.jobTitleLabel)} <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][job_title]" value="${escapeHtml(fieldValue(initialData, 'job_title'))}" required placeholder="${escapeHtml(cm.phJobTitle)}" class="${ic}">
+                        <select name="rows[${idx}][job_title]" required class="${ic}"
+                                onchange="cmToggleOther(this,'jt-other-${idx}')">
+                            <option value="">-- Pilih Job Title --</option>
+                            ${jobTitles.map(j => `<option value="${escapeHtml(j.name)}">${escapeHtml(j.name)}</option>`).join('')}
+                        </select>
+                        <div id="jt-other-${idx}" class="hidden mt-1">
+                            <input type="text" name="rows[${idx}][job_title_other]" placeholder="Specify job title..." class="${ic}">
+                        </div>
                     </div>
                     <div>
                         <label class="${lc}">${escapeHtml(cm.departmentLabel)}</label>
@@ -553,12 +582,11 @@
                 }
 
                 if (position) {
-                    const $position = $(`[name="rows[${idx}][position]"]`);
-                    const hasPositionOption = $position.find('option').toArray().some((option) => option.value === String(position));
-                    if (!hasPositionOption) {
-                        $position.append(new Option(position, position, true, true));
+                    const posSelect = document.querySelector(`[name="rows[${idx}][position]"]`);
+                    if (posSelect) {
+                        posSelect.value = position;
+                        cmToggleOther(posSelect, `pos-other-${idx}`);
                     }
-                    $position.val(String(position)).trigger('change.select2');
                 }
 
                 if (country) {

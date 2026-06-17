@@ -218,6 +218,20 @@
                 <span class="sl-txt">{{ __('app.nav_employer_peer') }}</span>
             </a>
 
+            @if(Auth::user()->isFaculty() && Auth::user()->faculty_id)
+            <div class="pt-2 pb-1 sidebar-section-label">
+                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">{{ __('app.section_downloads') }}</div>
+            </div>
+            <a href="{{ route('faculty-downloads.index', Auth::user()->faculty_id) }}"
+               class="sidebar-link {{ request()->routeIs('faculty-downloads.*') ? 'active' : '' }}"
+               data-tip="{{ __('app.nav_download_area') }}">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span class="sl-txt">{{ __('app.nav_download_area') }}</span>
+            </a>
+            @endif
+
             <div class="pt-2 pb-1 sidebar-section-label">
                 <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2">{{ __('app.section_reports') }}</div>
             </div>

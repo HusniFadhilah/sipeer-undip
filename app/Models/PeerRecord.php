@@ -10,8 +10,8 @@ class PeerRecord extends Model
     protected $fillable = [
         'faculty_id', 'source_faculty_id', 'year', 'peer_type',
         'title', 'first_name', 'last_name', 'full_name',
-        'job_title', 'department', 'institution',
-        'position', 'company', 'industry',
+        'job_title', 'job_title_other', 'department', 'institution',
+        'position', 'position_other', 'company', 'industry', 'industry_other',
         'broad_subject_id', 'broad_subject_other',
         'specific_subject_id', 'specific_subject_other',
         'email', 'country', 'territory', 'phone',

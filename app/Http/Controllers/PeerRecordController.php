@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\BroadSubject;
 use App\Models\Country;
+use App\Models\AcademicJobTitle;
+use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
@@ -106,13 +108,16 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+        $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
+        $jobTitles = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->orderBy('broad_subject_id')
             ->orderBy('sort_order')
             ->get();
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'user'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'user'));
     }
 
     public function store(Request $request, string $peerType)
@@ -156,7 +161,9 @@ class PeerRecordController extends Controller
         }
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
-        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+        $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
+        $jobTitles = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->orderBy('broad_subject_id')
@@ -168,7 +175,7 @@ class PeerRecordController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
     }
 
     public function update(Request $request, string $peerType, PeerRecord $peerRecord)
@@ -213,7 +220,9 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
-        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+        $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
+        $jobTitles = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
         $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
         $specificSubjects = SpecificSubject::where('is_active', true)
             ->orderBy('broad_subject_id')
@@ -225,7 +234,7 @@ class PeerRecordController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'positions', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
     }
 
     public function storeMultiple(Request $request, string $peerType)
@@ -247,13 +256,16 @@ class PeerRecordController extends Controller
 
         if ($peerType === 'employer') {
             $rules = array_merge($rules, [
-                'rows.*.position' => 'required|string|max:255',
-                'rows.*.industry' => 'required|string|max:255',
-                'rows.*.company' => 'required|string|max:255',
+                'rows.*.position'       => 'required|string|max:255',
+                'rows.*.position_other' => 'nullable|string|max:255',
+                'rows.*.industry'       => 'required|string|max:255',
+                'rows.*.industry_other' => 'nullable|string|max:255',
+                'rows.*.company'        => 'required|string|max:255',
             ]);
         } else {
             $rules = array_merge($rules, [
-                'rows.*.job_title' => 'required|string|max:255',
+                'rows.*.job_title'       => 'required|string|max:255',
+                'rows.*.job_title_other' => 'nullable|string|max:255',
                 'rows.*.department' => 'nullable|string|max:255',
                 'rows.*.institution' => 'required|string|max:255',
                 'rows.*.territory' => 'nullable|string|max:100',
@@ -333,28 +345,51 @@ class PeerRecordController extends Controller
             ];
 
             if ($peerType === 'employer') {
+                $positionVal = $row['position'] ?? null;
+                $positionOther = null;
+                if ($positionVal === '__other') {
+                    $positionOther = trim($row['position_other'] ?? '');
+                    $positionVal = null;
+                }
+                $industryVal = $row['industry'] ?? null;
+                $industryOther = null;
+                if ($industryVal === '__other') {
+                    $industryOther = trim($row['industry_other'] ?? '');
+                    $industryVal = null;
+                }
                 $recordData = array_merge($recordData, [
-                    'position' => $row['position'],
-                    'industry' => $row['industry'],
-                    'company' => $row['company'],
-                    'job_title' => null,
-                    'department' => null,
-                    'institution' => null,
-                    'territory' => null,
-                    'broad_subject_id' => null,
-                    'broad_subject_other' => null,
-                    'specific_subject_id' => null,
+                    'position'           => $positionVal,
+                    'position_other'     => $positionOther,
+                    'industry'           => $industryVal,
+                    'industry_other'     => $industryOther,
+                    'company'            => $row['company'],
+                    'job_title'          => null,
+                    'department'         => null,
+                    'institution'        => null,
+                    'territory'          => null,
+                    'broad_subject_id'   => null,
+                    'broad_subject_other'=> null,
+                    'specific_subject_id'=> null,
                     'specific_subject_other' => null,
                 ]);
             } else {
+                $jobTitleVal = $row['job_title'] ?? null;
+                $jobTitleOther = null;
+                if ($jobTitleVal === 'Other') {
+                    $jobTitleOther = trim($row['job_title_other'] ?? '');
+                    $jobTitleVal = null;
+                }
                 $recordData = array_merge($recordData, [
-                    'job_title' => $row['job_title'],
-                    'department' => $row['department'] ?? null,
-                    'institution' => $row['institution'],
-                    'territory' => $row['territory'] ?? null,
-                    'position' => null,
-                    'company' => null,
-                    'industry' => null,
+                    'job_title'       => $jobTitleVal,
+                    'job_title_other' => $jobTitleOther,
+                    'department'      => $row['department'] ?? null,
+                    'institution'     => $row['institution'],
+                    'territory'       => $row['territory'] ?? null,
+                    'position'        => null,
+                    'position_other'  => null,
+                    'company'         => null,
+                    'industry'        => null,
+                    'industry_other'  => null,
                     'broad_subject_id' => $row['broad_subject_id'],
                     'broad_subject_other' => $row['broad_subject_other'] ?? null,
                     'specific_subject_id' => $row['specific_subject_id'],
@@ -499,13 +534,16 @@ class PeerRecordController extends Controller
 
         if ($peerType === 'employer') {
             $typeRules = [
-                'position' => 'required|string|max:255',
-                'industry' => 'required|string|max:255',
-                'company' => 'required|string|max:255',
+                'position'       => 'required|string|max:255',
+                'position_other' => 'required_if:position,Other|nullable|string|max:255',
+                'industry'       => 'required|string|max:255',
+                'industry_other' => 'required_if:industry,Other|nullable|string|max:255',
+                'company'        => 'required|string|max:255',
             ];
         } else {
             $typeRules = [
-                'job_title' => 'required|string|max:255',
+                'job_title'       => 'required|string|max:255',
+                'job_title_other' => 'required_if:job_title,Other|nullable|string|max:255',
                 'department' => 'nullable|string|max:255',
                 'institution' => 'required|string|max:255',
                 'territory' => 'nullable|string|max:100',
@@ -543,7 +581,22 @@ class PeerRecordController extends Controller
         $data['source_faculty_id'] = $data['faculty_id'] ?? $user->faculty_id;
 
         if ($peerType === 'employer') {
+            // Resolve position "Other"
+            if (($data['position'] ?? '') === 'Other') {
+                $data['position_other'] = trim($data['position_other'] ?? '');
+                $data['position'] = null;
+            } else {
+                $data['position_other'] = null;
+            }
+            // Resolve industry "Other"
+            if (($data['industry'] ?? '') === 'Other') {
+                $data['industry_other'] = trim($data['industry_other'] ?? '');
+                $data['industry'] = null;
+            } else {
+                $data['industry_other'] = null;
+            }
             $data['job_title'] = null;
+            $data['job_title_other'] = null;
             $data['department'] = null;
             $data['institution'] = null;
             $data['territory'] = null;
@@ -552,9 +605,18 @@ class PeerRecordController extends Controller
             $data['specific_subject_id'] = null;
             $data['specific_subject_other'] = null;
         } else {
+            // Resolve job_title "Other"
+            if (($data['job_title'] ?? '') === 'Other') {
+                $data['job_title_other'] = trim($data['job_title_other'] ?? '');
+                $data['job_title'] = null;
+            } else {
+                $data['job_title_other'] = null;
+            }
             $data['position'] = null;
+            $data['position_other'] = null;
             $data['company'] = null;
             $data['industry'] = null;
+            $data['industry_other'] = null;
 
             if ($data['broad_subject_id'] === '__other') {
                 $data['broad_subject_other'] = trim($data['broad_subject_other'] ?? '');

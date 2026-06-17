@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicJobTitle;
 use App\Models\BroadSubject;
+use App\Models\EmployerIndustry;
+use App\Models\EmployerPosition;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
@@ -16,9 +19,12 @@ class PublicSurveyController extends Controller
     {
         $link = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
 
-        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects    = collect();
         $specificSubjects = collect();
+        $jobTitles        = collect();
+        $positions        = collect();
+        $industries       = collect();
 
         if ($link->peer_type === 'academic') {
             $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
@@ -26,6 +32,10 @@ class PublicSurveyController extends Controller
                 ->orderBy('broad_subject_id')
                 ->orderBy('sort_order')
                 ->get();
+            $jobTitles = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
+        } else {
+            $positions  = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+            $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
         }
 
         return view('public.survey-form', [
@@ -34,6 +44,9 @@ class PublicSurveyController extends Controller
             'faculties'       => $faculties,
             'broadSubjects'   => $broadSubjects,
             'specificSubjects'=> $specificSubjects,
+            'jobTitles'       => $jobTitles,
+            'positions'       => $positions,
+            'industries'      => $industries,
         ]);
     }
 
@@ -57,13 +70,16 @@ class PublicSurveyController extends Controller
 
         if ($peerType === 'employer') {
             $rules = array_merge($commonRules, [
-                'position' => 'required|string|max:255',
-                'industry' => 'required|string|max:255',
-                'company'  => 'required|string|max:255',
+                'position'       => 'required|string|max:255',
+                'position_other' => 'required_if:position,Other|nullable|string|max:255',
+                'industry'       => 'required|string|max:255',
+                'industry_other' => 'required_if:industry,Other|nullable|string|max:255',
+                'company'        => 'required|string|max:255',
             ]);
         } else {
             $rules = array_merge($commonRules, [
                 'job_title'              => 'required|string|max:255',
+                'job_title_other'        => 'required_if:job_title,Other|nullable|string|max:255',
                 'department'             => 'nullable|string|max:255',
                 'institution'            => 'required|string|max:255',
                 'territory'              => 'nullable|string|max:100',
@@ -86,25 +102,40 @@ class PublicSurveyController extends Controller
         ]);
 
         if ($peerType === 'employer') {
+            $positionVal   = $validated['position'];
+            $positionOther = null;
+            if ($positionVal === 'Other') {
+                $positionOther = trim($validated['position_other'] ?? '');
+                $positionVal   = null;
+            }
+            $industryVal   = $validated['industry'];
+            $industryOther = null;
+            if ($industryVal === 'Other') {
+                $industryOther = trim($validated['industry_other'] ?? '');
+                $industryVal   = null;
+            }
+
             PeerRecord::create([
-                'faculty_id'    => $validated['faculty_id'],
-                'source_faculty_id' => $validated['faculty_id'],
-                'year'          => (int) date('Y'),
-                'peer_type'     => 'employer',
-                'title'         => $validated['title'] ?? null,
-                'first_name'    => $validated['first_name'],
-                'last_name'     => $validated['last_name'] ?? null,
-                'position'      => $validated['position'],
-                'industry'      => $validated['industry'],
-                'company'       => $validated['company'],
-                'country'       => $validated['country'] ?? null,
-                'email'         => $validated['email'] ?? null,
-                'phone'         => $validated['phone'] ?? null,
-                'status'        => 'submitted',
-                'submitter_name' => $validated['submitter_name'],
-                'submitter_email'=> $validated['submitter_email'],
-                'created_by'    => null,
-                'updated_by'    => null,
+                'faculty_id'       => $validated['faculty_id'],
+                'source_faculty_id'=> $validated['faculty_id'],
+                'year'             => (int) date('Y'),
+                'peer_type'        => 'employer',
+                'title'            => $validated['title'] ?? null,
+                'first_name'       => $validated['first_name'],
+                'last_name'        => $validated['last_name'] ?? null,
+                'position'         => $positionVal,
+                'position_other'   => $positionOther,
+                'industry'         => $industryVal,
+                'industry_other'   => $industryOther,
+                'company'          => $validated['company'],
+                'country'          => $validated['country'] ?? null,
+                'email'            => $validated['email'] ?? null,
+                'phone'            => $validated['phone'] ?? null,
+                'status'           => 'submitted',
+                'submitter_name'   => $validated['submitter_name'],
+                'submitter_email'  => $validated['submitter_email'],
+                'created_by'       => null,
+                'updated_by'       => null,
             ]);
         } else {
             $broadSubjectId       = $validated['broad_subject_id'];
@@ -133,6 +164,13 @@ class PublicSurveyController extends Controller
                 }
             }
 
+            $jobTitleVal   = $validated['job_title'];
+            $jobTitleOther = null;
+            if ($jobTitleVal === 'Other') {
+                $jobTitleOther = trim($validated['job_title_other'] ?? '');
+                $jobTitleVal   = null;
+            }
+
             PeerRecord::create([
                 'faculty_id'             => $validated['faculty_id'],
                 'source_faculty_id'      => $validated['faculty_id'],
@@ -141,7 +179,8 @@ class PublicSurveyController extends Controller
                 'title'                  => $validated['title'] ?? null,
                 'first_name'             => $validated['first_name'],
                 'last_name'              => $validated['last_name'] ?? null,
-                'job_title'              => $validated['job_title'],
+                'job_title'              => $jobTitleVal,
+                'job_title_other'        => $jobTitleOther,
                 'department'             => $validated['department'] ?? null,
                 'institution'            => $validated['institution'],
                 'broad_subject_id'       => $broadSubjectId,
@@ -160,6 +199,6 @@ class PublicSurveyController extends Controller
             ]);
         }
 
-        return redirect()->route('public.survey.success');
+        return redirect()->route('public.survey.success')->with('survey_token', $token);
     }
 }

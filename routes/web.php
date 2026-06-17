@@ -21,6 +21,8 @@ use App\Http\Controllers\SpecificSubjectController;
 use App\Http\Controllers\TerritoryController;
 use App\Http\Controllers\UserController;
 use App\Models\Country;
+use App\Models\AcademicJobTitle;
+use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\SpecificSubject;
 use App\Models\Territory;
@@ -57,9 +59,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdf'])->name('admin.dashboard.export-pdf');
         Route::post('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdfPost'])->name('admin.dashboard.export-pdf-post');
 
-        // Faculty downloads — view & download (admin + super_admin)
-        Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');
-        Route::get('/faculties/{faculty}/downloads/{download}/download', [FacultyDownloadController::class, 'download'])->name('faculty-downloads.download');
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
@@ -82,8 +81,13 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'store'])->name('faculty-downloads.store');
         Route::get('/faculties/{faculty}/downloads/{download}/edit', [FacultyDownloadController::class, 'edit'])->name('faculty-downloads.edit');
         Route::put('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'update'])->name('faculty-downloads.update');
+        Route::patch('/faculties/{faculty}/downloads/{download}/toggle', [FacultyDownloadController::class, 'toggle'])->name('faculty-downloads.toggle');
         Route::delete('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'destroy'])->name('faculty-downloads.destroy');
     });
+
+    // Faculty downloads — view & download (all authenticated roles)
+    Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');
+    Route::get('/faculties/{faculty}/downloads/{download}/download', [FacultyDownloadController::class, 'download'])->name('faculty-downloads.download');
 
     // Peer records (faculty + admin)
     Route::get('/peer-records/{peerType}', [PeerRecordController::class, 'index'])->name('peer-records.index');
@@ -146,6 +150,20 @@ Route::middleware(['auth'])->group(function () {
             return response()->json($positions);
         });
 
+        Route::get('/employer-industries', function () {
+            $industries = EmployerIndustry::where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'name']);
+            return response()->json($industries);
+        });
+
+        Route::get('/academic-job-titles', function () {
+            $titles = AcademicJobTitle::where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'name']);
+            return response()->json($titles);
+        });
+
         Route::get('/territories', function (Request $request) {
             $territories = Territory::where('is_active', true)
                 ->when($request->q, fn($q) => $q->where('name', 'like', '%'.$request->q.'%'))
@@ -167,8 +185,15 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/qs/{token}', [PublicSurveyController::class, 'show'])->name('public.survey.show');
 Route::post('/qs/{token}', [PublicSurveyController::class, 'store'])->name('public.survey.store');
 Route::get('/qs-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');
-// Legacy URL — kept for backward compatibility
-Route::get('/qs-academic-survey-consent-form', fn() => abort(410))->name('public.survey.legacy');
+// Legacy URL — redirects to first active academic survey link
+Route::get('/qs-academic-survey-consent-form', function () {
+    $link = \App\Models\SurveyLink::where('peer_type', 'academic')
+        ->where('is_active', true)
+        ->orderBy('id')
+        ->first();
+    if (!$link) abort(404);
+    return redirect()->route('public.survey.show', $link->token);
+})->name('public.survey.legacy');
 
 // Public API for survey form dropdowns (mirrors /api/* but without auth)
 Route::prefix('public-api')->group(function () {

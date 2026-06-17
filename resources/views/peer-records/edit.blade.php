@@ -48,23 +48,40 @@
                 @if($peerType === 'employer')
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.position') }} <span class="text-red-500">*</span></label>
-                    @php $currentPosition = old('position', $peerRecord->position); @endphp
-                    <select name="position" id="position-select" required data-select2="false"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @if($currentPosition && !$positions->contains('name', $currentPosition))
-                            <option value="{{ $currentPosition }}" selected>{{ $currentPosition }}</option>
-                        @endif
-                        @foreach($positions as $position)
-                            <option value="{{ $position->name }}" {{ $currentPosition === $position->name ? 'selected' : '' }}>{{ $position->name }}</option>
+                    @php $currentPosition = old('position', $peerRecord->position ?? 'Other'); @endphp
+                    <select name="position" id="position-select" required
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                            onchange="toggleOther(this,'position-other-wrap')">
+                        <option value="">-- Pilih Position --</option>
+                        @foreach($positions as $pos)
+                            <option value="{{ $pos->name }}" {{ $currentPosition === $pos->name ? 'selected' : '' }}>{{ $pos->name }}</option>
                         @endforeach
                     </select>
                     @error('position')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <div id="position-other-wrap" class="{{ $currentPosition === 'Other' ? '' : 'hidden' }} mt-2">
+                        <input type="text" name="position_other" value="{{ old('position_other', $peerRecord->position_other) }}"
+                               placeholder="Specify position..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @error('position_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.industry') }} <span class="text-red-500">*</span></label>
-                    <input type="text" name="industry" value="{{ old('industry', $peerRecord->industry) }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @php $currentIndustry = old('industry', $peerRecord->industry ?? 'Other'); @endphp
+                    <select name="industry" id="industry-select" required
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                            onchange="toggleOther(this,'industry-other-wrap')">
+                        <option value="">-- Pilih Industry --</option>
+                        @foreach($industries as $ind)
+                            <option value="{{ $ind->name }}" {{ $currentIndustry === $ind->name ? 'selected' : '' }}>{{ $ind->name }}</option>
+                        @endforeach
+                    </select>
                     @error('industry')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <div id="industry-other-wrap" class="{{ $currentIndustry === 'Other' ? '' : 'hidden' }} mt-2">
+                        <input type="text" name="industry_other" value="{{ old('industry_other', $peerRecord->industry_other) }}"
+                               placeholder="Specify industry..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @error('industry_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 <div>
@@ -97,7 +114,21 @@
                 @else
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.job_title') }} <span class="text-red-500">*</span></label>
-                    <input type="text" name="job_title" value="{{ old('job_title', $peerRecord->job_title) }}" required placeholder="{{ __('peer.placeholder_job_title') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    @php $currentJobTitle = old('job_title', $peerRecord->job_title ?? 'Other'); @endphp
+                    <select name="job_title" id="job-title-select" required
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                            onchange="toggleOther(this,'job-title-other-wrap')">
+                        <option value="">-- Pilih Job Title --</option>
+                        @foreach($jobTitles as $jt)
+                            <option value="{{ $jt->name }}" {{ $currentJobTitle === $jt->name ? 'selected' : '' }}>{{ $jt->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('job_title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <div id="job-title-other-wrap" class="{{ $currentJobTitle === 'Other' ? '' : 'hidden' }} mt-2">
+                        <input type="text" name="job_title_other" value="{{ old('job_title_other', $peerRecord->job_title_other) }}"
+                               placeholder="Specify job title..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        @error('job_title_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 <div>
@@ -329,28 +360,9 @@
     </script>
     @endif
 
-    @if($peerType === 'employer')
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
-
-        const select2Opts = (url, placeholder) => ({
-            placeholder,
-            allowClear: true,
-            tags: true,
-            width: '100%',
-            ajax: {
-                url,
-                delay: 200,
-                data: (params) => ({ q: params.term || '' }),
-                processResults: (data) => ({ results: data.map((row) => ({ id: row.name, text: row.name })) }),
-                cache: true,
-            },
-            minimumInputLength: 0,
-        });
-
-        window.jQuery('#position-select').select2(select2Opts('/api/employer-positions', @json(__('peer.placeholder_position'))));
-    });
+    function toggleOther(select, wrapId) {
+        document.getElementById(wrapId).classList.toggle('hidden', select.value !== 'Other');
+    }
     </script>
-    @endif
 </x-app-layout>

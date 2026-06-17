@@ -9,8 +9,15 @@ class FacultyDownload extends Model
     protected $fillable = [
         'faculty_id', 'title', 'description',
         'original_filename', 'stored_filename',
-        'file_size', 'mime_type', 'sort_order', 'uploaded_by',
+        'file_size', 'mime_type', 'sort_order', 'is_active', 'uploaded_by',
     ];
+
+    protected $casts = ['is_active' => 'boolean'];
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
 
     public function faculty()
     {

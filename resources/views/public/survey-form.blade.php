@@ -316,17 +316,37 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     {{-- Employer: Position --}}
                     <div>
                         <label class="pub-label" for="position">{{ __('survey.position') }} <span class="req">*</span></label>
-                        <input type="text" id="position" name="position" value="{{ old('position') }}"
-                               class="pub-input" placeholder="{{ __('survey.position_placeholder') }}" required>
+                        <select id="position" name="position" required class="pub-select"
+                                onchange="document.getElementById('position-other-wrap').classList.toggle('hidden', this.value !== 'Other')">
+                            <option value="">-- {{ __('survey.position_placeholder') }} --</option>
+                            @foreach($positions as $pos)
+                                <option value="{{ $pos->name }}" {{ old('position') === $pos->name ? 'selected' : '' }}>{{ $pos->name }}</option>
+                            @endforeach
+                        </select>
                         @error('position')<p class="pub-err">{{ $message }}</p>@enderror
+                        <div id="position-other-wrap" class="{{ old('position') === 'Other' ? '' : 'hidden' }} mt-2">
+                            <input type="text" name="position_other" value="{{ old('position_other') }}"
+                                   class="pub-input" placeholder="Specify position...">
+                            @error('position_other')<p class="pub-err">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Employer: Industry --}}
                     <div>
                         <label class="pub-label" for="industry">{{ __('survey.industry') }} <span class="req">*</span></label>
-                        <input type="text" id="industry" name="industry" value="{{ old('industry') }}"
-                               class="pub-input" placeholder="{{ __('survey.industry_placeholder') }}" required>
+                        <select id="industry" name="industry" required class="pub-select"
+                                onchange="document.getElementById('industry-other-wrap').classList.toggle('hidden', this.value !== 'Other')">
+                            <option value="">-- {{ __('survey.industry_placeholder') }} --</option>
+                            @foreach($industries as $ind)
+                                <option value="{{ $ind->name }}" {{ old('industry') === $ind->name ? 'selected' : '' }}>{{ $ind->name }}</option>
+                            @endforeach
+                        </select>
                         @error('industry')<p class="pub-err">{{ $message }}</p>@enderror
+                        <div id="industry-other-wrap" class="{{ old('industry') === 'Other' ? '' : 'hidden' }} mt-2">
+                            <input type="text" name="industry_other" value="{{ old('industry_other') }}"
+                                   class="pub-input" placeholder="Specify industry...">
+                            @error('industry_other')<p class="pub-err">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Employer: Company --}}
@@ -366,9 +386,19 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     {{-- Academic: Job Title --}}
                     <div>
                         <label class="pub-label" for="job_title">{{ __('survey.job_title') }} <span class="req">*</span></label>
-                        <input type="text" id="job_title" name="job_title" value="{{ old('job_title') }}"
-                               class="pub-input" placeholder="{{ __('survey.job_title_placeholder') }}" required>
+                        <select id="job_title" name="job_title" required class="pub-select"
+                                onchange="document.getElementById('job-title-other-wrap').classList.toggle('hidden', this.value !== 'Other')">
+                            <option value="">-- {{ __('survey.job_title_placeholder') }} --</option>
+                            @foreach($jobTitles as $jt)
+                                <option value="{{ $jt->name }}" {{ old('job_title') === $jt->name ? 'selected' : '' }}>{{ $jt->name }}</option>
+                            @endforeach
+                        </select>
                         @error('job_title')<p class="pub-err">{{ $message }}</p>@enderror
+                        <div id="job-title-other-wrap" class="{{ old('job_title') === 'Other' ? '' : 'hidden' }} mt-2">
+                            <input type="text" name="job_title_other" value="{{ old('job_title_other') }}"
+                                   class="pub-input" placeholder="Specify job title...">
+                            @error('job_title_other')<p class="pub-err">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Academic: Department --}}

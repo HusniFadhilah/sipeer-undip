@@ -16,14 +16,14 @@
                 <div><span class="text-gray-500">{{ __('peer.first_name') }}:</span> <span class="font-medium">{{ $peerRecord->first_name }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.last_name') }}:</span> <span class="font-medium">{{ $peerRecord->last_name }}</span></div>
                 @if($peerRecord->peer_type === 'employer')
-                <div><span class="text-gray-500">{{ __('peer.position') }}:</span> <span class="font-medium">{{ $peerRecord->position }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.industry') }}:</span> <span class="font-medium">{{ $peerRecord->industry }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.position') }}:</span> <span class="font-medium">{{ $peerRecord->position ?? $peerRecord->position_other }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.industry') }}:</span> <span class="font-medium">{{ $peerRecord->industry ?? $peerRecord->industry_other }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.company') }}:</span> <span class="font-medium">{{ $peerRecord->company }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.country') }}:</span> <span class="font-medium">{{ $peerRecord->country }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.email') }}:</span> <span class="font-medium">{{ $peerRecord->email }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.phone') }}:</span> <span class="font-medium">{{ $peerRecord->phone }}</span></div>
                 @else
-                <div><span class="text-gray-500">{{ __('peer.job_title') }}:</span> <span class="font-medium">{{ $peerRecord->job_title }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.job_title') }}:</span> <span class="font-medium">{{ $peerRecord->job_title ?? $peerRecord->job_title_other }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.department') }}:</span> <span class="font-medium">{{ $peerRecord->department }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.institution') }}:</span> <span class="font-medium">{{ $peerRecord->institution }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.country') }}:</span> <span class="font-medium">{{ $peerRecord->country }}</span></div>

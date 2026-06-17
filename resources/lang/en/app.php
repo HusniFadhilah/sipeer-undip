@@ -29,6 +29,8 @@ return [
     'nav_territory'         => 'Territory',
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Settings',
+    'nav_download_area'     => 'Download Area',
+    'section_downloads'     => 'Downloads',
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Import Settings',
     'nav_survey_links'      => 'Survey Links',

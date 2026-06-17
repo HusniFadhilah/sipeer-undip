@@ -53,11 +53,13 @@ body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; display: f
             </ol>
         </div>
 
-        <a href="{{ route('public.survey.show') }}"
+        @if(session('survey_token'))
+        <a href="{{ route('public.survey.show', session('survey_token')) }}"
            style="display:inline-flex;align-items:center;gap:8px;background:#F37021;color:#fff;text-decoration:none;border-radius:8px;padding:10px 22px;font-size:.85rem;font-weight:700;box-shadow:0 2px 8px rgba(243,112,33,.3);">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             {{ __('survey.btn_submit_another') }}
         </a>
+        @endif
     </div>
 
     <p style="color:#94a3b8;font-size:.7rem;margin-top:24px;line-height:1.6;">

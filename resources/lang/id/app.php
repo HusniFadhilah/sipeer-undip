@@ -29,6 +29,8 @@ return [
     'nav_territory'         => 'Wilayah',
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Pengaturan',
+    'nav_download_area'     => 'Area Download',
+    'section_downloads'     => 'Downloads',
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Pengaturan Impor',
     'nav_survey_links'      => 'Link Survey',
