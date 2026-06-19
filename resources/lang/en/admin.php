@@ -118,7 +118,6 @@ return [
     // ── Common field labels ──────────────────────────────────────────
     'name'                          => 'Name',
     'code'                          => 'Code',
-    'sort_order'                    => 'Sort Order',
     'country_label'                 => 'Country',
     'country_code_example'          => 'Example: US, ID, GB',
     'select_country'                => 'Select Country',

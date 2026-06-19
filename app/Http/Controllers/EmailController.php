@@ -15,9 +15,8 @@ class EmailController extends Controller
     public function index()
     {
         $campaigns = EmailCampaign::with('creator')
-            ->withCount('recipients')
             ->latest()
-            ->paginate(20);
+            ->get();
 
         return view('emails.index', compact('campaigns'));
     }

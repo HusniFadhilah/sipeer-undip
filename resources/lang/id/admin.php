@@ -118,7 +118,6 @@ return [
     // ── Common field labels ──────────────────────────────────────────
     'name'                          => 'Nama',
     'code'                          => 'Kode',
-    'sort_order'                    => 'Urutan',
     'country_label'                 => 'Negara',
     'country_code_example'          => 'Contoh: US, ID, GB',
     'select_country'                => 'Pilih Negara',
