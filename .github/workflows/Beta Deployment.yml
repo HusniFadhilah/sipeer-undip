@@ -1,4 +1,3 @@
-```yaml
 name: Beta Deployment
 
 on:
@@ -84,4 +83,3 @@ jobs:
               /home/ubuntu/sipeer/
 
             rm -rf /tmp/sipeer-deployment
-```
