@@ -36,7 +36,7 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 }
 .sp-brand img { width:46px; height:46px; object-fit:contain; flex-shrink:0; }
 .sp-brand .sp-brand-name { color:#fff; font-size:1rem; font-weight:800; line-height:1.15; }
-.sp-brand .sp-brand-sub  { color:rgba(255,255,255,.78); font-size:.72rem; line-height:1.25; margin-top:3px; }
+.sp-brand .sp-brand-sub  { color:rgba(255,255,255,.78); font-size:.72rem; line-height:1.25; margin-top:3px; white-space:pre-line; overflow-wrap:anywhere; }
 
 .sp-user {
     flex-shrink:0;

@@ -39,9 +39,9 @@
         .sidebar-sublink.danger.active::before { background:#dc2626; }
         .sidebar-brand { background-color: #F37021; padding: 0.875rem 1rem; display: flex; align-items: center; gap: 0.75rem; min-height: 5.25rem; transition: all 0.25s; }
         .sidebar-brand-logo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
-        .sidebar-brand-text { min-width: 0; color: #fff; line-height: 1.15; overflow: hidden; transition: opacity 0.15s, width 0.25s; }
+        .sidebar-brand-text { min-width: 0; color: #fff; line-height: 1.15; overflow: hidden; flex: 1; transition: opacity 0.15s, width 0.25s; }
         .sidebar-brand-title { font-size: 1rem; font-weight: 800; letter-spacing: 0; margin-bottom: 0.2rem; white-space: nowrap; }
-        .sidebar-brand-subtitle { font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,.86); line-height: 1.25; white-space: nowrap; }
+        .sidebar-brand-subtitle { font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,.86); line-height: 1.25; white-space: pre-line; overflow-wrap: anywhere; }
         .badge-draft { background: #e5e7eb; color: #374151; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-submitted { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
         .badge-need_revision { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
