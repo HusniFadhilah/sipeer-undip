@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>Login – SIPEER UNDIP</title>
+<title>{{ __('auth.login') }} - SIPEER UNDIP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -35,7 +35,7 @@
       {{-- App brand --}}
       <div style="width:36px;height:3px;background:#F37021;border-radius:2px;margin:0 auto 14px;"></div>
       <h1 style="color:#fff;font-size:2.2rem;font-weight:800;letter-spacing:-1.5px;margin:0 0 8px;line-height:1;">SIPEER</h1>
-      <p style="color:rgba(255,255,255,.75);font-size:.85rem;margin:0 0 6px;line-height:1.6;">Sistem Informasi Academic &amp; Employer<br>Peer List UNDIP</p>
+      <p style="color:rgba(255,255,255,.75);font-size:.85rem;margin:0 0 6px;line-height:1.6;">{!! nl2br(e(__('app.sidebar_subtitle'))) !!}</p>
       <p style="color:#fbbf24;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin:0 0 36px;">Universitas Diponegoro</p>
 
       {{-- ── SVG Illustration ──────────────────────────────── --}}
@@ -101,10 +101,10 @@
       {{-- Feature list --}}
       <div style="text-align:left;width:100%;">
         @foreach([
-          ['📚', 'Kelola Academic Peer List seluruh fakultas'],
-          ['🏢', 'Kelola Employer Peer List dari industri'],
-          ['📊', 'Dashboard & Reporting terpusat DRKKG'],
-          ['📤', 'Upload Excel & validasi otomatis per baris'],
+          ['📚', __('auth.feature_academic')],
+          ['🏢', __('auth.feature_employer')],
+          ['📊', __('auth.feature_dashboard')],
+          ['📤', __('auth.feature_upload')],
         ] as [$icon, $text])
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
           <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">{{ $icon }}</div>
@@ -123,8 +123,8 @@
 
       {{-- Header --}}
       <div style="margin-bottom:32px;">
-        <h2 style="font-size:1.7rem;font-weight:800;color:#0f172a;margin:0 0 6px;letter-spacing:-0.5px;">Selamat datang 👋</h2>
-        <p style="color:#64748b;font-size:.875rem;margin:0;">Masuk ke portal SIPEER Universitas Diponegoro</p>
+        <h2 style="font-size:1.7rem;font-weight:800;color:#0f172a;margin:0 0 6px;letter-spacing:-0.5px;">{{ __('auth.welcome') }}</h2>
+        <p style="color:#64748b;font-size:.875rem;margin:0;">{{ __('auth.login_subtitle') }}</p>
       </div>
 
       {{-- Slot: form --}}
@@ -132,8 +132,7 @@
 
       {{-- Footer note --}}
       <p style="margin-top:32px;text-align:center;color:#94a3b8;font-size:.7rem;line-height:1.7;">
-        &copy; 2026 SIPEER Universitas Diponegoro<br>
-        Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)
+        {!! nl2br(e(__('app.footer_copyright', ['year' => date('Y')]))) !!}
       </p>
     </div>
 

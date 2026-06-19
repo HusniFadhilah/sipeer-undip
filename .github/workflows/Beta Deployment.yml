@@ -28,6 +28,7 @@ jobs:
             --exclude=".vscode/" \
             --exclude="public/assets/plugins/" \
             --exclude="public/gs/" \
+            --exclude=".env" \
             --exclude=".git/" \
             --exclude=".github/" \
             --exclude="node_modules/"
@@ -79,6 +80,7 @@ jobs:
               --exclude="vendor/" \
               --exclude="public/assets/plugins/" \
               --exclude="public/gs/" \
+              --exclude=".env" \
               /tmp/sipeer-deployment/ \
               /home/ubuntu/sipeer/
 

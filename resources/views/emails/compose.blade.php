@@ -1,40 +1,65 @@
 <x-app-layout title="Newsletter Email">
+<style>
+.ec-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; }
+.ec-label { display:block; font-size:.72rem; font-weight:700; color:#64748b; letter-spacing:.6px; text-transform:uppercase; margin-bottom:6px; }
+.ec-input { width:100%; border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 13px; font-size:.85rem; color:#1e293b; outline:none; transition:border-color .15s,box-shadow .15s; font-family:inherit; background:#fff; }
+.ec-input:focus { border-color:#F37021; box-shadow:0 0 0 3px rgba(243,112,33,.1); }
+.ec-quick-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:999px; font-size:.72rem; font-weight:700; cursor:pointer; border:none; transition:all .13s; }
+.ec-var-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:5px; font-size:.72rem; font-family:monospace; font-weight:600; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; cursor:pointer; transition:background .1s; user-select:none; }
+.ec-var-chip:hover { background:#e2e8f0; }
+.recip-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+.recip-badge-ac { background:#dbeafe; color:#1d4ed8; }
+.recip-badge-em { background:#fff7ed; color:#c2410c; }
+.ec-preview-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; height:460px; color:#cbd5e1; }
+.ec-spinner { width:20px;height:20px;border:2.5px solid #fed7aa;border-top-color:#F37021;border-radius:50%;animation:spin .65s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.result-sent { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 18px; }
+.result-fail { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 18px; }
+</style>
+
     <div class="space-y-4">
 
         {{-- Header --}}
         <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-                <h2 class="text-base font-bold text-gray-800">Kirim Newsletter Email</h2>
-                <p class="text-sm text-gray-400">From: {{ config('mail.from.address') }}</p>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#fff4ed;">
+                    <svg class="w-5 h-5" fill="none" stroke="#F37021" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-gray-800">Kirim Newsletter Email</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">From: <span class="font-mono text-gray-500">{{ config('mail.from.address') }}</span></p>
+                </div>
             </div>
-            <a href="{{ route('emails.index') }}" class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Riwayat Pengiriman</a>
+            <a href="{{ route('emails.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Riwayat Pengiriman
+            </a>
         </div>
 
         {{-- Result: sent --}}
         @if(session('email_sent') && count(session('email_sent')) > 0)
-        <div class="bg-green-50 border border-green-200 rounded-xl p-4">
-            <p class="text-sm font-semibold text-green-700 mb-1">
-                ✓ {{ count(session('email_sent')) }} email berhasil dikirim
-            </p>
+        <div class="result-sent">
+            <div class="flex items-center gap-2 text-green-700 font-semibold text-sm mb-1">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                {{ count(session('email_sent')) }} email berhasil dikirim
+            </div>
             <p class="text-xs text-green-600 leading-relaxed">{{ implode(', ', session('email_sent')) }}</p>
         </div>
         @endif
 
         {{-- Result: failed --}}
         @if(session('email_failed') && count(session('email_failed')) > 0)
-        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
-            <p class="text-sm font-semibold text-red-700 mb-2">
-                ✗ {{ count(session('email_failed')) }} email gagal dikirim:
-            </p>
+        <div class="result-fail">
+            <div class="flex items-center gap-2 text-red-700 font-semibold text-sm mb-2">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                {{ count(session('email_failed')) }} email gagal dikirim
+            </div>
             <div class="space-y-1.5">
                 @foreach(session('email_failed') as $f)
-                <div class="text-xs bg-red-100 rounded-lg px-3 py-2">
+                <div class="bg-red-100 rounded-lg px-3 py-2 text-xs">
                     <span class="font-semibold text-red-800">{{ $f['email'] }}</span>
-                    @if($f['name'])
-                        <span class="text-red-400"> ({{ $f['name'] }})</span>
-                    @endif
-                    <br>
-                    <span class="text-red-500 font-mono">{{ $f['error'] }}</span>
+                    @if($f['name'])<span class="text-red-400"> ({{ $f['name'] }})</span>@endif
+                    <span class="block text-red-500 font-mono mt-0.5">{{ $f['error'] }}</span>
                 </div>
                 @endforeach
             </div>
@@ -43,58 +68,78 @@
 
         <form method="POST" action="{{ route('emails.send') }}" id="email-form">
             @csrf
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
 
-                {{-- Left: Form --}}
+                {{-- LEFT: Compose --}}
                 <div class="lg:col-span-3 space-y-4">
-                    <div class="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
 
-                        {{-- Recipients --}}
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                                <label class="text-sm font-semibold text-gray-700">Penerima Email</label>
-                                <div class="flex gap-3 text-xs">
-                                    <button type="button" id="btn-select-academic" class="text-blue-600 hover:text-blue-800 font-semibold">+ Semua Academic</button>
-                                    <button type="button" id="btn-select-employer" class="text-orange-500 hover:text-orange-700 font-semibold">+ Semua Employer</button>
-                                    <button type="button" id="btn-clear-all" class="text-gray-400 hover:text-gray-600">Clear</button>
+                    {{-- Recipients --}}
+                    <div class="ec-card p-5">
+                        <div class="flex items-start justify-between mb-3 gap-2 flex-wrap">
+                            <div>
+                                <span class="ec-label">Penerima Email</span>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap" id="recip-badges">
+                                    <span class="text-xs text-gray-400" id="recip-count-text">0 penerima dipilih</span>
+                                    <span id="sel-badge-ac" class="recip-badge recip-badge-ac hidden">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13M7.5 5C5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253"/></svg>
+                                        <span id="cnt-ac">0</span> Academic
+                                    </span>
+                                    <span id="sel-badge-em" class="recip-badge recip-badge-em hidden">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m4-14h1m4 0h1m-6 4h1m4 0h1"/></svg>
+                                        <span id="cnt-em">0</span> Employer
+                                    </span>
                                 </div>
                             </div>
-                            <select name="recipient_ids[]" id="recipient-select" multiple
-                                class="w-full border border-gray-300 rounded-lg text-sm"
-                                data-placeholder="Pilih penerima email...">
-                                <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
-                                    @foreach($academicEmails as $r)
-                                    <option value="{{ $r->id }}"
-                                        data-type="academic"
-                                        {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
-                                        {{ $r->full_name ?: ($r->first_name . ' ' . $r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' (' . $r->institution . ')' : '' }}{{ $r->faculty ? ' [' . $r->faculty->code . ']' : '' }}
-                                    </option>
-                                    @endforeach
-                                </optgroup>
-                                <optgroup label="Employer Peer ({{ $employerEmails->count() }})">
-                                    @foreach($employerEmails as $r)
-                                    <option value="{{ $r->id }}"
-                                        data-type="employer"
-                                        {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
-                                        {{ $r->full_name ?: ($r->first_name . ' ' . $r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' (' . $r->company . ')' : '' }}{{ $r->faculty ? ' [' . $r->faculty->code . ']' : '' }}
-                                    </option>
-                                    @endforeach
-                                </optgroup>
-                            </select>
-                            @error('recipient_ids')
-                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                            @enderror
-                            <p class="text-xs text-gray-400 mt-1" id="recipient-count">0 penerima dipilih</p>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" id="btn-select-academic" class="ec-quick-btn bg-blue-50 text-blue-700 hover:bg-blue-100">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                    Semua Academic
+                                </button>
+                                <button type="button" id="btn-select-employer" class="ec-quick-btn bg-orange-50 text-orange-600 hover:bg-orange-100">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                    Semua Employer
+                                </button>
+                                <button type="button" id="btn-clear-all" class="ec-quick-btn bg-gray-100 text-gray-500 hover:bg-gray-200">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    Hapus
+                                </button>
+                            </div>
                         </div>
+                        <select name="recipient_ids[]" id="recipient-select" multiple
+                            class="w-full border border-gray-300 rounded-lg text-sm"
+                            data-placeholder="Cari dan pilih penerima email...">
+                            <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
+                                @foreach($academicEmails as $r)
+                                <option value="{{ $r->id }}" data-type="academic"
+                                    {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
+                                    {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' ('.$r->institution.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
+                                </option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="Employer Peer ({{ $employerEmails->count() }})">
+                                @foreach($employerEmails as $r)
+                                <option value="{{ $r->id }}" data-type="employer"
+                                    {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
+                                    {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' ('.$r->company.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
+                                </option>
+                                @endforeach
+                            </optgroup>
+                        </select>
+                        @error('recipient_ids')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Subject + Body --}}
+                    <div class="ec-card p-5 space-y-4">
 
                         {{-- Subject --}}
                         <div>
-                            <label class="text-sm font-semibold text-gray-700 block mb-1.5">Subjek Email</label>
+                            <label class="ec-label" for="email-subject">Subjek Email</label>
                             <input type="text" name="subject" id="email-subject"
                                 value="{{ old('subject', $template?->subject) }}"
                                 placeholder="Masukkan subjek email..."
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
-                                required>
+                                class="ec-input" required>
                             @error('subject')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror
@@ -102,10 +147,18 @@
 
                         {{-- Body --}}
                         <div>
-                            <label class="text-sm font-semibold text-gray-700 block mb-1.5">Isi Email</label>
-                            <textarea name="body" id="email-body" rows="14"
-                                placeholder="Tulis isi email di sini..."
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 resize-y font-mono"
+                            <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                                <label class="ec-label mb-0" for="email-body">Isi Email</label>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-gray-400">Variabel:</span>
+                                    <button type="button" class="ec-var-chip" data-var="{name}" title="Nama penerima">{name}</button>
+                                    <button type="button" class="ec-var-chip" data-var="{type}" title="Tipe peer (Academic/Employer)">{type}</button>
+                                </div>
+                            </div>
+                            <textarea name="body" id="email-body" rows="16"
+                                placeholder="Tulis isi email di sini...&#10;&#10;Gunakan {name} untuk menyisipkan nama penerima.&#10;Gunakan {type} untuk tipe peer (Academic / Employer)."
+                                class="ec-input resize-y"
+                                style="font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:.82rem;line-height:1.65;"
                                 required>{{ old('body', $template?->body) }}</textarea>
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
@@ -113,37 +166,56 @@
                         </div>
 
                         {{-- Actions --}}
-                        <div class="flex items-center gap-3 pt-1">
+                        <div class="flex items-center gap-2.5 pt-2 border-t border-gray-100 flex-wrap">
                             <button type="submit" id="btn-send"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                                style="background-color:#F37021;">
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white shadow-sm transition-all"
+                                style="background:#F37021;">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                                 Kirim Email
                             </button>
                             <button type="button" id="btn-preview"
-                                class="inline-flex items-center gap-1.5 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-200">
+                                class="inline-flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-200 transition-all">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                Preview Email
+                                Preview Modal
+                            </button>
+                            <button type="button" id="btn-refresh-preview-side"
+                                class="inline-flex items-center gap-2 bg-gray-100 text-gray-600 px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-all">
+                                ↻ Update Preview
                             </button>
                         </div>
                     </div>
                 </div>
 
-                {{-- Right: Preview Panel --}}
+                {{-- RIGHT: Preview panel --}}
                 <div class="lg:col-span-2">
-                    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden sticky top-20">
-                        <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                            <span class="text-sm font-semibold text-gray-700">Preview Email</span>
+                    <div class="ec-card overflow-hidden sticky top-20">
+                        <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style="background:#f8fafc;">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <span class="text-sm font-semibold text-gray-700">Preview Email</span>
+                            </div>
                             <button type="button" id="btn-refresh-preview"
-                                class="text-xs font-semibold px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600">
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 transition-all">
                                 ↻ Refresh
                             </button>
                         </div>
-                        <div id="preview-placeholder" class="flex flex-col items-center justify-center gap-2 text-gray-400 text-sm" style="height:480px;">
-                            <svg class="w-10 h-10 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <p class="text-center text-xs leading-relaxed">Klik "Preview Email"<br>atau "↻ Refresh"</p>
+
+                        {{-- Placeholder --}}
+                        <div id="preview-placeholder" class="ec-preview-ph">
+                            <svg class="w-14 h-14 opacity-[0.12]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <div class="text-center">
+                                <p class="text-sm font-semibold text-gray-400">Belum ada preview</p>
+                                <p class="text-xs text-gray-300 mt-1">Klik "↻ Refresh" atau "Update Preview"</p>
+                            </div>
                         </div>
-                        <iframe id="preview-frame" class="w-full border-0 hidden" style="height:480px;"></iframe>
+
+                        {{-- Loading --}}
+                        <div id="preview-loading" class="hidden" style="height:460px;display:none;align-items:center;justify-content:center;gap:10px;color:#94a3b8;font-size:.82rem;">
+                            <div class="ec-spinner"></div>
+                            Memuat preview...
+                        </div>
+
+                        <iframe id="preview-frame" class="w-full border-0 hidden" style="height:460px;"></iframe>
                     </div>
                 </div>
 
@@ -152,20 +224,20 @@
     </div>
 
     {{-- Preview Modal --}}
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden" style="background:rgba(0,0,0,0.55);">
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden" style="background:rgba(15,23,42,.6);backdrop-filter:blur(2px);">
         <div class="flex items-center justify-center min-h-screen p-4">
-            <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl flex flex-col" style="max-height:90vh;">
-                <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 flex-shrink-0">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style="max-height:90vh;">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
                     <div>
-                        <span class="font-semibold text-gray-800">Preview Email</span>
-                        <span class="ml-2 text-xs text-gray-400" id="modal-preview-subject"></span>
+                        <p class="font-bold text-gray-800 text-sm">Preview Email</p>
+                        <p class="text-xs text-gray-400 mt-0.5" id="modal-preview-subject"></p>
                     </div>
-                    <button type="button" id="close-preview-modal" class="text-gray-400 hover:text-gray-600 p-1">
+                    <button type="button" id="close-preview-modal" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-                <div class="flex-1 overflow-hidden" style="min-height:500px;">
-                    <iframe id="modal-preview-frame" class="w-full h-full border-0" style="min-height:500px;"></iframe>
+                <div class="flex-1 overflow-hidden" style="min-height:480px;">
+                    <iframe id="modal-preview-frame" class="w-full border-0" style="height:540px;"></iframe>
                 </div>
             </div>
         </div>
@@ -178,55 +250,73 @@
         // Init select2
         if ($) {
             $('#recipient-select').select2({
-                placeholder: 'Pilih penerima email...',
+                placeholder: 'Cari dan pilih penerima email...',
                 allowClear: true,
                 closeOnSelect: false,
                 width: '100%',
             });
-
             $('#recipient-select').on('change', updateCount);
         }
 
         function updateCount() {
             const sel = document.getElementById('recipient-select');
-            const count = Array.from(sel.selectedOptions).length;
-            document.getElementById('recipient-count').textContent = count + ' penerima dipilih';
+            const opts = Array.from(sel.selectedOptions);
+            const total = opts.length;
+            const ac = opts.filter(o => o.dataset.type === 'academic').length;
+            const em = opts.filter(o => o.dataset.type === 'employer').length;
+
+            document.getElementById('recip-count-text').textContent = total > 0 ? total + ' penerima dipilih' : '0 penerima dipilih';
+
+            const badgeAc = document.getElementById('sel-badge-ac');
+            const badgeEm = document.getElementById('sel-badge-em');
+            if (ac > 0) { badgeAc.classList.remove('hidden'); document.getElementById('cnt-ac').textContent = ac; }
+            else badgeAc.classList.add('hidden');
+            if (em > 0) { badgeEm.classList.remove('hidden'); document.getElementById('cnt-em').textContent = em; }
+            else badgeEm.classList.add('hidden');
         }
 
-        // Select all academic
+        // Quick-select buttons
         document.getElementById('btn-select-academic').addEventListener('click', () => {
             const sel = document.getElementById('recipient-select');
-            const ids = Array.from(sel.options)
-                .filter(o => o.dataset.type === 'academic')
-                .map(o => o.value);
-            if ($) {
-                const cur = $('#recipient-select').val() || [];
-                $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change');
-            }
+            const ids = Array.from(sel.options).filter(o => o.dataset.type === 'academic').map(o => o.value);
+            if ($) { const cur = $('#recipient-select').val() || []; $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change'); }
         });
-
-        // Select all employer
         document.getElementById('btn-select-employer').addEventListener('click', () => {
             const sel = document.getElementById('recipient-select');
-            const ids = Array.from(sel.options)
-                .filter(o => o.dataset.type === 'employer')
-                .map(o => o.value);
-            if ($) {
-                const cur = $('#recipient-select').val() || [];
-                $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change');
-            }
+            const ids = Array.from(sel.options).filter(o => o.dataset.type === 'employer').map(o => o.value);
+            if ($) { const cur = $('#recipient-select').val() || []; $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change'); }
         });
-
-        // Clear
         document.getElementById('btn-clear-all').addEventListener('click', () => {
             if ($) $('#recipient-select').val(null).trigger('change');
         });
 
+        // Variable chips insert into textarea
+        document.querySelectorAll('.ec-var-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const textarea = document.getElementById('email-body');
+                const val = chip.dataset.var;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                textarea.value = textarea.value.slice(0, start) + val + textarea.value.slice(end);
+                textarea.selectionStart = textarea.selectionEnd = start + val.length;
+                textarea.focus();
+            });
+        });
+
         // Preview loader
-        function loadPreview(frameId) {
+        let previewDebounce;
+        function loadPreview(frameId, showSidePanel = false) {
             const subject = document.getElementById('email-subject').value || '(Tanpa Subjek)';
             const body = document.getElementById('email-body').value || '';
             const url = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
+
+            if (showSidePanel) {
+                document.getElementById('preview-placeholder').style.display = 'none';
+                document.getElementById('preview-frame').classList.add('hidden');
+                const loading = document.getElementById('preview-loading');
+                loading.style.display = 'flex';
+                loading.classList.remove('hidden');
+            }
 
             fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(r => r.text())
@@ -234,27 +324,32 @@
                     const frame = document.getElementById(frameId);
                     frame.srcdoc = html;
                     if (frameId === 'preview-frame') {
-                        document.getElementById('preview-placeholder').style.display = 'none';
+                        document.getElementById('preview-loading').style.display = 'none';
                         frame.classList.remove('hidden');
                     }
                 })
-                .catch(() => {});
+                .catch(() => {
+                    if (showSidePanel) document.getElementById('preview-loading').style.display = 'none';
+                });
         }
 
-        // Preview button → modal
+        // Auto-refresh preview on body blur
+        document.getElementById('email-body').addEventListener('blur', () => {
+            if (!document.getElementById('preview-frame').classList.contains('hidden')) {
+                loadPreview('preview-frame');
+            }
+        });
+
+        document.getElementById('btn-refresh-preview').addEventListener('click', () => loadPreview('preview-frame', true));
+        document.getElementById('btn-refresh-preview-side').addEventListener('click', () => loadPreview('preview-frame', true));
+
+        // Preview modal
         document.getElementById('btn-preview').addEventListener('click', () => {
             const subject = document.getElementById('email-subject').value || '(Tanpa Subjek)';
-            document.getElementById('modal-preview-subject').textContent = '— ' + subject;
+            document.getElementById('modal-preview-subject').textContent = subject;
             loadPreview('modal-preview-frame');
             document.getElementById('preview-modal').classList.remove('hidden');
         });
-
-        // Refresh → side panel
-        document.getElementById('btn-refresh-preview').addEventListener('click', () => {
-            loadPreview('preview-frame');
-        });
-
-        // Close modal
         document.getElementById('close-preview-modal').addEventListener('click', () => {
             document.getElementById('preview-modal').classList.add('hidden');
         });
@@ -265,25 +360,35 @@
         // Confirm before send
         document.getElementById('email-form').addEventListener('submit', function(e) {
             const sel = document.getElementById('recipient-select');
-            const count = Array.from(sel.selectedOptions).length;
-            if (count === 0) { e.preventDefault(); return; }
+            const opts = Array.from(sel.selectedOptions);
+            const total = opts.length;
+            if (total === 0) { e.preventDefault(); return; }
 
             e.preventDefault();
             const form = this;
+            const ac = opts.filter(o => o.dataset.type === 'academic').length;
+            const em = opts.filter(o => o.dataset.type === 'employer').length;
+            const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : ''].filter(Boolean).join(', ');
+
             Swal.fire({
                 title: 'Konfirmasi Kirim Email',
-                text: `Kirim email ke ${count} penerima?`,
+                html: `<p>Email akan dikirim ke <strong>${total} penerima</strong></p><p style="font-size:.82rem;color:#6b7280;margin-top:6px;">${breakdown}</p>`,
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#F37021',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Ya, Kirim',
+                confirmButtonText: 'Ya, Kirim Sekarang',
                 cancelButtonText: 'Batal',
                 reverseButtons: true
-            }).then(r => { if (r.isConfirmed) form.submit(); });
+            }).then(r => {
+                if (r.isConfirmed) {
+                    document.getElementById('btn-send').disabled = true;
+                    document.getElementById('btn-send').innerHTML = '<div class="ec-spinner" style="border-color:#fff3;border-top-color:#fff;"></div> Mengirim...';
+                    form.submit();
+                }
+            });
         });
 
-        // Initial count
         updateCount();
     })();
     </script>
