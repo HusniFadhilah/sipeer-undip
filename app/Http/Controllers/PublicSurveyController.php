@@ -10,6 +10,7 @@ use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\SurveyLink;
+use App\Rules\InstitutionalEmail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -64,7 +65,7 @@ class PublicSurveyController extends Controller
             'title'          => 'nullable|string|max:50',
             'first_name'     => 'required|string|max:255',
             'last_name'      => 'nullable|string|max:255',
-            'email'          => 'nullable|email|max:255',
+            'email'          => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
             'country'        => 'nullable|string|max:100',
             'phone'          => 'nullable|string|max:50',
         ];

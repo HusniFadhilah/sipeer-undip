@@ -7,6 +7,7 @@ use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
+use App\Rules\InstitutionalEmail;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -187,6 +188,8 @@ class PeerImportPreviewService
                     $warnings[] = "Kolom Email: format '{$emailVal}' tidak valid (diabaikan saat import).";
                 }
                 $data['email'] = '';
+            } elseif ($emailVal && !InstitutionalEmail::isInstitutional($emailVal)) {
+                $errors[] = "Kolom Email: gunakan email institusi, bukan email publik seperti Gmail/Yahoo/Outlook.";
             }
 
             // ── Faculty ──────────────────────────────────────

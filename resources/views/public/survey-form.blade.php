@@ -608,5 +608,6 @@ window.addEventListener('sipeer:ready', function () {
 
 });
 </script>
+@include('peer-records.partials.institutional-email-client-validation')
 </body>
 </html>

@@ -329,4 +329,5 @@
         document.getElementById(wrapId).classList.toggle('hidden', select.value !== 'Other');
     }
     </script>
+    @include('peer-records.partials.institutional-email-client-validation')
 </x-app-layout>

@@ -64,6 +64,7 @@ return [
     'specific_not_match'        => 'Specific subject does not match the selected broad subject.',
     'broad_other_required'      => 'Other broad subject is required.',
     'specific_other_required'   => 'Other specific subject is required.',
+    'institutional_email_required' => 'Email must use an institutional address, not a public email such as Gmail, Yahoo, Hotmail, or Outlook.',
     'duplicate_identity'        => ':type data with name :name and email :email already exists in the system.',
     'duplicate_identity_row'    => ':type data with name :name and email :email duplicates row :row in this form.',
     'duplicate_identity_import' => 'Duplicate: :type data with name :name and email :email already exists in the system.',

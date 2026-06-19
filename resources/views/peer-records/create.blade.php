@@ -368,4 +368,5 @@
         $('#country-select').select2(select2Opts('/api/countries', @json(__('app.select_country')), null));
     });
     </script>
+    @include('peer-records.partials.institutional-email-client-validation')
 </x-app-layout>

@@ -736,4 +736,5 @@
         })();
 
     </script>
+    @include('peer-records.partials.institutional-email-client-validation')
 </x-app-layout>

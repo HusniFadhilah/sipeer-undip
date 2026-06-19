@@ -1,3 +1,4 @@
+```yaml
 name: Beta Deployment
 
 on:
@@ -19,9 +20,10 @@ jobs:
         run: |
           set -euo pipefail
 
+          rm -rf deployment
           mkdir -p deployment
 
-          rsync -a ./ deployment/ \
+          rsync -rltD ./ deployment/ \
             --exclude="deployment/" \
             --exclude="vendor/" \
             --exclude=".vscode/" \
@@ -38,9 +40,9 @@ jobs:
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
           port: 22
-          script_stop: true
           script: |
             set -e
+
             rm -rf /tmp/sipeer-deployment
             mkdir -p /tmp/sipeer-deployment
 
@@ -64,14 +66,17 @@ jobs:
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
           port: 22
-          script_stop: true
           script: |
             set -e
 
             mkdir -p /home/ubuntu/sipeer
 
-            rsync -a \
+            rsync -rltD \
               --delete \
+              --no-owner \
+              --no-group \
+              --no-perms \
+              --omit-dir-times \
               --exclude="vendor/" \
               --exclude="public/assets/plugins/" \
               --exclude="public/gs/" \
@@ -79,3 +84,4 @@ jobs:
               /home/ubuntu/sipeer/
 
             rm -rf /tmp/sipeer-deployment
+```

@@ -11,6 +11,7 @@ use App\Models\Faculty;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\Territory;
+use App\Rules\InstitutionalEmail;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -254,7 +255,7 @@ class PeerRecordController extends Controller
             'rows.*.first_name' => 'required|string|max:255',
             'rows.*.last_name' => 'nullable|string|max:255',
             'rows.*.country' => 'nullable|string|max:100',
-            'rows.*.email' => 'nullable|email|max:255',
+            'rows.*.email' => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
             'rows.*.phone' => 'nullable|string|max:50',
             'rows.*.faculty_contact_person' => 'nullable|string|max:255',
         ];
@@ -556,7 +557,7 @@ class PeerRecordController extends Controller
             'title' => 'nullable|string|max:50',
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
-            'email' => 'nullable|email|max:255',
+            'email' => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
             'country' => 'nullable|string|max:100',
             'phone' => 'nullable|string|max:50',
             'notes' => 'nullable|string',

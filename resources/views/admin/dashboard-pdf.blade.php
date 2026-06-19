@@ -127,6 +127,12 @@
             vertical-align: top;
         }
         .chart-cell + .chart-cell { padding-left: 10pt; }
+        .chart-cell-dist {
+            width: 62%;
+        }
+        .chart-cell-map {
+            width: 38%;
+        }
         .chart-panel {
             border: 0.5pt solid #e2e8f0;
             border-radius: 4pt;
@@ -161,11 +167,11 @@
             max-height: 150pt;
         }
         .chart-box-map {
-            height: 138pt;
+            height: 118pt;
         }
         .chart-box-map img {
             width: 100%;
-            max-height: 138pt;
+            max-height: 118pt;
         }
 
         /* ── Footer ── */
@@ -306,7 +312,7 @@
     @if(!empty($chartImages['dist']) || !empty($chartImages['map']))
     <div class="chart-row">
         @if(!empty($chartImages['dist']))
-        <div class="chart-cell">
+        <div class="chart-cell chart-cell-dist">
             <div class="chart-panel">
                 <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_broad_subject_dist') }}</div>
                 <div class="chart-box">
@@ -316,7 +322,7 @@
         </div>
         @endif
         @if(!empty($chartImages['map']))
-        <div class="chart-cell">
+        <div class="chart-cell chart-cell-map">
             <div class="chart-panel">
                 <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_distribution_map') }}</div>
                 <div class="chart-box chart-box-map">
