@@ -153,21 +153,6 @@
                     </select>
                 </div>
 
-                <div>
-                    @php
-                        $currentTerritory = old('territory', $peerRecord->territory);
-                        $countryObj = $countries->firstWhere('name', $currentCountry);
-                        $filteredTerritories = $countryObj ? $territories->where('country_id', $countryObj->id) : collect();
-                    @endphp
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.territory') }}</label>
-                    <select name="territory" id="territory-select"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        <option value="">{{ __('app.select_territory') }}</option>
-                        @foreach($filteredTerritories as $t)
-                            <option value="{{ $t->name }}" {{ $currentTerritory == $t->name ? 'selected' : '' }}>{{ $t->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.email') }}</label>
@@ -257,8 +242,6 @@
     @if($peerType === 'academic')
     @php
         $editSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
-        $editCountries = $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values();
-        $editTerritories = $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values();
     @endphp
     <script>
     (() => {
@@ -270,8 +253,6 @@
         const specificSubjects = @json($editSpecificSubjects);
         const selectSpecificSubjectText = @json(__('peer.select_specific_subject'));
         const selectBroadSubjectText = @json(__('peer.select_broad_subject'));
-        const selectTerritoryText = @json(__('app.select_territory'));
-
         const refreshSelect2 = (element, placeholder) => {
             if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
             const $element = window.jQuery(element);
@@ -339,28 +320,6 @@
             }, { once: true });
         }
 
-        const countrySelect = document.getElementById('country-select');
-        const territorySelect = document.getElementById('territory-select');
-        const jsCountries = @json($editCountries);
-        const jsTerritories = @json($editTerritories);
-        const currentTerritory = @json(old('territory', $peerRecord->territory));
-
-        const loadTerritories = (selected) => {
-            const countryName = countrySelect.value;
-            const country = jsCountries.find(c => c.name === countryName);
-            const filtered = country ? jsTerritories.filter(t => String(t.country_id) === String(country.id)) : [];
-            territorySelect.innerHTML = optionHtml('', selectTerritoryText) +
-                filtered.map(t => optionHtml(t.name, t.name)).join('');
-            if (selected) territorySelect.value = selected;
-            if (window.jQuery?.fn?.select2) {
-                const $t = window.jQuery(territorySelect);
-                if ($t.hasClass('select2-hidden-accessible')) $t.select2('destroy');
-                $t.select2({ allowClear: true, placeholder: selectTerritoryText, width: '100%', dropdownAutoWidth: false });
-            }
-        };
-
-        loadTerritories(currentTerritory);
-        countrySelect.addEventListener('change', () => loadTerritories(''));
     })();
     </script>
     @endif

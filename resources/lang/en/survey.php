@@ -80,4 +80,26 @@ return [
 
     // Language switcher label (in header)
     'language'                  => 'Language',
+
+    // Survey links admin page
+    'links_page_title'          => 'Survey Links',
+    'links_academic_title'      => 'Academic Peer Survey Links',
+    'links_academic_desc'       => 'Share this link with prospective academic peer reviewers.',
+    'links_employer_title'      => 'Employer Peer Survey Links',
+    'links_employer_desc'       => 'Share this link with prospective employer peer reviewers.',
+    'links_label_placeholder'   => 'Label (optional)',
+    'links_generate'            => 'Generate Link',
+    'links_empty_academic'      => 'No academic links yet. Click "Generate Link" to create one.',
+    'links_empty_employer'      => 'No employer links yet. Click "Generate Link" to create one.',
+    'links_copy'                => 'Copy',
+    'links_copied'              => 'Copied',
+    'links_created_at'          => 'Created',
+    'links_inactive_badge'      => 'INACTIVE',
+    'links_activate'            => 'Activate',
+    'links_deactivate'          => 'Deactivate',
+    'links_delete_confirm'      => 'Delete this link? Links that have already been shared will no longer be accessible.',
+    'links_access_note'         => 'Active links can be accessed by anyone without logging in. Inactive links will show a 404 page when accessed.',
+    'link_created'              => 'Link generated successfully.',
+    'link_status_updated'       => 'Link status updated.',
+    'link_deleted'              => 'Link deleted successfully.',
 ];

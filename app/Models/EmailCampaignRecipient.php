@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class EmailCampaignRecipient extends Model
+{
+    protected $fillable = [
+        'email_campaign_id',
+        'peer_record_id',
+        'peer_type',
+        'recipient_name',
+        'recipient_email',
+        'status',
+        'error_message',
+        'sent_at',
+    ];
+
+    protected $casts = [
+        'sent_at' => 'datetime',
+    ];
+
+    public function campaign()
+    {
+        return $this->belongsTo(EmailCampaign::class, 'email_campaign_id');
+    }
+
+    public function peerRecord()
+    {
+        return $this->belongsTo(PeerRecord::class);
+    }
+}

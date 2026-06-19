@@ -17,13 +17,14 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     gap: 14px;
 }
 .header-logo {
-    width: 48px; height: 48px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 8px;
+    width: 56px; height: 56px;
+    background: #ffffff;
+    border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900; color: #F37021; letter-spacing: -1px;
+    padding: 7px;
     flex-shrink: 0;
 }
+.header-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .header-title { color: #fff; font-size: 18px; font-weight: 700; line-height: 1.2; }
 .header-sub { color: rgba(255,255,255,0.65); font-size: 11px; margin-top: 2px; }
 .accent-bar { height: 4px; background: linear-gradient(90deg, #F37021, #c2400a); }
@@ -62,7 +63,9 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
 <body>
 <div class="wrapper">
     <div class="header">
-        <div class="header-logo">SP</div>
+        <div class="header-logo">
+            <img src="{{ asset('images/logo-undip.png') }}" alt="Logo Universitas Diponegoro">
+        </div>
         <div>
             <div class="header-title">SIPEER UNDIP</div>
             <div class="header-sub">Sistem Informasi Academic &amp; Employer Peer — Universitas Diponegoro</div>

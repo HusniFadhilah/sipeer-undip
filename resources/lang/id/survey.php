@@ -80,4 +80,26 @@ return [
 
     // Language switcher label (in header)
     'language'                  => 'Bahasa',
+
+    // Survey links admin page
+    'links_page_title'          => 'Link Survey',
+    'links_academic_title'      => 'Link Survey Academic Peer',
+    'links_academic_desc'       => 'Bagikan link ini kepada calon reviewer academic peer.',
+    'links_employer_title'      => 'Link Survey Employer Peer',
+    'links_employer_desc'       => 'Bagikan link ini kepada calon reviewer employer peer.',
+    'links_label_placeholder'   => 'Label (opsional)',
+    'links_generate'            => 'Buat Link',
+    'links_empty_academic'      => 'Belum ada link academic. Klik "Buat Link" untuk membuat.',
+    'links_empty_employer'      => 'Belum ada link employer. Klik "Buat Link" untuk membuat.',
+    'links_copy'                => 'Salin',
+    'links_copied'              => 'Disalin',
+    'links_created_at'          => 'Dibuat',
+    'links_inactive_badge'      => 'NONAKTIF',
+    'links_activate'            => 'Aktifkan',
+    'links_deactivate'          => 'Nonaktifkan',
+    'links_delete_confirm'      => 'Hapus link ini? Link yang sudah dibagikan tidak akan bisa diakses.',
+    'links_access_note'         => 'Link aktif dapat diakses siapa saja tanpa login. Link nonaktif akan menampilkan halaman 404 jika diakses.',
+    'link_created'              => 'Link berhasil dibuat.',
+    'link_status_updated'       => 'Status link diperbarui.',
+    'link_deleted'              => 'Link berhasil dihapus.',
 ];

@@ -29,18 +29,18 @@ class SurveyLinkController extends Controller
             'created_by' => Auth::id(),
         ]);
 
-        return back()->with('success', 'Link berhasil digenerate.');
+        return back()->with('success', __('survey.link_created'));
     }
 
     public function toggle(SurveyLink $surveyLink)
     {
         $surveyLink->update(['is_active' => !$surveyLink->is_active]);
-        return back()->with('success', 'Status link diperbarui.');
+        return back()->with('success', __('survey.link_status_updated'));
     }
 
     public function destroy(SurveyLink $surveyLink)
     {
         $surveyLink->delete();
-        return back()->with('success', 'Link berhasil dihapus.');
+        return back()->with('success', __('survey.link_deleted'));
     }
 }

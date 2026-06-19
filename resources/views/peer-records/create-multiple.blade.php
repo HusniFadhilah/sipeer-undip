@@ -92,6 +92,34 @@
     </div>
 
     @php
+    $dialCodes = [
+        'AF' => '+93', 'AL' => '+355', 'DZ' => '+213', 'AS' => '+1', 'AD' => '+376', 'AO' => '+244', 'AI' => '+1', 'AG' => '+1',
+        'AR' => '+54', 'AM' => '+374', 'AW' => '+297', 'AU' => '+61', 'AT' => '+43', 'AZ' => '+994', 'BS' => '+1', 'BH' => '+973',
+        'BD' => '+880', 'BB' => '+1', 'BY' => '+375', 'BE' => '+32', 'BZ' => '+501', 'BJ' => '+229', 'BM' => '+1', 'BT' => '+975',
+        'BO' => '+591', 'BA' => '+387', 'BW' => '+267', 'BR' => '+55', 'BN' => '+673', 'BG' => '+359', 'BF' => '+226', 'BI' => '+257',
+        'KH' => '+855', 'CM' => '+237', 'CA' => '+1', 'CV' => '+238', 'KY' => '+1', 'CF' => '+236', 'TD' => '+235', 'CL' => '+56',
+        'CN' => '+86', 'CO' => '+57', 'KM' => '+269', 'CG' => '+242', 'CD' => '+243', 'CK' => '+682', 'CR' => '+506', 'CI' => '+225',
+        'HR' => '+385', 'CU' => '+53', 'CY' => '+357', 'CZ' => '+420', 'DK' => '+45', 'DJ' => '+253', 'DM' => '+1', 'DO' => '+1',
+        'EC' => '+593', 'EG' => '+20', 'SV' => '+503', 'GQ' => '+240', 'ER' => '+291', 'EE' => '+372', 'ET' => '+251', 'FJ' => '+679',
+        'FI' => '+358', 'FR' => '+33', 'PF' => '+689', 'GA' => '+241', 'GM' => '+220', 'GE' => '+995', 'DE' => '+49', 'GH' => '+233',
+        'GI' => '+350', 'GR' => '+30', 'GL' => '+299', 'GD' => '+1', 'GU' => '+1', 'GT' => '+502', 'GN' => '+224', 'GW' => '+245',
+        'GY' => '+592', 'HT' => '+509', 'HN' => '+504', 'HK' => '+852', 'HU' => '+36', 'IS' => '+354', 'IN' => '+91', 'ID' => '+62',
+        'IR' => '+98', 'IQ' => '+964', 'IE' => '+353', 'IL' => '+972', 'IT' => '+39', 'JM' => '+1', 'JP' => '+81', 'JO' => '+962',
+        'KZ' => '+7', 'KE' => '+254', 'KI' => '+686', 'KR' => '+82', 'KW' => '+965', 'KG' => '+996', 'LA' => '+856', 'LV' => '+371',
+        'LB' => '+961', 'LS' => '+266', 'LR' => '+231', 'LY' => '+218', 'LI' => '+423', 'LT' => '+370', 'LU' => '+352', 'MO' => '+853',
+        'MK' => '+389', 'MG' => '+261', 'MW' => '+265', 'MY' => '+60', 'MV' => '+960', 'ML' => '+223', 'MT' => '+356', 'MH' => '+692',
+        'MR' => '+222', 'MU' => '+230', 'MX' => '+52', 'FM' => '+691', 'MD' => '+373', 'MC' => '+377', 'MN' => '+976', 'ME' => '+382',
+        'MA' => '+212', 'MZ' => '+258', 'MM' => '+95', 'NA' => '+264', 'NR' => '+674', 'NP' => '+977', 'NL' => '+31', 'NC' => '+687',
+        'NZ' => '+64', 'NI' => '+505', 'NE' => '+227', 'NG' => '+234', 'NU' => '+683', 'NO' => '+47', 'OM' => '+968', 'PK' => '+92',
+        'PW' => '+680', 'PS' => '+970', 'PA' => '+507', 'PG' => '+675', 'PY' => '+595', 'PE' => '+51', 'PH' => '+63', 'PL' => '+48',
+        'PT' => '+351', 'PR' => '+1', 'QA' => '+974', 'RO' => '+40', 'RU' => '+7', 'RW' => '+250', 'WS' => '+685', 'SM' => '+378',
+        'ST' => '+239', 'SA' => '+966', 'SN' => '+221', 'RS' => '+381', 'SC' => '+248', 'SL' => '+232', 'SG' => '+65', 'SK' => '+421',
+        'SI' => '+386', 'SB' => '+677', 'SO' => '+252', 'ZA' => '+27', 'ES' => '+34', 'LK' => '+94', 'SD' => '+249', 'SR' => '+597',
+        'SZ' => '+268', 'SE' => '+46', 'CH' => '+41', 'SY' => '+963', 'TW' => '+886', 'TJ' => '+992', 'TZ' => '+255', 'TH' => '+66',
+        'TL' => '+670', 'TG' => '+228', 'TO' => '+676', 'TT' => '+1', 'TN' => '+216', 'TR' => '+90', 'TM' => '+993', 'TV' => '+688',
+        'UG' => '+256', 'UA' => '+380', 'AE' => '+971', 'GB' => '+44', 'US' => '+1', 'UY' => '+598', 'UZ' => '+998', 'VU' => '+678',
+        'VA' => '+379', 'VE' => '+58', 'VN' => '+84', 'YE' => '+967', 'ZM' => '+260', 'ZW' => '+263',
+    ];
     $jsData = [
     'broadSubjects' => $broadSubjects->map(fn($b) => ['id' => $b->id, 'name' => $b->name])->values(),
     'specificSubjects'=> $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values(),
@@ -99,8 +127,7 @@
     'industries' => $industries->map(fn($i) => ['id' => $i->name, 'name' => $i->name])->values(),
     'jobTitles' => $jobTitles->map(fn($j) => ['id' => $j->name, 'name' => $j->name])->values(),
     'faculties' => $faculties->map(fn($f) => ['id' => $f->id, 'name' => $f->name])->values(),
-    'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values(),
-    'territories' => $territories->map(fn($t) => ['id' => $t->id, 'country_id' => $t->country_id, 'name' => $t->name])->values(),
+    'countries' => $countries->map(fn($c) => ['id' => $c->id, 'name' => $c->name, 'code' => $c->code, 'dial_code' => $dialCodes[strtoupper((string) $c->code)] ?? null])->values(),
     'isAdmin' => $user->isAdmin(),
     'facultyName' => $user->faculty?->name ?? '',
     'defaultYear' => (int) date('Y'),
@@ -112,16 +139,23 @@
         'selectDefault'         => __('app.select_placeholder'),
         'selectFaculty'         => __('peer.select_faculty'),
         'selectCountry'         => __('peer.select_country_opt'),
+        'selectPhoneCode'       => __('peer.select_phone_code'),
+        'selectPosition'        => __('peer.select_position'),
+        'selectIndustry'        => __('peer.select_industry'),
+        'selectJobTitle'        => __('peer.select_job_title'),
         'selectBroadFirst'      => __('peer.select_broad_first'),
-        'selectCountryFirst'    => __('peer.select_country_first'),
         'selectBroadSubject'    => __('peer.select_broad_subject'),
         'selectSpecificSubject' => __('peer.select_specific_subject'),
-        'selectTerritory'       => __('peer.select_territory_opt'),
         'phFirstName'           => __('peer.placeholder_first_name'),
         'phLastName'            => __('peer.placeholder_last_name'),
+        'phPhone'               => __('peer.placeholder_phone'),
         'phInstitution'         => __('peer.placeholder_institution'),
         'phBroadOther'          => __('peer.placeholder_broad_other'),
         'phSpecificOther'       => __('peer.placeholder_specific_other'),
+        'phPositionOther'       => __('peer.placeholder_position_other'),
+        'phIndustryOther'       => __('peer.placeholder_industry_other'),
+        'phJobTitleOther'       => __('peer.placeholder_job_title_other'),
+        'phFacultyContact'      => __('peer.placeholder_faculty_contact'),
         'copyTitle'             => __('app.copy_to_all_title'),
         'copyText'              => __('app.copy_text'),
         'facultyLabel'          => __('app.lbl_faculty'),
@@ -138,7 +172,6 @@
         'jobTitleLabel'         => __('peer.job_title'),
         'departmentLabel'       => __('peer.department'),
         'institutionLabel'      => __('peer.institution'),
-        'territoryLabel'        => __('peer.territory'),
         'broadSubjectLabel'     => __('peer.broad_subject'),
         'specificSubjectLabel'  => __('peer.specific_subject'),
         'otherLabel'            => __('peer.other'),
@@ -164,7 +197,7 @@
             const jobTitles       = @json($jsData['jobTitles']);
             const faculties       = @json($jsData['faculties']);
             const countries       = @json($jsData['countries']);
-            const territories     = @json($jsData['territories']);
+            const phoneCountries  = countries.filter((country) => country.dial_code);
             const isAdmin         = @json($jsData['isAdmin']);
             const facultyName     = @json($jsData['facultyName']);
             const defaultYear     = @json($jsData['defaultYear']);
@@ -223,7 +256,85 @@
 
             function nameOpts(items, empty) {
                 return `<option value="">${escapeHtml(empty)}</option>` +
-                    items.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('');
+                    items.map(i => `<option value="${escapeHtml(i.name)}" data-dial-code="${escapeHtml(i.dial_code || '')}">${escapeHtml(i.name)}</option>`).join('');
+            }
+
+            function phoneCodeOpts(selectedValue = '+62') {
+                const fallback = phoneCountries.some((country) => country.dial_code === selectedValue) ? selectedValue : '+62';
+                return `<option value="">${escapeHtml(cm.selectPhoneCode)}</option>` +
+                    phoneCountries.map((country) => {
+                        const selected = country.dial_code === fallback ? ' selected' : '';
+                        return `<option value="${escapeHtml(country.dial_code)}"${selected}>${escapeHtml(country.name)} (${escapeHtml(country.dial_code)})</option>`;
+                    }).join('');
+            }
+
+            function detectPhoneCode(phone) {
+                const value = String(phone || '').trim();
+                const match = phoneCountries
+                    .map((country) => country.dial_code)
+                    .filter(Boolean)
+                    .sort((a, b) => b.length - a.length)
+                    .find((code) => value.startsWith(code));
+
+                return match || '+62';
+            }
+
+            function phoneInputGroup(idx, initialData = {}) {
+                const phoneValue = fieldValue(initialData, 'phone');
+                const selectedCode = detectPhoneCode(phoneValue);
+
+                return `
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
+                        <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
+                            <select data-phone-code="${idx}" class="${ic}">
+                                ${phoneCodeOpts(selectedCode)}
+                            </select>
+                            <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
+                                   value="${escapeHtml(phoneValue)}" placeholder="${escapeHtml(cm.phPhone)}" class="${ic}">
+                        </div>
+                    </div>`;
+            }
+
+            function applyPhoneCode(idx, dialCode) {
+                if (!dialCode) return;
+                const input = document.getElementById(`phone-${idx}`);
+                if (!input) return;
+
+                const current = input.value.trim();
+                if (!current) {
+                    input.value = `${dialCode} `;
+                    return;
+                }
+
+                const knownCode = phoneCountries
+                    .map((country) => country.dial_code)
+                    .filter(Boolean)
+                    .sort((a, b) => b.length - a.length)
+                    .find((code) => current.startsWith(code));
+
+                if (knownCode && knownCode !== dialCode) {
+                    input.value = `${dialCode} ${current.slice(knownCode.length).trimStart()}`;
+                } else if (!knownCode && !current.startsWith('+')) {
+                    input.value = `${dialCode} ${current}`;
+                }
+            }
+
+            function bindPhoneCode(idx) {
+                const $phoneCode = $(`[data-phone-code="${idx}"]`);
+                const $country = $(`#country-${idx}`);
+
+                $phoneCode.off('change.phoneCode').on('change.phoneCode', function() {
+                    applyPhoneCode(idx, this.value);
+                });
+
+                $country.off('change.phoneCountry').on('change.phoneCountry', function() {
+                    const dialCode = this.selectedOptions?.[0]?.dataset?.dialCode;
+                    if (!dialCode) return;
+
+                    $phoneCode.val(dialCode).trigger('change.select2');
+                    applyPhoneCode(idx, dialCode);
+                });
             }
 
             function fieldValue(row, field, fallback = '') {
@@ -262,22 +373,24 @@
                         <label class="${lc}">${escapeHtml(cm.positionLabel)} <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][position]" required class="${ic}"
                                 onchange="cmToggleOther(this,'pos-other-${idx}')">
-                            <option value="">-- Pilih Position --</option>
+                            <option value="">${escapeHtml(cm.selectPosition)}</option>
                             ${positions.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('')}
+                            <option value="Other">${escapeHtml(cm.otherLabel)}</option>
                         </select>
                         <div id="pos-other-${idx}" class="hidden mt-1">
-                            <input type="text" name="rows[${idx}][position_other]" placeholder="Specify position..." class="${ic}">
+                            <input type="text" name="rows[${idx}][position_other]" placeholder="${escapeHtml(cm.phPositionOther)}" class="${ic}">
                         </div>
                     </div>
                     <div>
                         <label class="${lc}">${escapeHtml(cm.industryLabel)} <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][industry]" required class="${ic}"
                                 onchange="cmToggleOther(this,'ind-other-${idx}')">
-                            <option value="">-- Pilih Industry --</option>
+                            <option value="">${escapeHtml(cm.selectIndustry)}</option>
                             ${industries.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('')}
+                            <option value="Other">${escapeHtml(cm.otherLabel)}</option>
                         </select>
                         <div id="ind-other-${idx}" class="hidden mt-1">
-                            <input type="text" name="rows[${idx}][industry_other]" placeholder="Specify industry..." class="${ic}">
+                            <input type="text" name="rows[${idx}][industry_other]" placeholder="${escapeHtml(cm.phIndustryOther)}" class="${ic}">
                         </div>
                     </div>
                     <div>
@@ -294,24 +407,22 @@
                         <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
                         <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" class="${ic}">
                     </div>
-                    <div>
-                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
-                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" class="${ic}">
-                    </div>
+                    ${phoneInputGroup(idx, initialData)}
                     <div class="sm:col-span-2 lg:col-span-3">
                         <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
-                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="Nama kontak person (opsional)" class="${ic}">
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" class="${ic}">
                     </div>
                 ` : `
                     <div>
                         <label class="${lc}">${escapeHtml(cm.jobTitleLabel)} <span class="text-red-500">*</span></label>
                         <select name="rows[${idx}][job_title]" required class="${ic}"
                                 onchange="cmToggleOther(this,'jt-other-${idx}')">
-                            <option value="">-- Pilih Job Title --</option>
+                            <option value="">${escapeHtml(cm.selectJobTitle)}</option>
                             ${jobTitles.map(j => `<option value="${escapeHtml(j.name)}">${escapeHtml(j.name)}</option>`).join('')}
+                            <option value="Other">${escapeHtml(cm.otherLabel)}</option>
                         </select>
                         <div id="jt-other-${idx}" class="hidden mt-1">
-                            <input type="text" name="rows[${idx}][job_title_other]" placeholder="Specify job title..." class="${ic}">
+                            <input type="text" name="rows[${idx}][job_title_other]" placeholder="${escapeHtml(cm.phJobTitleOther)}" class="${ic}">
                         </div>
                     </div>
                     <div>
@@ -324,14 +435,8 @@
                     </div>
                     <div>
                         <label class="${lc}">${escapeHtml(cm.countryLabel)}</label>
-                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}" onchange="window.loadTerritories(${idx})">
+                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}">
                             ${nameOpts(countries, cm.selectCountry)}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="${lc}">${escapeHtml(cm.territoryLabel)}</label>
-                        <select name="rows[${idx}][territory]" id="territory-${idx}" class="${ic}">
-                            <option value="">${escapeHtml(cm.selectCountryFirst)}</option>
                         </select>
                     </div>
                     <div>
@@ -359,13 +464,10 @@
                                    value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="${escapeHtml(cm.phSpecificOther)}" class="${ic}">
                         </div>
                     </div>
-                    <div>
-                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
-                        <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" placeholder="+62-21-5550100" class="${ic}">
-                    </div>
+                    ${phoneInputGroup(idx, initialData)}
                     <div class="sm:col-span-2 lg:col-span-3">
                         <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
-                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="Nama kontak person (opsional)" class="${ic}">
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" class="${ic}">
                     </div>
                 `;
 
@@ -467,28 +569,6 @@
                 $specificOtherWrap.toggleClass('hidden', String($specific.val()) !== '__other');
             };
 
-            window.loadTerritories = function(idx, selectedValue = '') {
-                const countryName = $(`#country-${idx}`).val();
-                const $territory = $(`#territory-${idx}`);
-
-                if ($territory.hasClass('select2-hidden-accessible')) $territory.select2('destroy');
-
-                if (!countryName) {
-                    $territory.html(`<option value="">${escapeHtml(cm.selectCountryFirst)}</option>`);
-                    $territory.select2(s2Opts(cm.selectCountryFirst));
-                    return;
-                }
-
-                const country = countries.find((item) => String(item.name) === String(countryName));
-                const filteredTerritories = country ?
-                    territories.filter((item) => String(item.country_id) === String(country.id)) : [];
-
-                $territory.html(nameOpts(filteredTerritories, cm.selectTerritory));
-                $territory.select2(s2Opts(cm.selectTerritory));
-                if (selectedValue) {
-                    $territory.val(String(selectedValue)).trigger('change.select2');
-                }
-            };
 
             /* ── Copy-to-all ────────────────────────────── */
             document.addEventListener('click', function(e) {
@@ -568,9 +648,6 @@
                 $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
                     loadSpecific(idx);
                 });
-                $(`#country-${idx}`).off('change.territory').on('change.territory', function() {
-                    loadTerritories(idx);
-                });
                 $(`#specific-${idx}`).off('change.other').on('change.other', function() {
                     $(`#specific-other-wrap-${idx}`).toggleClass('hidden', $(this).val() !== '__other');
                 });
@@ -582,7 +659,6 @@
                 const facultyId = fieldValue(initialData, 'faculty_id');
                 const position = fieldValue(initialData, 'position');
                 const country = fieldValue(initialData, 'country');
-                const territory = fieldValue(initialData, 'territory');
                 const broadSubjectId = fieldValue(initialData, 'broad_subject_id');
                 const specificSubjectId = fieldValue(initialData, 'specific_subject_id');
 
@@ -600,9 +676,6 @@
 
                 if (country) {
                     $(`#country-${idx}`).val(String(country)).trigger('change.select2');
-                    if (!isEmployer) {
-                        loadTerritories(idx, territory);
-                    }
                 }
 
                 if (!isEmployer && broadSubjectId) {
@@ -616,6 +689,7 @@
                     // DOMContentLoaded already fired — $ is available, init immediately
                     initRowSelect2(el);
                     bindRowEvents(idx);
+                    bindPhoneCode(idx);
                 } else {
                     // Queue for DOMContentLoaded
                     _pendingRows.push({
@@ -635,6 +709,7 @@
                 }) => {
                     initRowSelect2(el);
                     bindRowEvents(idx);
+                    bindPhoneCode(idx);
                 });
                 _pendingRows.length = 0;
             });
@@ -649,6 +724,7 @@
 
                 initRowSelect2(el);
                 bindRowEvents(idx);
+                bindPhoneCode(idx);
                 applyInitialRowValues(idx, initialData);
             }
 

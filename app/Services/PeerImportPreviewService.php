@@ -163,7 +163,9 @@ class PeerImportPreviewService
             }
 
             // ── Contact fields ───────────────────────────────
-            $data['country'] = $mapped['country'] ?? '';
+            // Support both "Country" and "Country/Territory" headers (from exported files)
+            $countryRaw = $mapped['country'] ?? $mapped['country/territory'] ?? '';
+            $data['country'] = str_contains($countryRaw, ' / ') ? explode(' / ', $countryRaw, 2)[0] : $countryRaw;
             $data['phone']   = $mapped['phone']   ?? '';
             $data['notes']   = $mapped['notes']   ?? '';
             $emailVal        = $mapped['email']   ?? '';
@@ -172,7 +174,6 @@ class PeerImportPreviewService
 
             if ($currentPeerType === 'academic') {
                 $data['territory'] = $mapped['territory'] ?? '';
-                $this->requireValue($errors, 'territory', 'Territory', $data['territory']);
             }
 
             $this->requireValue($errors, 'country', 'Country', $data['country']);

@@ -1,10 +1,13 @@
-<x-app-layout title="Kirim Email">
+<x-app-layout title="Newsletter Email">
     <div class="space-y-4">
 
         {{-- Header --}}
         <div class="flex items-center justify-between flex-wrap gap-3">
-            <h2 class="text-base font-bold text-gray-800">Kirim Email ke Peer</h2>
-            <span class="text-sm text-gray-400">From: {{ config('mail.from.address') }}</span>
+            <div>
+                <h2 class="text-base font-bold text-gray-800">Kirim Newsletter Email</h2>
+                <p class="text-sm text-gray-400">From: {{ config('mail.from.address') }}</p>
+            </div>
+            <a href="{{ route('emails.index') }}" class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Riwayat Pengiriman</a>
         </div>
 
         {{-- Result: sent --}}
@@ -63,7 +66,7 @@
                                     @foreach($academicEmails as $r)
                                     <option value="{{ $r->id }}"
                                         data-type="academic"
-                                        {{ is_array(old('recipient_ids')) && in_array($r->id, old('recipient_ids')) ? 'selected' : '' }}>
+                                        {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                         {{ $r->full_name ?: ($r->first_name . ' ' . $r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' (' . $r->institution . ')' : '' }}{{ $r->faculty ? ' [' . $r->faculty->code . ']' : '' }}
                                     </option>
                                     @endforeach
@@ -72,7 +75,7 @@
                                     @foreach($employerEmails as $r)
                                     <option value="{{ $r->id }}"
                                         data-type="employer"
-                                        {{ is_array(old('recipient_ids')) && in_array($r->id, old('recipient_ids')) ? 'selected' : '' }}>
+                                        {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                         {{ $r->full_name ?: ($r->first_name . ' ' . $r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' (' . $r->company . ')' : '' }}{{ $r->faculty ? ' [' . $r->faculty->code . ']' : '' }}
                                     </option>
                                     @endforeach
@@ -88,7 +91,7 @@
                         <div>
                             <label class="text-sm font-semibold text-gray-700 block mb-1.5">Subjek Email</label>
                             <input type="text" name="subject" id="email-subject"
-                                value="{{ old('subject') }}"
+                                value="{{ old('subject', $template?->subject) }}"
                                 placeholder="Masukkan subjek email..."
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
                                 required>
@@ -103,7 +106,7 @@
                             <textarea name="body" id="email-body" rows="14"
                                 placeholder="Tulis isi email di sini..."
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 resize-y font-mono"
-                                required>{{ old('body') }}</textarea>
+                                required>{{ old('body', $template?->body) }}</textarea>
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror

@@ -211,7 +211,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     </div>
     @endif
 
-    <form method="POST" action="{{ route('public.survey.store', $token) }}">
+    <form method="POST" action="{{ $formAction ?? route('public.survey.store', $token) }}">
         @csrf
 
         {{-- SECTION 1: Consent --}}
@@ -248,12 +248,17 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
             <div class="pub-card-body">
                 <div class="pub-grid">
                     <div>
-                        <label class="pub-label" for="submitter_name">{{ __('survey.submitter_name') }} <span class="req">*</span></label>
-                        <input type="text" id="submitter_name" name="submitter_name" value="{{ old('submitter_name') }}"
-                               class="pub-input" placeholder="{{ __('survey.submitter_name_placeholder') }}" required>
-                        @error('submitter_name')<p class="pub-err">{{ $message }}</p>@enderror
+                        <label class="pub-label" for="submitter_first_name">{{ __('survey.first_name') }} <span class="req">*</span></label>
+                        <input type="text" id="submitter_first_name" name="submitter_first_name" value="{{ old('submitter_first_name') }}"
+                               class="pub-input" required>
+                        @error('submitter_first_name')<p class="pub-err">{{ $message }}</p>@enderror
                     </div>
                     <div>
+                        <label class="pub-label" for="submitter_last_name">{{ __('survey.last_name') }}</label>
+                        <input type="text" id="submitter_last_name" name="submitter_last_name" value="{{ old('submitter_last_name') }}"
+                               class="pub-input">
+                    </div>
+                    <div class="pub-full">
                         <label class="pub-label" for="submitter_email">{{ __('survey.submitter_email') }} <span class="req">*</span></label>
                         <input type="email" id="submitter_email" name="submitter_email" value="{{ old('submitter_email') }}"
                                class="pub-input" placeholder="email@institusi.ac.id" required>
@@ -426,16 +431,6 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                         </select>
                     </div>
 
-                    {{-- Academic: Territory --}}
-                    <div>
-                        <label class="pub-label" for="territory-select">{{ __('survey.territory') }}</label>
-                        <select name="territory" id="territory-select" data-select2="false" class="pub-select">
-                            @if(old('territory'))
-                                <option value="{{ old('territory') }}" selected>{{ old('territory') }}</option>
-                            @endif
-                        </select>
-                    </div>
-
                     {{-- Academic: Email --}}
                     <div>
                         <label class="pub-label" for="email">{{ __('survey.peer_email') }}</label>
@@ -592,8 +587,6 @@ window.addEventListener('sipeer:ready', function () {
     const $ = window.jQuery;
     const i18n = window.SIPEER_I18N || {};
     const countryPh   = i18n.selectCountry   || @json(__('app.select_country'));
-    const territoryPh = i18n.selectTerritory || @json(__('app.select_territory'));
-
     function s2ajax(url, placeholder, getExtra) {
         return {
             placeholder,
@@ -613,15 +606,6 @@ window.addEventListener('sipeer:ready', function () {
 
     $('#country-select').select2(s2ajax('/public-api/countries', countryPh, null));
 
-    @if($peerType === 'academic')
-    $('#territory-select').select2(s2ajax('/public-api/territories', territoryPh, () => ({
-        country: $('#country-select').val() || '',
-    })));
-
-    $('#country-select').on('change', function () {
-        $('#territory-select').val(null).trigger('change.select2');
-    });
-    @endif
 });
 </script>
 </body>

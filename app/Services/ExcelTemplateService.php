@@ -22,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const ACADEMIC_LAST_COLUMN = 'S';
+    private const ACADEMIC_LAST_COLUMN = 'R';
     private const EMPLOYER_LAST_COLUMN = 'N';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
@@ -99,8 +99,6 @@ class ExcelTemplateService
         foreach ($specificSubjects as $i => $ss) {
             $lk->setCellValue('E' . ($i + 1), $ss->name);
         }
-        $specCount = $specificSubjects->count();
-
         // F:G maps Broad Subject names to named ranges; H+ stores specific subjects by broad.
         foreach ($broadSubjects as $i => $bs) {
             $rangeName = 'BS_' . ($i + 1);
@@ -239,16 +237,15 @@ class ExcelTemplateService
                 'G' => ['Job Title',         $isRequired('job_title'),        28],
                 'H' => ['Department',        $isRequired('department'),       22],
                 'I' => ['Institution',       $isRequired('institution'),      32],
-                'J' => ['Country',           $isRequired('country'),          16],
-                'K' => ['Territory',         $isRequired('territory'),        16],
-                'L' => ['Email',             $isRequired('email'),            26],
-                'M' => ['Broad Subject',     $isRequired('broad_subject'),    26],
-                'N' => ['Specific Subject',  $isRequired('specific_subject'), 28],
-                'O' => ['Phone',             $isRequired('phone'),            15],
-                'P' => ['Notes',             $isRequired('notes'),            28],
-                'Q' => ['Broad Subject Other',    false, 26],
-                'R' => ['Specific Subject Other', false, 28],
-                'S' => ['Kontak Person Fakultas', false, 22],
+                'J' => ['Country',           $isRequired('country'),          20],
+                'K' => ['Email',             $isRequired('email'),            26],
+                'L' => ['Broad Subject',     $isRequired('broad_subject'),    26],
+                'M' => ['Specific Subject',  $isRequired('specific_subject'), 28],
+                'N' => ['Phone',             $isRequired('phone'),            15],
+                'O' => ['Notes',             $isRequired('notes'),            28],
+                'P' => ['Broad Subject Other',    false, 26],
+                'Q' => ['Specific Subject Other', false, 28],
+                'R' => ['Kontak Person Fakultas', false, 22],
             ];
             $titleLastColumn = self::ACADEMIC_LAST_COLUMN;
         }
@@ -322,15 +319,14 @@ class ExcelTemplateService
                 $ws->setCellValue("H{$sampleRow}", 'Engineering Department');
                 $ws->setCellValue("I{$sampleRow}", 'Massachusetts Institute of Technology');
                 $ws->setCellValue("J{$sampleRow}", 'United States');
-                $ws->setCellValue("K{$sampleRow}", 'Massachusetts');
-                $ws->setCellValue("L{$sampleRow}", 'john.doe@mit.edu');
-                $ws->setCellValue("M{$sampleRow}", $firstBroad?->name ?? '');
-                $ws->setCellValue("N{$sampleRow}", $firstSpec?->name ?? '');
-                $ws->setCellValue("O{$sampleRow}", '+1-617-555-0100');
-                $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+                $ws->setCellValue("K{$sampleRow}", 'john.doe@mit.edu');
+                $ws->setCellValue("L{$sampleRow}", $firstBroad?->name ?? '');
+                $ws->setCellValue("M{$sampleRow}", $firstSpec?->name ?? '');
+                $ws->setCellValue("N{$sampleRow}", '+1-617-555-0100');
+                $ws->setCellValue("O{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+                $ws->setCellValue("P{$sampleRow}", '');
                 $ws->setCellValue("Q{$sampleRow}", '');
                 $ws->setCellValue("R{$sampleRow}", '');
-                $ws->setCellValue("S{$sampleRow}", '');
             }
 
             $ws->getStyle($sampleRange)->getFill()
@@ -371,7 +367,6 @@ class ExcelTemplateService
                         $record->department,
                         $record->institution,
                         $record->country,
-                        $record->territory,
                         $record->email,
                         $record->broadSubject?->name,
                         $record->specificSubject?->name,
@@ -572,61 +567,7 @@ class ExcelTemplateService
                 ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
                 ->setFormula1('1');
 
-            // L: Email (optional, format warning)
-            $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
-                ->setType(DataValidation::TYPE_CUSTOM)
-                ->setErrorStyle($isRequired('email') ? DataValidation::STYLE_STOP : DataValidation::STYLE_WARNING)
-                ->setAllowBlank(!$isRequired('email'))
-                ->setShowInputMessage(true)->setShowErrorMessage(true)
-                ->setPromptTitle('Email ' . ($isRequired('email') ? '(Wajib)' : '(Opsional)'))
-                ->setPrompt("Alamat email kontak.\nJika diisi, gunakan format yang valid.\nContoh: nama@institusi.ac.id")
-                ->setErrorTitle('Format Email Tidak Valid')
-                ->setError("Format email tidak valid.\nContoh yang benar: john@example.com\n\nKlik OK untuk tetap menyimpan, Cancel untuk koreksi.")
-                ->setFormula1($isRequired('email')
-                    ? "AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5)"
-                    : "OR(LEN(L{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",L{$validationStartRow})),ISNUMBER(FIND(\".\",L{$validationStartRow},FIND(\"@\",L{$validationStartRow})+1)),LEN(L{$validationStartRow})>5))");
-
-            // M: Broad Subject (dropdown)
-            $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
-                ->setType(DataValidation::TYPE_LIST)
-                ->setErrorStyle(DataValidation::STYLE_WARNING)
-                ->setAllowBlank(true)
-                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
-                ->setPromptTitle('📚 Broad Subject (Wajib)')
-                ->setPrompt("Pilih kategori bidang ilmu utama dari dropdown.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom Q (Broad Subject Other).")
-                ->setErrorTitle('Broad Subject Tidak Valid')
-                ->setError("Nama tidak cocok dengan dropdown.\nPilih dari list, atau kosongkan dan isi kolom Q.")
-                ->setFormula1("Lookup!\$D\$1:\$D\${$broadCount}");
-
-            // N: Specific Subject (dropdown)
-            $ws->getDataValidation("N{$validationStartRow}:N{$lastRow}")
-                ->setType(DataValidation::TYPE_LIST)
-                ->setErrorStyle(DataValidation::STYLE_WARNING)
-                ->setAllowBlank(true)
-                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
-                ->setPromptTitle('🔬 Specific Subject (Wajib)')
-                ->setPrompt("Pilih bidang ilmu detail sesuai Broad Subject di M.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom R (Specific Subject Other).")
-                ->setErrorTitle('Specific Subject Tidak Valid')
-                ->setError("Nama tidak cocok dropdown. Pilih dari list,\natau kosongkan dan isi kolom R.")
-                ->setFormula1("INDIRECT(VLOOKUP(\$M{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
-
-            // Q: Broad Subject Other
-            $ws->getDataValidation("Q{$validationStartRow}:Q{$lastRow}")
-                ->setType(DataValidation::TYPE_NONE)
-                ->setAllowBlank(true)
-                ->setShowInputMessage(true)->setShowErrorMessage(false)
-                ->setPromptTitle('📝 Broad Subject Other (Opsional)')
-                ->setPrompt("Isi HANYA jika bidang ilmu tidak ada di dropdown kolom M.\nKosongkan kolom M dan tulis nama bidang ilmu di sini.\nContoh: Machine Learning, Bioteknologi Laut");
-
-            // R: Specific Subject Other
-            $ws->getDataValidation("R{$validationStartRow}:R{$lastRow}")
-                ->setType(DataValidation::TYPE_NONE)
-                ->setAllowBlank(true)
-                ->setShowInputMessage(true)->setShowErrorMessage(false)
-                ->setPromptTitle('📝 Specific Subject Other (Opsional)')
-                ->setPrompt("Isi HANYA jika specific subject tidak ada di dropdown kolom N.\nKosongkan kolom N dan tulis nama specific subject di sini.\nContoh: Deep Learning, Genomics");
-
-            // J: Country
+            // J: Country (text field, optional dropdown)
             $ws->getDataValidation("J{$validationStartRow}:J{$lastRow}")
                 ->setType(DataValidation::TYPE_LIST)
                 ->setErrorStyle(DataValidation::STYLE_INFORMATION)
@@ -638,17 +579,59 @@ class ExcelTemplateService
                 ->setError("Negara belum ada di daftar master, namun data tetap tersimpan.\nDisarankan pilih dari dropdown untuk konsistensi.")
                 ->setFormula1("Lookup!\${$countryCol}\$1:\${$countryCol}\${$countryCount}");
 
-            // K: Territory (dependent dropdown filtered by J)
+            // K: Email (optional, format warning)
             $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
+                ->setType(DataValidation::TYPE_CUSTOM)
+                ->setErrorStyle($isRequired('email') ? DataValidation::STYLE_STOP : DataValidation::STYLE_WARNING)
+                ->setAllowBlank(!$isRequired('email'))
+                ->setShowInputMessage(true)->setShowErrorMessage(true)
+                ->setPromptTitle('Email ' . ($isRequired('email') ? '(Wajib)' : '(Opsional)'))
+                ->setPrompt("Alamat email kontak.\nJika diisi, gunakan format yang valid.\nContoh: nama@institusi.ac.id")
+                ->setErrorTitle('Format Email Tidak Valid')
+                ->setError("Format email tidak valid.\nContoh yang benar: john@example.com\n\nKlik OK untuk tetap menyimpan, Cancel untuk koreksi.")
+                ->setFormula1($isRequired('email')
+                    ? "AND(ISNUMBER(FIND(\"@\",K{$validationStartRow})),ISNUMBER(FIND(\".\",K{$validationStartRow},FIND(\"@\",K{$validationStartRow})+1)),LEN(K{$validationStartRow})>5)"
+                    : "OR(LEN(K{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",K{$validationStartRow})),ISNUMBER(FIND(\".\",K{$validationStartRow},FIND(\"@\",K{$validationStartRow})+1)),LEN(K{$validationStartRow})>5))");
+
+            // L: Broad Subject (dropdown)
+            $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
                 ->setType(DataValidation::TYPE_LIST)
-                ->setErrorStyle(DataValidation::STYLE_INFORMATION)
-                ->setAllowBlank(!$isRequired('territory'))
+                ->setErrorStyle(DataValidation::STYLE_WARNING)
+                ->setAllowBlank(true)
                 ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
-                ->setPromptTitle('Territory ' . ($isRequired('territory') ? '(Wajib)' : '(Opsional)'))
-                ->setPrompt("Wilayah/kota sesuai Country di kolom J.\nDropdown otomatis filter berdasar Country.\nKetik manual jika tidak ada di daftar.")
-                ->setErrorTitle('Territory')
-                ->setError("Territory belum ada di daftar, namun data tetap tersimpan.")
-                ->setFormula1("INDIRECT(VLOOKUP(\$J{$validationStartRow},Lookup!\${$terrMapKeyCol}\$1:\${$terrMapValCol}\${$countryCount},2,FALSE))");
+                ->setPromptTitle('📚 Broad Subject (Wajib)')
+                ->setPrompt("Pilih kategori bidang ilmu utama dari dropdown.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom P (Broad Subject Other).")
+                ->setErrorTitle('Broad Subject Tidak Valid')
+                ->setError("Nama tidak cocok dengan dropdown.\nPilih dari list, atau kosongkan dan isi kolom P.")
+                ->setFormula1("Lookup!\$D\$1:\$D\${$broadCount}");
+
+            // M: Specific Subject (dropdown)
+            $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_WARNING)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
+                ->setPromptTitle('🔬 Specific Subject (Wajib)')
+                ->setPrompt("Pilih bidang ilmu detail sesuai Broad Subject di L.\n⚠ Jika tidak ada di daftar → kosongkan kolom ini\n   dan isi kolom Q (Specific Subject Other).")
+                ->setErrorTitle('Specific Subject Tidak Valid')
+                ->setError("Nama tidak cocok dropdown. Pilih dari list,\natau kosongkan dan isi kolom Q.")
+                ->setFormula1("INDIRECT(VLOOKUP(\$L{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
+
+            // P: Broad Subject Other
+            $ws->getDataValidation("P{$validationStartRow}:P{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle('📝 Broad Subject Other (Opsional)')
+                ->setPrompt("Isi HANYA jika bidang ilmu tidak ada di dropdown kolom L.\nKosongkan kolom L dan tulis nama bidang ilmu di sini.\nContoh: Machine Learning, Bioteknologi Laut");
+
+            // Q: Specific Subject Other
+            $ws->getDataValidation("Q{$validationStartRow}:Q{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle('📝 Specific Subject Other (Opsional)')
+                ->setPrompt("Isi HANYA jika specific subject tidak ada di dropdown kolom M.\nKosongkan kolom M dan tulis nama specific subject di sini.\nContoh: Deep Learning, Genomics");
         } // end peerType branch
 
         // Text hint columns
@@ -663,9 +646,9 @@ class ExcelTemplateService
             $textHints = [
                 'F' => ['last_name', 'Last Name', 'Nama belakang peer.'],
                 'H' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
-                'O' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
-                'P' => ['notes', 'Notes', 'Catatan tambahan.'],
-                'S' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
+                'N' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
+                'O' => ['notes', 'Notes', 'Catatan tambahan.'],
+                'R' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
             ];
         }
         foreach ($textHints as $col => [$key, $label, $msg]) {
@@ -732,7 +715,7 @@ class ExcelTemplateService
                 ['Kolom wajib (*)', collect($columns)->filter(fn($column) => $column[1])->map(fn($column) => $column[0])->implode(', ')],
                 ['Dropdown', 'Kolom Peer Type, Fakultas, Title, Broad Subject, Specific Subject dipilih dari dropdown.'],
                 ['Kesesuaian Subject', 'Specific Subject WAJIB sesuai Broad Subject. Sistem akan validasi saat import.'],
-                ['Kolom Other (Q & R)', "Jika bidang ilmu tidak ada di dropdown:\n• Kosongkan kolom M (Broad Subject) dan isi kolom Q (Broad Subject Other)\n• Kosongkan kolom N (Specific Subject) dan isi kolom R (Specific Subject Other)"],
+                ['Kolom Other (P & Q)', "Jika bidang ilmu tidak ada di dropdown:\n• Kosongkan kolom L (Broad Subject) dan isi kolom P (Broad Subject Other)\n• Kosongkan kolom M (Specific Subject) dan isi kolom Q (Specific Subject Other)"],
                 ['Format file', 'Simpan sebagai .xlsx sebelum upload ke SIPEER.'],
                 ['Batas baris', 'Maksimal 500 baris data per file (baris 7-506).'],
             ];
@@ -775,8 +758,8 @@ class ExcelTemplateService
                 ['Job Title kosong',              'Kolom Job Title wajib diisi.'],
                 ['Institution kosong',            'Kolom Institution wajib diisi.'],
                 ['Fakultas tidak ditemukan',      "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
-                ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan dropdown, atau kosongkan M dan isi kolom Q."],
-                ['Specific Subject tdk sesuai',   "Specific Subject tidak termasuk dalam Broad Subject.\nAtau kosongkan N dan isi kolom R (Specific Subject Other)."],
+                ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan dropdown, atau kosongkan L dan isi kolom P."],
+                ['Specific Subject tdk sesuai',   "Specific Subject tidak termasuk dalam Broad Subject.\nAtau kosongkan M dan isi kolom Q (Specific Subject Other)."],
                 ['Duplikat',                      'Data dengan kombinasi First Name + Last Name + Email yang sama sudah ada di sistem atau muncul lebih dari sekali di file.'],
             ];
         }

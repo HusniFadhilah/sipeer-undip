@@ -3,8 +3,8 @@
         <!-- Header Actions -->
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div class="flex gap-2">
-                <a href="{{ route('peer-records.index', 'academic') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'academic' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'academic' ? 'background-color: #F37021;' : '' }}">Academic Peer</a>
-                <a href="{{ route('peer-records.index', 'employer') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'employer' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'employer' ? 'background-color: #F37021;' : '' }}">Employer Peer</a>
+                <a href="{{ route('peer-records.index', 'academic') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'academic' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'academic' ? 'background-color: #F37021;' : '' }}">{{ __('peer.academic_peer') }}</a>
+                <a href="{{ route('peer-records.index', 'employer') }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'employer' ? 'bg-sipeer text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'employer' ? 'background-color: #F37021;' : '' }}">{{ __('peer.employer_peer') }}</a>
             </div>
             <div class="flex gap-2 flex-wrap">
                 <a href="{{ route('peer-records.upload', $peerType) }}" class="inline-flex items-center gap-1.5 bg-gray-700 text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800">
@@ -64,13 +64,6 @@
                     <option value="{{ $country->name }}" data-country-id="{{ $country->id }}" {{ in_array($country->name, $selectedCountries, true) ? 'selected' : '' }}>{{ $country->name }}</option>
                 @endforeach
             </select>
-            @if($peerType === 'academic')
-                <select name="territories[]" id="filter-territories" multiple data-filter-multiple data-placeholder="{{ __('app.all_territories') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                    @foreach($territories as $territory)
-                        <option value="{{ $territory->name }}" {{ in_array($territory->name, $selectedTerritories, true) ? 'selected' : '' }}>{{ $territory->name }}</option>
-                    @endforeach
-                </select>
-            @endif
             <button type="submit" class="btn-sipeer text-sm justify-center">{{ __('app.btn_filter') }}</button>
             <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">{{ __('app.btn_reset') }}</a>
         </form>
@@ -103,6 +96,15 @@
                         {{ __('peer.bulk_delete') }}
                     </button>
                 </form>
+                @if(Auth::user()->isAdmin())
+                <form id="bulk-email-form" method="GET" action="{{ route('emails.compose') }}">
+                    <div id="bulk-ids-email"></div>
+                    <button type="submit" class="inline-flex items-center gap-1.5 bg-sipeer text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-sipeer-dark">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        Newsletter
+                    </button>
+                </form>
+                @endif
                 <button type="button" id="clear-selection" class="text-sm text-gray-500 hover:text-gray-700 px-2 py-1.5 border border-gray-300 rounded-lg">{{ __('app.btn_cancel_selection') }}</button>
             </div>
         </div>
@@ -134,8 +136,7 @@
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.job_title') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.department') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.institution') }}</th>
-                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.country') }}</th>
-                                <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.territory') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.country') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.email') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.broad_subject') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.specific_subject') }}</th>
@@ -169,8 +170,7 @@
                                 <td class="px-3 py-2 whitespace-nowrap max-w-xs truncate">{{ $record->job_title }}</td>
                                 <td class="px-3 py-2 max-w-xs truncate">{{ $record->department }}</td>
                                 <td class="px-3 py-2 max-w-xs truncate">{{ $record->institution }}</td>
-                                <td class="px-3 py-2">{{ $record->country }}</td>
-                                <td class="px-3 py-2">{{ $record->territory }}</td>
+                                <td class="px-3 py-2 whitespace-nowrap">{{ $record->country }}</td>
                                 <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
                                 <td class="px-3 py-2 whitespace-nowrap text-xs">
                                     @if($record->broadSubject)
@@ -244,21 +244,15 @@
         $filterSpecificSubjects = $allSpecificSubjects
             ->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])
             ->values();
-        $filterTerritories = $allTerritories
-            ->map(fn($t) => ['country_id' => $t->country_id, 'name' => $t->name])
-            ->values();
     @endphp
     <script>
     (() => {
         const allSpecificSubjects = @json($filterSpecificSubjects);
-        const allTerritories = @json($filterTerritories);
         const selectedSpecificSubjects = @json(array_map('strval', $selectedSpecificSubjectIds));
-        const selectedTerritories = @json($selectedTerritories);
 
         const broadSelect = document.getElementById('filter-broad-subjects');
         const specificSelect = document.getElementById('filter-specific-subjects');
         const countrySelect = document.getElementById('filter-countries');
-        const territorySelect = document.getElementById('filter-territories');
 
         const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
             '&': '&amp;',
@@ -307,27 +301,6 @@
             );
         };
 
-        const syncTerritories = (initialValues = null) => {
-            if (!countrySelect || !territorySelect) return;
-            const selectedCountryNames = new Set(selectedValues(countrySelect));
-            const selectedCountryIds = new Set(
-                Array.from(countrySelect.selectedOptions)
-                    .map((option) => option.dataset.countryId)
-                    .filter(Boolean)
-                    .map(String)
-            );
-            const currentValues = initialValues ?? selectedValues(territorySelect);
-            const territories = selectedCountryNames.size
-                ? allTerritories.filter((territory) => selectedCountryIds.has(String(territory.country_id)))
-                : allTerritories;
-
-            setOptions(
-                territorySelect,
-                territories.map((territory) => ({ value: territory.name, text: territory.name })),
-                currentValues
-            );
-        };
-
         let filtersInitialized = false;
         const initFilters = () => {
             if (filtersInitialized) return;
@@ -335,14 +308,11 @@
 
             document.querySelectorAll('[data-filter-multiple]').forEach(refreshSelect2);
             syncSpecificSubjects(selectedSpecificSubjects);
-            syncTerritories(selectedTerritories);
 
             if (window.jQuery) {
                 window.jQuery(broadSelect).off('change.peerFilter').on('change.peerFilter', () => syncSpecificSubjects());
-                window.jQuery(countrySelect).off('change.peerFilter').on('change.peerFilter', () => syncTerritories());
             } else {
                 broadSelect?.addEventListener('change', () => syncSpecificSubjects());
-                countrySelect?.addEventListener('change', () => syncTerritories());
             }
         };
 
@@ -427,6 +397,10 @@
 
         document.getElementById('bulk-status-form').addEventListener('submit', function () {
             populateIds('bulk-ids-status');
+        });
+
+        document.getElementById('bulk-email-form')?.addEventListener('submit', function () {
+            populateIds('bulk-ids-email');
         });
     })();
     </script>

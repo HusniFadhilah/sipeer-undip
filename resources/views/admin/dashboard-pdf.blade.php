@@ -6,6 +6,10 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Overview Dashboard — SIPEER UNDIP</title>
     <style>
+        @page {
+            margin: 18pt 20pt 20pt 20pt;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -13,6 +17,7 @@
             font-size: 8pt;
             color: #111;
             background: #fff;
+            margin: 0;
         }
 
         /* ── Kop Surat ── */
@@ -108,6 +113,60 @@
             display: table-cell; width: 50%; vertical-align: top;
         }
         .col-half + .col-half { padding-left: 8pt; }
+
+        .chart-row {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            margin-top: 8pt;
+            margin-bottom: 8pt;
+        }
+        .chart-cell {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+        .chart-cell + .chart-cell { padding-left: 10pt; }
+        .chart-panel {
+            border: 0.5pt solid #e2e8f0;
+            border-radius: 4pt;
+            padding: 6pt 7pt 7pt;
+            background: #fff;
+        }
+        .chart-box {
+            height: 142pt;
+            text-align: center;
+            overflow: hidden;
+        }
+        .chart-box img {
+            display: block;
+            max-width: 100%;
+            max-height: 142pt;
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+        }
+        .chart-box-fac img {
+            width: 100%;
+            max-height: 132pt;
+        }
+        .chart-box-doughnut img {
+            max-width: 92%;
+            max-height: 132pt;
+        }
+        .chart-box-full {
+            height: 150pt;
+        }
+        .chart-box-full img {
+            max-height: 150pt;
+        }
+        .chart-box-map {
+            height: 138pt;
+        }
+        .chart-box-map img {
+            width: 100%;
+            max-height: 138pt;
+        }
 
         /* ── Footer ── */
         .footer {
@@ -312,8 +371,8 @@
                     <tr>
                         <th style="width:5%;">#</th>
                         <th style="text-align:left;">Broad Subject</th>
-                        <th style="width:15%;">Acad</th>
-                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Academic</th>
+                        <th style="width:15%;">Employer</th>
                         <th style="width:15%;">Total</th>
                     </tr>
                 </thead>
@@ -339,8 +398,8 @@
                     <tr>
                         <th style="width:5%;">#</th>
                         <th style="text-align:left;">{{ __('admin.country_label') }}</th>
-                        <th style="width:15%;">Acad</th>
-                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Academic</th>
+                        <th style="width:15%;">Employer</th>
                         <th style="width:15%;">Total</th>
                     </tr>
                 </thead>
@@ -370,8 +429,8 @@
                     <tr>
                         <th style="width:5%;">#</th>
                         <th style="text-align:left;">{{ __('admin.pdf_institution') }}</th>
-                        <th style="width:15%;">Acad</th>
-                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Academic</th>
+                        <th style="width:15%;">Employer</th>
                         <th style="width:15%;">Total</th>
                     </tr>
                 </thead>
@@ -397,8 +456,8 @@
                     <tr>
                         <th style="width:5%;">#</th>
                         <th style="text-align:left;">{{ __('admin.pdf_department') }}</th>
-                        <th style="width:15%;">Acad</th>
-                        <th style="width:15%;">Empl</th>
+                        <th style="width:15%;">Academic</th>
+                        <th style="width:15%;">Employer</th>
                         <th style="width:15%;">Total</th>
                     </tr>
                 </thead>

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             PeerRecordSeeder::class,
             CountrySeeder::class,
             TerritorySeeder::class,
+            SurveyLinkSeeder::class,
         ]);
     }
 }

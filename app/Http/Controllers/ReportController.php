@@ -253,14 +253,15 @@ class ReportController extends Controller
             5 => fn($q, $term) => $q->where('job_title', 'like', '%'.$term.'%'),
             6 => fn($q, $term) => $q->where('department', 'like', '%'.$term.'%'),
             7 => fn($q, $term) => $q->where('institution', 'like', '%'.$term.'%'),
-            8 => fn($q, $term) => $q->where('country', 'like', '%'.$term.'%'),
-            9 => fn($q, $term) => $q->where('territory', 'like', '%'.$term.'%'),
-            10 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
-            11 => fn($q, $term) => $q->whereHas('broadSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
-            12 => fn($q, $term) => $q->whereHas('specificSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
-            13 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
-            14 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
-            15 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            8 => fn($q, $term) => $q->where(function ($q) use ($term) {
+                $q->where('country', 'like', '%'.$term.'%')->orWhere('territory', 'like', '%'.$term.'%');
+            }),
+            9 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
+            10 => fn($q, $term) => $q->whereHas('broadSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
+            11 => fn($q, $term) => $q->whereHas('specificSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
+            12 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
+            13 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
+            14 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
         ];
 
         $employerColumnHandlers = [

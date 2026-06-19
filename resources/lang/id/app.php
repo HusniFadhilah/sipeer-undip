@@ -19,6 +19,7 @@ return [
     'nav_academic_peer'     => 'Academic Peer',
     'nav_employer_peer'     => 'Employer Peer',
     'nav_reporting'         => 'Pelaporan & Ekspor',
+    'nav_newsletter'        => 'Newsletter Email',
     'nav_faculty'           => 'Fakultas',
     'nav_users'             => 'Pengguna',
     'nav_subject'           => 'Bidang',
@@ -27,6 +28,9 @@ return [
     'nav_region'            => 'Wilayah',
     'nav_country'           => 'Negara',
     'nav_territory'         => 'Wilayah',
+    'nav_peer_reference'    => 'Referensi Peer',
+    'nav_academic_job_title'=> 'Academic Job Title',
+    'nav_employer_industry' => 'Employer Industry',
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Pengaturan',
     'nav_download_area'     => 'Area Download',
@@ -166,6 +170,7 @@ return [
 
     // Misc
     'year'                  => 'Tahun',
+    'status'                => 'Status',
     'actions'               => 'Aksi',
     'no_data'               => 'Belum ada data.',
     'showing'               => 'Menampilkan',

@@ -19,6 +19,7 @@ return [
     'nav_academic_peer'     => 'Academic Peer',
     'nav_employer_peer'     => 'Employer Peer',
     'nav_reporting'         => 'Reporting & Export',
+    'nav_newsletter'        => 'Email Newsletter',
     'nav_faculty'           => 'Faculty',
     'nav_users'             => 'Users',
     'nav_subject'           => 'Subject',
@@ -27,6 +28,9 @@ return [
     'nav_region'            => 'Region',
     'nav_country'           => 'Country',
     'nav_territory'         => 'Territory',
+    'nav_peer_reference'    => 'Peer References',
+    'nav_academic_job_title'=> 'Academic Job Title',
+    'nav_employer_industry' => 'Employer Industry',
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Settings',
     'nav_download_area'     => 'Download Area',
@@ -166,6 +170,7 @@ return [
 
     // Misc
     'year'                  => 'Year',
+    'status'                => 'Status',
     'actions'               => 'Actions',
     'no_data'               => 'No data available.',
     'showing'               => 'Showing',

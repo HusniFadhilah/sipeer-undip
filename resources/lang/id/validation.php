@@ -132,6 +132,8 @@ return [
         'phone'                 => 'nomor telepon',
         'consent'               => 'persetujuan',
         'submitter_name'        => 'nama pengirim',
+        'submitter_first_name'  => 'nama depan pengirim',
+        'submitter_last_name'   => 'nama belakang pengirim',
         'submitter_email'       => 'email pengirim',
         'peer_types'            => 'tipe peer',
         'confirmation'          => 'konfirmasi',

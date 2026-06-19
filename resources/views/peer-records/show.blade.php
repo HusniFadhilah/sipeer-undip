@@ -27,7 +27,6 @@
                 <div><span class="text-gray-500">{{ __('peer.department') }}:</span> <span class="font-medium">{{ $peerRecord->department }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.institution') }}:</span> <span class="font-medium">{{ $peerRecord->institution }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.country') }}:</span> <span class="font-medium">{{ $peerRecord->country }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.territory') }}:</span> <span class="font-medium">{{ $peerRecord->territory }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.email') }}:</span> <span class="font-medium">{{ $peerRecord->email }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.phone') }}:</span> <span class="font-medium">{{ $peerRecord->phone }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.broad_subject') }}:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name ?? ($peerRecord->broad_subject_other ? __('peer.other_prefix').' '.$peerRecord->broad_subject_other : '–') }}</span></div>

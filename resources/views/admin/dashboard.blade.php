@@ -1273,6 +1273,61 @@
                         <option value="employer">Employer</option>
                     </select>
                 </div>
+                {{-- Wilayah chart controls (shown only when Wilayah tab active) --}}
+                <div class="adb-chart-control dist-wilayah-ctrl" style="display:none;">
+                    <label class="sr-only">Tipe</label>
+                    <select id="distWilayahChartType" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="bar">Bar</option>
+                        <option value="line">Line</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distWilayahChartType">
+                        <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adb-chart-control dist-wilayah-ctrl" style="display:none;">
+                    <label class="sr-only">Urut</label>
+                    <select id="distWilayahSort" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="default">Default</option>
+                        <option value="desc">{{ __('admin.sort_desc') }}</option>
+                        <option value="asc">{{ __('admin.sort_asc') }}</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distWilayahSort">
+                        <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adb-chart-control dist-wilayah-ctrl" style="display:none;">
+                    <label class="sr-only">Label</label>
+                    <select id="distWilayahLabel" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="value">{{ __('admin.label_number') }}</option>
+                        <option value="percent">{{ __('admin.label_percent') }}</option>
+                        <option value="both">{{ __('admin.label_both') }}</option>
+                        <option value="none">{{ __('admin.label_hide') }}</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distWilayahLabel">
+                        <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                        </div>
+                    </div>
+                </div>
                 {{-- Gear icon: tampil hanya saat tab peta --}}
                 <button type="button" id="distSettingsBtn" class="dist-settings-btn" title="{{ __('admin.map_settings') }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1362,6 +1417,10 @@
                     <span><i style="background:#8b5cf6;"></i>Campuran</span>
                 </div>
                 <div class="dist-map-unknown" id="distMapUnknown" style="display:none;"></div>
+            </div>
+            {{-- Wilayah bar chart (shown below map on Wilayah tab) --}}
+            <div id="wilayahChartArea" style="display:none; padding:12px 4px 4px;">
+                <canvas id="wilayahChart"></canvas>
             </div>
         </div>
     </div>
@@ -1949,6 +2008,7 @@
 
         // ── Distribution chart / map ──────────────────────────
         let distChart;
+        let wilayahChart = null;
         let activeDistTab = 'country';
         let distLeafletMap = null;
         let mapMarkerLayer = null;
@@ -2530,6 +2590,150 @@
             return true;
         };
 
+        // ── Domestic / International choropleth for Wilayah tab ─────
+        const renderDomesticIntlChoropleth = async (rows, series) => {
+            const topo = await worldTopoPromise;
+            if (!topo || typeof topojson === 'undefined') return;
+
+            const geoData = topojson.feature(topo, topo.objects.countries);
+
+            const isoMap = {};
+            rows.forEach(r => {
+                const iso = countryNameToISO[r.label];
+                if (iso != null) isoMap[String(iso)] = r;
+            });
+
+            const getVal = (row) => series === 'academic' ? Number(row.academic) : series === 'employer' ? Number(row.employer) : Number(row.total);
+
+            const INDONESIA_ISO = '360';
+            const COLOR_DOMESTIC = '#10b981';
+            const COLOR_INTL = '#3b82f6';
+
+            if (worldGeoLayer) {
+                distLeafletMap.removeLayer(worldGeoLayer);
+                worldGeoLayer = null;
+            }
+            if (mapMarkerLayer) mapMarkerLayer.clearLayers();
+
+            worldGeoLayer = L.geoJSON(geoData, {
+                style: function(feature) {
+                    const isoStr = String(feature.id);
+                    const row = isoMap[isoStr];
+                    if (!row) return { fillColor: '#f1f5f9', color: '#e2e8f0', weight: 0.5, fillOpacity: 0.5 };
+                    const val = getVal(row);
+                    if (!val) return { fillColor: '#f1f5f9', color: '#e2e8f0', weight: 0.5, fillOpacity: 0.5 };
+                    const clr = isoStr === INDONESIA_ISO ? COLOR_DOMESTIC : COLOR_INTL;
+                    return { fillColor: clr, color: '#fff', weight: 0.8, fillOpacity: densityOpacity };
+                },
+                onEachFeature: function(feature, layer) {
+                    const row = isoMap[String(feature.id)];
+                    if (!row) return;
+                    layer.bindPopup(popupHtml(row));
+                    layer.on('mouseover', function() {
+                        this.setStyle({ weight: 2.5, color: '#F37021', fillOpacity: 1 });
+                        this.bringToFront();
+                    });
+                    layer.on('mouseout', function() { worldGeoLayer.resetStyle(this); });
+                }
+            }).addTo(distLeafletMap);
+
+            const densityLegend = document.getElementById('distDensityLegend');
+            densityLegend.innerHTML = '<div class="dist-density-legend-title">Kategori Wilayah</div>'
+                + '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>'
+                + '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>'
+                + '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
+            densityLegend.classList.add('visible');
+            document.getElementById('distMapLegend').style.display = 'none';
+            document.getElementById('distMapUnknown').style.display = 'none';
+        };
+
+        // ── Wilayah bar chart — 2 bars: Domestik vs Internasional ──
+        const renderWilayahChart = () => {
+            const rows = distData.country || [];
+            const series = document.getElementById('distChartSeries').value;
+            const sortMode = document.getElementById('distWilayahSort').value;
+            const labelMode = document.getElementById('distWilayahLabel').value;
+            const chartType = document.getElementById('distWilayahChartType').value;
+            const chartArea = document.getElementById('wilayahChartArea');
+
+            if (!rows.length) { chartArea.style.display = 'none'; return; }
+
+            const INDONESIA_ISO = '360';
+
+            // Aggregate into Domestik (Indonesia) vs Internasional
+            let domAc = 0, domEmp = 0, domTot = 0;
+            let intlAc = 0, intlEmp = 0, intlTot = 0;
+            rows.forEach(r => {
+                const iso = countryNameToISO[r.label];
+                if (String(iso) === INDONESIA_ISO) {
+                    domAc += Number(r.academic); domEmp += Number(r.employer); domTot += Number(r.total);
+                } else {
+                    intlAc += Number(r.academic); intlEmp += Number(r.employer); intlTot += Number(r.total);
+                }
+            });
+
+            const pickVal = (ac, emp, tot) => series === 'academic' ? ac : series === 'employer' ? emp : tot;
+
+            let items = [
+                { label: 'Domestik (Indonesia)', value: pickVal(domAc, domEmp, domTot), color: '#10b981', ac: domAc, emp: domEmp, tot: domTot },
+                { label: 'Internasional',        value: pickVal(intlAc, intlEmp, intlTot), color: '#3b82f6', ac: intlAc, emp: intlEmp, tot: intlTot }
+            ];
+
+            if (sortMode === 'desc') items.sort((a, b) => b.value - a.value);
+            else if (sortMode === 'asc') items.sort((a, b) => a.value - b.value);
+
+            const grandTotal = items[0].value + items[1].value;
+
+            const isLine = chartType === 'line';
+            const canvas = document.getElementById('wilayahChart');
+            canvas.style.height = isLine ? '180px' : '110px';
+            chartArea.style.display = 'block';
+
+            if (wilayahChart) { wilayahChart.destroy(); wilayahChart = null; }
+
+            wilayahChart = new Chart(canvas, {
+                type: isLine ? 'line' : 'bar',
+                data: {
+                    labels: items.map(it => it.label),
+                    datasets: [{
+                        label: series === 'employer' ? 'Employer' : series === 'academic' ? 'Academic' : 'Total',
+                        data: items.map(it => it.value),
+                        backgroundColor: isLine ? items.map(it => it.color + '33') : items.map(it => it.color),
+                        borderColor: items.map(it => it.color),
+                        borderWidth: isLine ? 2 : 0,
+                        borderRadius: isLine ? 0 : 6,
+                        borderSkipped: false,
+                        ...(isLine ? { fill: false, tension: 0.32, pointRadius: 6, pointBackgroundColor: items.map(it => it.color) } : {})
+                    }]
+                },
+                options: {
+                    indexAxis: isLine ? 'x' : 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { right: 24 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (ti) => ti[0] ? items[ti[0].dataIndex].label : '',
+                                afterBody: (ti) => {
+                                    const it = items[ti[0].dataIndex];
+                                    if (!it) return [];
+                                    const pct = grandTotal > 0 ? ((it.value / grandTotal) * 100).toFixed(1) : '0.0';
+                                    return [`Academic: ${it.ac}`, `Employer: ${it.emp}`, `Total: ${it.tot}`, `${pct}% dari total`];
+                                }
+                            }
+                        },
+                        percentLabelPlugin: { mode: labelMode, grandTotal }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 11 }, precision: 0 } },
+                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 11, weight: 600 } } }
+                    }
+                }
+            });
+        };
+
         // ── Bubble markers for Territory tab ───────────────
         const renderBubbles = (rows, series) => {
             if (worldGeoLayer) {
@@ -2743,11 +2947,12 @@
             document.getElementById('distChartWrap').style.display = 'none';
             document.getElementById('distMapWrap').style.display = 'block';
 
-            var rows = getFilteredRows(activeDistTab);
+            // Territory tab uses country-level data with domestic/international coloring
+            var rows = activeDistTab === 'territory' ? (distData.country || []) : getFilteredRows(activeDistTab);
             var series = document.getElementById('distChartSeries').value;
             var empty = document.getElementById('distEmpty');
 
-            // Show/hide density section in settings panel
+            // Show/hide density section in settings panel (country only)
             var densitySection = document.getElementById('distDensitySection');
             if (densitySection) densitySection.style.display = activeDistTab === 'country' ? 'block' : 'none';
 
@@ -2763,7 +2968,12 @@
             }, 60);
 
             if (activeDistTab === 'country') {
+                const wilayahArea = document.getElementById('wilayahChartArea');
+                if (wilayahArea) wilayahArea.style.display = 'none';
                 await renderChoropleth(rows, series);
+            } else if (activeDistTab === 'territory') {
+                await renderDomesticIntlChoropleth(rows, series);
+                renderWilayahChart();
             } else {
                 renderBubbles(rows, series);
             }
@@ -2771,11 +2981,15 @@
 
         var renderDist = function() {
             var mapMode = isMapTab(activeDistTab);
-            // Show/hide gear icon
             settingsBtn.classList.toggle('visible', mapMode);
+            document.querySelectorAll('.dist-wilayah-ctrl').forEach(function(el) {
+                el.style.display = activeDistTab === 'territory' ? '' : 'none';
+            });
             if (!mapMode) {
                 settingsPanel.classList.remove('open');
                 settingsBtn.classList.remove('active');
+                if (wilayahChart) { wilayahChart.destroy(); wilayahChart = null; }
+                document.getElementById('wilayahChartArea').style.display = 'none';
                 renderDistChart();
             } else {
                 renderDistMap();
@@ -2797,6 +3011,11 @@
         });
 
         document.getElementById('distChartSeries').addEventListener('change', renderDist);
+
+        ['distWilayahChartType', 'distWilayahSort', 'distWilayahLabel'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('change', function() { if (activeDistTab === 'territory') renderWilayahChart(); });
+        });
 
         document.getElementById('distMapSearch').addEventListener('input', function() {
             searchQuery = this.value.trim();

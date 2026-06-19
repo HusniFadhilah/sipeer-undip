@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AcademicJobTitleController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\EmployerIndustryController;
 use App\Http\Controllers\FacultyDownloadController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\SurveyLinkController;
@@ -54,6 +56,8 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/specific-subjects', SpecificSubjectController::class);
         Route::resource('/countries', CountryController::class)->except(['show']);
         Route::resource('/territories', TerritoryController::class)->except(['show']);
+        Route::resource('/academic-job-titles', AcademicJobTitleController::class)->except(['show']);
+        Route::resource('/employer-industries', EmployerIndustryController::class)->except(['show']);
         Route::resource('/employer-positions', EmployerPositionController::class)->except(['show']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/admin/dashboard/export-pdf', [AdminDashboardController::class, 'exportOverviewPdf'])->name('admin.dashboard.export-pdf');
@@ -111,9 +115,11 @@ Route::middleware(['auth'])->group(function () {
 
     // Email blast (admin only)
     Route::middleware(['role:admin,super_admin'])->group(function () {
+        Route::get('/emails', [EmailController::class, 'index'])->name('emails.index');
         Route::get('/emails/compose', [EmailController::class, 'compose'])->name('emails.compose');
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
+        Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
     });
 
     // Reports & export
@@ -182,6 +188,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Public survey (no auth required)
+// Clean URL aliases — must come before the generic {token} route
+Route::get('/qs/{peerType}-peer-form', [PublicSurveyController::class, 'showByType'])
+    ->where('peerType', 'academic|employer')
+    ->name('public.survey.by-type');
+Route::post('/qs/{peerType}-peer-form', [PublicSurveyController::class, 'storeByType'])
+    ->where('peerType', 'academic|employer')
+    ->name('public.survey.by-type.store');
 Route::get('/qs/{token}', [PublicSurveyController::class, 'show'])->name('public.survey.show');
 Route::post('/qs/{token}', [PublicSurveyController::class, 'store'])->name('public.survey.store');
 Route::get('/qs-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');

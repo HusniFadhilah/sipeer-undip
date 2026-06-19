@@ -56,9 +56,10 @@ class PublicSurveyController extends Controller
         $peerType = $link->peer_type;
 
         $commonRules = [
-            'consent'        => 'required|accepted',
-            'submitter_name' => 'required|string|max:255',
-            'submitter_email'=> 'required|email|max:255',
+            'consent'              => 'required|accepted',
+            'submitter_first_name' => 'required|string|max:255',
+            'submitter_last_name'  => 'nullable|string|max:255',
+            'submitter_email'      => 'required|email|max:255',
             'faculty_id'     => 'required|exists:faculties,id',
             'title'          => 'nullable|string|max:50',
             'first_name'     => 'required|string|max:255',
@@ -132,7 +133,7 @@ class PublicSurveyController extends Controller
                 'email'            => $validated['email'] ?? null,
                 'phone'            => $validated['phone'] ?? null,
                 'status'           => 'submitted',
-                'submitter_name'   => $validated['submitter_name'],
+                'submitter_name'   => trim(($validated['submitter_first_name'] ?? '') . ' ' . ($validated['submitter_last_name'] ?? '')),
                 'submitter_email'  => $validated['submitter_email'],
                 'created_by'       => null,
                 'updated_by'       => null,
@@ -196,7 +197,7 @@ class PublicSurveyController extends Controller
                 'territory'              => $validated['territory'] ?? null,
                 'phone'                  => $validated['phone'] ?? null,
                 'status'                 => 'submitted',
-                'submitter_name'         => $validated['submitter_name'],
+                'submitter_name'         => trim(($validated['submitter_first_name'] ?? '') . ' ' . ($validated['submitter_last_name'] ?? '')),
                 'submitter_email'        => $validated['submitter_email'],
                 'created_by'             => null,
                 'updated_by'             => null,
@@ -208,6 +209,48 @@ class PublicSurveyController extends Controller
         }
 
         return redirect()->route('public.survey.success')->with('survey_token', $token);
+    }
+
+    public function showByType(string $peerType)
+    {
+        $link = SurveyLink::where('peer_type', $peerType)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->firstOrFail();
+
+        $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
+        $broadSubjects    = $specificSubjects = $jobTitles = $positions = $industries = collect();
+
+        if ($peerType === 'academic') {
+            $broadSubjects    = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+            $specificSubjects = SpecificSubject::where('is_active', true)->orderBy('broad_subject_id')->orderBy('sort_order')->get();
+            $jobTitles        = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
+        } else {
+            $positions  = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+            $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
+        }
+
+        return view('public.survey-form', [
+            'peerType'         => $peerType,
+            'token'            => $link->token,
+            'formAction'       => route('public.survey.by-type.store', $peerType),
+            'faculties'        => $faculties,
+            'broadSubjects'    => $broadSubjects,
+            'specificSubjects' => $specificSubjects,
+            'jobTitles'        => $jobTitles,
+            'positions'        => $positions,
+            'industries'       => $industries,
+        ]);
+    }
+
+    public function storeByType(Request $request, string $peerType)
+    {
+        $link = SurveyLink::where('peer_type', $peerType)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->firstOrFail();
+
+        return $this->store($request, $link->token);
     }
 
     private function ensureUniquePeerIdentity(array $data, string $peerType): void

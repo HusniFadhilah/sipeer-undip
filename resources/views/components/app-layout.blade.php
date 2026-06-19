@@ -288,9 +288,9 @@ window.SIPEER_I18N = {
             {{ __('app.nav_reporting') }}
         </a>
         @if(Auth::user()->isAdmin())
-        <a href="{{ route('emails.compose') }}" class="sp-link {{ request()->routeIs('emails.*') ? 'active' : '' }}">
+        <a href="{{ route('emails.index') }}" class="sp-link {{ request()->routeIs('emails.*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            Kirim Email
+            {{ __('app.nav_newsletter') }}
         </a>
         @endif
 
@@ -321,7 +321,24 @@ window.SIPEER_I18N = {
             </div>
         </details>
 
-        <details class="sp-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') || request()->routeIs('employer-positions.*') ? 'open' : '' }}>
+        <details class="sp-dropdown {{ request()->routeIs('academic-job-titles.*') || request()->routeIs('employer-industries.*') || request()->routeIs('employer-positions.*') ? 'active' : '' }}" {{ request()->routeIs('academic-job-titles.*') || request()->routeIs('employer-industries.*') || request()->routeIs('employer-positions.*') ? 'open' : '' }}>
+            <summary>
+                <span class="sp-link sp-dropdown-toggle">
+                    <span class="sp-dropdown-label">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                        {{ __('app.nav_peer_reference') }}
+                    </span>
+                    <svg class="sp-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </summary>
+            <div class="sp-dropdown-menu">
+                <a href="{{ route('academic-job-titles.index') }}" class="sp-sublink {{ request()->routeIs('academic-job-titles.*') ? 'active' : '' }}">{{ __('app.nav_academic_job_title') }}</a>
+                <a href="{{ route('employer-industries.index') }}" class="sp-sublink {{ request()->routeIs('employer-industries.*') ? 'active' : '' }}">{{ __('app.nav_employer_industry') }}</a>
+                <a href="{{ route('employer-positions.index') }}" class="sp-sublink {{ request()->routeIs('employer-positions.*') ? 'active' : '' }}">{{ __('app.nav_employer_position') }}</a>
+            </div>
+        </details>
+
+        <details class="sp-dropdown {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'active' : '' }}" {{ request()->routeIs('countries.*') || request()->routeIs('territories.*') ? 'open' : '' }}>
             <summary>
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
@@ -334,7 +351,6 @@ window.SIPEER_I18N = {
             <div class="sp-dropdown-menu">
                 <a href="{{ route('countries.index') }}" class="sp-sublink {{ request()->routeIs('countries.*') ? 'active' : '' }}">{{ __('app.nav_country') }}</a>
                 <a href="{{ route('territories.index') }}" class="sp-sublink {{ request()->routeIs('territories.*') ? 'active' : '' }}">{{ __('app.nav_territory') }}</a>
-                <a href="{{ route('employer-positions.index') }}" class="sp-sublink {{ request()->routeIs('employer-positions.*') ? 'active' : '' }}">{{ __('app.nav_employer_position') }}</a>
             </div>
         </details>
 

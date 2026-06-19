@@ -155,16 +155,6 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.territory') }}</label>
-                    <select name="territory" id="territory-select" data-select2="false"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @if(old('territory'))
-                            <option value="{{ old('territory') }}" selected>{{ old('territory') }}</option>
-                        @endif
-                    </select>
-                </div>
-
-                <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.email') }}</label>
                     <input type="email" name="email" value="{{ old('email') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                     @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -376,15 +366,6 @@
         }
 
         $('#country-select').select2(select2Opts('/api/countries', @json(__('app.select_country')), null));
-        @if($peerType === 'academic')
-        $('#territory-select').select2(select2Opts('/api/territories', @json(__('app.select_territory')), function() {
-            return { country: $('#country-select').val() || '' };
-        }));
-
-        $('#country-select').on('change', function() {
-            $('#territory-select').val(null).trigger('change.select2');
-        });
-        @endif
     });
     </script>
 </x-app-layout>
