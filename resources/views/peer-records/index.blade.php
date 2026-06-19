@@ -141,6 +141,7 @@
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.specific_subject') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.phone') }}</th>
                             @endif
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.faculty_contact_person') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.status') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
@@ -187,6 +188,7 @@
                                 </td>
                                 <td class="px-3 py-2">{{ $record->phone }}</td>
                             @endif
+                            <td class="px-3 py-2 max-w-xs truncate text-xs text-gray-500" title="{{ $record->faculty_contact_person }}">{{ $record->faculty_contact_person ?: '–' }}</td>
                             <td class="px-3 py-2">
                                 <span class="badge-{{ $record->status }}">{{ __('app.status_' . $record->status) }}</span>
                             </td>

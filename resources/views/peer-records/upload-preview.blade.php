@@ -151,6 +151,7 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     <th style="width:160px;">{{ __('peer.broad_subject') }}</th>
                     <th style="width:160px;">{{ __('peer.specific_subject') }}</th>
                     @endif
+                    <th style="width:130px;">{{ __('peer.faculty_contact_person') }}</th>
                     <th style="min-width:220px;" data-dt-orderable="false" data-dt-searchable="false">{{ __('peer.preview_errors') }}</th>
                 </tr>
             </thead>
@@ -282,6 +283,12 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                         @if($ssIsOther){{ __('peer.other_prefix') }} @endif{{ $ssName ?? '–' }}
                     </td>
                     @endif
+
+                    {{-- Faculty Contact Person --}}
+                    <td style="color:#64748b; font-size:.75rem; max-width:125px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['faculty_contact_person'] ?? '' }}">
+                        {{ $row['data']['faculty_contact_person'] ?: '–' }}
+                    </td>
 
                     {{-- Errors + warnings --}}
                     <td>

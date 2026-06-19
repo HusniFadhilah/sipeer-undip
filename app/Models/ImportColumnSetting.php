@@ -35,6 +35,7 @@ class ImportColumnSetting extends Model
         'specific_subject' => ['label' => 'Specific Subject', 'sort_order' => 150],
         'phone' => ['label' => 'Phone', 'sort_order' => 160],
         'notes' => ['label' => 'Notes', 'sort_order' => 170],
+        'faculty_contact_person' => ['label' => 'Kontak Person Fakultas', 'sort_order' => 180],
     ];
 
     public static function seedDefaults(): void
@@ -46,7 +47,7 @@ class ImportColumnSetting extends Model
                     'label'      => $meta['label'],
                     'sort_order' => $meta['sort_order'],
                     'is_required' => !in_array($key, ['phone', 'notes', 'title', 'last_name', 'department',
-                                                       'country', 'territory', 'email']),
+                                                       'country', 'territory', 'email', 'faculty_contact_person']),
                 ]
             );
         }

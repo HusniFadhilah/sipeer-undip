@@ -133,6 +133,8 @@ class PeerRecordController extends Controller
             $data['faculty_id'] = $user->faculty_id;
         }
 
+        $this->ensureUniquePeerIdentity($data, $peerType);
+
         $record = PeerRecord::create($data);
         AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType]);
 
@@ -190,6 +192,8 @@ class PeerRecordController extends Controller
 
         $data = $this->validatePeerData($request, $peerType, $user, $peerRecord);
         $data['updated_by'] = $user->id;
+
+        $this->ensureUniquePeerIdentity($data, $peerType, $peerRecord);
 
         $peerRecord->update($data);
         AuditLogService::log('update_peer', 'PeerRecord', $peerRecord->id);
@@ -252,6 +256,7 @@ class PeerRecordController extends Controller
             'rows.*.country' => 'nullable|string|max:100',
             'rows.*.email' => 'nullable|email|max:255',
             'rows.*.phone' => 'nullable|string|max:50',
+            'rows.*.faculty_contact_person' => 'nullable|string|max:255',
         ];
 
         if ($peerType === 'employer') {
@@ -326,8 +331,11 @@ class PeerRecordController extends Controller
             ? ($user->isSuperAdmin() ? 'validated' : 'submitted')
             : 'draft';
         $created = 0;
+        $recordsToCreate = [];
 
-        foreach ($validated['rows'] as $row) {
+        $seenIdentities = [];
+
+        foreach ($validated['rows'] as $index => $row) {
             $recordData = [
                 'peer_type' => $peerType,
                 'faculty_id' => $user->isFaculty() ? $user->faculty_id : ($row['faculty_id'] ?? null),
@@ -339,6 +347,7 @@ class PeerRecordController extends Controller
                 'country' => $row['country'] ?? null,
                 'email' => $row['email'] ?? null,
                 'phone' => $row['phone'] ?? null,
+                'faculty_contact_person' => $row['faculty_contact_person'] ?? null,
                 'status' => $status,
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
@@ -397,6 +406,27 @@ class PeerRecordController extends Controller
                 ]);
             }
 
+            $identityKey = $this->peerIdentityKey($recordData);
+            if ($identityKey !== null) {
+                if (isset($seenIdentities[$identityKey])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "rows.$index.email" => [__('peer.duplicate_identity_row', [
+                            'type' => __('peer.' . $peerType . '_peer'),
+                            'name' => $this->peerIdentityName($recordData),
+                            'email' => $recordData['email'],
+                            'row' => $seenIdentities[$identityKey] + 1,
+                        ])],
+                    ]);
+                }
+
+                $seenIdentities[$identityKey] = $index;
+            }
+
+            $this->ensureUniquePeerIdentity($recordData, $peerType, null, "rows.$index.email");
+            $recordsToCreate[] = $recordData;
+        }
+
+        foreach ($recordsToCreate as $recordData) {
             $record = PeerRecord::create($recordData);
             AuditLogService::log('create_peer', 'PeerRecord', $record->id, ['type' => $peerType, 'bulk' => true, 'status' => $status]);
             $created++;
@@ -530,6 +560,7 @@ class PeerRecordController extends Controller
             'country' => 'nullable|string|max:100',
             'phone' => 'nullable|string|max:50',
             'notes' => 'nullable|string',
+            'faculty_contact_person' => 'nullable|string|max:255',
         ];
 
         if ($peerType === 'employer') {
@@ -648,6 +679,68 @@ class PeerRecordController extends Controller
         }
 
         return $data;
+    }
+
+    private function ensureUniquePeerIdentity(array $data, string $peerType, ?PeerRecord $ignore = null, string $field = 'email'): void
+    {
+        if (!$this->hasCompletePeerIdentity($data)) {
+            return;
+        }
+
+        $query = PeerRecord::query()
+            ->where('peer_type', $peerType)
+            ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizeIdentityPart($data['first_name'] ?? '')])
+            ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')]);
+
+        if ($ignore) {
+            $query->whereKeyNot($ignore->getKey());
+        }
+
+        if (!$query->exists()) {
+            return;
+        }
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            $field => [__('peer.duplicate_identity', [
+                'type' => __('peer.' . $peerType . '_peer'),
+                'name' => $this->peerIdentityName($data),
+                'email' => $data['email'],
+            ])],
+        ]);
+    }
+
+    private function hasCompletePeerIdentity(array $data): bool
+    {
+        return $this->normalizeIdentityPart($data['first_name'] ?? '') !== ''
+            && $this->normalizeIdentityPart($data['email'] ?? '') !== '';
+    }
+
+    private function peerIdentityKey(array $data): ?string
+    {
+        if (!$this->hasCompletePeerIdentity($data)) {
+            return null;
+        }
+
+        return implode('|', [
+            $this->normalizeIdentityPart($data['peer_type'] ?? ''),
+            $this->normalizeIdentityPart($data['first_name'] ?? ''),
+            $this->normalizeIdentityPart($data['last_name'] ?? ''),
+            $this->normalizeIdentityPart($data['email'] ?? ''),
+        ]);
+    }
+
+    private function peerIdentityName(array $data): string
+    {
+        return trim(implode(' ', array_filter([
+            trim((string) ($data['first_name'] ?? '')),
+            trim((string) ($data['last_name'] ?? '')),
+        ], fn($value) => $value !== '')));
+    }
+
+    private function normalizeIdentityPart(?string $value): string
+    {
+        return mb_strtolower(trim((string) $value));
     }
 
 }

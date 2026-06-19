@@ -230,15 +230,16 @@
                 <th style="width:4%;">Year</th>
                 <th style="width:7%;">Fakultas</th>
                 <th style="width:4%;">Title</th>
-                <th style="width:11%;">First Name</th>
-                <th style="width:11%;">Last Name</th>
+                <th style="width:10%;">First Name</th>
+                <th style="width:10%;">Last Name</th>
                 <th style="width:12%;">Position</th>
                 <th style="width:10%;">Industry</th>
-                <th style="width:12%;">Company</th>
-                <th style="width:7%;">Country</th>
-                <th style="width:11%;">Email</th>
-                <th style="width:7%;">Phone</th>
-                <th style="width:2%;">Status</th>
+                <th style="width:10%;">Company</th>
+                <th style="width:6%;">Country</th>
+                <th style="width:9%;">Email</th>
+                <th style="width:6%;">Phone</th>
+                <th style="width:7%;">Kontak Person</th>
+                <th style="width:3%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -250,19 +251,20 @@
                 <td class="text-center">{{ $r->title }}</td>
                 <td>{{ $r->first_name }}</td>
                 <td>{{ $r->last_name }}</td>
-                <td>{{ $r->position }}</td>
-                <td>{{ $r->industry }}</td>
+                <td>{{ $r->position ?? $r->position_other }}</td>
+                <td>{{ $r->industry ?? $r->industry_other }}</td>
                 <td>{{ $r->company }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
                 <td class="text-center">{{ $r->phone }}</td>
+                <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>
             </tr>
             @empty
             <tr>
-                <td colspan="13" class="text-center" style="padding:12pt; color:#999;">
+                <td colspan="14" class="text-center" style="padding:12pt; color:#999;">
                     Tidak ada data ditemukan
                 </td>
             </tr>
@@ -276,17 +278,18 @@
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
                 <th style="width:4%;">Year</th>
-                <th style="width:7%;">Fakultas</th>
+                <th style="width:6%;">Fakultas</th>
                 <th style="width:4%;">Title</th>
-                <th style="width:11%;">First Name</th>
-                <th style="width:11%;">Last Name</th>
-                <th style="width:11%;">Job Title</th>
-                <th style="width:11%;">Institution</th>
-                <th style="width:7%;">Country</th>
-                <th style="width:10%;">Email</th>
-                <th style="width:10%;">Broad Subject</th>
-                <th style="width:10%;">Specific Subject</th>
-                <th style="width:2%;">Status</th>
+                <th style="width:9%;">First Name</th>
+                <th style="width:9%;">Last Name</th>
+                <th style="width:10%;">Job Title</th>
+                <th style="width:10%;">Institution</th>
+                <th style="width:6%;">Country</th>
+                <th style="width:8%;">Email</th>
+                <th style="width:8%;">Broad Subject</th>
+                <th style="width:8%;">Specific Subject</th>
+                <th style="width:10%;">Kontak Person</th>
+                <th style="width:6%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -298,19 +301,20 @@
                 <td class="text-center">{{ $r->title }}</td>
                 <td>{{ $r->first_name }}</td>
                 <td>{{ $r->last_name }}</td>
-                <td>{{ $r->job_title }}</td>
+                <td>{{ $r->job_title ?? $r->job_title_other }}</td>
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
                 <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
                 <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>
             </tr>
             @empty
             <tr>
-                <td colspan="13" class="text-center" style="padding:12pt; color:#999;">
+                <td colspan="14" class="text-center" style="padding:12pt; color:#999;">
                     Tidak ada data ditemukan
                 </td>
             </tr>
@@ -329,17 +333,18 @@
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
                 <th style="width:4%;">Year</th>
-                <th style="width:7%;">Fakultas</th>
+                <th style="width:6%;">Fakultas</th>
                 <th style="width:4%;">Title</th>
-                <th style="width:11%;">First Name</th>
-                <th style="width:11%;">Last Name</th>
-                <th style="width:11%;">Job Title</th>
-                <th style="width:11%;">Institution</th>
-                <th style="width:7%;">Country</th>
-                <th style="width:10%;">Email</th>
-                <th style="width:10%;">Broad Subject</th>
-                <th style="width:10%;">Specific Subject</th>
-                <th style="width:2%;">Status</th>
+                <th style="width:9%;">First Name</th>
+                <th style="width:9%;">Last Name</th>
+                <th style="width:10%;">Job Title</th>
+                <th style="width:10%;">Institution</th>
+                <th style="width:6%;">Country</th>
+                <th style="width:8%;">Email</th>
+                <th style="width:8%;">Broad Subject</th>
+                <th style="width:8%;">Specific Subject</th>
+                <th style="width:10%;">Kontak Person</th>
+                <th style="width:6%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -351,18 +356,19 @@
                 <td class="text-center">{{ $r->title }}</td>
                 <td>{{ $r->first_name }}</td>
                 <td>{{ $r->last_name }}</td>
-                <td>{{ $r->job_title }}</td>
+                <td>{{ $r->job_title ?? $r->job_title_other }}</td>
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
                 <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
                 <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>
             </tr>
             @empty
-            <tr><td colspan="13" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -380,15 +386,16 @@
                 <th style="width:4%;">Year</th>
                 <th style="width:7%;">Fakultas</th>
                 <th style="width:4%;">Title</th>
-                <th style="width:11%;">First Name</th>
-                <th style="width:11%;">Last Name</th>
-                <th style="width:12%;">Position</th>
-                <th style="width:10%;">Industry</th>
-                <th style="width:12%;">Company</th>
-                <th style="width:7%;">Country</th>
-                <th style="width:11%;">Email</th>
-                <th style="width:7%;">Phone</th>
-                <th style="width:2%;">Status</th>
+                <th style="width:10%;">First Name</th>
+                <th style="width:10%;">Last Name</th>
+                <th style="width:11%;">Position</th>
+                <th style="width:9%;">Industry</th>
+                <th style="width:11%;">Company</th>
+                <th style="width:6%;">Country</th>
+                <th style="width:9%;">Email</th>
+                <th style="width:6%;">Phone</th>
+                <th style="width:8%;">Kontak Person</th>
+                <th style="width:3%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -400,18 +407,19 @@
                 <td class="text-center">{{ $r->title }}</td>
                 <td>{{ $r->first_name }}</td>
                 <td>{{ $r->last_name }}</td>
-                <td>{{ $r->position }}</td>
-                <td>{{ $r->industry }}</td>
+                <td>{{ $r->position ?? $r->position_other }}</td>
+                <td>{{ $r->industry ?? $r->industry_other }}</td>
                 <td>{{ $r->company }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
                 <td class="text-center">{{ $r->phone }}</td>
+                <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>
             </tr>
             @empty
-            <tr><td colspan="13" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
             @endforelse
         </tbody>
     </table>

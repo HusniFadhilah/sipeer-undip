@@ -146,6 +146,7 @@
         'phJobTitle'            => __('peer.placeholder_job_title'),
         'phDepartment'          => __('peer.placeholder_department'),
         'phPosition'            => __('peer.placeholder_position'),
+        'facultyContactLabel'   => __('peer.faculty_contact_person'),
     ];
     @endphp
     <script>
@@ -297,6 +298,10 @@
                         <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
                         <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" class="${ic}">
                     </div>
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="Nama kontak person (opsional)" class="${ic}">
+                    </div>
                 ` : `
                     <div>
                         <label class="${lc}">${escapeHtml(cm.jobTitleLabel)} <span class="text-red-500">*</span></label>
@@ -357,6 +362,10 @@
                     <div>
                         <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
                         <input type="text" name="rows[${idx}][phone]" value="${escapeHtml(fieldValue(initialData, 'phone'))}" placeholder="+62-21-5550100" class="${ic}">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="Nama kontak person (opsional)" class="${ic}">
                     </div>
                 `;
 

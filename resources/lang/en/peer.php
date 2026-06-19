@@ -32,6 +32,7 @@ return [
     'industry'                  => 'Industry',
     'company'                   => 'Company',
     'notes'                     => 'Notes',
+    'faculty_contact_person'    => 'Faculty Contact Person',
     'status'                    => 'Status',
     'revision_note'             => 'Revision Note',
     'revision_note_from_admin'  => 'Revision Note from Admin:',
@@ -62,6 +63,10 @@ return [
     'specific_not_match'        => 'Specific subject does not match the selected broad subject.',
     'broad_other_required'      => 'Other broad subject is required.',
     'specific_other_required'   => 'Other specific subject is required.',
+    'duplicate_identity'        => ':type data with name :name and email :email already exists in the system.',
+    'duplicate_identity_row'    => ':type data with name :name and email :email duplicates row :row in this form.',
+    'duplicate_identity_import' => 'Duplicate: :type data with name :name and email :email already exists in the system.',
+    'duplicate_identity_file'   => 'Duplicate: :type data with name :name and email :email already appears on row :row in this file.',
 
     // Placeholders
     'select_faculty'            => 'Select Faculty',

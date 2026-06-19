@@ -68,6 +68,7 @@ class PeerImportPreviewService
 
         $result = [];
         $validCount = $invalidCount = 0;
+        $seenIdentities = [];
 
         foreach ($dataRows as $rowIdx => $row) {
             $excelRow = $headerRowIndex + $rowIdx + 2; // 1-indexed + skip detected header
@@ -167,6 +168,7 @@ class PeerImportPreviewService
             $data['notes']   = $mapped['notes']   ?? '';
             $emailVal        = $mapped['email']   ?? '';
             $data['email']   = $emailVal;
+            $data['faculty_contact_person'] = $mapped['kontak person fakultas'] ?? $mapped['faculty contact person'] ?? $mapped['kontak person'] ?? '';
 
             if ($currentPeerType === 'academic') {
                 $data['territory'] = $mapped['territory'] ?? '';
@@ -259,25 +261,28 @@ class PeerImportPreviewService
             $data['full_name'] = implode(' ', $parts);
 
             // ── Duplicate check ──────────────────────────────
-            $isDuplicate = false;
-            if (empty($errors) && $data['full_name']) {
-                $dupQuery = PeerRecord::where([
-                    'peer_type' => $data['peer_type'],
-                    'year'      => $data['year'],
-                ])->whereRaw('LOWER(full_name) = ?', [strtolower($data['full_name'])]);
+            if (empty($errors)) {
+                $identityKey = $this->peerIdentityKey($data);
 
-                if ($currentPeerType === 'employer') {
-                    $dupQuery->where('company', $data['company']);
-                    $isDuplicate = $dupQuery->exists();
-                    if ($isDuplicate) {
-                        $warnings[] = "Potensi duplikat: '{$data['full_name']}' dari '{$data['company']}' ({$data['peer_type']}, {$data['year']}) sudah ada di sistem.";
-                    }
-                } else {
-                    $dupQuery->where('institution', $data['institution']);
-                    $isDuplicate = $dupQuery->exists();
-                    if ($isDuplicate) {
-                        $warnings[] = "Potensi duplikat: '{$data['full_name']}' dari '{$data['institution']}' ({$data['peer_type']}, {$data['year']}) sudah ada di sistem.";
-                    }
+                if ($identityKey !== null && isset($seenIdentities[$identityKey])) {
+                    $errors[] = __('peer.duplicate_identity_file', [
+                        'type' => __('peer.' . $data['peer_type'] . '_peer'),
+                        'name' => $this->peerIdentityName($data),
+                        'email' => $data['email'],
+                        'row' => $seenIdentities[$identityKey],
+                    ]);
+                }
+
+                if ($identityKey !== null) {
+                    $seenIdentities[$identityKey] ??= $excelRow;
+                }
+
+                if ($this->existingPeerIdentityExists($data)) {
+                    $errors[] = __('peer.duplicate_identity_import', [
+                        'type' => __('peer.' . $data['peer_type'] . '_peer'),
+                        'name' => $this->peerIdentityName($data),
+                        'email' => $data['email'],
+                    ]);
                 }
             }
 
@@ -302,6 +307,48 @@ class PeerImportPreviewService
             'valid'   => $validCount,
             'invalid' => $invalidCount,
         ];
+    }
+
+    private function existingPeerIdentityExists(array $data): bool
+    {
+        if ($this->peerIdentityKey($data) === null) {
+            return false;
+        }
+
+        return PeerRecord::query()
+            ->where('peer_type', $data['peer_type'])
+            ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizeIdentityPart($data['first_name'] ?? '')])
+            ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
+            ->exists();
+    }
+
+    private function peerIdentityKey(array $data): ?string
+    {
+        if ($this->normalizeIdentityPart($data['first_name'] ?? '') === ''
+            || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
+            return null;
+        }
+
+        return implode('|', [
+            $this->normalizeIdentityPart($data['peer_type'] ?? ''),
+            $this->normalizeIdentityPart($data['first_name'] ?? ''),
+            $this->normalizeIdentityPart($data['last_name'] ?? ''),
+            $this->normalizeIdentityPart($data['email'] ?? ''),
+        ]);
+    }
+
+    private function peerIdentityName(array $data): string
+    {
+        return trim(implode(' ', array_filter([
+            trim((string) ($data['first_name'] ?? '')),
+            trim((string) ($data['last_name'] ?? '')),
+        ], fn($value) => $value !== '')));
+    }
+
+    private function normalizeIdentityPart(?string $value): string
+    {
+        return mb_strtolower(trim((string) $value));
     }
 
     private function findFaculty(string $name): ?Faculty

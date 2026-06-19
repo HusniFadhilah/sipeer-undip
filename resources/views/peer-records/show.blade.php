@@ -34,6 +34,9 @@
                 <div><span class="text-gray-500">{{ __('peer.specific_subject') }}:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name ?? ($peerRecord->specific_subject_other ? __('peer.other_prefix').' '.$peerRecord->specific_subject_other : '–') }}</span></div>
                 @endif
                 <div class="md:col-span-2"><span class="text-gray-500">{{ __('peer.notes') }}:</span> <p class="mt-1 text-gray-800">{{ $peerRecord->notes ?: '-' }}</p></div>
+                @if($peerRecord->faculty_contact_person)
+                <div class="md:col-span-2"><span class="text-gray-500">{{ __('peer.faculty_contact_person') }}:</span> <span class="font-medium">{{ $peerRecord->faculty_contact_person }}</span></div>
+                @endif
                 @if($peerRecord->revision_note)
                 <div class="md:col-span-2 p-3 bg-yellow-50 rounded-lg">
                     <span class="text-yellow-700 font-medium">{{ __('peer.revision_note_from_admin') }}</span>

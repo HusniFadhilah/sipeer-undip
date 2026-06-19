@@ -115,7 +115,7 @@ class PublicSurveyController extends Controller
                 $industryVal   = null;
             }
 
-            PeerRecord::create([
+            $recordData = [
                 'faculty_id'       => $validated['faculty_id'],
                 'source_faculty_id'=> $validated['faculty_id'],
                 'year'             => (int) date('Y'),
@@ -136,7 +136,11 @@ class PublicSurveyController extends Controller
                 'submitter_email'  => $validated['submitter_email'],
                 'created_by'       => null,
                 'updated_by'       => null,
-            ]);
+            ];
+
+            $this->ensureUniquePeerIdentity($recordData, 'employer');
+
+            PeerRecord::create($recordData);
         } else {
             $broadSubjectId       = $validated['broad_subject_id'];
             $specificSubjectId    = $validated['specific_subject_id'];
@@ -171,7 +175,7 @@ class PublicSurveyController extends Controller
                 $jobTitleVal   = null;
             }
 
-            PeerRecord::create([
+            $recordData = [
                 'faculty_id'             => $validated['faculty_id'],
                 'source_faculty_id'      => $validated['faculty_id'],
                 'year'                   => (int) date('Y'),
@@ -196,9 +200,45 @@ class PublicSurveyController extends Controller
                 'submitter_email'        => $validated['submitter_email'],
                 'created_by'             => null,
                 'updated_by'             => null,
-            ]);
+            ];
+
+            $this->ensureUniquePeerIdentity($recordData, 'academic');
+
+            PeerRecord::create($recordData);
         }
 
         return redirect()->route('public.survey.success')->with('survey_token', $token);
+    }
+
+    private function ensureUniquePeerIdentity(array $data, string $peerType): void
+    {
+        if ($this->normalizeIdentityPart($data['first_name'] ?? '') === ''
+            || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
+            return;
+        }
+
+        $exists = PeerRecord::query()
+            ->where('peer_type', $peerType)
+            ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizeIdentityPart($data['first_name'] ?? '')])
+            ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
+            ->exists();
+
+        if (!$exists) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'email' => [__('peer.duplicate_identity', [
+                'type' => __('peer.' . $peerType . '_peer'),
+                'name' => trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')),
+                'email' => $data['email'],
+            ])],
+        ]);
+    }
+
+    private function normalizeIdentityPart(?string $value): string
+    {
+        return mb_strtolower(trim((string) $value));
     }
 }

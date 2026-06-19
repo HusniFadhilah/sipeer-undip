@@ -259,7 +259,8 @@ class ReportController extends Controller
             11 => fn($q, $term) => $q->whereHas('broadSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
             12 => fn($q, $term) => $q->whereHas('specificSubject', fn($subject) => $subject->where('name', 'like', '%'.$term.'%')),
             13 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
-            14 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            14 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
+            15 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
         ];
 
         $employerColumnHandlers = [
@@ -275,7 +276,8 @@ class ReportController extends Controller
             8 => fn($q, $term) => $q->where('country', 'like', '%'.$term.'%'),
             9 => fn($q, $term) => $q->where('email', 'like', '%'.$term.'%'),
             10 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
-            11 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            11 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
+            12 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
         ];
 
         $columnHandlers = $peerType === 'employer' ? $employerColumnHandlers : $academicColumnHandlers;

@@ -223,6 +223,11 @@
                     <textarea name="notes" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">{{ old('notes') }}</textarea>
                 </div>
 
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.faculty_contact_person') }} <span class="text-gray-400 text-xs">(opsional)</span></label>
+                    <input type="text" name="faculty_contact_person" value="{{ old('faculty_contact_person') }}" placeholder="Nama kontak person yang menginput data" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                </div>
+
                 @if($user->isAdmin())
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.revision_note_from_admin') }}</label>

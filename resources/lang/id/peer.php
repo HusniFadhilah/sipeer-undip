@@ -33,6 +33,7 @@ return [
     'industry'                  => 'Industri',
     'company'                   => 'Perusahaan',
     'notes'                     => 'Catatan',
+    'faculty_contact_person'    => 'Kontak Person Fakultas',
     'status'                    => 'Status',
     'revision_note'             => 'Catatan Revisi',
     'revision_note_from_admin'  => 'Catatan revisi dari admin',
@@ -63,6 +64,10 @@ return [
     'specific_not_match'        => 'Bidang spesifik tidak sesuai dengan bidang umum.',
     'broad_other_required'      => 'Bidang umum lainnya wajib diisi.',
     'specific_other_required'   => 'Bidang spesifik lainnya wajib diisi.',
+    'duplicate_identity'        => 'Data :type dengan nama :name dan email :email sudah ada di sistem.',
+    'duplicate_identity_row'    => 'Data :type dengan nama :name dan email :email duplikat dengan baris :row pada form ini.',
+    'duplicate_identity_import' => 'Duplikat: data :type dengan nama :name dan email :email sudah ada di sistem.',
+    'duplicate_identity_file'   => 'Duplikat: data :type dengan nama :name dan email :email sudah muncul pada baris :row di file ini.',
 
     // Placeholders
     'select_faculty'            => 'Pilih Fakultas',

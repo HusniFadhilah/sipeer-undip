@@ -15,7 +15,7 @@ class PeerRecord extends Model
         'broad_subject_id', 'broad_subject_other',
         'specific_subject_id', 'specific_subject_other',
         'email', 'country', 'territory', 'phone',
-        'status', 'notes', 'revision_note',
+        'status', 'notes', 'faculty_contact_person', 'revision_note',
         'submitter_name', 'submitter_email',
         'upload_batch_id', 'created_by', 'updated_by',
     ];

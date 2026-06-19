@@ -22,8 +22,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const ACADEMIC_LAST_COLUMN = 'R';
-    private const EMPLOYER_LAST_COLUMN = 'M';
+    private const ACADEMIC_LAST_COLUMN = 'S';
+    private const EMPLOYER_LAST_COLUMN = 'N';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
     private const DATA_START_ROW = 7;
@@ -225,6 +225,7 @@ class ExcelTemplateService
                 'K' => ['Email',       $isRequired('email'),      26],
                 'L' => ['Phone',       $isRequired('phone'),      15],
                 'M' => ['Notes',       $isRequired('notes'),      28],
+                'N' => ['Kontak Person Fakultas', false,           22],
             ];
             $titleLastColumn = self::EMPLOYER_LAST_COLUMN;
         } else {
@@ -247,6 +248,7 @@ class ExcelTemplateService
                 'P' => ['Notes',             $isRequired('notes'),            28],
                 'Q' => ['Broad Subject Other',    false, 26],
                 'R' => ['Specific Subject Other', false, 28],
+                'S' => ['Kontak Person Fakultas', false, 22],
             ];
             $titleLastColumn = self::ACADEMIC_LAST_COLUMN;
         }
@@ -314,6 +316,7 @@ class ExcelTemplateService
                 $ws->setCellValue("K{$sampleRow}", 'john.doe@techcorp.com');
                 $ws->setCellValue("L{$sampleRow}", '+1-617-555-0100');
                 $ws->setCellValue("M{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
+                $ws->setCellValue("N{$sampleRow}", '');
             } else {
                 $ws->setCellValue("G{$sampleRow}", 'Professor of Engineering');
                 $ws->setCellValue("H{$sampleRow}", 'Engineering Department');
@@ -327,6 +330,7 @@ class ExcelTemplateService
                 $ws->setCellValue("P{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
                 $ws->setCellValue("Q{$sampleRow}", '');
                 $ws->setCellValue("R{$sampleRow}", '');
+                $ws->setCellValue("S{$sampleRow}", '');
             }
 
             $ws->getStyle($sampleRange)->getFill()
@@ -353,6 +357,7 @@ class ExcelTemplateService
                         $record->email,
                         $record->phone,
                         $record->notes,
+                        $record->faculty_contact_person,
                     ];
                 } else {
                     $rowData = [
@@ -374,6 +379,7 @@ class ExcelTemplateService
                         $record->notes,
                         $record->broad_subject_other,
                         $record->specific_subject_other,
+                        $record->faculty_contact_person,
                     ];
                 }
                 $ws->fromArray($rowData, null, "A{$row}");
@@ -651,6 +657,7 @@ class ExcelTemplateService
                 'F' => ['last_name', 'Last Name', 'Nama belakang peer.'],
                 'L' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
                 'M' => ['notes', 'Notes', 'Catatan tambahan.'],
+                'N' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
             ];
         } else {
             $textHints = [
@@ -658,6 +665,7 @@ class ExcelTemplateService
                 'H' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
                 'O' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
                 'P' => ['notes', 'Notes', 'Catatan tambahan.'],
+                'S' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
             ];
         }
         foreach ($textHints as $col => [$key, $label, $msg]) {
@@ -757,7 +765,7 @@ class ExcelTemplateService
                 ['Industry kosong',       'Kolom Industry wajib diisi.'],
                 ['Company kosong',        'Kolom Company wajib diisi.'],
                 ['Fakultas tidak ditemukan', "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
-                ['⚠ Potensi duplikat',    'Data dengan kombinasi nama + perusahaan + peer type + tahun yang sama sudah ada di sistem.'],
+                ['Duplikat',              'Data dengan kombinasi First Name + Last Name + Email yang sama sudah ada di sistem atau muncul lebih dari sekali di file.'],
             ];
         } else {
             $importErrors = [
@@ -769,7 +777,7 @@ class ExcelTemplateService
                 ['Fakultas tidak ditemukan',      "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown."],
                 ['Broad Subject tidak ditemukan', "Nama Broad Subject tidak cocok.\nGunakan dropdown, atau kosongkan M dan isi kolom Q."],
                 ['Specific Subject tdk sesuai',   "Specific Subject tidak termasuk dalam Broad Subject.\nAtau kosongkan N dan isi kolom R (Specific Subject Other)."],
-                ['⚠ Potensi duplikat',            'Data dengan kombinasi nama + institusi + peer type + tahun yang sama sudah ada di sistem.'],
+                ['Duplikat',                      'Data dengan kombinasi First Name + Last Name + Email yang sama sudah ada di sistem atau muncul lebih dari sekali di file.'],
             ];
         }
 
