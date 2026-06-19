@@ -192,6 +192,7 @@ return [
     'pdf_department'                => 'Departemen',
     'pdf_auto_generated'            => 'Dokumen ini digenerate otomatis',
     'pdf_total_peer_footer'         => 'Total Peer',
+    'pdf_distribution_map'          => 'Peta Distribusi',
 
     // ── Map controls ─────────────────────────────────────────────────
     'map_search_label'              => 'Cari Negara / Wilayah',

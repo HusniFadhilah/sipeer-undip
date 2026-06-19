@@ -278,17 +278,25 @@
 
     {{-- ── CHARTS (Faculty + Peer Type) ──────────────────────────── --}}
     @if(!empty($chartImages['fac']) || !empty($chartImages['type']))
-    <div class="two-col" style="margin-bottom:8pt;">
+    <div class="chart-row">
         @if(!empty($chartImages['fac']))
-        <div class="col-half">
-            <div class="section-title">{{ __('admin.stats_by_faculty') }}</div>
-            <img src="{{ $chartImages['fac'] }}" style="width:100%; height:auto; max-height:160pt; display:block;">
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.stats_by_faculty') }}</div>
+                <div class="chart-box chart-box-fac">
+                    <img src="{{ $chartImages['fac'] }}" alt="{{ __('admin.stats_by_faculty') }}">
+                </div>
+            </div>
         </div>
         @endif
         @if(!empty($chartImages['type']))
-        <div class="col-half">
-            <div class="section-title">{{ __('admin.stats_by_subject') }}</div>
-            <img src="{{ $chartImages['type'] }}" style="width:100%; height:auto; max-height:160pt; display:block; margin:auto;">
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.stats_by_subject') }}</div>
+                <div class="chart-box chart-box-doughnut">
+                    <img src="{{ $chartImages['type'] }}" alt="{{ __('admin.stats_by_subject') }}">
+                </div>
+            </div>
         </div>
         @endif
     </div>
@@ -296,17 +304,25 @@
 
     {{-- ── CHARTS (Distribution + Map) ───────────────────────────── --}}
     @if(!empty($chartImages['dist']) || !empty($chartImages['map']))
-    <div class="two-col" style="margin-bottom:8pt;">
+    <div class="chart-row">
         @if(!empty($chartImages['dist']))
-        <div class="col-half">
-            <div class="section-title">{{ __('admin.pdf_broad_subject_dist') }}</div>
-            <img src="{{ $chartImages['dist'] }}" style="width:100%; height:auto; max-height:150pt; display:block;">
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_broad_subject_dist') }}</div>
+                <div class="chart-box">
+                    <img src="{{ $chartImages['dist'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
+                </div>
+            </div>
         </div>
         @endif
         @if(!empty($chartImages['map']))
-        <div class="col-half">
-            <div class="section-title">{{ __('admin.map_settings') }}</div>
-            <img src="{{ $chartImages['map'] }}" style="width:100%; height:auto; max-height:150pt; display:block;">
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_distribution_map') }}</div>
+                <div class="chart-box chart-box-map">
+                    <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_distribution_map') }}">
+                </div>
+            </div>
         </div>
         @endif
     </div>
@@ -314,9 +330,11 @@
 
     {{-- ── SUBJECT CHART ────────────────────────────────────────── --}}
     @if(!empty($chartImages['subject']))
-    <div style="margin-bottom:8pt;">
-        <div class="section-title">{{ __('admin.stats_by_subject') }}</div>
-        <img src="{{ $chartImages['subject'] }}" style="width:100%; height:auto; max-height:170pt; display:block;">
+    <div class="chart-panel" style="margin-bottom:8pt;">
+        <div class="section-title" style="margin-top:0;">{{ __('admin.stats_by_subject') }}</div>
+        <div class="chart-box chart-box-full">
+            <img src="{{ $chartImages['subject'] }}" alt="{{ __('admin.stats_by_subject') }}">
+        </div>
     </div>
     @endif
 

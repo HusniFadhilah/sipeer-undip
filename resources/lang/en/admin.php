@@ -192,6 +192,7 @@ return [
     'pdf_department'                => 'Department',
     'pdf_auto_generated'            => 'This document was auto-generated',
     'pdf_total_peer_footer'         => 'Total Peers',
+    'pdf_distribution_map'          => 'Distribution Map',
 
     // ── Map controls ─────────────────────────────────────────────────
     'map_search_label'              => 'Search Country / Territory',
