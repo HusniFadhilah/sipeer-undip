@@ -14,15 +14,68 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v6
 
-      - name: Sync files using SFTP
+      - name: Prepare deployment files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p deployment
+
+          rsync -a ./ deployment/ \
+            --exclude="deployment/" \
+            --exclude="vendor/" \
+            --exclude=".vscode/" \
+            --exclude="public/assets/plugins/" \
+            --exclude="public/gs/" \
+            --exclude=".git/" \
+            --exclude=".github/" \
+            --exclude="node_modules/"
+
+      - name: Prepare temporary directory on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SFTP_SERVER }}
+          username: ${{ secrets.SFTP_USERNAME }}
+          password: ${{ secrets.SFTP_PASSWORD }}
+          port: 22
+          script_stop: true
+          script: |
+            set -e
+            rm -rf /tmp/sipeer-deployment
+            mkdir -p /tmp/sipeer-deployment
+
+      - name: Upload deployment files
         uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SFTP_SERVER }}
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
           port: 22
-          source: "."
-          target: "/home/ubuntu/sipeer"
+          source: "deployment/*"
+          target: "/tmp/sipeer-deployment"
+          strip_components: 1
           overwrite: true
           rm: false
-          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**"]'
+
+      - name: Sync files to application directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SFTP_SERVER }}
+          username: ${{ secrets.SFTP_USERNAME }}
+          password: ${{ secrets.SFTP_PASSWORD }}
+          port: 22
+          script_stop: true
+          script: |
+            set -e
+
+            mkdir -p /home/ubuntu/sipeer
+
+            rsync -a \
+              --delete \
+              --exclude="vendor/" \
+              --exclude="public/assets/plugins/" \
+              --exclude="public/gs/" \
+              /tmp/sipeer-deployment/ \
+              /home/ubuntu/sipeer/
+
+            rm -rf /tmp/sipeer-deployment
