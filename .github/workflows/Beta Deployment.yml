@@ -71,6 +71,8 @@ jobs:
 
             mkdir -p /home/ubuntu/sipeer
 
+            sudo chown -R $USER:$USER /home/ubuntu/sipeer
+
             rsync -rltD \
               --delete \
               --no-owner \
