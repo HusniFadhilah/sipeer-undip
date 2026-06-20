@@ -12,78 +12,17 @@ jobs:
 
     steps:
       - name: Get latest code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      - name: Prepare deployment files
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          rm -rf deployment
-          mkdir -p deployment
-
-          rsync -rltD ./ deployment/ \
-            --exclude="deployment/" \
-            --exclude="vendor/" \
-            --exclude=".vscode/" \
-            --exclude="public/assets/plugins/" \
-            --exclude="public/gs/" \
-            --exclude=".env" \
-            --exclude=".git/" \
-            --exclude=".github/" \
-            --exclude="node_modules/"
-
-      - name: Prepare temporary directory on server
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SFTP_SERVER }}
-          username: ${{ secrets.SFTP_USERNAME }}
-          password: ${{ secrets.SFTP_PASSWORD }}
-          port: 22
-          script: |
-            set -e
-
-            rm -rf /tmp/sipeer-deployment
-            mkdir -p /tmp/sipeer-deployment
-
-      - name: Upload deployment files
+      - name: Sync files using SFTP
         uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SFTP_SERVER }}
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
           port: 22
-          source: "deployment/*"
-          target: "/tmp/sipeer-deployment"
-          strip_components: 1
+          source: "."
+          target: "/home/ubuntu/sipeer"
           overwrite: true
           rm: false
-
-      - name: Sync files to application directory
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SFTP_SERVER }}
-          username: ${{ secrets.SFTP_USERNAME }}
-          password: ${{ secrets.SFTP_PASSWORD }}
-          port: 22
-          script: |
-            set -e
-
-            mkdir -p /home/ubuntu/sipeer
-
-            sudo chown -R $USER:$USER /home/ubuntu/sipeer
-
-            rsync -rltD \
-              --delete \
-              --no-owner \
-              --no-group \
-              --no-perms \
-              --omit-dir-times \
-              --exclude="vendor/" \
-              --exclude="public/assets/plugins/" \
-              --exclude="public/gs/" \
-              --exclude=".env" \
-              /tmp/sipeer-deployment/ \
-              /home/ubuntu/sipeer/
-
-            rm -rf /tmp/sipeer-deployment
+          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**"]'
