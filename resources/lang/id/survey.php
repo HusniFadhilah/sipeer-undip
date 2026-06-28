@@ -85,7 +85,7 @@ return [
     'links_page_title'          => 'Link Survey',
     'links_academic_title'      => 'Link Survey Academic Peer',
     'links_academic_desc'       => 'Bagikan link ini kepada calon reviewer academic peer.',
-    'links_employer_title'      => 'Link Survey Employer Peer',
+    'links_employer_title'      => 'Link Survey Employer Peers',
     'links_employer_desc'       => 'Bagikan link ini kepada calon reviewer employer peer.',
     'links_label_placeholder'   => 'Label (opsional)',
     'links_generate'            => 'Buat Link',
