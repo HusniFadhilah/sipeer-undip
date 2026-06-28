@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CollectionTarget;
 use App\Models\Faculty;
 use App\Models\PeerRecord;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -122,12 +123,15 @@ class AdminDashboardController extends Controller
             'total'    => $fs['total'],
         ])->values();
 
+        $collectionTarget = $year > 0 ? CollectionTarget::where('year', $year)->first() : null;
+
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
             'faculties', 'facultyId', 'selectedFaculty',
             'chartFacultyRows', 'yearlyStats',
             'broadSubjectStats', 'specificSubjectStats',
-            'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories'
+            'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories',
+            'collectionTarget'
         ));
     }
 

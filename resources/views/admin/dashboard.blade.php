@@ -1522,7 +1522,19 @@
             <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">{{ __('app.nav_faculty') }}</a>
         </div>
         <div class="adb-table-wrap">
-            @php $maxFacultyTotal = max(1, collect($facultyStats)->max('total')); @endphp
+            @php
+            $maxFacultyTotal = max(1, collect($facultyStats)->max('total'));
+            $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
+            @endphp
+            @if($hasTarget)
+            <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
+                {{ __('admin.target_active') }}: <strong>{{ $collectionTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($collectionTarget->target_total) }}</strong>
+            </div>
+            @elseif($collectionTarget && !$collectionTarget->is_active)
+            <div style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
+                {{ __('admin.target_disabled') }}
+            </div>
+            @endif
             <table class="data-table js-data-table adb-table" data-dt-page-length="10">
                 <thead>
                     <tr>
@@ -1530,7 +1542,8 @@
                         <th style="text-align:center;">{{ __('admin.total_academic') }}</th>
                         <th style="text-align:center;">{{ __('admin.total_employer') }}</th>
                         <th style="text-align:center;">{{ __('admin.total_records') }}</th>
-                        <th>Progress</th>
+                        <th>{{ __('admin.proportion') }}</th>
+                        @if($hasTarget)<th>{{ __('admin.progress_target') }}</th>@endif
                         <th style="text-align:center;">{{ __('app.status') }}</th>
                         <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                     </tr>
@@ -1538,7 +1551,8 @@
                 <tbody>
                     @foreach($facultyStats as $fs)
                     @php
-                    $progress = min(100, round($fs['total'] / $maxFacultyTotal * 100));
+                    $proportion = min(100, round($fs['total'] / $maxFacultyTotal * 100));
+                    $progressTarget = $hasTarget ? min(100, round($fs['total'] / $collectionTarget->target_total * 100)) : 0;
                     @endphp
                     <tr>
                         <td>
@@ -1553,15 +1567,26 @@
                         <td class="metric-cell" style="color:#1d4ed8;">{{ $fs['academic'] }}</td>
                         <td class="metric-cell" style="color:#c2410c;">{{ $fs['employer'] }}</td>
                         <td class="metric-cell" style="color:#1e293b;">{{ $fs['total'] }}</td>
-                        <td class="progress-cell" data-order="{{ $progress }}">
+                        <td class="progress-cell" data-order="{{ $proportion }}">
                             <div class="progress-meta">
                                 <span>{{ $fs['total'] }} data</span>
-                                <span>{{ $progress }}%</span>
+                                <span>{{ $proportion }}%</span>
                             </div>
                             <div class="progress-track">
-                                <div class="progress-fill" style="width:{{ $progress }}%;"></div>
+                                <div class="progress-fill" style="width:{{ $proportion }}%;"></div>
                             </div>
                         </td>
+                        @if($hasTarget)
+                        <td class="progress-cell" data-order="{{ $progressTarget }}">
+                            <div class="progress-meta">
+                                <span>{{ $fs['total'] }} / {{ number_format($collectionTarget->target_total) }}</span>
+                                <span style="color:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $progressTarget }}%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:{{ $progressTarget }}%;background:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
+                            </div>
+                        </td>
+                        @endif
                         <td style="text-align:center;">
                             @if($fs['total'] > 0)
                             <span class="badge badge-validated">{{ __('app.active') }}</span>

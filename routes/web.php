@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AcademicJobTitleController;
+use App\Http\Controllers\CollectionTargetController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\EmployerIndustryController;
 use App\Http\Controllers\FacultyDownloadController;
@@ -75,6 +76,13 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
+        // Collection targets
+        Route::get('/admin/collection-targets', [CollectionTargetController::class, 'index'])->name('collection-targets.index');
+        Route::post('/admin/collection-targets', [CollectionTargetController::class, 'store'])->name('collection-targets.store');
+        Route::put('/admin/collection-targets/{collectionTarget}', [CollectionTargetController::class, 'update'])->name('collection-targets.update');
+        Route::patch('/admin/collection-targets/{collectionTarget}/toggle', [CollectionTargetController::class, 'toggle'])->name('collection-targets.toggle');
+        Route::delete('/admin/collection-targets/{collectionTarget}', [CollectionTargetController::class, 'destroy'])->name('collection-targets.destroy');
+
         Route::get('/admin/import-column-settings', [ImportColumnSettingController::class, 'edit'])
             ->name('import-column-settings.edit');
         Route::put('/admin/import-column-settings', [ImportColumnSettingController::class, 'update'])

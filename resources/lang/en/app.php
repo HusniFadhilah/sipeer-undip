@@ -38,6 +38,7 @@ return [
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Import Settings',
     'nav_survey_links'      => 'Survey Links',
+    'nav_collection_targets' => 'Collection Targets',
     'nav_reset_data'        => 'Reset Data',
 
     // Topbar / user dropdown
