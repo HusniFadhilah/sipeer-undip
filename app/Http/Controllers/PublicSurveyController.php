@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicJobTitle;
 use App\Models\BroadSubject;
+use App\Models\Country;
 use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\Faculty;
@@ -39,6 +40,8 @@ class PublicSurveyController extends Controller
             $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
         }
 
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+
         return view('public.survey-form', [
             'peerType'        => $link->peer_type,
             'token'           => $token,
@@ -48,6 +51,7 @@ class PublicSurveyController extends Controller
             'jobTitles'       => $jobTitles,
             'positions'       => $positions,
             'industries'      => $industries,
+            'countries'       => $countries,
         ]);
     }
 

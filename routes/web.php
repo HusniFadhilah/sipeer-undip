@@ -120,6 +120,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
+        Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');
+        Route::post('/emails/{emailCampaign}/retry', [EmailController::class, 'retryFailed'])->name('emails.retry');
     });
 
     // Reports & export

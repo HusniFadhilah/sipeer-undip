@@ -4,6 +4,8 @@
 use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Input\ArgvInput;
 
+set_time_limit(0);
+
 define('LARAVEL_START', microtime(true));
 
 // Register the Composer autoloader...

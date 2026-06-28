@@ -638,7 +638,7 @@ class ExcelTemplateService
         if ($peerType === 'employer') {
             $textHints = [
                 'F' => ['last_name', 'Last Name', 'Nama belakang peer.'],
-                'L' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
+                'L' => ['phone', 'Phone', "Nomor telepon beserta kode negara.\nContoh: +62-21-5550100 (Indonesia), +1-617-555-0100 (AS)"],
                 'M' => ['notes', 'Notes', 'Catatan tambahan.'],
                 'N' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
             ];
@@ -646,7 +646,7 @@ class ExcelTemplateService
             $textHints = [
                 'F' => ['last_name', 'Last Name', 'Nama belakang peer.'],
                 'H' => ['department', 'Department', "Departemen/unit kerja.\nContoh: Dept. of Computer Science"],
-                'N' => ['phone', 'Phone', "Nomor telepon.\nContoh: +62-21-5550100"],
+                'N' => ['phone', 'Phone', "Nomor telepon beserta kode negara.\nContoh: +62-21-5550100 (Indonesia), +1-617-555-0100 (AS)"],
                 'O' => ['notes', 'Notes', 'Catatan tambahan.'],
                 'R' => ['faculty_contact_person', 'Kontak Person Fakultas', "Nama kontak person dari fakultas yang menginput data.\nOpsional."],
             ];

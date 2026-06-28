@@ -5,6 +5,7 @@
                 <h2 class="font-semibold text-gray-800">{{ __('app.btn_edit') }} {{ __('peer.' . $peerType . '_peer') }}</h2>
                 <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
             </div>
+            @php $dialCodes = \App\Support\DialCodes::map(); @endphp
             <form method="POST" action="{{ route('peer-records.update', [$peerType, $peerRecord]) }}" class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-5">
                 @csrf @method('PUT')
                 <input type="hidden" name="peer_type" value="{{ $peerType }}">
@@ -97,7 +98,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         <option value="">{{ __('app.select_country') }}</option>
                         @foreach($countries as $c)
-                            <option value="{{ $c->name }}" {{ $currentCountry == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                            <option value="{{ $c->name }}" data-dial-code="{{ $dialCodes[strtoupper((string) $c->code)] ?? '' }}" {{ $currentCountry == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -109,7 +110,10 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.phone') }}</label>
-                    <input type="text" name="phone" value="{{ old('phone', $peerRecord->phone) }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
+                        <select id="phone-code-select" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"></select>
+                        <input type="text" name="phone" id="phone-input" value="{{ old('phone', $peerRecord->phone) }}" placeholder="{{ __('peer.placeholder_phone') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    </div>
                 </div>
                 @else
                 <div>
@@ -148,7 +152,7 @@
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         <option value="">{{ __('app.select_country') }}</option>
                         @foreach($countries as $c)
-                            <option value="{{ $c->name }}" {{ $currentCountry == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                            <option value="{{ $c->name }}" data-dial-code="{{ $dialCodes[strtoupper((string) $c->code)] ?? '' }}" {{ $currentCountry == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -161,7 +165,10 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.phone') }}</label>
-                    <input type="text" name="phone" value="{{ old('phone', $peerRecord->phone) }}" placeholder="+62-21-5550100" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
+                        <select id="phone-code-select" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"></select>
+                        <input type="text" name="phone" id="phone-input" value="{{ old('phone', $peerRecord->phone) }}" placeholder="{{ __('peer.placeholder_phone') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    </div>
                 </div>
 
                 @php
@@ -330,4 +337,77 @@
     }
     </script>
     @include('peer-records.partials.institutional-email-client-validation')
+
+    @php
+    $phoneCountriesJson = $countries->map(fn($c) => [
+        'name' => $c->name,
+        'dial_code' => $dialCodes[strtoupper((string) $c->code)] ?? null,
+    ])->filter(fn($c) => $c['dial_code'])->values();
+    @endphp
+    <script>
+    (() => {
+        const phoneCountries = @json($phoneCountriesJson);
+        const phoneCodeSelect = document.getElementById('phone-code-select');
+        const phoneInput = document.getElementById('phone-input');
+
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        function detectDialCode(phone) {
+            const val = String(phone || '').trim();
+            return phoneCountries.map(c => c.dial_code).filter(Boolean)
+                .sort((a, b) => b.length - a.length)
+                .find(code => val.startsWith(code)) || '+62';
+        }
+
+        function buildOptions(selected) {
+            const fallback = phoneCountries.some(c => c.dial_code === selected) ? selected : '+62';
+            return `<option value="">${esc(@json(__('peer.select_phone_code')))}</option>` +
+                phoneCountries.map(c =>
+                    `<option value="${esc(c.dial_code)}"${c.dial_code === fallback ? ' selected' : ''}>${esc(c.name)} (${esc(c.dial_code)})</option>`
+                ).join('');
+        }
+
+        function applyDialCode(code) {
+            if (!code || !phoneInput) return;
+            const cur = phoneInput.value.trim();
+            if (!cur) { phoneInput.value = code + ' '; return; }
+            const known = phoneCountries.map(c => c.dial_code).filter(Boolean)
+                .sort((a, b) => b.length - a.length)
+                .find(c => cur.startsWith(c));
+            if (known && known !== code) {
+                phoneInput.value = code + ' ' + cur.slice(known.length).trimStart();
+            } else if (!known && !cur.startsWith('+')) {
+                phoneInput.value = code + ' ' + cur;
+            }
+        }
+
+        function init() {
+            if (!phoneCodeSelect || !phoneInput) return;
+            phoneCodeSelect.innerHTML = buildOptions(detectDialCode(phoneInput.value));
+            phoneCodeSelect.addEventListener('change', () => applyDialCode(phoneCodeSelect.value));
+
+            const countrySelect = document.getElementById('country-select');
+            if (countrySelect) {
+                const syncFromCountry = () => {
+                    const opt = countrySelect.selectedOptions?.[0];
+                    const code = opt?.dataset?.dialCode;
+                    if (!code) return;
+                    phoneCodeSelect.value = code;
+                    applyDialCode(code);
+                };
+                if (window.jQuery) {
+                    window.jQuery(countrySelect).on('change', syncFromCountry);
+                } else {
+                    countrySelect.addEventListener('change', syncFromCountry);
+                }
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+    </script>
 </x-app-layout>

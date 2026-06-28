@@ -6,21 +6,49 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 
 class PeerNotificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public string $emailSubject;
+
+    public string $emailBody;
+
+    public string $recipientName;
+
     public function __construct(
-        public string $emailSubject,
-        public string $emailBody,
-        public string $recipientName = '',
-    ) {}
+        ?string $emailSubject,
+        ?string $emailBody,
+        ?string $recipientName = '',
+    ) {
+        $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
+        $this->emailBody = (string) $emailBody;
+        $this->recipientName = trim((string) $recipientName);
+    }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->emailSubject);
+        return new Envelope(
+            subject: $this->emailSubject,
+            replyTo: [config('mail.from.address')],
+        );
+    }
+
+    public function headers(): Headers
+    {
+        $from = config('mail.from.address');
+        return new Headers(
+            messageId: null,
+            references: [],
+            text: [
+                'List-Unsubscribe' => "<mailto:{$from}?subject=unsubscribe>",
+                'X-Mailer'         => 'SIPEER UNDIP Mailer',
+                'Precedence'       => 'bulk',
+            ],
+        );
     }
 
     public function content(): Content

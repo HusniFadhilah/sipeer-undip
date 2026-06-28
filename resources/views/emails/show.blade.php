@@ -8,10 +8,12 @@
 .status-sent { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0; }
 .status-failed { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#fef2f2;color:#dc2626;border:1px solid #fecaca; }
 .status-pending { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0; }
-.ratio-bar { height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden; }
-.ratio-fill { height:100%;border-radius:999px;transition:width .4s; }
+.ratio-bar { height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden; }
+.ratio-fill { height:100%;border-radius:999px;transition:width .5s ease; }
 .preview-spinner { width:18px;height:18px;border:2.5px solid #fed7aa;border-top-color:#F37021;border-radius:50%;animation:spin .65s linear infinite; }
+.sending-pulse { width:8px;height:8px;border-radius:50%;background:#f59e0b;animation:pulse-dot 1s ease-in-out infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
 </style>
 
     <div class="space-y-4">
@@ -31,9 +33,20 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
+                {{-- Retry button: hanya tampil jika ada yang gagal dan tidak sedang sending --}}
+                @if($emailCampaign->failed_count > 0 && $emailCampaign->status !== 'sending')
+                <form id="retry-form" method="POST" action="{{ route('emails.retry', $emailCampaign) }}">
+                    @csrf
+                    <button type="submit" id="retry-btn"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Kirim Ulang yang Gagal ({{ $emailCampaign->failed_count }})
+                    </button>
+                </form>
+                @endif
                 <a href="{{ route('emails.compose', ['campaign_id' => $emailCampaign->id]) }}" class="btn-sipeer text-sm">
-                    <svg class="w-4 h-4 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    Kirim Ulang
+                    <svg class="w-4 h-4 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Kampanye Baru
                 </a>
                 <a href="{{ route('emails.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -42,31 +55,36 @@
             </div>
         </div>
 
-        {{-- Flash result --}}
-        @if(session('email_sent') || session('email_failed'))
-        <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center gap-3 text-sm">
-            <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Pengiriman selesai:
-            <strong class="text-green-700">{{ count(session('email_sent', [])) }} terkirim</strong>
-            <span class="text-gray-300">|</span>
-            <strong class="text-red-600">{{ count(session('email_failed', [])) }} gagal</strong>
+        {{-- Flash messages --}}
+        @if(session('queued'))
+        <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-blue-800">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span><strong>{{ session('queued') }} email</strong> sedang diproses di background. Halaman ini akan update otomatis.</span>
+        </div>
+        @endif
+        @if(session('retried'))
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-amber-800">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span><strong>{{ session('retried') }} email gagal</strong> sedang dicoba ulang di background.</span>
         </div>
         @endif
 
         {{-- Stats cards --}}
         @php
-            $total = $emailCampaign->recipient_count;
-            $sent  = $emailCampaign->sent_count;
-            $failed = $emailCampaign->failed_count;
+            $total   = $emailCampaign->recipient_count;
+            $sent    = $emailCampaign->sent_count;
+            $failed  = $emailCampaign->failed_count;
+            $pending = $total - $sent - $failed;
+            $pending = max(0, $pending);
             $sentPct = $total > 0 ? round($sent / $total * 100) : 0;
         @endphp
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-4 gap-3">
             <div class="stat-card flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#f1f5f9;">
                     <svg class="w-4.5 h-4.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
                 </div>
                 <div>
-                    <div class="stat-val text-gray-800">{{ $total }}</div>
+                    <div id="stat-total" class="stat-val text-gray-800">{{ $total }}</div>
                     <div class="stat-lbl">Penerima</div>
                 </div>
             </div>
@@ -75,8 +93,8 @@
                     <svg class="w-4.5 h-4.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <div>
-                    <div class="stat-val text-green-700">{{ $sent }}</div>
-                    <div class="stat-lbl">Terkirim ({{ $sentPct }}%)</div>
+                    <div id="stat-sent" class="stat-val text-green-700">{{ $sent }}</div>
+                    <div id="stat-sent-pct" class="stat-lbl">Terkirim ({{ $sentPct }}%)</div>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-3">
@@ -84,21 +102,40 @@
                     <svg class="w-4.5 h-4.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <div>
-                    <div class="stat-val text-red-600">{{ $failed }}</div>
+                    <div id="stat-failed" class="stat-val text-red-600">{{ $failed }}</div>
                     <div class="stat-lbl">Gagal</div>
+                </div>
+            </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#fffbeb;">
+                    <svg class="w-4.5 h-4.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <div id="stat-pending" class="stat-val text-amber-600">{{ $pending }}</div>
+                    <div class="stat-lbl">Menunggu</div>
                 </div>
             </div>
         </div>
 
-        {{-- Progress bar --}}
+        {{-- Progress bar + status --}}
         @if($total > 0)
         <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
             <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
-                <span>Tingkat Keberhasilan</span>
-                <span class="font-semibold {{ $sentPct === 100 ? 'text-green-700' : ($sentPct >= 50 ? 'text-amber-600' : 'text-red-600') }}">{{ $sentPct }}%</span>
+                <div class="flex items-center gap-2">
+                    <div id="status-dot" class="{{ $emailCampaign->status === 'sending' ? 'sending-pulse' : 'hidden' }}"></div>
+                    <span id="status-label">
+                        @if($emailCampaign->status === 'sending') Sedang mengirim...
+                        @elseif($emailCampaign->status === 'completed') Selesai
+                        @elseif($emailCampaign->status === 'partial_failed') Selesai dengan kegagalan
+                        @elseif($emailCampaign->status === 'failed') Gagal semua
+                        @else {{ $emailCampaign->status }}
+                        @endif
+                    </span>
+                </div>
+                <span id="pct-label" class="font-semibold {{ $sentPct === 100 ? 'text-green-700' : ($sentPct >= 50 ? 'text-amber-600' : 'text-red-600') }}">{{ $sentPct }}%</span>
             </div>
             <div class="ratio-bar">
-                <div class="ratio-fill" style="width:{{ $sentPct }}%;background:{{ $sentPct === 100 ? '#16a34a' : ($sentPct >= 50 ? '#d97706' : '#dc2626') }};"></div>
+                <div id="progress-fill" class="ratio-fill" style="width:{{ $sentPct }}%;background:{{ $sentPct === 100 ? '#16a34a' : ($sentPct >= 50 ? '#d97706' : '#dc2626') }};"></div>
             </div>
         </div>
         @endif
@@ -127,7 +164,14 @@
                 <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style="background:#f8fafc;">
                         <span class="text-sm font-semibold text-gray-700">Daftar Penerima</span>
-                        <span class="text-xs text-gray-400">{{ $recipients->total() }} penerima</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-400">{{ $recipients->total() }} penerima</span>
+                            <button id="reload-table-btn" onclick="location.reload()"
+                                class="hidden text-xs text-blue-600 hover:underline flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Refresh tabel
+                            </button>
+                        </div>
                     </div>
                     <table class="w-full text-sm">
                         <thead>
@@ -190,11 +234,12 @@
 
     <script>
     (() => {
+        // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
-        const url = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
+        const previewUrl = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
 
-        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        fetch(previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(r => r.text())
             .then(html => {
                 const frame = document.getElementById('email-preview-frame');
@@ -206,6 +251,74 @@
                 document.getElementById('email-preview-loading').innerHTML =
                     '<span style="color:#94a3b8;font-size:.8rem;">Preview tidak tersedia</span>';
             });
+
+        // ── Live progress polling ────────────────────────────────────
+        const progressUrl = '{{ route('emails.progress', $emailCampaign) }}';
+        const total       = {{ $emailCampaign->recipient_count }};
+        let   isSending   = {{ $emailCampaign->status === 'sending' ? 'true' : 'false' }};
+        let   pollTimer   = null;
+
+        function updateUI(data) {
+            const sent    = data.sent_count;
+            const failed  = data.failed_count;
+            const pending = data.pending_count;
+            const pct     = total > 0 ? Math.round(sent / total * 100) : 0;
+
+            document.getElementById('stat-sent').textContent    = sent;
+            document.getElementById('stat-failed').textContent  = failed;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-sent-pct').textContent = `Terkirim (${pct}%)`;
+
+            const fill = document.getElementById('progress-fill');
+            if (fill) {
+                fill.style.width = pct + '%';
+                fill.style.background = pct === 100 ? '#16a34a' : (pct >= 50 ? '#d97706' : '#dc2626');
+            }
+
+            const pctLabel = document.getElementById('pct-label');
+            if (pctLabel) pctLabel.textContent = pct + '%';
+
+            const dot   = document.getElementById('status-dot');
+            const label = document.getElementById('status-label');
+            const statusMap = {
+                sending:        'Sedang mengirim...',
+                completed:      'Selesai',
+                partial_failed: 'Selesai dengan kegagalan',
+                failed:         'Gagal semua',
+            };
+            if (label) label.textContent = statusMap[data.status] ?? data.status;
+            if (dot) {
+                dot.className = data.status === 'sending' ? 'sending-pulse' : 'hidden';
+            }
+
+            if (data.status !== 'sending') {
+                stopPolling();
+                document.getElementById('reload-table-btn')?.classList.remove('hidden');
+            }
+        }
+
+        function poll() {
+            fetch(progressUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json())
+                .then(data => {
+                    updateUI(data);
+                    if (data.status === 'sending') {
+                        pollTimer = setTimeout(poll, 3000);
+                    }
+                })
+                .catch(() => {
+                    pollTimer = setTimeout(poll, 5000);
+                });
+        }
+
+        function stopPolling() {
+            if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+            isSending = false;
+        }
+
+        if (isSending) {
+            pollTimer = setTimeout(poll, 3000);
+        }
     })();
     </script>
 </x-app-layout>

@@ -117,8 +117,9 @@ class PeerRecordController extends Controller
             ->orderBy('broad_subject_id')
             ->orderBy('sort_order')
             ->get();
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'user'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'user'));
     }
 
     public function store(Request $request, string $peerType)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPeerEmailJob;
 use App\Mail\PeerNotificationMail;
 use App\Models\EmailCampaign;
 use App\Models\EmailCampaignRecipient;
@@ -54,11 +55,16 @@ class EmailController extends Controller
 
     public function preview(Request $request)
     {
-        $subject = $request->get('subject', '(Tanpa Subjek)');
-        $body = $request->get('body', '');
-        $recipientName = $request->get('name', 'Bapak/Ibu');
+        $subject = trim((string) ($request->input('subject') ?? '')) ?: '(Tanpa Subjek)';
+        $body = (string) ($request->input('body') ?? '');
+        $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
+        $peerType = trim((string) ($request->input('type') ?? ''));
 
-        $mailable = new PeerNotificationMail($subject, $body, $recipientName);
+        $mailable = new PeerNotificationMail(
+            $subject,
+            $this->renderEmailBody($body, $recipientName, $peerType),
+            $recipientName
+        );
         return response($mailable->render())->header('Content-Type', 'text/html');
     }
 
@@ -76,71 +82,38 @@ class EmailController extends Controller
             'body.required'          => 'Isi email wajib diisi.',
         ]);
 
-        set_time_limit(300);
-
         $records = PeerRecord::whereIn('id', $request->recipient_ids)
             ->whereNotNull('email')
             ->where('email', '!=', '')
             ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']);
 
         $campaign = EmailCampaign::create([
-            'subject' => $request->subject,
-            'body' => $request->body,
-            'status' => 'sending',
+            'subject'         => $request->subject,
+            'body'            => $request->body,
+            'status'          => 'sending',
             'recipient_count' => $records->count(),
-            'created_by' => Auth::id(),
+            'sent_count'      => 0,
+            'failed_count'    => 0,
+            'created_by'      => Auth::id(),
         ]);
-
-        $sent = [];
-        $failed = [];
 
         foreach ($records as $record) {
-            $recipientName = $record->full_name ?: trim($record->first_name.' '.$record->last_name) ?: 'Bapak/Ibu';
+            $recipientName = $record->full_name ?: trim($record->first_name . ' ' . $record->last_name) ?: 'Bapak/Ibu';
+
             $log = EmailCampaignRecipient::create([
                 'email_campaign_id' => $campaign->id,
-                'peer_record_id' => $record->id,
-                'peer_type' => $record->peer_type,
-                'recipient_name' => $recipientName,
-                'recipient_email' => $record->email,
-                'status' => 'pending',
+                'peer_record_id'    => $record->id,
+                'peer_type'         => $record->peer_type,
+                'recipient_name'    => $recipientName,
+                'recipient_email'   => $record->email,
+                'status'            => 'pending',
             ]);
 
-            try {
-                Mail::to($record->email, $record->full_name ?: null)
-                    ->send(new PeerNotificationMail(
-                        $request->subject,
-                        $request->body,
-                        $recipientName
-                    ));
-
-                $log->update([
-                    'status' => 'sent',
-                    'sent_at' => now(),
-                ]);
-                $sent[] = $record->email;
-            } catch (\Throwable $e) {
-                $log->update([
-                    'status' => 'failed',
-                    'error_message' => $e->getMessage(),
-                ]);
-                $failed[] = [
-                    'email' => $record->email,
-                    'name'  => $recipientName,
-                    'error' => $e->getMessage(),
-                ];
-            }
+            SendPeerEmailJob::dispatch($log, $request->subject, $request->body);
         }
 
-        $campaign->update([
-            'status' => count($failed) === 0 ? 'completed' : (count($sent) === 0 ? 'failed' : 'partial_failed'),
-            'sent_count' => count($sent),
-            'failed_count' => count($failed),
-            'sent_at' => now(),
-        ]);
-
         return redirect()->route('emails.show', $campaign)
-            ->with('email_sent', $sent)
-            ->with('email_failed', $failed);
+            ->with('queued', $records->count());
     }
 
     public function show(EmailCampaign $emailCampaign)
@@ -154,5 +127,47 @@ class EmailController extends Controller
             ->paginate(50);
 
         return view('emails.show', compact('emailCampaign', 'recipients'));
+    }
+
+    public function progress(EmailCampaign $emailCampaign)
+    {
+        $emailCampaign->refresh();
+
+        return response()->json([
+            'status'          => $emailCampaign->status,
+            'recipient_count' => $emailCampaign->recipient_count,
+            'sent_count'      => $emailCampaign->sent_count,
+            'failed_count'    => $emailCampaign->failed_count,
+            'pending_count'   => $emailCampaign->recipients()->where('status', 'pending')->count(),
+        ]);
+    }
+
+    public function retryFailed(EmailCampaign $emailCampaign)
+    {
+        $failed = $emailCampaign->recipients()->where('status', 'failed')->get();
+
+        if ($failed->isEmpty()) {
+            return back()->with('info', 'Tidak ada penerima yang gagal.');
+        }
+
+        $emailCampaign->update([
+            'status'      => 'sending',
+            'failed_count' => 0,
+        ]);
+
+        foreach ($failed as $recipient) {
+            $recipient->update(['status' => 'pending', 'error_message' => null]);
+            SendPeerEmailJob::dispatch($recipient, $emailCampaign->subject, $emailCampaign->body);
+        }
+
+        return back()->with('retried', $failed->count());
+    }
+
+    private function renderEmailBody(string $body, string $recipientName, string $peerType = ''): string
+    {
+        return strtr($body, [
+            '{name}' => $recipientName,
+            '{type}' => $peerType,
+        ]);
     }
 }
