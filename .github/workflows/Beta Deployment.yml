@@ -17,14 +17,23 @@ jobs:
 
       - name: Upload
         run: |
-          lftp -u "${{ secrets.SFTP_USERNAME }},${{ secrets.SFTP_PASSWORD }}" sftp://${{ secrets.SFTP_SERVER }}:22 <<EOF
+          lftp -u "${{ secrets.SFTP_USERNAME }},${{ secrets.SFTP_PASSWORD }}" \
+            "sftp://${{ secrets.SFTP_SERVER }}:22" <<'EOF'
           set sftp:auto-confirm yes
-          mirror -R \
+          set net:max-retries 3
+          set net:timeout 20
+
+          mirror --reverse \
             --verbose \
             --overwrite \
-            --exclude-glob .git \
-            --exclude-glob node_modules \
-            --exclude-glob vendor \
-            ./ /home/ubuntu/sipeer
+            --no-perms \
+            --exclude-glob '.git/**' \
+            --exclude-glob '.github/**' \
+            --exclude-glob 'node_modules/**' \
+            --exclude-glob 'vendor/**' \
+            --exclude-glob 'storage/**' \
+            --exclude-glob '.env' \
+            ./ /home/ubuntu/sipeer/
+
           bye
           EOF
