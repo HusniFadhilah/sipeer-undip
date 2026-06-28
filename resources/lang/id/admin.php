@@ -5,6 +5,7 @@ return [
     'faculty_created'               => 'Fakultas berhasil ditambahkan.',
     'faculty_updated'               => 'Fakultas berhasil diperbarui.',
     'faculty_deleted'               => 'Fakultas berhasil dihapus.',
+    'faculty_delete_confirm'        => 'Fakultas ini akan dihapus permanen.',
     'faculty_code'                  => 'Kode Fakultas',
     'faculty_name'                  => 'Nama Fakultas',
     'faculty_pic_name'              => 'Nama PIC',
@@ -15,6 +16,7 @@ return [
     'user_created'                  => 'User berhasil ditambahkan.',
     'user_updated'                  => 'User berhasil diperbarui.',
     'user_deleted'                  => 'User berhasil dihapus.',
+    'user_delete_confirm'           => 'User ini akan dihapus permanen.',
     'user_cannot_delete_self'       => 'Tidak dapat menghapus akun sendiri.',
     'user_name'                     => 'Nama',
     'user_email'                    => 'Email',
@@ -28,6 +30,7 @@ return [
     'country_created'               => 'Negara berhasil ditambahkan.',
     'country_updated'               => 'Negara berhasil diperbarui.',
     'country_deleted'               => 'Negara berhasil dihapus.',
+    'country_delete_confirm'        => 'Negara ini akan dihapus permanen.',
     'country_name'                  => 'Nama Negara',
     'country_code'                  => 'Kode Negara',
 
@@ -35,6 +38,7 @@ return [
     'territory_created'             => 'Territory berhasil ditambahkan.',
     'territory_updated'             => 'Territory berhasil diperbarui.',
     'territory_deleted'             => 'Territory berhasil dihapus.',
+    'territory_delete_confirm'      => 'Territory ini akan dihapus permanen.',
     'territory_name'                => 'Nama Territory',
     'academic_job_titles'           => 'Academic Job Title',
     'academic_job_title_created'    => 'Academic job title berhasil ditambahkan.',
@@ -56,6 +60,7 @@ return [
     'employer_position_created'     => 'Employer position berhasil ditambahkan.',
     'employer_position_updated'     => 'Employer position berhasil diperbarui.',
     'employer_position_deleted'     => 'Employer position berhasil dihapus.',
+    'employer_position_delete_confirm' => 'Employer position ini akan dihapus permanen.',
     'add_employer_position'         => 'Tambah Employer Position',
     'edit_employer_position'        => 'Edit Employer Position',
     'position_name'                 => 'Nama Position',
@@ -66,11 +71,13 @@ return [
     'broad_subject_created'         => 'Broad subject berhasil ditambahkan.',
     'broad_subject_updated'         => 'Broad subject berhasil diperbarui.',
     'broad_subject_deleted'         => 'Broad subject berhasil dihapus.',
+    'broad_subject_delete_confirm'  => 'Broad subject ini akan dihapus permanen.',
 
     // ── Specific Subject ────────────────────────────────────────────
     'specific_subject_created'      => 'Specific subject berhasil ditambahkan.',
     'specific_subject_updated'      => 'Specific subject berhasil diperbarui.',
     'specific_subject_deleted'      => 'Specific subject berhasil dihapus.',
+    'specific_subject_delete_confirm' => 'Specific subject ini akan dihapus permanen.',
 
     // ── Import Column Settings ───────────────────────────────────────
     'import_settings_updated'       => 'Pengaturan kolom import berhasil diperbarui.',
@@ -88,6 +95,8 @@ return [
     'total_academic'                => 'Total Academic',
     'total_employer'                => 'Total Employer',
     'total_faculties'               => 'Total Fakultas',
+    'faculties_with_data'           => 'Fakultas Berdata',
+    'faculties_without_data'        => 'Belum Upload',
     'total_records'                 => 'Total Records',
     'recent_records'                => 'Data Terbaru',
     'stats_by_faculty'              => 'Statistik per Fakultas',

@@ -110,12 +110,19 @@
         </div>
 
         <!-- Table -->
+        @php
+            $dataTableQuery = request()->query();
+            if (array_key_exists('search', $dataTableQuery)) {
+                $dataTableQuery['filter_search'] = $dataTableQuery['search'];
+                unset($dataTableQuery['search']);
+            }
+        @endphp
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-                <span class="text-sm text-gray-500">{{ $records->count() }} {{ __('app.records_found') }}</span>
+                <span class="text-sm text-gray-500">{{ $recordsCount }} {{ __('app.records_found') }}</span>
             </div>
             <div class="overflow-x-auto">
-                <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25">
+                <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25" data-dt-server-side="true" data-dt-ajax="{{ route('peer-records.datatable', array_merge([$peerType], $dataTableQuery)) }}">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-3 py-3 w-8" data-dt-orderable="false" data-dt-searchable="false">
@@ -144,6 +151,8 @@
                             @endif
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.faculty_contact_person') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.status') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.created_at') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.updated_at') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
                     </thead>
@@ -338,6 +347,12 @@
             bar.classList.toggle('hidden', selectedIds.size === 0);
         }
 
+        function syncVisibleCheckboxes() {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectedIds.has(cb.dataset.id));
+            selectAllCb.checked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
+        }
+
         function populateIds(containerId) {
             const container = document.getElementById(containerId);
             container.innerHTML = '';
@@ -352,8 +367,7 @@
 
         document.getElementById('clear-selection').addEventListener('click', () => {
             selectedIds.clear();
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
-            selectAllCb.checked = false;
+            syncVisibleCheckboxes();
             updateBar();
         });
 
@@ -369,9 +383,11 @@
         table.addEventListener('change', function (e) {
             if (!e.target.classList.contains('row-checkbox')) return;
             e.target.checked ? selectedIds.add(e.target.dataset.id) : selectedIds.delete(e.target.dataset.id);
-            selectAllCb.checked = document.querySelectorAll('.row-checkbox:not(:checked)').length === 0;
+            syncVisibleCheckboxes();
             updateBar();
         });
+
+        table.addEventListener('sipeer:datatable-draw', syncVisibleCheckboxes);
 
         document.getElementById('bulk-delete-form').addEventListener('submit', function (e) {
             e.preventDefault();

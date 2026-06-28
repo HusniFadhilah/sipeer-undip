@@ -102,9 +102,11 @@ const initDataTables = () => {
         }));
 
         const _i18n = window.SIPEER_I18N || {};
+        const serverSide = table.dataset.dtServerSide === 'true';
 
         const dataTable = new DataTable(table, {
             columns,
+            ajax: serverSide ? table.dataset.dtAjax : undefined,
             language: {
                 emptyTable:    _i18n.emptyTable    || 'No data.',
                 info:          _i18n.info          || 'Showing _START_ to _END_ of _TOTAL_',
@@ -123,7 +125,13 @@ const initDataTables = () => {
             },
             orderCellsTop: true,
             pageLength: Number(table.dataset.dtPageLength || 10),
+            processing: serverSide,
             responsive: false,
+            serverSide,
+        });
+
+        dataTable.on('draw', () => {
+            table.dispatchEvent(new CustomEvent('sipeer:datatable-draw'));
         });
 
         if (filterable) {

@@ -83,8 +83,19 @@ class SipeerAccessTest extends TestCase
             ->get(route('peer-records.index', 'academic'));
 
         $response->assertOk();
-        $response->assertSee($recordA->first_name);
-        $response->assertDontSee('userb@test.com');
+
+        $dataResponse = $this->actingAs($this->facultyUserA)
+            ->getJson(route('peer-records.datatable', [
+                'peerType' => 'academic',
+                'draw' => 1,
+                'start' => 0,
+                'length' => 25,
+            ]));
+
+        $dataResponse->assertOk();
+        $dataResponse->assertJsonPath('recordsFiltered', 1);
+        $this->assertStringContainsString($recordA->first_name, $dataResponse->getContent());
+        $this->assertStringNotContainsString('userb@test.com', $dataResponse->getContent());
     }
 
     public function test_admin_can_see_all_data(): void
@@ -183,9 +194,26 @@ class SipeerAccessTest extends TestCase
             ]));
 
         $response->assertOk();
-        $response->assertSee('Alice');
-        $response->assertSee('Bob');
-        $response->assertDontSee('Carol');
+
+        $dataResponse = $this->actingAs($this->adminUser)
+            ->getJson(route('peer-records.datatable', [
+                'peerType' => 'academic',
+                'faculty_ids' => [$this->facultyA->id, $this->facultyB->id],
+                'broad_subject_ids' => [$this->broad->id, $otherBroad->id],
+                'specific_subject_ids' => [$this->specific->id, $otherSpecific->id],
+                'statuses' => ['draft', 'validated'],
+                'countries' => ['United States', 'Indonesia'],
+                'territories' => ['Boston', 'Semarang'],
+                'draw' => 1,
+                'start' => 0,
+                'length' => 25,
+            ]));
+
+        $dataResponse->assertOk();
+        $dataResponse->assertJsonPath('recordsFiltered', 2);
+        $this->assertStringContainsString('Alice', $dataResponse->getContent());
+        $this->assertStringContainsString('Bob', $dataResponse->getContent());
+        $this->assertStringNotContainsString('Carol', $dataResponse->getContent());
     }
 
     public function test_inactive_user_cannot_login(): void

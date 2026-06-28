@@ -36,7 +36,7 @@ return [
     'faculty_contact_person'    => 'Kontak Person Fakultas',
     'status'                    => 'Status',
     'revision_note'             => 'Catatan Revisi',
-    'revision_note_from_admin'  => 'Catatan revisi dari admin',
+    'revision_note_from_admin'  => 'Catatan revisi dari admin:',
     'submitted_via_public_form' => 'Dikirim via Form Publik (QS Academic Survey)',
     'submitter'                 => 'Pengirim:',
     'source_faculty'            => 'Fakultas Sumber',

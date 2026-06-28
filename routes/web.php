@@ -50,6 +50,15 @@ Route::middleware(['auth'])->group(function () {
     // Admin dashboard
     Route::middleware(['role:admin,super_admin'])->group(function () {
         Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        // Datatable endpoints (must be before resource routes to avoid wildcard conflicts)
+        Route::get('/countries/datatable', [CountryController::class, 'datatable'])->name('countries.datatable');
+        Route::get('/faculties/datatable', [FacultyController::class, 'datatable'])->name('faculties.datatable');
+        Route::get('/users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
+        Route::get('/broad-subjects/datatable', [BroadSubjectController::class, 'datatable'])->name('broad-subjects.datatable');
+        Route::get('/specific-subjects/datatable', [SpecificSubjectController::class, 'datatable'])->name('specific-subjects.datatable');
+        Route::get('/academic-job-titles/datatable', [AcademicJobTitleController::class, 'datatable'])->name('academic-job-titles.datatable');
+        Route::get('/employer-industries/datatable', [EmployerIndustryController::class, 'datatable'])->name('employer-industries.datatable');
+        Route::get('/employer-positions/datatable', [EmployerPositionController::class, 'datatable'])->name('employer-positions.datatable');
         Route::resource('/faculties', FacultyController::class);
         Route::resource('/users', UserController::class);
         Route::resource('/broad-subjects', BroadSubjectController::class);
@@ -95,6 +104,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Peer records (faculty + admin)
     Route::get('/peer-records/{peerType}', [PeerRecordController::class, 'index'])->name('peer-records.index');
+    Route::get('/peer-records/{peerType}/datatable', [PeerRecordController::class, 'datatable'])->name('peer-records.datatable');
     Route::get('/peer-records/{peerType}/create', [PeerRecordController::class, 'create'])->name('peer-records.create');
     Route::get('/peer-records/{peerType}/create-multiple', [PeerRecordController::class, 'createMultiple'])->name('peer-records.create-multiple');
     Route::post('/peer-records/{peerType}/create-multiple', [PeerRecordController::class, 'storeMultiple'])->name('peer-records.store-multiple');

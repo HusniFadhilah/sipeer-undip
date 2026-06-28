@@ -11,16 +11,93 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $users = User::with('faculty')
-            ->when($request->search, fn($q) => $q->where('name', 'like', '%'.$request->search.'%')
-                ->orWhere('email', 'like', '%'.$request->search.'%'))
-            ->when($request->role, fn($q) => $q->where('role', $request->role))
-            ->orderBy('name')
-            ->get();
+        return view('admin.users.index');
+    }
 
-        return view('admin.users.index', compact('users'));
+    public function datatable(Request $request)
+    {
+        $draw   = (int) $request->input('draw', 1);
+        $start  = max((int) $request->input('start', 0), 0);
+        $length = (int) $request->input('length', 10);
+        $length = $length > 0 ? min($length, 100) : 10;
+        $search = trim((string) $request->input('search.value', ''));
+        $orderCol = (int) $request->input('order.0.column', 0);
+        $orderDir = $request->input('order.0.dir') === 'desc' ? 'desc' : 'asc';
+
+        $total = User::count();
+        $query = User::query();
+
+        if ($search !== '') {
+            $query->where(fn($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('username', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('role', 'like', "%{$search}%")
+                ->orWhereHas('faculty', fn($f) => $f->where('code', 'like', "%{$search}%")));
+        }
+
+        foreach ($request->input('columns', []) as $i => $col) {
+            $v = trim((string) data_get($col, 'search.value', ''));
+            if ($v === '') continue;
+            if ($i === 0) $query->where('name', 'like', "%{$v}%");
+            elseif ($i === 1) $query->where('username', 'like', "%{$v}%");
+            elseif ($i === 2) $query->where('email', 'like', "%{$v}%");
+            elseif ($i === 3) $query->where('role', 'like', "%{$v}%");
+            elseif ($i === 4) $query->whereHas('faculty', fn($f) => $f->where('code', 'like', "%{$v}%"));
+            elseif ($i === 5) {
+                $lo = strtolower($v);
+                if (str_contains($lo, 'aktif') || str_contains($lo, 'active')) $query->where('is_active', true);
+                elseif (str_contains($lo, 'tidak') || str_contains($lo, 'inact')) $query->where('is_active', false);
+            }
+        }
+
+        $filtered = $query->count();
+
+        $colMap = ['name', 'username', 'email', 'role', null, 'is_active', 'last_login_at'];
+        if ($orderCol === 4) {
+            $query->orderBy(
+                Faculty::select('code')->whereColumn('faculties.id', 'users.faculty_id'),
+                $orderDir
+            );
+        } elseif (isset($colMap[$orderCol]) && $colMap[$orderCol]) {
+            $query->orderBy($colMap[$orderCol], $orderDir);
+        } else {
+            $query->orderBy('name');
+        }
+
+        $records = $query->with('faculty')->skip($start)->take($length)->get();
+        $active   = __('app.active');
+        $inactive = __('app.inactive');
+        $edit     = __('app.btn_edit');
+        $delete   = __('app.btn_delete');
+
+        return response()->json([
+            'draw'            => $draw,
+            'recordsTotal'    => $total,
+            'recordsFiltered' => $filtered,
+            'data' => $records->map(function ($u) use ($active, $inactive, $edit, $delete) {
+                return [
+                    '<span class="font-medium">'.e($u->name).'</span>',
+                    '<span class="font-mono text-gray-500">'.e($u->username).'</span>',
+                    e($u->email),
+                    '<span class="badge-submitted">'.e(ucfirst(str_replace('_', ' ', $u->role))).'</span>',
+                    e($u->faculty?->code),
+                    $u->is_active
+                        ? '<span class="badge-validated">'.$active.'</span>'
+                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                    '<span class="text-gray-400 text-xs">'.e($u->last_login_at?->format('d/m/Y H:i') ?? '-').'</span>',
+                    '<div class="flex items-center justify-center gap-2">'
+                        .'<a href="'.route('users.edit', $u).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
+                        .'<form method="POST" action="'.route('users.destroy', $u).'">'.csrf_field()
+                        .'<input type="hidden" name="_method" value="DELETE">'
+                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.json_encode(__('admin.user_delete_confirm')).')" '
+                        .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
+                        .'</form></div>',
+                ];
+            })->all(),
+        ]);
     }
 
     public function create()

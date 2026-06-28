@@ -11,7 +11,7 @@ class AdminDashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $year      = (int) $request->integer('year', now()->year);
+        $year      = $request->filled('year') ? (int) $request->input('year') : now()->year;
         $facultyId = $request->integer('faculty_id') ?: null;
 
         $faculties = Faculty::where('is_active', true)
@@ -27,7 +27,8 @@ class AdminDashboardController extends Controller
 
         $totalFaculties = $facultyId ? 1 : $faculties->count();
 
-        $facultiesWithData = PeerRecord::where('year', $year)
+        $facultiesWithData = PeerRecord::query()
+            ->when($year, fn($q) => $q->where('year', $year))
             ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
             ->distinct('faculty_id')
             ->count('faculty_id');
@@ -105,6 +106,14 @@ class AdminDashboardController extends Controller
             ->sortDesc()
             ->values();
 
+        $yearlyStats = $year === 0
+            ? (clone $base)
+                ->selectRaw("year, COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
+                ->groupBy('year')
+                ->orderBy('year')
+                ->get()
+            : collect();
+
         $chartFacultyRows = collect($facultyStats)->map(fn($fs) => [
             'code'     => $fs['faculty']->code,
             'name'     => $fs['faculty']->name,
@@ -116,7 +125,7 @@ class AdminDashboardController extends Controller
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
             'faculties', 'facultyId', 'selectedFaculty',
-            'chartFacultyRows',
+            'chartFacultyRows', 'yearlyStats',
             'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories'
         ));

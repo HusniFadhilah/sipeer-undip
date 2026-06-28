@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class SurveyLink extends Model
 {
-    protected $fillable = ['peer_type', 'token', 'label', 'is_active', 'created_by'];
+    protected $fillable = ['peer_type', 'token', 'label', 'survey_title', 'form_type', 'is_active', 'created_by'];
 
     protected $casts = ['is_active' => 'boolean'];
 

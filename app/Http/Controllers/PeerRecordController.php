@@ -36,29 +36,8 @@ class PeerRecordController extends Controller
             $selectedTerritories = [];
         }
 
-        $query = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
-            ->where('peer_type', $peerType)
-            ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
-            ->when($request->year, fn($q) => $q->where('year', $request->year))
-            ->when($selectedFacultyIds && $user->isAdmin(), fn($q) => $q->whereIn('faculty_id', $selectedFacultyIds))
-            ->when($peerType === 'academic' && $selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
-            ->when($peerType === 'academic' && $selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
-            ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
-            ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
-            ->when($peerType === 'academic' && $selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
-            ->when($request->search, function ($q) use ($request) {
-                $q->where(function ($q2) use ($request) {
-                    $q2->where('first_name', 'like', '%'.$request->search.'%')
-                       ->orWhere('last_name', 'like', '%'.$request->search.'%')
-                       ->orWhere('full_name', 'like', '%'.$request->search.'%')
-                       ->orWhere('job_title', 'like', '%'.$request->search.'%')
-                       ->orWhere('institution', 'like', '%'.$request->search.'%')
-                       ->orWhere('email', 'like', '%'.$request->search.'%')
-                       ->orWhere('country', 'like', '%'.$request->search.'%');
-                });
-            });
-
-        $records = $query->orderByDesc('created_at')->get();
+        $recordsCount = $this->peerRecordIndexQuery($request, $peerType, $user)->count();
+        $records = collect();
 
         $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
         $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
@@ -85,6 +64,7 @@ class PeerRecordController extends Controller
             ->get();
 
         return view('peer-records.index', compact(
+            'recordsCount',
             'records',
             'peerType',
             'faculties',
@@ -101,6 +81,40 @@ class PeerRecordController extends Controller
             'selectedCountries',
             'selectedTerritories'
         ));
+    }
+
+    public function datatable(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $user = Auth::user();
+
+        $baseQuery = $this->peerRecordIndexQuery($request, $peerType, $user)
+            ->with(['faculty', 'broadSubject', 'specificSubject']);
+
+        $recordsTotal = (clone $baseQuery)->count();
+        $filteredQuery = clone $baseQuery;
+
+        $this->applyDataTableSearch($filteredQuery, $request, $peerType);
+
+        $recordsFiltered = (clone $filteredQuery)->count();
+
+        $this->applyDataTableOrder($filteredQuery, $request, $peerType);
+
+        $start = max((int) $request->input('start', 0), 0);
+        $length = (int) $request->input('length', 25);
+        $length = $length > 0 ? min($length, 100) : 25;
+
+        $records = $filteredQuery
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        return response()->json([
+            'draw' => (int) $request->input('draw'),
+            'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data' => $records->map(fn(PeerRecord $record) => $this->peerRecordDataTableRow($record, $peerType, $user))->all(),
+        ]);
     }
 
     public function create(Request $request, string $peerType)
@@ -518,6 +532,278 @@ class PeerRecordController extends Controller
         }
 
         return back()->with('success', __('peer.status_updated'));
+    }
+
+    private function peerRecordIndexQuery(Request $request, string $peerType, $user)
+    {
+        $selectedFacultyIds = $this->filterValues($request, 'faculty_ids', 'faculty_id');
+        $selectedBroadSubjectIds = $this->filterValues($request, 'broad_subject_ids', 'broad_subject_id');
+        $selectedSpecificSubjectIds = $this->filterValues($request, 'specific_subject_ids', 'specific_subject_id');
+        $selectedStatuses = $this->filterValues($request, 'statuses', 'status');
+        $selectedCountries = $this->filterValues($request, 'countries', 'country');
+        $selectedTerritories = $this->filterValues($request, 'territories', 'territory');
+
+        if ($peerType === 'employer') {
+            $selectedBroadSubjectIds = [];
+            $selectedSpecificSubjectIds = [];
+            $selectedTerritories = [];
+        }
+
+        $filterSearch = $request->input('filter_search');
+        if ($filterSearch === null && is_string($request->input('search'))) {
+            $filterSearch = $request->input('search');
+        }
+
+        return PeerRecord::query()
+            ->where('peer_type', $peerType)
+            ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
+            ->when($request->year, fn($q) => $q->where('year', $request->year))
+            ->when($selectedFacultyIds && $user->isAdmin(), fn($q) => $q->whereIn('faculty_id', $selectedFacultyIds))
+            ->when($peerType === 'academic' && $selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
+            ->when($peerType === 'academic' && $selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
+            ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
+            ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
+            ->when($peerType === 'academic' && $selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
+            ->when($filterSearch, fn($q) => $this->applyPeerRecordSearch($q, $filterSearch, $peerType));
+    }
+
+    private function applyDataTableSearch($query, Request $request, string $peerType): void
+    {
+        $globalSearch = trim((string) $request->input('search.value', ''));
+        if ($globalSearch !== '') {
+            $this->applyPeerRecordSearch($query, $globalSearch, $peerType);
+        }
+
+        foreach ($request->input('columns', []) as $index => $column) {
+            $value = trim((string) data_get($column, 'search.value', ''));
+            if ($value === '') {
+                continue;
+            }
+
+            $field = $this->peerRecordDataTableColumns($peerType)[$index] ?? null;
+            if (!$field || in_array($field, ['checkbox', 'actions'], true)) {
+                continue;
+            }
+
+            $query->where(function ($q) use ($field, $value) {
+                $this->applyPeerRecordColumnSearch($q, $field, $value);
+            });
+        }
+    }
+
+    private function applyPeerRecordSearch($query, string $search, string $peerType): void
+    {
+        $like = '%'.$search.'%';
+
+        $query->where(function ($q) use ($like, $peerType) {
+            $q->where('first_name', 'like', $like)
+                ->orWhere('last_name', 'like', $like)
+                ->orWhere('full_name', 'like', $like)
+                ->orWhere('title', 'like', $like)
+                ->orWhere('email', 'like', $like)
+                ->orWhere('country', 'like', $like)
+                ->orWhere('phone', 'like', $like)
+                ->orWhere('faculty_contact_person', 'like', $like)
+                ->orWhere('status', 'like', $like)
+                ->orWhereHas('faculty', fn($faculty) => $faculty->where('code', 'like', $like)->orWhere('name', 'like', $like));
+
+            if ($peerType === 'employer') {
+                $q->orWhere('position', 'like', $like)
+                    ->orWhere('position_other', 'like', $like)
+                    ->orWhere('industry', 'like', $like)
+                    ->orWhere('industry_other', 'like', $like)
+                    ->orWhere('company', 'like', $like);
+            } else {
+                $q->orWhere('job_title', 'like', $like)
+                    ->orWhere('job_title_other', 'like', $like)
+                    ->orWhere('department', 'like', $like)
+                    ->orWhere('institution', 'like', $like)
+                    ->orWhere('broad_subject_other', 'like', $like)
+                    ->orWhere('specific_subject_other', 'like', $like)
+                    ->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))
+                    ->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like));
+            }
+        });
+    }
+
+    private function applyPeerRecordColumnSearch($query, string $field, string $search): void
+    {
+        $like = '%'.$search.'%';
+
+        match ($field) {
+            'faculty' => $query->whereHas('faculty', fn($q) => $q->where('code', 'like', $like)->orWhere('name', 'like', $like)),
+            'broad_subject' => $query->where(fn($q) => $q->where('broad_subject_other', 'like', $like)->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))),
+            'specific_subject' => $query->where(fn($q) => $q->where('specific_subject_other', 'like', $like)->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like))),
+            default => $query->where($field, 'like', $like),
+        };
+    }
+
+    private function applyDataTableOrder($query, Request $request, string $peerType): void
+    {
+        $columns = $this->peerRecordDataTableColumns($peerType);
+        $order = $request->input('order.0');
+        $columnIndex = (int) data_get($order, 'column', -1);
+        $direction = data_get($order, 'dir') === 'asc' ? 'asc' : 'desc';
+        $field = $columns[$columnIndex] ?? null;
+
+        if (!$field || in_array($field, ['checkbox', 'actions'], true)) {
+            $query->orderByDesc('created_at');
+            return;
+        }
+
+        match ($field) {
+            'faculty' => $query->orderBy(Faculty::select('code')->whereColumn('faculties.id', 'peer_records.faculty_id'), $direction),
+            'broad_subject' => $query->orderBy(BroadSubject::select('name')->whereColumn('broad_subjects.id', 'peer_records.broad_subject_id'), $direction),
+            'specific_subject' => $query->orderBy(SpecificSubject::select('name')->whereColumn('specific_subjects.id', 'peer_records.specific_subject_id'), $direction),
+            default => $query->orderBy($field, $direction),
+        };
+
+        $query->orderByDesc('created_at');
+    }
+
+    private function peerRecordDataTableColumns(string $peerType): array
+    {
+        if ($peerType === 'employer') {
+            return [
+                'checkbox', 'faculty', 'title', 'first_name', 'last_name',
+                'position', 'industry', 'company', 'country', 'email', 'phone',
+                'faculty_contact_person', 'status', 'created_at', 'updated_at', 'actions',
+            ];
+        }
+
+        return [
+            'checkbox', 'faculty', 'title', 'first_name', 'last_name',
+            'job_title', 'department', 'institution', 'country', 'email',
+            'broad_subject', 'specific_subject', 'phone', 'faculty_contact_person',
+            'status', 'created_at', 'updated_at', 'actions',
+        ];
+    }
+
+    private function peerRecordDataTableRow(PeerRecord $record, string $peerType, $user): array
+    {
+        $row = [
+            '<input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="'.$record->id.'">',
+            '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">'.e($record->faculty?->code).'</span>',
+            e($record->title),
+            '<span class="font-medium whitespace-nowrap">'.e($record->first_name).'</span>',
+            e($record->last_name),
+        ];
+
+        if ($peerType === 'employer') {
+            array_push(
+                $row,
+                '<span class="whitespace-nowrap">'.e($record->position ?: $record->position_other).'</span>',
+                e($record->industry ?: $record->industry_other),
+                e($record->company),
+                e($record->country),
+                e($record->email),
+                e($record->phone),
+            );
+        } else {
+            array_push(
+                $row,
+                '<span class="whitespace-nowrap">'.e($record->job_title ?: $record->job_title_other).'</span>',
+                e($record->department),
+                e($record->institution),
+                '<span class="whitespace-nowrap">'.e($record->country).'</span>',
+                e($record->email),
+                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other),
+                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other),
+                e($record->phone),
+            );
+        }
+
+        $row[] = '<span class="text-xs text-gray-500" title="'.e($record->faculty_contact_person).'">'.e($record->faculty_contact_person ?: '-').'</span>';
+        $row[] = '<span class="badge-'.$record->status.'">'.e(__('app.status_' . $record->status)).'</span>';
+        $row[] = '<span class="whitespace-nowrap text-xs text-gray-600">'.e($this->formatDataTableDate($record->created_at)).'</span>';
+        $row[] = '<span class="whitespace-nowrap text-xs text-gray-600">'.e($this->formatDataTableUpdatedDate($record)).'</span>';
+        $row[] = $this->peerRecordActionCell($record, $peerType, $user);
+
+        return $row;
+    }
+
+    private function formatDataTableDate($date): string
+    {
+        return $date ? $date->format('d M Y H:i') : '-';
+    }
+
+    private function formatDataTableUpdatedDate(PeerRecord $record): string
+    {
+        if (!$record->updated_at || !$record->created_at || $record->updated_at->equalTo($record->created_at)) {
+            return '-';
+        }
+
+        return $this->formatDataTableDate($record->updated_at);
+    }
+
+    private function subjectCell(?string $subjectName, ?string $other): string
+    {
+        if ($subjectName) {
+            return e($subjectName);
+        }
+
+        return $other ? '<span class="italic text-gray-500">'.e($other).'</span>' : '';
+    }
+
+    private function peerRecordActionCell(PeerRecord $record, string $peerType, $user): string
+    {
+        $html = '<div class="flex items-center justify-center gap-1">';
+        $html .= '<a href="'.route('peer-records.show', [$peerType, $record]).'" class="text-gray-500 hover:text-gray-700 p-1" title="'.e(__('peer.detail_record')).'">'.$this->iconEye().'</a>';
+
+        if (!$user->isFaculty() || $record->isEditableByFaculty()) {
+            $html .= '<a href="'.route('peer-records.edit', [$peerType, $record]).'" class="text-blue-500 hover:text-blue-700 p-1" title="'.e(__('app.btn_edit')).'">'.$this->iconEdit().'</a>';
+        }
+
+        if ($user->isFaculty() && $record->status === 'draft') {
+            $html .= '<form method="POST" action="'.route('peer-records.status', [$peerType, $record]).'" class="inline">'
+                .csrf_field()
+                .'<input type="hidden" name="status" value="submitted">'
+                .'<button type="submit" class="text-green-500 hover:text-green-700 p-1" title="'.e(__('app.btn_submit')).'">'.$this->iconCheck().'</button>'
+                .'</form>';
+        }
+
+        if ($user->isAdmin()) {
+            $html .= '<form method="POST" action="'.route('peer-records.status', [$peerType, $record]).'" class="inline">'
+                .csrf_field()
+                .'<select name="status" onchange="this.form.submit()" class="text-xs border border-gray-300 rounded px-1 py-0.5 focus:outline-none">'
+                .'<option value="">'.e(__('peer.bulk_change_status')).'</option>';
+
+            foreach (['validated', 'need_revision', 'locked', 'draft', 'submitted'] as $status) {
+                $html .= '<option value="'.$status.'">'.e(__('app.status_' . $status)).'</option>';
+            }
+
+            $html .= '</select></form>';
+        }
+
+        if (!$user->isFaculty() || $record->isEditableByFaculty()) {
+            $html .= '<form method="POST" action="'.route('peer-records.destroy', [$peerType, $record]).'" class="inline">'
+                .csrf_field()
+                .method_field('DELETE')
+                .'<button type="button" onclick="swalDelete(this.closest(\'form\'), \'Data peer ini akan dihapus permanen.\')" class="text-red-500 hover:text-red-700 p-1" title="'.e(__('app.btn_delete')).'">'.$this->iconTrash().'</button>'
+                .'</form>';
+        }
+
+        return $html.'</div>';
+    }
+
+    private function iconEye(): string
+    {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+    }
+
+    private function iconEdit(): string
+    {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+    }
+
+    private function iconCheck(): string
+    {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+    }
+
+    private function iconTrash(): string
+    {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
     }
 
     private function validatePeerType(string $type): void

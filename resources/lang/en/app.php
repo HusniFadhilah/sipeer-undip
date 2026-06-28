@@ -180,4 +180,5 @@ return [
     'all_territories'           => 'All Territories',
     'items_selected_suffix'     => 'items selected',
     'search_name_inst'          => 'Search name, institution...',
+    'select'                    => 'Select',
 ];

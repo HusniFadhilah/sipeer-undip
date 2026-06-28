@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SurveyLink;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class SurveyLinkController extends Controller
 {
@@ -16,17 +17,29 @@ class SurveyLinkController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'peer_type' => 'required|in:academic,employer',
-            'label'     => 'nullable|string|max:100',
+        $validated = $request->validate([
+            'peer_type'    => ['required', Rule::in(['academic', 'employer'])],
+            'label'        => ['nullable', 'string', 'max:100'],
+            'survey_title' => ['nullable', 'string', 'max:200'],
+            'form_type'    => ['nullable', Rule::in(['nominate', 'self'])],
+            'custom_token' => [
+                'nullable',
+                'string',
+                'max:100',
+                'regex:/\A[A-Za-z0-9_-]+\z/',
+                Rule::notIn(['academic-peer-form', 'employer-peer-form']),
+                Rule::unique('survey_links', 'token'),
+            ],
         ]);
 
         SurveyLink::create([
-            'peer_type'  => $request->peer_type,
-            'token'      => SurveyLink::generateToken(),
-            'label'      => $request->label ?: null,
-            'is_active'  => true,
-            'created_by' => Auth::id(),
+            'peer_type'    => $validated['peer_type'],
+            'token'        => ($validated['custom_token'] ?? null) ?: SurveyLink::generateToken(),
+            'label'        => ($validated['label'] ?? null) ?: null,
+            'survey_title' => ($validated['survey_title'] ?? null) ?: null,
+            'form_type'    => $validated['form_type'] ?? 'nominate',
+            'is_active'    => true,
+            'created_by'   => Auth::id(),
         ]);
 
         return back()->with('success', __('survey.link_created'));

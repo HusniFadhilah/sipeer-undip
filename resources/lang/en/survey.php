@@ -8,6 +8,7 @@ return [
 
     // Info banner
     'info_banner'               => 'This form is used to nominate academic peers for QS World University Rankings purposes. The data you submit will be verified by the DRKKG team at Universitas Diponegoro.',
+    'info_banner_self'          => 'This form is used to submit your own data as an academic/employer peer for QS World University Rankings purposes. The data you submit will be verified by the DRKKG team at Universitas Diponegoro.',
 
     // Error heading
     'error_heading'             => 'There are errors in the form:',
@@ -30,8 +31,10 @@ return [
     'submitter_name_placeholder'=> 'Your full name',
 
     // Section 3 - Peer info
-    'section_peer_title'         => 'Nominated Academic Information',
-    'section_peer_title_employer'=> 'Nominated Employer Information',
+    'section_peer_title'          => 'Nominated Academic Information',
+    'section_peer_title_employer' => 'Nominated Employer Information',
+    'section_self_title'          => 'Your Information (Academic Peer)',
+    'section_self_title_employer' => 'Your Information (Employer Peer)',
     'faculty_undip'             => 'UNDIP Faculty',
     'select_faculty'            => 'Select Faculty',
     'title_field'               => 'Title',
@@ -64,7 +67,9 @@ return [
 
     // Submit area
     'submit_note'               => 'Data will be saved with status <strong>Submitted</strong> and will be validated by the DRKKG UNDIP team.',
+    'submit_note_self'          => 'Your data will be saved with status <strong>Submitted</strong> and will be validated by the DRKKG UNDIP team.',
     'btn_submit'                => 'Submit Nomination',
+    'btn_submit_self'           => 'Submit Data',
 
     // Footer
     'footer'                    => '© :year SIPEER Universitas Diponegoro – Directorate of Reputation, Partnership, and Global Connectivity (DRKKG)',
@@ -82,12 +87,16 @@ return [
     'language'                  => 'Language',
 
     // Survey links admin page
+    'links_survey_title_placeholder' => 'Survey title (optional)',
+    'links_form_type_nominate'  => 'Nominate others',
+    'links_form_type_self'      => 'Self-fill',
     'links_page_title'          => 'Survey Links',
     'links_academic_title'      => 'Academic Peer Survey Links',
     'links_academic_desc'       => 'Share this link with prospective academic peer reviewers.',
     'links_employer_title'      => 'Employer Peer Survey Links',
     'links_employer_desc'       => 'Share this link with prospective employer peer reviewers.',
     'links_label_placeholder'   => 'Label (optional)',
+    'links_slug_placeholder'    => 'Custom slug (optional)',
     'links_generate'            => 'Generate Link',
     'links_empty_academic'      => 'No academic links yet. Click "Generate Link" to create one.',
     'links_empty_employer'      => 'No employer links yet. Click "Generate Link" to create one.',

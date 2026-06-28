@@ -45,6 +45,8 @@ class PublicSurveyController extends Controller
         return view('public.survey-form', [
             'peerType'        => $link->peer_type,
             'token'           => $token,
+            'surveyTitle'     => $link->survey_title,
+            'formType'        => $link->form_type ?? 'nominate',
             'faculties'       => $faculties,
             'broadSubjects'   => $broadSubjects,
             'specificSubjects'=> $specificSubjects,
@@ -57,22 +59,27 @@ class PublicSurveyController extends Controller
 
     public function store(Request $request, string $token)
     {
-        $link = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
+        $link     = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
         $peerType = $link->peer_type;
+        $formType = $link->form_type ?? 'nominate';
+        $isSelf   = $formType === 'self';
 
         $commonRules = [
-            'consent'              => 'required|accepted',
-            'submitter_first_name' => 'required|string|max:255',
-            'submitter_last_name'  => 'nullable|string|max:255',
-            'submitter_email'      => 'required|email|max:255',
-            'faculty_id'     => 'required|exists:faculties,id',
-            'title'          => 'nullable|string|max:50',
-            'first_name'     => 'required|string|max:255',
-            'last_name'      => 'nullable|string|max:255',
-            'email'          => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
-            'country'        => 'nullable|string|max:100',
-            'phone'          => 'nullable|string|max:50',
+            'consent'    => 'required|accepted',
+            'faculty_id' => 'required|exists:faculties,id',
+            'title'      => 'nullable|string|max:50',
+            'first_name' => 'required|string|max:255',
+            'last_name'  => 'nullable|string|max:255',
+            'email'      => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
+            'country'    => 'nullable|string|max:100',
+            'phone'      => 'nullable|string|max:50',
         ];
+
+        if (!$isSelf) {
+            $commonRules['submitter_first_name'] = 'required|string|max:255';
+            $commonRules['submitter_last_name']  = 'nullable|string|max:255';
+            $commonRules['submitter_email']      = 'required|email|max:255';
+        }
 
         if ($peerType === 'employer') {
             $rules = array_merge($commonRules, [
@@ -107,6 +114,13 @@ class PublicSurveyController extends Controller
             'consent.accepted'  => 'Anda harus menyetujui pernyataan persetujuan untuk melanjutkan.',
         ]);
 
+        $submitterName  = $isSelf
+            ? trim(($validated['first_name'] ?? '') . ' ' . ($validated['last_name'] ?? ''))
+            : trim(($validated['submitter_first_name'] ?? '') . ' ' . ($validated['submitter_last_name'] ?? ''));
+        $submitterEmail = $isSelf
+            ? ($validated['email'] ?? null)
+            : ($validated['submitter_email'] ?? null);
+
         if ($peerType === 'employer') {
             $positionVal   = $validated['position'];
             $positionOther = null;
@@ -138,8 +152,8 @@ class PublicSurveyController extends Controller
                 'email'            => $validated['email'] ?? null,
                 'phone'            => $validated['phone'] ?? null,
                 'status'           => 'submitted',
-                'submitter_name'   => trim(($validated['submitter_first_name'] ?? '') . ' ' . ($validated['submitter_last_name'] ?? '')),
-                'submitter_email'  => $validated['submitter_email'],
+                'submitter_name'   => $submitterName,
+                'submitter_email'  => $submitterEmail,
                 'created_by'       => null,
                 'updated_by'       => null,
             ];
@@ -202,8 +216,8 @@ class PublicSurveyController extends Controller
                 'territory'              => $validated['territory'] ?? null,
                 'phone'                  => $validated['phone'] ?? null,
                 'status'                 => 'submitted',
-                'submitter_name'         => trim(($validated['submitter_first_name'] ?? '') . ' ' . ($validated['submitter_last_name'] ?? '')),
-                'submitter_email'        => $validated['submitter_email'],
+                'submitter_name'         => $submitterName,
+                'submitter_email'        => $submitterEmail,
                 'created_by'             => null,
                 'updated_by'             => null,
             ];
@@ -235,9 +249,13 @@ class PublicSurveyController extends Controller
             $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
         }
 
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+
         return view('public.survey-form', [
             'peerType'         => $peerType,
             'token'            => $link->token,
+            'surveyTitle'      => $link->survey_title,
+            'formType'         => $link->form_type ?? 'nominate',
             'formAction'       => route('public.survey.by-type.store', $peerType),
             'faculties'        => $faculties,
             'broadSubjects'    => $broadSubjects,
@@ -245,6 +263,7 @@ class PublicSurveyController extends Controller
             'jobTitles'        => $jobTitles,
             'positions'        => $positions,
             'industries'       => $industries,
+            'countries'        => $countries,
         ]);
     }
 

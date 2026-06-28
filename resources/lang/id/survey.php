@@ -8,6 +8,7 @@ return [
 
     // Info banner
     'info_banner'               => 'Formulir ini digunakan untuk nominasi akademisi peer untuk keperluan QS World University Rankings. Data yang Anda kirimkan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.',
+    'info_banner_self'          => 'Formulir ini digunakan untuk mengisi data diri Anda sebagai akademisi/employer peer untuk keperluan QS World University Rankings. Data yang Anda kirimkan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.',
 
     // Error heading
     'error_heading'             => 'Terdapat kesalahan pada form:',
@@ -27,17 +28,19 @@ return [
     'section_submitter_title'   => 'Informasi Anda (Pengirim Nominasi)',
     'submitter_name'            => 'Nama Lengkap',
     'submitter_email'           => 'Email',
-    'submitter_name_placeholder'=> 'Nama lengkap Anda',
+    'submitter_name_placeholder' => 'Nama lengkap Anda',
 
     // Section 3 - Peer info
-    'section_peer_title'         => 'Informasi Akademisi yang Dinominasikan',
-    'section_peer_title_employer'=> 'Informasi Employer yang Dinominasikan',
+    'section_peer_title'          => 'Informasi Akademisi yang Dinominasikan',
+    'section_peer_title_employer' => 'Informasi Employer yang Dinominasikan',
+    'section_self_title'          => 'Informasi Anda (Academic Peer)',
+    'section_self_title_employer' => 'Informasi Anda (Employer Peer)',
     'faculty_undip'             => 'Fakultas UNDIP',
     'select_faculty'            => 'Pilih Fakultas',
     'title_field'               => 'Title / Gelar',
     'title_placeholder'         => 'Prof., Dr., Mr., Ms., dll.',
-    'first_name'                => 'First Name',
-    'last_name'                 => 'Last Name',
+    'first_name'                => 'First Name / Nama Depan',
+    'last_name'                 => 'Last Name / Nama Belakang',
     'job_title'                 => 'Job Title / Jabatan',
     'job_title_placeholder'     => 'Professor, Associate Professor, dll.',
     'department'                => 'Department / Jurusan',
@@ -49,7 +52,7 @@ return [
     'broad_other_placeholder'   => 'Tulis broad subject lainnya',
     'specific_subject'          => 'Specific Subject',
     'select_specific_subject'   => 'Pilih Specific Subject',
-    'specific_other_placeholder'=> 'Tulis specific subject lainnya',
+    'specific_other_placeholder' => 'Tulis specific subject lainnya',
     'position'                  => 'Posisi / Jabatan',
     'position_placeholder'      => 'CEO, Manajer, Direktur, dll.',
     'industry'                  => 'Industri',
@@ -64,7 +67,9 @@ return [
 
     // Submit area
     'submit_note'               => 'Data akan tersimpan dengan status <strong>Submitted</strong> dan akan divalidasi oleh tim DRKKG UNDIP.',
+    'submit_note_self'          => 'Data Anda akan tersimpan dengan status <strong>Submitted</strong> dan akan divalidasi oleh tim DRKKG UNDIP.',
     'btn_submit'                => 'Kirim Nominasi',
+    'btn_submit_self'           => 'Kirim Data',
 
     // Footer
     'footer'                    => '© :year SIPEER Universitas Diponegoro – Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)',
@@ -82,12 +87,16 @@ return [
     'language'                  => 'Bahasa',
 
     // Survey links admin page
+    'links_survey_title_placeholder' => 'Judul survey (opsional)',
+    'links_form_type_nominate'  => 'Nominasi orang lain',
+    'links_form_type_self'      => 'Isi data sendiri',
     'links_page_title'          => 'Link Survey',
     'links_academic_title'      => 'Link Survey Academic Peer',
     'links_academic_desc'       => 'Bagikan link ini kepada calon reviewer academic peer.',
-    'links_employer_title'      => 'Link Survey Employer Peers',
+    'links_employer_title'      => 'Link Survey Employer Peer',
     'links_employer_desc'       => 'Bagikan link ini kepada calon reviewer employer peer.',
     'links_label_placeholder'   => 'Label (opsional)',
+    'links_slug_placeholder'    => 'Slug custom (opsional)',
     'links_generate'            => 'Buat Link',
     'links_empty_academic'      => 'Belum ada link academic. Klik "Buat Link" untuk membuat.',
     'links_empty_employer'      => 'Belum ada link employer. Klik "Buat Link" untuk membuat.',

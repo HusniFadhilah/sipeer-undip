@@ -993,11 +993,12 @@
             <h2>{{ __('admin.admin_dashboard') }}</h2>
             @if($selectedFaculty)
             <p>
-                {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong> {{ __('peer.year') }} <strong>{{ $year }}</strong>
+                {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong>
+                @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else – <strong>{{ __('admin.all_years') }}</strong> @endif
                 <a href="{{ route('admin.dashboard', ['year' => $year]) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; {{ __('app.btn_reset') }}</a>
             </p>
             @else
-            <p>{{ __('admin.overview') }} {{ __('peer.year') }} <strong>{{ $year }}</strong></p>
+            <p>{{ __('admin.overview') }} @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else <strong>{{ __('admin.all_years') }}</strong> @endif</p>
             @endif
         </div>
 
@@ -1005,6 +1006,7 @@
             <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form" id="dashFilterForm">
                 <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
                 <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()" data-select2="false">
+                    <option value="0" @selected($year===0)>{{ __('admin.all_years') }}</option>
                     @foreach(range(now()->year, 2020) as $y)
                     <option value="{{ $y }}" @selected((int) $y===(int) $year)>{{ $y }}</option>
                     @endforeach
@@ -1049,7 +1051,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
             <div class="adb-kpi-value">{{ $stats['total_faculties'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_faculties') : __('admin.total_faculties') }}</div>
+            <div class="adb-kpi-label">{{ __('admin.total_faculties') }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#14532d,#16a34a);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1057,7 +1059,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_with_data'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_records').' '.$year : __('admin.total_records').' '.$year }}</div>
+            <div class="adb-kpi-label">{{ __('admin.faculties_with_data') }}{{ $year ? ' '.$year : '' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1065,7 +1067,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
             <div class="adb-kpi-value">{{ $stats['faculties_without_data'] }}</div>
-            <div class="adb-kpi-label">{{ $selectedFaculty ? __('admin.total_records') : __('admin.total_records') }}</div>
+            <div class="adb-kpi-label">{{ __('admin.faculties_without_data') }}{{ $year ? ' '.$year : '' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7c2d12,#F37021);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
@@ -1073,7 +1075,7 @@
             <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" /></svg>
             <div class="adb-kpi-value">{{ $stats['total'] }}</div>
-            <div class="adb-kpi-label">{{ __('admin.total_records') }} {{ $year }}</div>
+            <div class="adb-kpi-label">{{ __('admin.total_records') }}{{ $year ? ' '.$year : '' }}</div>
         </div>
     </div>
 
@@ -1100,7 +1102,7 @@
     <div class="adb-chart-row">
         <div class="adb-panel">
             <div class="adb-panel-head adb-chart-head">
-                <span class="adb-panel-title">{{ $selectedFaculty ? 'Data '.$selectedFaculty->code : 'Data Per Fakultas' }} - {{ $year }}</span>
+                <span class="adb-panel-title">{{ $selectedFaculty ? 'Data '.$selectedFaculty->code : 'Data Per Fakultas' }}{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
                 <div class="adb-chart-controls">
                     <div class="adb-chart-control">
                         <label class="sr-only">Tipe</label>
@@ -1264,7 +1266,7 @@
 
     <div class="adb-panel" style="margin-bottom:18px;">
         <div class="adb-panel-head adb-chart-head">
-            <span class="adb-panel-title">Distribusi Peer - {{ $year }}</span>
+            <span class="adb-panel-title">Distribusi Peer{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;">
                 <div class="adb-chart-control">
                     <select id="distChartSeries" class="adb-chart-select" data-select2="false">
@@ -1427,7 +1429,7 @@
 
     <div class="adb-panel" style="margin-bottom:18px;">
         <div class="adb-panel-head adb-chart-head">
-            <span class="adb-panel-title">Distribusi Bidang Studi - {{ $year }}</span>
+            <span class="adb-panel-title">Distribusi Bidang Studi{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="adb-chart-control">
                     <label class="sr-only">Tipe</label>
@@ -1516,7 +1518,7 @@
 
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">{{ __('admin.stats_by_faculty') }} - {{ $year }}</span>
+            <span class="adb-panel-title">{{ __('admin.stats_by_faculty') }}{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
             <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">{{ __('app.nav_faculty') }}</a>
         </div>
         <div class="adb-table-wrap">
@@ -1584,6 +1586,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-wordcloud@4/build/index.umd.min.js"></script>
     <script>
         const facultyRows = @json($chartFacultyRows);
+        const yearlyStats = @json($yearlyStats);
+        const allYears = @json($year === 0);
 
         const phpStats = {
             academicTotal: @json($stats['academic_total'])
@@ -1795,6 +1799,10 @@
         });
 
         const getFacultyRows = () => {
+            if (allYears) {
+                return [...yearlyStats].sort((a, b) => a.year - b.year);
+            }
+
             const sortMode = document.getElementById('facultyChartSort').value;
             const seriesMode = document.getElementById('facultyChartSeries').value;
 
@@ -1852,10 +1860,14 @@
                 facultyChart.destroy();
             }
 
+            const labels = allYears
+                ? rows.map((row) => row.year)
+                : rows.map((row) => row.code);
+
             facultyChart = new Chart(document.getElementById('facChart'), {
                 type: chartType
                 , data: {
-                    labels: rows.map((row) => row.code)
+                    labels
                     , datasets: buildFacultyDatasets(rows)
                 , }
                 , options: {
@@ -1930,9 +1942,60 @@
         const getTypeChartData = () => {
             const seriesMode = document.getElementById('typeChartSeries').value;
 
+            if (allYears) {
+                const years = yearlyStats.map((r) => r.year);
+
+                if (seriesMode === 'academic') {
+                    return {
+                        isBar: true
+                        , labels: years
+                        , datasets: [{
+                            label: 'Academic'
+                            , data: yearlyStats.map((r) => r.academic)
+                            , backgroundColor: chartColors.academic
+                            , borderWidth: 0
+                            , borderRadius: 5
+                        }]
+                    };
+                }
+
+                if (seriesMode === 'employer') {
+                    return {
+                        isBar: true
+                        , labels: years
+                        , datasets: [{
+                            label: 'Employer'
+                            , data: yearlyStats.map((r) => r.employer)
+                            , backgroundColor: chartColors.employer
+                            , borderWidth: 0
+                            , borderRadius: 5
+                        }]
+                    };
+                }
+
+                return {
+                    isBar: true
+                    , labels: years
+                    , datasets: [{
+                        label: 'Academic'
+                        , data: yearlyStats.map((r) => r.academic)
+                        , backgroundColor: chartColors.academic
+                        , borderWidth: 0
+                        , borderRadius: 5
+                    }, {
+                        label: 'Employer'
+                        , data: yearlyStats.map((r) => r.employer)
+                        , backgroundColor: chartColors.employer
+                        , borderWidth: 0
+                        , borderRadius: 5
+                    }]
+                };
+            }
+
             if (seriesMode === 'academic') {
                 return {
-                    labels: ['Academic']
+                    isBar: false
+                    , labels: ['Academic']
                     , data: [phpStats.academicTotal]
                     , colors: [chartColors.academic]
                 , };
@@ -1940,14 +2003,16 @@
 
             if (seriesMode === 'employer') {
                 return {
-                    labels: ['Employer']
+                    isBar: false
+                    , labels: ['Employer']
                     , data: [phpStats.employerTotal]
                     , colors: [chartColors.employer]
                 , };
             }
 
             return {
-                labels: ['Academic', 'Employer']
+                isBar: false
+                , labels: ['Academic', 'Employer']
                 , data: [phpStats.academicTotal, phpStats.employerTotal]
                 , colors: [chartColors.academic, chartColors.employer]
             , };
@@ -1957,12 +2022,56 @@
             const chartType = document.getElementById('typeChartType').value;
             const labelMode = document.getElementById('typeChartLabel').value;
             const chartData = getTypeChartData();
+            const canvas = document.getElementById('typeChart');
 
             if (typeChart) {
                 typeChart.destroy();
             }
 
-            typeChart = new Chart(document.getElementById('typeChart'), {
+            if (chartData.isBar) {
+                canvas.removeAttribute('width');
+                canvas.removeAttribute('height');
+                canvas.style.width = '';
+                canvas.style.height = '';
+
+                typeChart = new Chart(canvas, {
+                    type: 'bar'
+                    , data: {
+                        labels: chartData.labels
+                        , datasets: chartData.datasets
+                    }
+                    , options: {
+                        responsive: true
+                        , maintainAspectRatio: true
+                        , plugins: {
+                            percentLabelPlugin: { mode: labelMode }
+                            , legend: {
+                                position: 'top'
+                                , labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 }
+                            }
+                            , tooltip: {
+                                callbacks: {
+                                    afterLabel(context) {
+                                        const total = yearlyStats[context.dataIndex]
+                                            ? yearlyStats[context.dataIndex].total : 0;
+                                        return `Persentase: ${formatPercent(context.parsed.y, total)}`;
+                                    }
+                                }
+                            }
+                        }
+                        , scales: {
+                            x: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
+                            , y: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } }
+                        }
+                    }
+                });
+                return;
+            }
+
+            canvas.setAttribute('width', '170');
+            canvas.setAttribute('height', '170');
+
+            typeChart = new Chart(canvas, {
                 type: chartType
                 , data: {
                     labels: chartData.labels

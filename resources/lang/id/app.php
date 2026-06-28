@@ -27,7 +27,7 @@ return [
     'nav_specific_subject'  => 'Bidang Spesifik',
     'nav_region'            => 'Wilayah',
     'nav_country'           => 'Negara',
-    'nav_territory'         => 'Wilayah',
+    'nav_territory'         => 'Teritori',
     'nav_peer_reference'    => 'Referensi Peer',
     'nav_academic_job_title'=> 'Academic Job Title',
     'nav_employer_industry' => 'Employer Industry',

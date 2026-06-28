@@ -27,7 +27,7 @@
                                 <a href="{{ route('territories.edit', $t) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">{{ __('app.btn_edit') }}</a>
                                 <form method="POST" action="{{ route('territories.destroy', $t) }}">
                                     @csrf @method('DELETE')
-                                    <button type="button" onclick="swalDelete(this.closest('form'), 'Territory ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 text-xs font-medium">{{ __('app.btn_delete') }}</button>
+                                    <button type="button" onclick="swalDelete(this.closest('form'), @json(__('admin.territory_delete_confirm')))" class="text-red-500 hover:text-red-700 text-xs font-medium">{{ __('app.btn_delete') }}</button>
                                 </form>
                             </div>
                         </td>

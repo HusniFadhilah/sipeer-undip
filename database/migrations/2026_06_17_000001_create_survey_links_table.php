@@ -11,8 +11,10 @@ return new class extends Migration
         Schema::create('survey_links', function (Blueprint $table) {
             $table->id();
             $table->enum('peer_type', ['academic', 'employer']);
-            $table->string('token', 32)->unique();
+            $table->string('token', 100)->unique();
             $table->string('label')->nullable();
+            $table->string('survey_title')->nullable();
+            $table->enum('form_type', ['nominate', 'self'])->default('nominate');
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();

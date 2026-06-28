@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('file_size')->default(0);
             $table->string('mime_type')->nullable();
             $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->foreignId('uploaded_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>{{ __('survey.page_title') }}</title>
+<title>{{ $surveyTitle ?? __('survey.page_title') }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -183,7 +183,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         <div class="pub-header-sub">{{ __('survey.header_sub') }}</div>
     </div>
     <div class="pub-header-right">
-        <span class="pub-header-badge">{{ __('survey.header_badge') }}</span>
+        <span class="pub-header-badge">{{ $surveyTitle ?? __('survey.header_badge') }}</span>
         <div class="pub-lang-switcher">
             <a href="{{ route('locale.switch', 'id') }}"
                class="pub-lang-btn {{ app()->getLocale() === 'id' ? 'active' : '' }}">ID</a>
@@ -197,7 +197,7 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
 
     <div class="pub-info-banner">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>{{ __('survey.info_banner') }}</span>
+        <span>{{ $formType === 'self' ? __('survey.info_banner_self') : __('survey.info_banner') }}</span>
     </div>
 
     @if($errors->any())
@@ -213,11 +213,12 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
 
     <form method="POST" action="{{ $formAction ?? route('public.survey.store', $token) }}">
         @csrf
+        @php $sectionNum = 1; @endphp
 
         {{-- SECTION 1: Consent --}}
         <div class="pub-card">
             <div class="pub-card-head">
-                <div class="pub-card-head-num">1</div>
+                <div class="pub-card-head-num">{{ $sectionNum }}</div>
                 <div class="pub-card-head-title">{{ __('survey.section_consent_title') }}</div>
             </div>
             <div class="pub-card-body">
@@ -239,10 +240,12 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
             </div>
         </div>
 
-        {{-- SECTION 2: Submitter --}}
+        @if($formType === 'nominate')
+        @php $sectionNum++; @endphp
+        {{-- SECTION 2: Submitter (only for nominate mode) --}}
         <div class="pub-card">
             <div class="pub-card-head">
-                <div class="pub-card-head-num">2</div>
+                <div class="pub-card-head-num">{{ $sectionNum }}</div>
                 <div class="pub-card-head-title">{{ __('survey.section_submitter_title') }}</div>
             </div>
             <div class="pub-card-body">
@@ -267,13 +270,17 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                 </div>
             </div>
         </div>
+        @endif
 
-        {{-- SECTION 3: Peer info --}}
+        @php $sectionNum++; @endphp
+        {{-- SECTION: Peer info (or self info) --}}
         <div class="pub-card">
             <div class="pub-card-head">
-                <div class="pub-card-head-num">3</div>
+                <div class="pub-card-head-num">{{ $sectionNum }}</div>
                 <div class="pub-card-head-title">
-                    @if($peerType === 'employer')
+                    @if($formType === 'self')
+                        {{ $peerType === 'employer' ? __('survey.section_self_title_employer') : __('survey.section_self_title') }}
+                    @elseif($peerType === 'employer')
                         {{ __('survey.section_peer_title_employer') }}
                     @else
                         {{ __('survey.section_peer_title') }}
@@ -365,10 +372,11 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     {{-- Employer: Country --}}
                     <div>
                         <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
-                        <select name="country" id="country-select" data-select2="false" class="pub-select">
-                            @if(old('country'))
-                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
-                            @endif
+                        <select name="country" id="country-select" class="pub-select">
+                            <option value="">{{ __('app.select_country') }}</option>
+                            @foreach($countries as $c)
+                                <option value="{{ $c->name }}" {{ old('country') === $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -427,10 +435,11 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     {{-- Academic: Country --}}
                     <div>
                         <label class="pub-label" for="country-select">{{ __('survey.country') }}</label>
-                        <select name="country" id="country-select" data-select2="false" class="pub-select">
-                            @if(old('country'))
-                                <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
-                            @endif
+                        <select name="country" id="country-select" class="pub-select">
+                            <option value="">{{ __('app.select_country') }}</option>
+                            @foreach($countries as $c)
+                                <option value="{{ $c->name }}" {{ old('country') === $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -495,11 +504,11 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
         {{-- Submit --}}
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
             <p style="font-size:.75rem;color:#94a3b8;margin:0;">
-                {!! __('survey.submit_note') !!}
+                {!! $formType === 'self' ? __('survey.submit_note_self') : __('survey.submit_note') !!}
             </p>
             <button type="submit" class="pub-submit-btn">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                {{ __('survey.btn_submit') }}
+                {{ $formType === 'self' ? __('survey.btn_submit_self') : __('survey.btn_submit') }}
             </button>
         </div>
     </form>
@@ -592,26 +601,13 @@ window.addEventListener('sipeer:ready', function () {
     if (!window.jQuery?.fn?.select2) return;
     const $ = window.jQuery;
     const i18n = window.SIPEER_I18N || {};
-    const countryPh   = i18n.selectCountry   || @json(__('app.select_country'));
-    function s2ajax(url, placeholder, getExtra) {
-        return {
-            placeholder,
-            allowClear: true,
-            tags: true,
-            width: '100%',
-            ajax: {
-                url,
-                delay: 200,
-                data: (params) => Object.assign({ q: params.term || '' }, getExtra ? getExtra() : {}),
-                processResults: (data) => ({ results: data.map(r => ({ id: r.name, text: r.name })) }),
-                cache: true,
-            },
-            minimumInputLength: 0,
-        };
-    }
+    const countryPh = i18n.selectCountry || @json(__('app.select_country'));
 
-    $('#country-select').select2(s2ajax('/public-api/countries', countryPh, null));
-
+    $('#country-select').select2({
+        placeholder: countryPh,
+        allowClear: true,
+        width: '100%',
+    });
 });
 </script>
 @include('peer-records.partials.institutional-email-client-validation')

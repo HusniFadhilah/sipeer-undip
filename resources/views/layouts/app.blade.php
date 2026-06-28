@@ -316,7 +316,7 @@
                 </div>
             </details>
 
-            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') ? 'open' : '' }}>
+            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('faculty-downloads.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('faculty-downloads.*') ? 'open' : '' }}>
                 <summary data-tip="{{ __('app.nav_settings') }}">
                     <span class="sidebar-link sidebar-dropdown-toggle">
                         <span class="sidebar-dropdown-label">
@@ -331,6 +331,7 @@
                     @if(Auth::user()->isSuperAdmin())
                     <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
                     <a href="{{ route('survey-links.index') }}" class="sidebar-sublink {{ request()->routeIs('survey-links.*') ? 'active' : '' }}">{{ __('app.nav_survey_links') }}</a>
+                    <a href="{{ route('faculties.index') }}" class="sidebar-sublink {{ request()->routeIs('faculty-downloads.*') ? 'active' : '' }}">{{ __('app.nav_download_area') }}</a>
                     <a href="{{ route('data-reset.index') }}" class="sidebar-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
                     @endif
                 </div>
