@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AcademicJobTitleController;
 use App\Http\Controllers\CollectionTargetController;
+use App\Http\Controllers\GlobalDownloadController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\EmployerIndustryController;
 use App\Http\Controllers\FacultyDownloadController;
@@ -76,6 +77,15 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
+        // Global downloads management
+        Route::get('/admin/global-downloads', [GlobalDownloadController::class, 'index'])->name('global-downloads.index');
+        Route::get('/admin/global-downloads/create', [GlobalDownloadController::class, 'create'])->name('global-downloads.create');
+        Route::post('/admin/global-downloads', [GlobalDownloadController::class, 'store'])->name('global-downloads.store');
+        Route::get('/admin/global-downloads/{download}/edit', [GlobalDownloadController::class, 'edit'])->name('global-downloads.edit');
+        Route::put('/admin/global-downloads/{download}', [GlobalDownloadController::class, 'update'])->name('global-downloads.update');
+        Route::patch('/admin/global-downloads/{download}/toggle', [GlobalDownloadController::class, 'toggle'])->name('global-downloads.toggle');
+        Route::delete('/admin/global-downloads/{download}', [GlobalDownloadController::class, 'destroy'])->name('global-downloads.destroy');
+
         // Collection targets
         Route::get('/admin/collection-targets', [CollectionTargetController::class, 'index'])->name('collection-targets.index');
         Route::post('/admin/collection-targets', [CollectionTargetController::class, 'store'])->name('collection-targets.store');
@@ -105,6 +115,9 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/faculties/{faculty}/downloads/{download}/toggle', [FacultyDownloadController::class, 'toggle'])->name('faculty-downloads.toggle');
         Route::delete('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'destroy'])->name('faculty-downloads.destroy');
     });
+
+    // Global downloads — download (all authenticated roles)
+    Route::get('/global-downloads/{download}/download', [GlobalDownloadController::class, 'download'])->name('global-downloads.download');
 
     // Faculty downloads — view & download (all authenticated roles)
     Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');

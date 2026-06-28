@@ -12,7 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             font-family: 'Montserrat', sans-serif;
@@ -28,19 +34,24 @@
         body::before {
             content: '';
             position: fixed;
-            top: -180px; right: -180px;
-            width: 480px; height: 480px;
+            top: -180px;
+            right: -180px;
+            width: 480px;
+            height: 480px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(243,112,33,.10) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(243, 112, 33, .10) 0%, transparent 70%);
             pointer-events: none;
         }
+
         body::after {
             content: '';
             position: fixed;
-            bottom: -160px; left: -160px;
-            width: 400px; height: 400px;
+            bottom: -160px;
+            left: -160px;
+            width: 400px;
+            height: 400px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(243,112,33,.07) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(243, 112, 33, .07) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -61,22 +72,26 @@
             margin-bottom: 28px;
             text-decoration: none;
         }
+
         .error-logo img {
             width: 44px;
             height: auto;
         }
+
         .error-logo-text {
             display: flex;
             flex-direction: column;
             text-align: left;
             line-height: 1.1;
         }
+
         .error-logo-text span:first-child {
             font-size: 1.15rem;
             font-weight: 800;
             color: #0f172a;
             letter-spacing: -0.5px;
         }
+
         .error-logo-text span:last-child {
             font-size: 0.6rem;
             font-weight: 600;
@@ -96,21 +111,30 @@
             background-clip: text;
             margin-bottom: 0;
             letter-spacing: -4px;
-            filter: drop-shadow(0 4px 24px rgba(243,112,33,.25));
+            filter: drop-shadow(0 4px 24px rgba(243, 112, 33, .25));
         }
 
         /* Floating illustration */
         .error-illustration {
             margin: 12px 0 20px;
         }
+
         .error-illustration img {
             width: min(100%, 260px);
             height: auto;
             animation: float 3.6s ease-in-out infinite;
         }
+
         @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50%       { transform: translateY(-12px); }
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
         }
 
         /* Divider line */
@@ -145,6 +169,7 @@
             flex-wrap: wrap;
             margin-bottom: 28px;
         }
+
         .btn-primary {
             display: inline-flex;
             align-items: center;
@@ -159,14 +184,18 @@
             font-family: 'Montserrat', sans-serif;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(243,112,33,.38);
+            box-shadow: 0 4px 14px rgba(243, 112, 33, .38);
             transition: transform .15s, box-shadow .15s;
         }
+
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(243,112,33,.48);
+            box-shadow: 0 6px 20px rgba(243, 112, 33, .48);
         }
-        .btn-primary:active { transform: translateY(0); }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
 
         .btn-secondary {
             display: inline-flex;
@@ -184,13 +213,17 @@
             cursor: pointer;
             transition: border-color .15s, background .15s, transform .15s;
         }
+
         .btn-secondary:hover {
             border-color: #F37021;
             color: #F37021;
             background: #fff8f5;
             transform: translateY(-2px);
         }
-        .btn-secondary:active { transform: translateY(0); }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
 
         /* Meta line */
         .error-meta {
@@ -198,18 +231,34 @@
             color: #94a3b8;
             line-height: 1.8;
         }
+
         .error-meta a {
             color: #F37021;
             text-decoration: none;
             font-weight: 600;
         }
-        .error-meta a:hover { text-decoration: underline; }
+
+        .error-meta a:hover {
+            text-decoration: underline;
+        }
 
         @media (max-width: 480px) {
-            .error-code { font-size: 4rem; letter-spacing: -2px; }
-            .error-title { font-size: 1.2rem; }
-            .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+            .error-code {
+                font-size: 4rem;
+                letter-spacing: -2px;
+            }
+
+            .error-title {
+                font-size: 1.2rem;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
         }
+
     </style>
 
     @stack('styles')
@@ -251,7 +300,7 @@
         {{-- Footer meta --}}
         <div class="error-meta">
             @yield('meta', __('app.error_contact'))
-            <a href="mailto:drkkg@undip.ac.id">drkkg@undip.ac.id</a>
+            <a href="mailto:global@live.undip.ac.id">global@live.undip.ac.id</a>
         </div>
 
     </div>

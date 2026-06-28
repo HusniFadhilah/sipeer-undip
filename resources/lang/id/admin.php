@@ -111,8 +111,15 @@ return [
     'download_area'                 => 'Download Area',
     'file_title'                    => 'Judul',
     'file_description'              => 'Keterangan',
+    'file_size'                     => 'Ukuran',
     'change_file'                   => 'Ganti File (opsional)',
     'max_file_size'                 => 'Maks. 50 MB',
+    'download_delete_confirm'       => 'File ini akan dihapus permanen.',
+    'global_downloads'              => 'File Global',
+    'global_download_label'         => 'Global (Semua Fakultas)',
+    'global_download_badge'         => 'Global',
+    'global_download_note'          => 'File ini tersedia untuk semua fakultas.',
+    'global_downloads_manage'       => 'Kelola',
 
     // ── Reports ─────────────────────────────────────────────────────
     'all_years'                     => 'Semua Tahun',

@@ -41,7 +41,7 @@ class ImportColumnSetting extends Model
     public static function seedDefaults(): void
     {
         foreach (self::COLUMNS as $key => $meta) {
-            self::query()->updateOrCreate(
+            self::query()->firstOrCreate(
                 ['column_key' => $key],
                 [
                     'label'      => $meta['label'],

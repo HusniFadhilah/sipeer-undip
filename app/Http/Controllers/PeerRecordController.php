@@ -8,6 +8,7 @@ use App\Models\AcademicJobTitle;
 use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\Faculty;
+use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\Territory;
@@ -262,17 +263,20 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
 
+        $reqMap = ImportColumnSetting::requiredMap();
+        $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
+
         $rules = [
-            'action' => 'nullable|in:draft,submit',
-            'rows' => 'required|array|min:1|max:50',
-            'rows.*.year' => 'required|integer|digits:4',
-            'rows.*.title' => 'nullable|string|max:50',
-            'rows.*.first_name' => 'required|string|max:255',
-            'rows.*.last_name' => 'nullable|string|max:255',
-            'rows.*.country' => 'nullable|string|max:100',
-            'rows.*.email' => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
-            'rows.*.phone' => 'nullable|string|max:50',
-            'rows.*.faculty_contact_person' => 'nullable|string|max:255',
+            'action'                        => 'nullable|in:draft,submit',
+            'rows'                          => 'required|array|min:1|max:50',
+            'rows.*.year'                   => 'required|integer|digits:4',
+            'rows.*.title'                  => $r('title').'|string|max:50',
+            'rows.*.first_name'             => $r('first_name').'|string|max:255',
+            'rows.*.last_name'              => $r('last_name').'|string|max:255',
+            'rows.*.country'                => $r('country').'|string|max:100',
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'rows.*.phone'                  => $r('phone').'|string|max:50',
+            'rows.*.faculty_contact_person' => $r('faculty_contact_person').'|string|max:255',
         ];
 
         if ($peerType === 'employer') {
@@ -285,20 +289,26 @@ class PeerRecordController extends Controller
             ]);
         } else {
             $rules = array_merge($rules, [
-                'rows.*.job_title'       => 'required|string|max:255',
-                'rows.*.job_title_other' => 'nullable|string|max:255',
-                'rows.*.department' => 'nullable|string|max:255',
-                'rows.*.institution' => 'required|string|max:255',
-                'rows.*.territory' => 'nullable|string|max:100',
-                'rows.*.broad_subject_id' => ['required', function ($attribute, $value, $fail) {
-                    if ($value === '__other') return;
-                    if (!BroadSubject::whereKey($value)->exists()) $fail(__('peer.broad_subject_invalid'));
-                }],
-                'rows.*.broad_subject_other' => 'nullable|string|max:255',
-                'rows.*.specific_subject_id' => ['required', function ($attribute, $value, $fail) {
-                    if ($value === '__other') return;
-                    if (!SpecificSubject::whereKey($value)->exists()) $fail(__('peer.specific_subject_invalid'));
-                }],
+                'rows.*.job_title'             => $r('job_title').'|string|max:255',
+                'rows.*.job_title_other'       => 'nullable|string|max:255',
+                'rows.*.department'            => $r('department').'|string|max:255',
+                'rows.*.institution'           => $r('institution').'|string|max:255',
+                'rows.*.territory'             => $r('territory').'|string|max:100',
+                'rows.*.broad_subject_id'      => [
+                    ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attribute, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!BroadSubject::whereKey($value)->exists()) $fail(__('peer.broad_subject_invalid'));
+                    },
+                ],
+                'rows.*.broad_subject_other'   => 'nullable|string|max:255',
+                'rows.*.specific_subject_id'   => [
+                    ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attribute, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!SpecificSubject::whereKey($value)->exists()) $fail(__('peer.specific_subject_invalid'));
+                    },
+                ],
                 'rows.*.specific_subject_other' => 'nullable|string|max:255',
             ]);
         }
@@ -838,17 +848,20 @@ class PeerRecordController extends Controller
 
     private function validatePeerData(Request $request, string $peerType, $user, ?PeerRecord $existing = null): array
     {
+        $reqMap = ImportColumnSetting::requiredMap();
+        $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
+
         $baseRules = [
-            'year' => 'required|integer|digits:4',
-            'peer_type' => 'required|in:academic,employer',
-            'title' => 'nullable|string|max:50',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'nullable|string|max:255',
-            'email' => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
-            'country' => 'nullable|string|max:100',
-            'phone' => 'nullable|string|max:50',
-            'notes' => 'nullable|string',
-            'faculty_contact_person' => 'nullable|string|max:255',
+            'year'                   => 'required|integer|digits:4',
+            'peer_type'              => 'required|in:academic,employer',
+            'title'                  => $r('title').'|string|max:50',
+            'first_name'             => $r('first_name').'|string|max:255',
+            'last_name'              => $r('last_name').'|string|max:255',
+            'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'country'                => $r('country').'|string|max:100',
+            'phone'                  => $r('phone').'|string|max:50',
+            'notes'                  => $r('notes').'|string',
+            'faculty_contact_person' => $r('faculty_contact_person').'|string|max:255',
         ];
 
         if ($peerType === 'employer') {
@@ -861,28 +874,30 @@ class PeerRecordController extends Controller
             ];
         } else {
             $typeRules = [
-                'job_title'       => 'required|string|max:255',
+                'job_title'       => $r('job_title').'|string|max:255',
                 'job_title_other' => 'required_if:job_title,Other|nullable|string|max:255',
-                'department' => 'nullable|string|max:255',
-                'institution' => 'required|string|max:255',
-                'territory' => 'nullable|string|max:100',
-                'broad_subject_id' => ['required', function ($attribute, $value, $fail) {
-                    if ($value === '__other') {
-                        return;
-                    }
-                    if (!BroadSubject::whereKey($value)->exists()) {
-                        $fail(__('peer.broad_subject_invalid'));
-                    }
-                }],
-                'broad_subject_other' => 'required_if:broad_subject_id,__other|nullable|string|max:255',
-                'specific_subject_id' => ['required', function ($attribute, $value, $fail) {
-                    if ($value === '__other') {
-                        return;
-                    }
-                    if (!SpecificSubject::whereKey($value)->exists()) {
-                        $fail('Specific subject tidak valid.');
-                    }
-                }],
+                'department'      => $r('department').'|string|max:255',
+                'institution'     => $r('institution').'|string|max:255',
+                'territory'       => $r('territory').'|string|max:100',
+                'broad_subject_id' => [
+                    ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attribute, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!BroadSubject::whereKey($value)->exists()) {
+                            $fail(__('peer.broad_subject_invalid'));
+                        }
+                    },
+                ],
+                'broad_subject_other'    => 'required_if:broad_subject_id,__other|nullable|string|max:255',
+                'specific_subject_id'    => [
+                    ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attribute, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!SpecificSubject::whereKey($value)->exists()) {
+                            $fail('Specific subject tidak valid.');
+                        }
+                    },
+                ],
                 'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
             ];
         }

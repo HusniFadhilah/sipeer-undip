@@ -34,6 +34,7 @@ return [
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Pengaturan',
     'nav_download_area'     => 'Area Download',
+    'nav_global_downloads'  => 'File Global',
     'section_downloads'     => 'Downloads',
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Pengaturan Impor',
@@ -67,6 +68,10 @@ return [
     'btn_search'            => 'Cari',
     'btn_reset'             => 'Reset',
     'btn_close'             => 'Tutup',
+    'btn_activate'          => 'Aktifkan',
+    'btn_deactivate'        => 'Nonaktifkan',
+    'btn_add_more'          => 'Tambah File Lain',
+    'current_file'          => 'File saat ini',
 
     // Confirm dialogs
     'confirm_delete_title'  => 'Konfirmasi Hapus',

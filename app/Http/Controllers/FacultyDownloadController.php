@@ -22,11 +22,13 @@ class FacultyDownloadController extends Controller
                 abort(403);
             }
             $downloads = $faculty->downloads()->active()->orderBy('sort_order')->orderBy('created_at', 'desc')->get();
+            $globalDownloads = FacultyDownload::whereNull('faculty_id')->active()->orderBy('sort_order')->orderBy('created_at', 'desc')->get();
         } else {
             $downloads = $faculty->downloads()->orderBy('sort_order')->orderBy('created_at', 'desc')->get();
+            $globalDownloads = FacultyDownload::whereNull('faculty_id')->orderBy('sort_order')->orderBy('created_at', 'desc')->get();
         }
 
-        return view('admin.faculties.downloads.index', compact('faculty', 'downloads'));
+        return view('admin.faculties.downloads.index', compact('faculty', 'downloads', 'globalDownloads'));
     }
 
     public function create(Faculty $faculty)

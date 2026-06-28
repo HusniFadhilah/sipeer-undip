@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\Faculty;
+use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\SurveyLink;
@@ -64,15 +65,18 @@ class PublicSurveyController extends Controller
         $formType = $link->form_type ?? 'nominate';
         $isSelf   = $formType === 'self';
 
+        $reqMap = ImportColumnSetting::requiredMap();
+        $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
+
         $commonRules = [
             'consent'    => 'required|accepted',
             'faculty_id' => 'required|exists:faculties,id',
-            'title'      => 'nullable|string|max:50',
-            'first_name' => 'required|string|max:255',
-            'last_name'  => 'nullable|string|max:255',
-            'email'      => ['bail', 'nullable', 'email', 'max:255', new InstitutionalEmail],
-            'country'    => 'nullable|string|max:100',
-            'phone'      => 'nullable|string|max:50',
+            'title'      => $r('title').'|string|max:50',
+            'first_name' => $r('first_name').'|string|max:255',
+            'last_name'  => $r('last_name').'|string|max:255',
+            'email'      => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'country'    => $r('country').'|string|max:100',
+            'phone'      => $r('phone').'|string|max:50',
         ];
 
         if (!$isSelf) {
@@ -91,20 +95,26 @@ class PublicSurveyController extends Controller
             ]);
         } else {
             $rules = array_merge($commonRules, [
-                'job_title'              => 'required|string|max:255',
+                'job_title'              => $r('job_title').'|string|max:255',
                 'job_title_other'        => 'required_if:job_title,Other|nullable|string|max:255',
-                'department'             => 'nullable|string|max:255',
-                'institution'            => 'required|string|max:255',
-                'territory'              => 'nullable|string|max:100',
-                'broad_subject_id'       => ['required', function ($attr, $value, $fail) {
-                    if ($value === '__other') return;
-                    if (!BroadSubject::whereKey($value)->exists()) $fail('Broad subject tidak valid.');
-                }],
+                'department'             => $r('department').'|string|max:255',
+                'institution'            => $r('institution').'|string|max:255',
+                'territory'              => $r('territory').'|string|max:100',
+                'broad_subject_id'       => [
+                    ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attr, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!BroadSubject::whereKey($value)->exists()) $fail('Broad subject tidak valid.');
+                    },
+                ],
                 'broad_subject_other'    => 'required_if:broad_subject_id,__other|nullable|string|max:255',
-                'specific_subject_id'    => ['required', function ($attr, $value, $fail) {
-                    if ($value === '__other') return;
-                    if (!SpecificSubject::whereKey($value)->exists()) $fail('Specific subject tidak valid.');
-                }],
+                'specific_subject_id'    => [
+                    ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
+                    function ($attr, $value, $fail) {
+                        if (!$value || $value === '__other') return;
+                        if (!SpecificSubject::whereKey($value)->exists()) $fail('Specific subject tidak valid.');
+                    },
+                ],
                 'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
             ]);
         }

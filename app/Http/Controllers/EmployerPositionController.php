@@ -75,7 +75,7 @@ class EmployerPositionController extends Controller
                         .'<a href="'.route('employer-positions.edit', $p).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
                         .'<form method="POST" action="'.route('employer-positions.destroy', $p).'">'.csrf_field()
                         .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.json_encode(__('admin.employer_position_delete_confirm')).')" '
+                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode(__('admin.employer_position_delete_confirm'))).')" '
                         .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
                         .'</form></div>',
                 ];

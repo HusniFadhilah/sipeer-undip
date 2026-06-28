@@ -7,7 +7,7 @@
     <title>Overview Dashboard — SIPEER UNDIP</title>
     <style>
         @page {
-            margin: 18pt 20pt 20pt 20pt;
+            margin: 18pt 36pt 20pt 36pt;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -28,7 +28,7 @@
             padding-bottom: 6pt;
             margin-bottom: 8pt;
         }
-        .kop-logo { display: table-cell; width: 60pt; vertical-align: middle; }
+        .kop-logo { display: table-cell; width: 60pt; vertical-align: middle; padding-top: 8pt; padding-bottom: 8pt; }
         .kop-logo img { width: 52pt; height: auto; }
         .kop-text { display: table-cell; vertical-align: middle; padding-left: 8pt; }
         .kop-title { font-size: 13pt; font-weight: bold; color: #002060; margin-bottom: 1pt; }
@@ -221,6 +221,7 @@
     </div>
 
     <!-- FILTER -->
+    @php $peerType = $peerType ?? 'both'; @endphp
     <div class="filter-bar">
         <span><span class="filter-label">{{ __('admin.pdf_year_label') }}:</span> {{ $year }}</span>
         @if($selectedFaculty)
@@ -228,6 +229,12 @@
         @else
         <span><span class="filter-label">{{ __('admin.pdf_faculty_label') }}:</span> {{ __('admin.all_faculties') }}</span>
         @endif
+        <span><span class="filter-label">Tipe Data:</span>
+            @if($peerType === 'academic') Academic Only
+            @elseif($peerType === 'employer') Employer Only
+            @else Academic &amp; Employer
+            @endif
+        </span>
     </div>
 
     <!-- KPI ROW 1 -->
@@ -308,29 +315,47 @@
     </div>
     @endif
 
-    {{-- ── CHARTS (Distribution + Map) ───────────────────────────── --}}
-    @if(!empty($chartImages['dist']) || !empty($chartImages['map']))
+    {{-- ── CHARTS (Distribution bar) ──────────────────────────────── --}}
+    @if(!empty($chartImages['dist']))
+    <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
+        <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_broad_subject_dist') }}</div>
+        <div class="chart-box chart-box-full">
+            <img src="{{ $chartImages['dist'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
+        </div>
+    </div>
+    @endif
+
+    {{-- ── CHARTS (Dual Distribution Maps) ────────────────────────── --}}
+    @if(!empty($chartImages['map_domestic']) || !empty($chartImages['map_intl']))
     <div class="chart-row">
-        @if(!empty($chartImages['dist']))
-        <div class="chart-cell chart-cell-dist">
+        @if(!empty($chartImages['map_domestic']))
+        <div class="chart-cell">
             <div class="chart-panel">
-                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_broad_subject_dist') }}</div>
-                <div class="chart-box">
-                    <img src="{{ $chartImages['dist'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
-                </div>
-            </div>
-        </div>
-        @endif
-        @if(!empty($chartImages['map']))
-        <div class="chart-cell chart-cell-map">
-            <div class="chart-panel">
-                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_distribution_map') }}</div>
+                <div class="section-title" style="margin-top:0;">Peta Distribusi Domestik (Wilayah)</div>
                 <div class="chart-box chart-box-map">
-                    <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_distribution_map') }}">
+                    <img src="{{ $chartImages['map_domestic'] }}" alt="Peta Distribusi Domestik">
                 </div>
             </div>
         </div>
         @endif
+        @if(!empty($chartImages['map_intl']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">Peta Distribusi Negara (Internasional)</div>
+                <div class="chart-box chart-box-map">
+                    <img src="{{ $chartImages['map_intl'] }}" alt="Peta Distribusi Negara">
+                </div>
+            </div>
+        </div>
+        @endif
+    </div>
+    @elseif(!empty($chartImages['map']))
+    {{-- Fallback: single map --}}
+    <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
+        <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_distribution_map') }}</div>
+        <div class="chart-box chart-box-map">
+            <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_distribution_map') }}">
+        </div>
     </div>
     @endif
 

@@ -571,7 +571,7 @@
             overflow-x: auto;
         }
 
-        .dist-tab {
+        .dist-tab, .subj-tab {
             padding: 11px 18px;
             font-size: .8rem;
             font-weight: 700;
@@ -586,12 +586,12 @@
             flex-shrink: 0;
         }
 
-        .dist-tab.active {
+        .dist-tab.active, .subj-tab.active {
             color: #F37021;
             border-bottom-color: #F37021;
         }
 
-        .dist-tab:hover:not(.active) {
+        .dist-tab:hover:not(.active), .subj-tab:hover:not(.active) {
             color: #1e293b;
         }
 
@@ -896,30 +896,6 @@
             }
         }
 
-        .subj-tab {
-            padding: 11px 18px;
-            font-size: .8rem;
-            font-weight: 700;
-            color: #64748b;
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
-            cursor: pointer;
-            transition: color .15s, border-color .15s;
-            margin-bottom: -1px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .subj-tab.active {
-            color: #F37021;
-            border-bottom-color: #F37021;
-        }
-
-        .subj-tab:hover:not(.active) {
-            color: #1e293b;
-        }
-
         .subj-card-grid {
             display: flex;
             flex-wrap: wrap;
@@ -986,19 +962,102 @@
             background: linear-gradient(90deg, #3b82f6, #F37021);
         }
 
+        /* ── Page loader ── */
+        #adb-page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: rgba(248, 250, 252, .9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            transition: opacity .35s ease;
+        }
+
+        #adb-page-loader.adb-loader-done {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes adb-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .adb-loader-spin {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #e5e9f0;
+            border-top-color: #F37021;
+            border-radius: 50%;
+            animation: adb-spin .7s linear infinite;
+        }
+
+        /* ── Entrance animations ── */
+        @keyframes adb-rise {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .adb-header {
+            animation: adb-rise .3s ease both;
+        }
+
+        .adb-kpi-card {
+            animation: adb-rise .42s cubic-bezier(.22, .68, 0, 1.2) both;
+        }
+
+        .adb-kpi-main > :nth-child(1) { animation-delay: .05s; }
+        .adb-kpi-main > :nth-child(2) { animation-delay: .11s; }
+        .adb-kpi-main > :nth-child(3) { animation-delay: .17s; }
+        .adb-kpi-main > :nth-child(4) { animation-delay: .23s; }
+
+        .adb-mini-card {
+            animation: adb-rise .42s cubic-bezier(.22, .68, 0, 1.2) both;
+        }
+
+        .adb-kpi-mini > :nth-child(1) { animation-delay: .14s; }
+        .adb-kpi-mini > :nth-child(2) { animation-delay: .18s; }
+        .adb-kpi-mini > :nth-child(3) { animation-delay: .22s; }
+        .adb-kpi-mini > :nth-child(4) { animation-delay: .26s; }
+        .adb-kpi-mini > :nth-child(5) { animation-delay: .30s; }
+
+        .adb-chart-row > .adb-panel:nth-child(1) {
+            animation: adb-rise .4s ease .28s both;
+        }
+
+        .adb-chart-row > .adb-panel:nth-child(2) {
+            animation: adb-rise .4s ease .34s both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .adb-header, .adb-kpi-card, .adb-mini-card,
+            .adb-chart-row > .adb-panel { animation: none; }
+        }
+
     </style>
+
+    <div id="adb-page-loader"><div class="adb-loader-spin"></div></div>
 
     <div class="adb-header">
         <div class="adb-title">
             <h2>{{ __('admin.admin_dashboard') }}</h2>
+            @php
+                $peerTypeLabel = match($peerType) {
+                    'academic' => ' · Academic',
+                    'employer' => ' · Employer',
+                    default    => '',
+                };
+            @endphp
             @if($selectedFaculty)
             <p>
                 {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong>
                 @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else – <strong>{{ __('admin.all_years') }}</strong> @endif
-                <a href="{{ route('admin.dashboard', ['year' => $year]) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; {{ __('app.btn_reset') }}</a>
+                {{ $peerTypeLabel }}
+                <a href="{{ route('admin.dashboard', array_filter(['year' => $year, 'peer_type' => $peerType])) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; {{ __('app.btn_reset') }}</a>
             </p>
             @else
-            <p>{{ __('admin.overview') }} @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else <strong>{{ __('admin.all_years') }}</strong> @endif</p>
+            <p>{{ __('admin.overview') }} @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else <strong>{{ __('admin.all_years') }}</strong> @endif{{ $peerTypeLabel }}</p>
             @endif
         </div>
 
@@ -1018,6 +1077,12 @@
                     <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} – {{ $fac->name }}</option>
                     @endforeach
                 </select>
+                <label for="dashboard-peer-type" class="adb-year-label" style="margin-left:4px;">Tipe</label>
+                <select id="dashboard-peer-type" name="peer_type" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:110px;">
+                    <option value="" @selected($peerType==='')>Semua Tipe</option>
+                    <option value="academic" @selected($peerType==='academic')>Academic</option>
+                    <option value="employer" @selected($peerType==='employer')>Employer</option>
+                </select>
             </form>
             <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1031,7 +1096,7 @@
                 <span id="pdfBtnLabel">{{ __('app.btn_export_pdf') }}</span>
             </button>
             {{-- Hidden form for PDF with captured chart images --}}
-            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;">
+            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;" target="_blank">
                 @csrf
                 <input type="hidden" name="year" value="{{ $year }}">
                 <input type="hidden" name="faculty_id" value="{{ $facultyId ?? '' }}">
@@ -1040,6 +1105,9 @@
                 <input type="hidden" id="chartDistInput" name="chart_dist">
                 <input type="hidden" id="chartSubjectInput" name="chart_subject">
                 <input type="hidden" id="chartMapInput" name="chart_map">
+                <input type="hidden" id="chartMapDomesticInput" name="chart_map_domestic">
+                <input type="hidden" id="chartMapIntlInput" name="chart_map_intl">
+                <input type="hidden" id="chartPeerTypeInput" name="peer_type" value="{{ $peerType }}">
             </form>
         </div>
     </div>
@@ -3380,6 +3448,14 @@
 
         renderSubjectChart();
 
+        // Dismiss page loader after charts are ready
+        (function () {
+            const l = document.getElementById('adb-page-loader');
+            if (!l) return;
+            l.classList.add('adb-loader-done');
+            setTimeout(function () { l.remove(); }, 400);
+        })();
+
     </script>
 
     <script>
@@ -3405,28 +3481,44 @@
         document.getElementById('chartDistInput').value    = getChartImg('distChart');
         document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
 
-        // Capture Leaflet map via html2canvas
-        try {
-            const mapEl = document.getElementById('distMap');
-            if (mapEl && typeof html2canvas !== 'undefined') {
-                const mapCanvas = await html2canvas(mapEl, {
-                    useCORS: true,
-                    allowTaint: true,
-                    scale: 1.5,
-                    backgroundColor: '#f8fafc',
-                });
-                document.getElementById('chartMapInput').value = mapCanvas.toDataURL('image/png');
-            }
-        } catch(e) {
-            document.getElementById('chartMapInput').value = '';
+        // Capture two Leaflet maps by switching tabs
+        const savedTab = activeDistTab;
+
+        async function captureDistMapTab(tab) {
+            const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+            if (!tabBtn) return '';
+            tabBtn.click();
+            await new Promise(r => setTimeout(r, 1500));
+            try {
+                const mapEl = document.getElementById('distMap');
+                if (mapEl && typeof html2canvas !== 'undefined') {
+                    const c = await html2canvas(mapEl, {
+                        useCORS: true,
+                        allowTaint: true,
+                        scale: 1.5,
+                        backgroundColor: '#f8fafc',
+                    });
+                    return c.toDataURL('image/png');
+                }
+            } catch(e) {}
+            return '';
         }
+
+        document.getElementById('chartMapIntlInput').value      = await captureDistMapTab('country');
+        document.getElementById('chartMapDomesticInput').value  = await captureDistMapTab('territory');
+        // Keep single map fallback as the intl map
+        document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
+
+        // Restore original tab
+        const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
+        if (restoreBtn) restoreBtn.click();
 
         document.getElementById('pdfExportForm').submit();
         setTimeout(function() {
             btn.disabled = false;
             label.textContent = orig;
             icon.style.opacity = '';
-        }, 5000);
+        }, 10000);
     }
     </script>
 </x-app-layout>

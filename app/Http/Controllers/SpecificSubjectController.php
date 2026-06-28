@@ -94,7 +94,7 @@ class SpecificSubjectController extends Controller
                         .'<a href="'.route('specific-subjects.edit', $s).'" class="text-blue-500 text-xs font-medium">'.$edit.'</a>'
                         .'<form method="POST" action="'.route('specific-subjects.destroy', $s).'">'.csrf_field()
                         .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.json_encode(__('admin.specific_subject_delete_confirm')).')" '
+                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode(__('admin.specific_subject_delete_confirm'))).')" '
                         .'class="text-red-500 text-xs font-medium">'.$delete.'</button>'
                         .'</form></div>',
                 ];

@@ -111,8 +111,15 @@ return [
     'download_area'                 => 'Download Area',
     'file_title'                    => 'Title',
     'file_description'              => 'Description',
+    'file_size'                     => 'Size',
     'change_file'                   => 'Change File (optional)',
     'max_file_size'                 => 'Max. 50 MB',
+    'download_delete_confirm'       => 'This file will be permanently deleted.',
+    'global_downloads'              => 'Global Downloads',
+    'global_download_label'         => 'Global (All Faculties)',
+    'global_download_badge'         => 'Global',
+    'global_download_note'          => 'This file is available to all faculties.',
+    'global_downloads_manage'       => 'Manage',
 
     // ── Reports ─────────────────────────────────────────────────────
     'all_years'                     => 'All Years',

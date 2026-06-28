@@ -34,6 +34,7 @@ return [
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Settings',
     'nav_download_area'     => 'Download Area',
+    'nav_global_downloads'  => 'Global Downloads',
     'section_downloads'     => 'Downloads',
     'nav_audit_log'         => 'Audit Log',
     'nav_import_settings'   => 'Import Settings',
@@ -67,6 +68,10 @@ return [
     'btn_search'            => 'Search',
     'btn_reset'             => 'Reset',
     'btn_close'             => 'Close',
+    'btn_activate'          => 'Activate',
+    'btn_deactivate'        => 'Deactivate',
+    'btn_add_more'          => 'Add More',
+    'current_file'          => 'Current file',
 
     // Confirm dialogs
     'confirm_delete_title'  => 'Confirm Delete',

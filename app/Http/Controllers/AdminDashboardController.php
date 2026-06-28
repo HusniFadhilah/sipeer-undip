@@ -14,6 +14,10 @@ class AdminDashboardController extends Controller
     {
         $year      = $request->filled('year') ? (int) $request->input('year') : now()->year;
         $facultyId = $request->integer('faculty_id') ?: null;
+        $peerType  = $request->input('peer_type', '');
+        if (!in_array($peerType, ['academic', 'employer'])) {
+            $peerType = '';
+        }
 
         $faculties = Faculty::where('is_active', true)
             ->orderBy('code')
@@ -31,12 +35,14 @@ class AdminDashboardController extends Controller
         $facultiesWithData = PeerRecord::query()
             ->when($year, fn($q) => $q->where('year', $year))
             ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
+            ->when($peerType !== '', fn($q) => $q->where('peer_type', $peerType))
             ->distinct('faculty_id')
             ->count('faculty_id');
 
         $base = PeerRecord::query()
             ->when($year, fn($q) => $q->where('year', $year))
-            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId));
+            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
+            ->when($peerType !== '', fn($q) => $q->where('peer_type', $peerType));
 
         $academicTotal = (clone $base)->where('peer_type', 'academic')->count();
         $employerTotal = (clone $base)->where('peer_type', 'employer')->count();
@@ -63,7 +69,8 @@ class AdminDashboardController extends Controller
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
             $fBase = PeerRecord::where('faculty_id', $faculty->id)
-                ->when($year, fn($q) => $q->where('year', $year));
+                ->when($year, fn($q) => $q->where('year', $year))
+                ->when($peerType !== '', fn($q) => $q->where('peer_type', $peerType));
 
             $facultyStats[] = [
                 'faculty'  => $faculty,
@@ -127,7 +134,7 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
-            'faculties', 'facultyId', 'selectedFaculty',
+            'faculties', 'facultyId', 'selectedFaculty', 'peerType',
             'chartFacultyRows', 'yearlyStats',
             'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories',
@@ -139,28 +146,28 @@ class AdminDashboardController extends Controller
     {
         ini_set('memory_limit', '256M');
         [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-         $year, $selectedFaculty, $logoBase64] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
-            'year', 'selectedFaculty', 'logoBase64'
+            'year', 'selectedFaculty', 'logoBase64', 'peerType'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
         $filename    = "SIPEER_Overview_{$facultyCode}_{$year}_" . now()->format('Y-m-d') . ".pdf";
-        return $pdf->download($filename);
+        return $pdf->stream($filename);
     }
 
     public function exportOverviewPdfPost(Request $request)
     {
         ini_set('memory_limit', '512M');
         [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-         $year, $selectedFaculty, $logoBase64] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
 
         // Collect captured chart images (base64 PNG from JS canvas capture)
         $chartImages = [];
-        foreach (['fac', 'type', 'dist', 'subject', 'map'] as $key) {
+        foreach (['fac', 'type', 'dist', 'subject', 'map', 'map_domestic', 'map_intl'] as $key) {
             $val = $request->input("chart_{$key}", '');
             if ($val && str_starts_with($val, 'data:image/')) {
                 $chartImages[$key] = $val;
@@ -170,18 +177,22 @@ class AdminDashboardController extends Controller
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
-            'year', 'selectedFaculty', 'logoBase64', 'chartImages'
+            'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
         $filename    = "SIPEER_Overview_{$facultyCode}_{$year}_" . now()->format('Y-m-d') . ".pdf";
-        return $pdf->download($filename);
+        return $pdf->stream($filename);
     }
 
     private function buildPdfData(Request $request): array
     {
         $year      = (int) $request->integer('year', now()->year);
         $facultyId = $request->integer('faculty_id') ?: null;
+        $peerType  = $request->input('peer_type', 'both');
+        if (!in_array($peerType, ['academic', 'employer'])) {
+            $peerType = 'both';
+        }
 
         $faculties = Faculty::where('is_active', true)->orderBy('code')->get();
         $selectedFaculty = $facultyId ? $faculties->firstWhere('id', $facultyId) : null;
@@ -193,11 +204,13 @@ class AdminDashboardController extends Controller
 
         $facultiesWithData = PeerRecord::where('year', $year)
             ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
+            ->when($peerType !== 'both', fn($q) => $q->where('peer_type', $peerType))
             ->distinct('faculty_id')->count('faculty_id');
 
         $base = PeerRecord::query()
             ->when($year, fn($q) => $q->where('year', $year))
-            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId));
+            ->when($facultyId, fn($q) => $q->where('faculty_id', $facultyId))
+            ->when($peerType !== 'both', fn($q) => $q->where('peer_type', $peerType));
 
         $academicTotal = (clone $base)->where('peer_type', 'academic')->count();
         $employerTotal = (clone $base)->where('peer_type', 'employer')->count();
@@ -252,6 +265,6 @@ class AdminDashboardController extends Controller
             : '';
 
         return [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-                $year, $selectedFaculty, $logoBase64];
+                $year, $selectedFaculty, $logoBase64, $peerType];
     }
 }
