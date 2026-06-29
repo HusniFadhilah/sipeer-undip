@@ -1,4 +1,4 @@
-<x-app-layout title="Newsletter Email">
+<x-app-layout :title="__('app.newsletter_title')">
 <style>
 .ec-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; }
 .ec-label { display:block; font-size:.72rem; font-weight:700; color:#64748b; letter-spacing:.6px; text-transform:uppercase; margin-bottom:6px; }
@@ -26,13 +26,13 @@
                     <svg class="w-5 h-5" fill="none" stroke="#F37021" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 </div>
                 <div>
-                    <h2 class="text-base font-bold text-gray-800">Kirim Newsletter Email</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">From: <span class="font-mono text-gray-500">{{ config('mail.from.address') }}</span></p>
+                    <h2 class="text-base font-bold text-gray-800">{{ __('app.newsletter_compose_title') }}</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">{{ __('app.newsletter_from') }}: <span class="font-mono text-gray-500">{{ config('mail.from.address') }}</span></p>
                 </div>
             </div>
             <a href="{{ route('emails.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Riwayat Pengiriman
+                {{ __('app.newsletter_history') }}
             </a>
         </div>
 
@@ -41,7 +41,7 @@
         <div class="result-sent">
             <div class="flex items-center gap-2 text-green-700 font-semibold text-sm mb-1">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                {{ count(session('email_sent')) }} email berhasil dikirim
+                {{ __('app.newsletter_sent_count', ['count' => count(session('email_sent'))]) }}
             </div>
             <p class="text-xs text-green-600 leading-relaxed">{{ implode(', ', session('email_sent')) }}</p>
         </div>
@@ -52,7 +52,7 @@
         <div class="result-fail">
             <div class="flex items-center gap-2 text-red-700 font-semibold text-sm mb-2">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                {{ count(session('email_failed')) }} email gagal dikirim
+                {{ __('app.newsletter_failed_count', ['count' => count(session('email_failed'))]) }}
             </div>
             <div class="space-y-1.5">
                 @foreach(session('email_failed') as $f)
@@ -77,9 +77,9 @@
                     <div class="ec-card p-5">
                         <div class="flex items-start justify-between mb-3 gap-2 flex-wrap">
                             <div>
-                                <span class="ec-label">Penerima Email</span>
+                                <span class="ec-label">{{ __('app.newsletter_recipient_email') }}</span>
                                 <div class="flex items-center gap-2 mt-1 flex-wrap" id="recip-badges">
-                                    <span class="text-xs text-gray-400" id="recip-count-text">0 penerima dipilih</span>
+                                    <span class="text-xs text-gray-400" id="recip-count-text">{{ __('app.newsletter_no_recipient_selected') }}</span>
                                     <span id="sel-badge-ac" class="recip-badge recip-badge-ac hidden">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13M7.5 5C5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253"/></svg>
                                         <span id="cnt-ac">0</span> Academic
@@ -93,21 +93,21 @@
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <button type="button" id="btn-select-academic" class="ec-quick-btn bg-blue-50 text-blue-700 hover:bg-blue-100">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                    Semua Academic
+                                    {{ __('app.newsletter_select_all_academic') }}
                                 </button>
                                 <button type="button" id="btn-select-employer" class="ec-quick-btn bg-orange-50 text-orange-600 hover:bg-orange-100">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                    Semua Employer
+                                    {{ __('app.newsletter_select_all_employer') }}
                                 </button>
                                 <button type="button" id="btn-clear-all" class="ec-quick-btn bg-gray-100 text-gray-500 hover:bg-gray-200">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    Hapus
+                                    {{ __('app.newsletter_clear') }}
                                 </button>
                             </div>
                         </div>
                         <select name="recipient_ids[]" id="recipient-select" multiple
                             class="w-full border border-gray-300 rounded-lg text-sm"
-                            data-placeholder="Cari dan pilih penerima email...">
+                            data-placeholder="{{ __('app.newsletter_recipient_placeholder') }}">
                             <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
                                 @foreach($academicEmails as $r)
                                 <option value="{{ $r->id }}" data-type="academic"
@@ -135,10 +135,10 @@
 
                         {{-- Subject --}}
                         <div>
-                            <label class="ec-label" for="email-subject">Subjek Email</label>
+                            <label class="ec-label" for="email-subject">{{ __('app.newsletter_subject_email') }}</label>
                             <input type="text" name="subject" id="email-subject"
                                 value="{{ old('subject', $template?->subject) }}"
-                                placeholder="Masukkan subjek email..."
+                                placeholder="{{ __('app.newsletter_subject_placeholder') }}"
                                 class="ec-input" required>
                             @error('subject')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
@@ -148,15 +148,15 @@
                         {{-- Body --}}
                         <div>
                             <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                                <label class="ec-label mb-0" for="email-body">Isi Email</label>
+                                <label class="ec-label mb-0" for="email-body">{{ __('app.newsletter_body') }}</label>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-xs text-gray-400">Variabel:</span>
-                                    <button type="button" class="ec-var-chip" data-var="{name}" title="Nama penerima">{name}</button>
-                                    <button type="button" class="ec-var-chip" data-var="{type}" title="Tipe peer (Academic/Employer)">{type}</button>
+                                    <span class="text-xs text-gray-400">{{ __('app.newsletter_variables') }}</span>
+                                    <button type="button" class="ec-var-chip" data-var="{name}" title="{{ __('app.newsletter_var_name_title') }}">{name}</button>
+                                    <button type="button" class="ec-var-chip" data-var="{type}" title="{{ __('app.newsletter_var_type_title') }}">{type}</button>
                                 </div>
                             </div>
                             <textarea name="body" id="email-body" rows="16"
-                                placeholder="Tulis isi email di sini...&#10;&#10;Gunakan {name} untuk menyisipkan nama penerima.&#10;Gunakan {type} untuk tipe peer (Academic / Employer)."
+                                placeholder="{{ __('app.newsletter_body_placeholder') }}"
                                 class="ec-input resize-y"
                                 style="font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:.82rem;line-height:1.65;"
                                 required>{{ old('body', $template?->body) }}</textarea>
@@ -171,16 +171,16 @@
                                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white shadow-sm transition-all"
                                 style="background:#F37021;">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                                Kirim Email
+                                {{ __('app.newsletter_send_email') }}
                             </button>
                             <button type="button" id="btn-preview"
                                 class="inline-flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-200 transition-all">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                Preview Modal
+                                {{ __('app.newsletter_preview_modal') }}
                             </button>
                             <button type="button" id="btn-refresh-preview-side"
                                 class="inline-flex items-center gap-2 bg-gray-100 text-gray-600 px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-all">
-                                ↻ Update Preview
+                                ↻ {{ __('app.newsletter_update_preview') }}
                             </button>
                         </div>
                     </div>
@@ -192,11 +192,11 @@
                         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style="background:#f8fafc;">
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                <span class="text-sm font-semibold text-gray-700">Preview Email</span>
+                                <span class="text-sm font-semibold text-gray-700">{{ __('app.newsletter_preview_email') }}</span>
                             </div>
                             <button type="button" id="btn-refresh-preview"
                                 class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 transition-all">
-                                ↻ Refresh
+                                ↻ {{ __('app.btn_refresh') }}
                             </button>
                         </div>
 
@@ -204,15 +204,15 @@
                         <div id="preview-placeholder" class="ec-preview-ph">
                             <svg class="w-14 h-14 opacity-[0.12]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             <div class="text-center">
-                                <p class="text-sm font-semibold text-gray-400">Belum ada preview</p>
-                                <p class="text-xs text-gray-300 mt-1">Klik "↻ Refresh" atau "Update Preview"</p>
+                                <p class="text-sm font-semibold text-gray-400">{{ __('app.newsletter_no_preview') }}</p>
+                                <p class="text-xs text-gray-300 mt-1">{{ __('app.newsletter_preview_hint', ['refresh' => '↻ ' . __('app.btn_refresh'), 'update' => __('app.newsletter_update_preview')]) }}</p>
                             </div>
                         </div>
 
                         {{-- Loading --}}
                         <div id="preview-loading" class="hidden" style="height:460px;display:none;align-items:center;justify-content:center;gap:10px;color:#94a3b8;font-size:.82rem;">
                             <div class="ec-spinner"></div>
-                            Memuat preview...
+                            {{ __('app.newsletter_loading_preview') }}
                         </div>
 
                         <iframe id="preview-frame" class="w-full border-0 hidden" style="height:460px;"></iframe>
@@ -229,7 +229,7 @@
             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style="max-height:90vh;">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
                     <div>
-                        <p class="font-bold text-gray-800 text-sm">Preview Email</p>
+                        <p class="font-bold text-gray-800 text-sm">{{ __('app.newsletter_preview_email') }}</p>
                         <p class="text-xs text-gray-400 mt-0.5" id="modal-preview-subject"></p>
                     </div>
                     <button type="button" id="close-preview-modal" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
@@ -246,11 +246,22 @@
     <script>
     (() => {
         const $ = window.jQuery;
+        const newsletterText = {
+            recipientPlaceholder: @json(__('app.newsletter_recipient_placeholder')),
+            noRecipientSelected: @json(__('app.newsletter_no_recipient_selected')),
+            recipientSelected: @json(__('app.newsletter_recipient_selected', ['count' => ':count'])),
+            withoutSubject: @json(__('app.newsletter_without_subject')),
+            confirmTitle: @json(__('app.newsletter_send_confirm_title')),
+            confirmHtml: @json(__('app.newsletter_send_confirm_html', ['count' => ':count', 'breakdown' => ':breakdown'])),
+            confirmButton: @json(__('app.newsletter_send_confirm_button')),
+            cancelButton: @json(__('app.btn_cancel')),
+            sendingButton: @json(__('app.newsletter_sending_button')),
+        };
 
         // Init select2
         if ($) {
             $('#recipient-select').select2({
-                placeholder: 'Cari dan pilih penerima email...',
+                placeholder: newsletterText.recipientPlaceholder,
                 allowClear: true,
                 closeOnSelect: false,
                 width: '100%',
@@ -265,7 +276,9 @@
             const ac = opts.filter(o => o.dataset.type === 'academic').length;
             const em = opts.filter(o => o.dataset.type === 'employer').length;
 
-            document.getElementById('recip-count-text').textContent = total > 0 ? total + ' penerima dipilih' : '0 penerima dipilih';
+            document.getElementById('recip-count-text').textContent = total > 0
+                ? newsletterText.recipientSelected.replace(':count', total)
+                : newsletterText.noRecipientSelected;
 
             const badgeAc = document.getElementById('sel-badge-ac');
             const badgeEm = document.getElementById('sel-badge-em');
@@ -306,7 +319,7 @@
         // Preview loader
         let previewDebounce;
         function loadPreview(frameId, showSidePanel = false) {
-            const subject = document.getElementById('email-subject').value || '(Tanpa Subjek)';
+            const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
             const body = document.getElementById('email-body').value || '';
             const url = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
 
@@ -345,7 +358,7 @@
 
         // Preview modal
         document.getElementById('btn-preview').addEventListener('click', () => {
-            const subject = document.getElementById('email-subject').value || '(Tanpa Subjek)';
+            const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
             document.getElementById('modal-preview-subject').textContent = subject;
             loadPreview('modal-preview-frame');
             document.getElementById('preview-modal').classList.remove('hidden');
@@ -371,19 +384,19 @@
             const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : ''].filter(Boolean).join(', ');
 
             Swal.fire({
-                title: 'Konfirmasi Kirim Email',
-                html: `<p>Email akan dikirim ke <strong>${total} penerima</strong></p><p style="font-size:.82rem;color:#6b7280;margin-top:6px;">${breakdown}</p>`,
+                title: newsletterText.confirmTitle,
+                html: newsletterText.confirmHtml.replace(':count', total).replace(':breakdown', breakdown),
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#F37021',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Ya, Kirim Sekarang',
-                cancelButtonText: 'Batal',
+                confirmButtonText: newsletterText.confirmButton,
+                cancelButtonText: newsletterText.cancelButton,
                 reverseButtons: true
             }).then(r => {
                 if (r.isConfirmed) {
                     document.getElementById('btn-send').disabled = true;
-                    document.getElementById('btn-send').innerHTML = '<div class="ec-spinner" style="border-color:#fff3;border-top-color:#fff;"></div> Mengirim...';
+                    document.getElementById('btn-send').innerHTML = '<div class="ec-spinner" style="border-color:#fff3;border-top-color:#fff;"></div> ' + newsletterText.sendingButton;
                     form.submit();
                 }
             });

@@ -1,4 +1,4 @@
-<x-app-layout title="Newsletter Email">
+<x-app-layout :title="__('app.newsletter_title')">
 <style>
 .campaign-status-completed    { display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
 .campaign-status-partial_failed { display:inline-flex;align-items:center;gap:4px;background:#fffbeb;color:#d97706;border:1px solid #fde68a;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
@@ -18,30 +18,30 @@
                     <svg class="w-5 h-5" fill="none" stroke="#F37021" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <div>
-                    <h2 class="text-base font-bold text-gray-800">Riwayat Newsletter</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">Lacak email yang sudah dikirim ke Academic & Employer Peer</p>
+                    <h2 class="text-base font-bold text-gray-800">{{ __('app.newsletter_history_title') }}</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">{{ __('app.newsletter_history_desc') }}</p>
                 </div>
             </div>
             <a href="{{ route('emails.compose') }}" class="btn-sipeer text-sm">
                 <svg class="w-4 h-4 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                Buat Newsletter
+                {{ __('app.newsletter_create') }}
             </a>
         </div>
 
         {{-- Filters --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <input type="text" id="filter-subject" placeholder="Cari subjek email..."
+            <input type="text" id="filter-subject" placeholder="{{ __('app.newsletter_search_subject') }}"
                 class="col-span-2 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
             <select id="filter-status" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                <option value="">Semua Status</option>
-                <option value="completed">Selesai</option>
-                <option value="partial_failed">Sebagian Gagal</option>
-                <option value="failed">Gagal</option>
-                <option value="sending">Mengirim</option>
+                <option value="">{{ __('app.newsletter_all_statuses') }}</option>
+                <option value="completed">{{ __('app.status_completed') }}</option>
+                <option value="partial_failed">{{ __('app.status_partial_failed') }}</option>
+                <option value="failed">{{ __('app.status_failed') }}</option>
+                <option value="sending">{{ __('app.status_sending') }}</option>
             </select>
             <button type="button" id="filter-reset"
                 class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">
-                Reset Filter
+                {{ __('app.newsletter_reset_filter') }}
             </button>
         </div>
 
@@ -51,14 +51,14 @@
                 <table id="campaigns-table" class="w-full text-sm js-data-table" data-dt-page-length="25">
                     <thead>
                         <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Subjek</th>
-                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Oleh</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Status</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Penerima</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Terkirim</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Gagal</th>
-                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">Waktu</th>
-                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide" data-dt-orderable="false" data-dt-searchable="false">Aksi</th>
+                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_subject') }}</th>
+                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_by') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.status') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_recipients') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_sent') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_failed') }}</th>
+                            <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_time') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -67,10 +67,10 @@
                             $statusKey = in_array($campaign->status, ['completed','partial_failed','failed','sending']) ? $campaign->status : 'default';
                             $sentPct = $campaign->recipient_count > 0 ? ($campaign->sent_count / $campaign->recipient_count * 100) : 0;
                             $statusLabel = match($campaign->status) {
-                                'completed'      => 'Selesai',
-                                'partial_failed' => 'Sebagian Gagal',
-                                'failed'         => 'Gagal',
-                                'sending'        => 'Mengirim...',
+                                'completed'      => __('app.status_completed'),
+                                'partial_failed' => __('app.status_partial_failed'),
+                                'failed'         => __('app.status_failed'),
+                                'sending'        => __('app.status_sending_dots'),
                                 default          => $campaign->status ?? '—',
                             };
                         @endphp
@@ -114,12 +114,12 @@
                                     <a href="{{ route('emails.show', $campaign) }}"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        Detail
+                                        {{ __('app.btn_detail') }}
                                     </a>
                                     <a href="{{ route('emails.compose', ['campaign_id' => $campaign->id]) }}"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 transition-colors">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                        Kirim Ulang
+                                        {{ __('app.newsletter_resend') }}
                                     </a>
                                 </div>
                             </td>

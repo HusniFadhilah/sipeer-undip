@@ -1,4 +1,4 @@
-<x-app-layout title="Detail Newsletter">
+<x-app-layout :title="__('app.newsletter_detail_title')">
 <style>
 .stat-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 20px; }
 .stat-val { font-size:1.6rem; font-weight:800; line-height:1; }
@@ -27,7 +27,7 @@
                 <div>
                     <h2 class="text-base font-bold text-gray-800">{{ $emailCampaign->subject }}</h2>
                     <p class="text-xs text-gray-400 mt-0.5">
-                        Oleh {{ $emailCampaign->creator?->name ?? '—' }} &bull;
+                        {{ __('app.newsletter_by') }} {{ $emailCampaign->creator?->name ?? '—' }} &bull;
                         {{ ($emailCampaign->sent_at ?? $emailCampaign->created_at)->format('d M Y, H:i') }}
                     </p>
                 </div>
@@ -40,17 +40,17 @@
                     <button type="submit" id="retry-btn"
                         class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                        Kirim Ulang yang Gagal ({{ $emailCampaign->failed_count }})
+                        {{ __('app.newsletter_retry_failed', ['count' => $emailCampaign->failed_count]) }}
                     </button>
                 </form>
                 @endif
                 <a href="{{ route('emails.compose', ['campaign_id' => $emailCampaign->id]) }}" class="btn-sipeer text-sm">
                     <svg class="w-4 h-4 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    Kampanye Baru
+                    {{ __('app.newsletter_new_campaign') }}
                 </a>
                 <a href="{{ route('emails.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    Kembali
+                    {{ __('app.newsletter_back') }}
                 </a>
             </div>
         </div>
@@ -59,13 +59,13 @@
         @if(session('queued'))
         <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-blue-800">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span><strong>{{ session('queued') }} email</strong> sedang diproses di background. Halaman ini akan update otomatis.</span>
+            <span>{!! __('app.newsletter_queued', ['count' => '<strong>'.session('queued').'</strong>']) !!}</span>
         </div>
         @endif
         @if(session('retried'))
         <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-amber-800">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span><strong>{{ session('retried') }} email gagal</strong> sedang dicoba ulang di background.</span>
+            <span>{!! __('app.newsletter_retried', ['count' => '<strong>'.session('retried').'</strong>']) !!}</span>
         </div>
         @endif
 
@@ -85,7 +85,7 @@
                 </div>
                 <div>
                     <div id="stat-total" class="stat-val text-gray-800">{{ $total }}</div>
-                    <div class="stat-lbl">Penerima</div>
+                    <div class="stat-lbl">{{ __('app.newsletter_recipients') }}</div>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-3">
@@ -94,7 +94,7 @@
                 </div>
                 <div>
                     <div id="stat-sent" class="stat-val text-green-700">{{ $sent }}</div>
-                    <div id="stat-sent-pct" class="stat-lbl">Terkirim ({{ $sentPct }}%)</div>
+                    <div id="stat-sent-pct" class="stat-lbl">{{ __('app.newsletter_sent') }} ({{ $sentPct }}%)</div>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-3">
@@ -103,7 +103,7 @@
                 </div>
                 <div>
                     <div id="stat-failed" class="stat-val text-red-600">{{ $failed }}</div>
-                    <div class="stat-lbl">Gagal</div>
+                    <div class="stat-lbl">{{ __('app.newsletter_failed') }}</div>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-3">
@@ -112,7 +112,7 @@
                 </div>
                 <div>
                     <div id="stat-pending" class="stat-val text-amber-600">{{ $pending }}</div>
-                    <div class="stat-lbl">Menunggu</div>
+                    <div class="stat-lbl">{{ __('app.status_pending') }}</div>
                 </div>
             </div>
         </div>
@@ -124,10 +124,10 @@
                 <div class="flex items-center gap-2">
                     <div id="status-dot" class="{{ $emailCampaign->status === 'sending' ? 'sending-pulse' : 'hidden' }}"></div>
                     <span id="status-label">
-                        @if($emailCampaign->status === 'sending') Sedang mengirim...
-                        @elseif($emailCampaign->status === 'completed') Selesai
-                        @elseif($emailCampaign->status === 'partial_failed') Selesai dengan kegagalan
-                        @elseif($emailCampaign->status === 'failed') Gagal semua
+                        @if($emailCampaign->status === 'sending') {{ __('app.status_sending_dots') }}
+                        @elseif($emailCampaign->status === 'completed') {{ __('app.status_completed') }}
+                        @elseif($emailCampaign->status === 'partial_failed') {{ __('app.newsletter_completed_with_failed') }}
+                        @elseif($emailCampaign->status === 'failed') {{ __('app.newsletter_failed_all') }}
                         @else {{ $emailCampaign->status }}
                         @endif
                     </span>
@@ -149,11 +149,11 @@
                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style="background:#f8fafc;">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <span class="text-sm font-semibold text-gray-700">Isi Email</span>
+                            <span class="text-sm font-semibold text-gray-700">{{ __('app.newsletter_content') }}</span>
                         </div>
                     </div>
                     <div id="email-preview-loading" class="flex items-center justify-center gap-2" style="height:420px;color:#94a3b8;font-size:.82rem;">
-                        <div class="preview-spinner"></div> Memuat...
+                        <div class="preview-spinner"></div> {{ __('app.dt_loading') }}
                     </div>
                     <iframe id="email-preview-frame" class="w-full border-0 hidden" style="height:420px;"></iframe>
                 </div>
@@ -163,23 +163,23 @@
             <div class="lg:col-span-3">
                 <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style="background:#f8fafc;">
-                        <span class="text-sm font-semibold text-gray-700">Daftar Penerima</span>
+                        <span class="text-sm font-semibold text-gray-700">{{ __('app.newsletter_recipient_list') }}</span>
                         <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-400">{{ $recipients->total() }} penerima</span>
+                            <span class="text-xs text-gray-400">{{ __('app.newsletter_total_recipients', ['count' => $recipients->total()]) }}</span>
                             <button id="reload-table-btn" onclick="location.reload()"
                                 class="hidden text-xs text-blue-600 hover:underline flex items-center gap-1">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                Refresh tabel
+                                {{ __('app.newsletter_reload_table') }}
                             </button>
                         </div>
                     </div>
                     <table class="w-full text-sm">
                         <thead>
                             <tr style="border-bottom:1px solid #f1f5f9;">
-                                <th class="text-left px-4 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">Penerima</th>
-                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">Tipe</th>
-                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">Status</th>
-                                <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">Waktu</th>
+                                <th class="text-left px-4 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_recipients') }}</th>
+                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_type') }}</th>
+                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.status') }}</th>
+                                <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_time') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50">
@@ -205,15 +205,15 @@
                                     @if($recipient->status === 'sent')
                                         <span class="status-sent">
                                             <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                                            Terkirim
+                                            {{ __('app.status_sent') }}
                                         </span>
                                     @elseif($recipient->status === 'failed')
                                         <span class="status-failed">
                                             <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
-                                            Gagal
+                                            {{ __('app.status_failed') }}
                                         </span>
                                     @else
-                                        <span class="status-pending">Pending</span>
+                                        <span class="status-pending">{{ __('app.status_pending') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 text-xs text-gray-400 whitespace-nowrap">
@@ -234,6 +234,14 @@
 
     <script>
     (() => {
+        const newsletterText = {
+            previewUnavailable: @json(__('app.newsletter_preview_unavailable')),
+            sent: @json(__('app.newsletter_sent')),
+            sending: @json(__('app.status_sending_dots')),
+            completed: @json(__('app.status_completed')),
+            partialFailed: @json(__('app.newsletter_completed_with_failed')),
+            failedAll: @json(__('app.newsletter_failed_all')),
+        };
         // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
@@ -249,7 +257,7 @@
             })
             .catch(() => {
                 document.getElementById('email-preview-loading').innerHTML =
-                    '<span style="color:#94a3b8;font-size:.8rem;">Preview tidak tersedia</span>';
+                    '<span style="color:#94a3b8;font-size:.8rem;">' + newsletterText.previewUnavailable + '</span>';
             });
 
         // ── Live progress polling ────────────────────────────────────
@@ -267,7 +275,7 @@
             document.getElementById('stat-sent').textContent    = sent;
             document.getElementById('stat-failed').textContent  = failed;
             document.getElementById('stat-pending').textContent = pending;
-            document.getElementById('stat-sent-pct').textContent = `Terkirim (${pct}%)`;
+            document.getElementById('stat-sent-pct').textContent = `${newsletterText.sent} (${pct}%)`;
 
             const fill = document.getElementById('progress-fill');
             if (fill) {
@@ -281,10 +289,10 @@
             const dot   = document.getElementById('status-dot');
             const label = document.getElementById('status-label');
             const statusMap = {
-                sending:        'Sedang mengirim...',
-                completed:      'Selesai',
-                partial_failed: 'Selesai dengan kegagalan',
-                failed:         'Gagal semua',
+                sending:        newsletterText.sending,
+                completed:      newsletterText.completed,
+                partial_failed: newsletterText.partialFailed,
+                failed:         newsletterText.failedAll,
             };
             if (label) label.textContent = statusMap[data.status] ?? data.status;
             if (dot) {

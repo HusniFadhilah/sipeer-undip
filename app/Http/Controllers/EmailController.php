@@ -55,7 +55,7 @@ class EmailController extends Controller
 
     public function preview(Request $request)
     {
-        $subject = trim((string) ($request->input('subject') ?? '')) ?: '(Tanpa Subjek)';
+        $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
         $body = (string) ($request->input('body') ?? '');
         $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
         $peerType = trim((string) ($request->input('type') ?? ''));
@@ -76,10 +76,10 @@ class EmailController extends Controller
             'recipient_ids'    => 'required|array|min:1',
             'recipient_ids.*'  => 'integer|exists:peer_records,id',
         ], [
-            'recipient_ids.required' => 'Pilih minimal satu penerima email.',
-            'recipient_ids.min'      => 'Pilih minimal satu penerima email.',
-            'subject.required'       => 'Subjek email wajib diisi.',
-            'body.required'          => 'Isi email wajib diisi.',
+            'recipient_ids.required' => __('app.newsletter_choose_min_recipient'),
+            'recipient_ids.min'      => __('app.newsletter_choose_min_recipient'),
+            'subject.required'       => __('app.newsletter_subject_required'),
+            'body.required'          => __('app.newsletter_body_required'),
         ]);
 
         $records = PeerRecord::whereIn('id', $request->recipient_ids)
@@ -147,7 +147,7 @@ class EmailController extends Controller
         $failed = $emailCampaign->recipients()->where('status', 'failed')->get();
 
         if ($failed->isEmpty()) {
-            return back()->with('info', 'Tidak ada penerima yang gagal.');
+            return back()->with('info', __('app.newsletter_no_failed_recipient'));
         }
 
         $emailCampaign->update([

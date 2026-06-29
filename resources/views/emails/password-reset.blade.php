@@ -92,7 +92,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     {{-- HEADER --}}
     <div class="header">
         <div class="header-logo">
-            <img src="{{ asset('images/logo-undip.png') }}" alt="Logo Universitas Diponegoro">
+            <img src="https://sipeer.siraga-undip.id/images/logo-undip.png" width="46" height="46" alt="Logo Universitas Diponegoro">
         </div>
         <div class="header-copy">
             <div class="header-title">SIPEER UNDIP</div>
