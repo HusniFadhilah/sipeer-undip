@@ -1104,6 +1104,8 @@
                 <input type="hidden" id="chartTypeInput" name="chart_type">
                 <input type="hidden" id="chartDistInput" name="chart_dist">
                 <input type="hidden" id="chartSubjectInput" name="chart_subject">
+                <input type="hidden" id="chartSubjectBroadInput" name="chart_subject_broad">
+                <input type="hidden" id="chartSubjectSpecificInput" name="chart_subject_specific">
                 <input type="hidden" id="chartMapInput" name="chart_map">
                 <input type="hidden" id="chartMapDomesticInput" name="chart_map_domestic">
                 <input type="hidden" id="chartMapIntlInput" name="chart_map_intl">
@@ -3481,6 +3483,37 @@
         document.getElementById('chartDistInput').value    = getChartImg('distChart');
         document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
 
+        const savedSubjectTab = activeSubjectTab;
+        const subjectTypeSelect = document.getElementById('subjectChartType');
+        const subjectSeriesSelect = document.getElementById('subjectChartSeries');
+        const subjectSortSelect = document.getElementById('subjectChartSort');
+        const subjectLabelSelect = document.getElementById('subjectChartLabel');
+        const savedSubjectControls = {
+            type: subjectTypeSelect ? subjectTypeSelect.value : '',
+            series: subjectSeriesSelect ? subjectSeriesSelect.value : '',
+            sort: subjectSortSelect ? subjectSortSelect.value : '',
+            label: subjectLabelSelect ? subjectLabelSelect.value : '',
+        };
+
+        async function captureSubjectTab(tab) {
+            const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
+            if (!tabBtn) return '';
+
+            if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
+            if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
+            if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
+            if (subjectLabelSelect) subjectLabelSelect.value = 'value';
+
+            tabBtn.click();
+            renderSubjectChart();
+            await new Promise(r => setTimeout(r, 450));
+
+            return getChartImg('subjectChart');
+        }
+
+        document.getElementById('chartSubjectBroadInput').value = await captureSubjectTab('broad');
+        document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
+
         // Capture two Leaflet maps by switching tabs
         const savedTab = activeDistTab;
 
@@ -3512,6 +3545,14 @@
         // Restore original tab
         const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
         if (restoreBtn) restoreBtn.click();
+
+        if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
+        if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls.series;
+        if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
+        if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls.label;
+        const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
+        if (restoreSubjectBtn) restoreSubjectBtn.click();
+        renderSubjectChart();
 
         document.getElementById('pdfExportForm').submit();
         setTimeout(function() {

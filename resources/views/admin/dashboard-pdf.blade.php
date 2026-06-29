@@ -1,4 +1,7 @@
-@php $chartImages = $chartImages ?? []; @endphp
+@php
+    $chartImages = $chartImages ?? [];
+    $specificSubjectStats = $specificSubjectStats ?? collect();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -173,6 +176,51 @@
             width: 100%;
             max-height: 118pt;
         }
+        .chart-box-subject {
+            height: 168pt;
+        }
+        .chart-box-subject img {
+            width: 100%;
+            max-height: 168pt;
+        }
+        .pdf-legend {
+            margin-top: 5pt;
+            font-size: 6.7pt;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .pdf-legend-title {
+            font-weight: bold;
+            color: #1e293b;
+            margin-right: 5pt;
+        }
+        .pdf-legend-item {
+            display: inline-block;
+            margin-right: 8pt;
+            white-space: nowrap;
+        }
+        .pdf-legend-dot {
+            display: inline-block;
+            width: 7pt;
+            height: 7pt;
+            border-radius: 7pt;
+            margin-right: 3pt;
+            vertical-align: -1pt;
+        }
+        .pdf-legend-box {
+            display: inline-block;
+            width: 9pt;
+            height: 6pt;
+            border: 0.5pt solid rgba(0,0,0,.12);
+            margin-right: 3pt;
+            vertical-align: -0.5pt;
+        }
+        .pdf-note {
+            margin-top: 3pt;
+            font-size: 6.5pt;
+            color: #64748b;
+            line-height: 1.35;
+        }
 
         /* ── Footer ── */
         .footer {
@@ -299,6 +347,11 @@
                 <div class="chart-box chart-box-fac">
                     <img src="{{ $chartImages['fac'] }}" alt="{{ __('admin.stats_by_faculty') }}">
                 </div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">Legend:</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+                </div>
             </div>
         </div>
         @endif
@@ -308,6 +361,11 @@
                 <div class="section-title" style="margin-top:0;">{{ __('admin.stats_by_subject') }}</div>
                 <div class="chart-box chart-box-doughnut">
                     <img src="{{ $chartImages['type'] }}" alt="{{ __('admin.stats_by_subject') }}">
+                </div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">Legend:</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
                 </div>
             </div>
         </div>
@@ -322,6 +380,12 @@
         <div class="chart-box chart-box-full">
             <img src="{{ $chartImages['dist'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
         </div>
+        <div class="pdf-legend">
+            <span class="pdf-legend-title">Legend:</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#8b5cf6;"></span>Campuran / Total</span>
+        </div>
     </div>
     @endif
 
@@ -335,6 +399,12 @@
                 <div class="chart-box chart-box-map">
                     <img src="{{ $chartImages['map_domestic'] }}" alt="Peta Distribusi Domestik">
                 </div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">Legend:</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#10b981;"></span>Domestik (Indonesia)</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#3b82f6;"></span>Internasional</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#f1f5f9;"></span>Tidak ada data</span>
+                </div>
             </div>
         </div>
         @endif
@@ -344,6 +414,13 @@
                 <div class="section-title" style="margin-top:0;">Peta Distribusi Negara (Internasional)</div>
                 <div class="chart-box chart-box-map">
                     <img src="{{ $chartImages['map_intl'] }}" alt="Peta Distribusi Negara">
+                </div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">Legend:</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#3b82f6;"></span>Academic</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#F37021;"></span>Employer</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#8b5cf6;"></span>Keduanya</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#f1f5f9;"></span>Tidak ada data</span>
                 </div>
             </div>
         </div>
@@ -356,17 +433,57 @@
         <div class="chart-box chart-box-map">
             <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_distribution_map') }}">
         </div>
+        <div class="pdf-legend">
+            <span class="pdf-legend-title">Legend:</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#8b5cf6;"></span>Campuran</span>
+        </div>
     </div>
     @endif
 
     {{-- ── SUBJECT CHART ────────────────────────────────────────── --}}
-    @if(!empty($chartImages['subject']))
-    <div class="chart-panel" style="margin-bottom:8pt;">
-        <div class="section-title" style="margin-top:0;">{{ __('admin.stats_by_subject') }}</div>
-        <div class="chart-box chart-box-full">
-            <img src="{{ $chartImages['subject'] }}" alt="{{ __('admin.stats_by_subject') }}">
+    @if(!empty($chartImages['subject_broad']) || !empty($chartImages['subject_specific']))
+        @if(!empty($chartImages['subject_broad']))
+        <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
+            <div class="section-title" style="margin-top:0;">Distribusi Bidang Studi - Broad Subject</div>
+            <div class="chart-box chart-box-subject">
+                <img src="{{ $chartImages['subject_broad'] }}" alt="Distribusi Broad Subject">
+            </div>
+            <div class="pdf-legend">
+                <span class="pdf-legend-title">Legend:</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+            </div>
+            <div class="pdf-note">Grafik menampilkan jumlah peer per broad subject sesuai filter tahun, fakultas, dan tipe data.</div>
         </div>
-    </div>
+        @endif
+        @if(!empty($chartImages['subject_specific']))
+        <div class="chart-panel" style="margin-bottom:8pt;">
+            <div class="section-title" style="margin-top:0;">Distribusi Bidang Studi - Specific Subject</div>
+            <div class="chart-box chart-box-subject">
+                <img src="{{ $chartImages['subject_specific'] }}" alt="Distribusi Specific Subject">
+            </div>
+            <div class="pdf-legend">
+                <span class="pdf-legend-title">Legend:</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+            </div>
+            <div class="pdf-note">Specific subject ditampilkan maksimal 15 subject teratas agar label tetap terbaca di PDF.</div>
+        </div>
+        @endif
+    @elseif(!empty($chartImages['subject']))
+        <div class="chart-panel" style="margin-bottom:8pt;">
+            <div class="section-title" style="margin-top:0;">Distribusi Bidang Studi</div>
+            <div class="chart-box chart-box-subject">
+                <img src="{{ $chartImages['subject'] }}" alt="Distribusi Bidang Studi">
+            </div>
+            <div class="pdf-legend">
+                <span class="pdf-legend-title">Legend:</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+            </div>
+        </div>
     @endif
 
     <!-- FACULTY TABLE -->
@@ -468,6 +585,32 @@
             </table>
         </div>
     </div>
+
+    <div class="section-title">Distribusi Specific Subject</div>
+    <table class="overview">
+        <thead>
+            <tr>
+                <th style="width:3%;">#</th>
+                <th style="text-align:left;">Specific Subject</th>
+                <th style="width:12%;">Academic</th>
+                <th style="width:12%;">Employer</th>
+                <th style="width:12%;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($specificSubjectStats->take(15) as $i => $row)
+            <tr>
+                <td class="text-center rank">{{ $i + 1 }}</td>
+                <td>{{ $row->label }}</td>
+                <td class="text-center color-blue">{{ $row->academic }}</td>
+                <td class="text-center color-orange">{{ $row->employer }}</td>
+                <td class="text-center color-dark">{{ $row->total }}</td>
+            </tr>
+            @empty
+            <tr><td colspan="5" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+            @endforelse
+        </tbody>
+    </table>
 
     <!-- TOP INSTITUTIONS + TOP DEPARTMENTS -->
     <div class="two-col">

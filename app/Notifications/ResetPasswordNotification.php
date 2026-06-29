@@ -26,12 +26,19 @@ class ResetPasswordNotification extends Notification
             'email' => $notifiable->getEmailForPasswordReset(),
         ], false));
 
+        $data = [
+            'url'   => $url,
+            'email' => $notifiable->getEmailForPasswordReset(),
+            'name'  => $notifiable->name ?? null,
+        ];
+
         return (new MailMessage)
-            ->subject('Reset Password — SIPEER UNDIP')
-            ->view('emails.password-reset', [
-                'url'   => $url,
-                'email' => $notifiable->getEmailForPasswordReset(),
-                'name'  => $notifiable->name ?? null,
-            ]);
+            ->subject('Reset Password - SIPEER UNDIP')
+            ->replyTo(config('mail.from.address'), config('mail.from.name'))
+            ->view('emails.password-reset', $data)
+            ->text('emails.password-reset-text', $data)
+            ->withSymfonyMessage(function ($message) {
+                $message->getHeaders()->addTextHeader('X-Mailer', 'SIPEER UNDIP Mailer');
+            });
     }
 }

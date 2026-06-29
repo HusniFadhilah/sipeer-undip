@@ -53,6 +53,9 @@ class PeerNotificationMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.peer-notification');
+        return new Content(
+            view: 'emails.peer-notification',
+            text: 'emails.peer-notification-text',
+        );
     }
 }

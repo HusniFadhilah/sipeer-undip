@@ -145,11 +145,11 @@ class AdminDashboardController extends Controller
     public function exportOverviewPdf(Request $request)
     {
         ini_set('memory_limit', '256M');
-        [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
          $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
-            'stats', 'facultyStats', 'broadSubjectStats',
+            'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
             'year', 'selectedFaculty', 'logoBase64', 'peerType'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
@@ -162,12 +162,12 @@ class AdminDashboardController extends Controller
     public function exportOverviewPdfPost(Request $request)
     {
         ini_set('memory_limit', '512M');
-        [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
          $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
 
         // Collect captured chart images (base64 PNG from JS canvas capture)
         $chartImages = [];
-        foreach (['fac', 'type', 'dist', 'subject', 'map', 'map_domestic', 'map_intl'] as $key) {
+        foreach (['fac', 'type', 'dist', 'subject', 'subject_broad', 'subject_specific', 'map', 'map_domestic', 'map_intl'] as $key) {
             $val = $request->input("chart_{$key}", '');
             if ($val && str_starts_with($val, 'data:image/')) {
                 $chartImages[$key] = $val;
@@ -175,7 +175,7 @@ class AdminDashboardController extends Controller
         }
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
-            'stats', 'facultyStats', 'broadSubjectStats',
+            'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
             'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
@@ -233,7 +233,9 @@ class AdminDashboardController extends Controller
         $facultiesForStats = $facultyId ? $faculties->where('id', $facultyId) : $faculties;
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
-            $fBase = PeerRecord::where('faculty_id', $faculty->id)->when($year, fn($q) => $q->where('year', $year));
+            $fBase = PeerRecord::where('faculty_id', $faculty->id)
+                ->when($year, fn($q) => $q->where('year', $year))
+                ->when($peerType !== 'both', fn($q) => $q->where('peer_type', $peerType));
             $facultyStats[] = [
                 'faculty'  => $faculty,
                 'academic' => (clone $fBase)->where('peer_type', 'academic')->count(),
@@ -250,6 +252,13 @@ class AdminDashboardController extends Controller
             ->orderBy('broad_subjects.sort_order')
             ->get();
 
+        $specificSubjectStats = (clone $base)
+            ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
+            ->selectRaw("specific_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('specific_subjects.id', 'specific_subjects.name')
+            ->orderByDesc('total')
+            ->get();
+
         $topN = fn(string $field) => (clone $base)
             ->whereNotNull($field)->where($field, '!=', '')
             ->selectRaw("{$field} as label, COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
@@ -264,7 +273,7 @@ class AdminDashboardController extends Controller
             ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
             : '';
 
-        return [$stats, $facultyStats, $broadSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
                 $year, $selectedFaculty, $logoBase64, $peerType];
     }
 }
