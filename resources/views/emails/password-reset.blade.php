@@ -14,7 +14,6 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     border-radius: 12px 12px 0 0;
     display: flex;
     align-items: center;
-    gap: 16px;
 }
 .header-logo {
     width: 60px; height: 60px;
@@ -25,6 +24,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     flex-shrink: 0;
 }
 .header-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.header-copy { padding-left: 22px; }
 .header-title { color: #fff; font-size: 19px; font-weight: 700; line-height: 1.2; }
 .header-sub { color: rgba(255,255,255,0.65); font-size: 11px; margin-top: 3px; line-height: 1.4; }
 .accent-bar { height: 4px; background: linear-gradient(90deg, #F37021, #c2400a); }
@@ -94,7 +94,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
         <div class="header-logo">
             <img src="{{ asset('images/logo-undip.png') }}" alt="Logo Universitas Diponegoro">
         </div>
-        <div>
+        <div class="header-copy">
             <div class="header-title">SIPEER UNDIP</div>
             <div class="header-sub">
                 Sistem Informasi Academic &amp; Employer Peer<br>
@@ -143,6 +143,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     <div class="footer">
         Email ini dikirim secara otomatis oleh sistem SIPEER UNDIP.<br>
         Mohon tidak membalas email ini.<br><br>
+        Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)<br>
         &copy; {{ date('Y') }} SIPEER — Sistem Informasi Academic &amp; Employer Peer<br>
         Universitas Diponegoro &bull; <a href="mailto:{{ config('mail.from.address') }}">{{ config('mail.from.address') }}</a>
     </div>
