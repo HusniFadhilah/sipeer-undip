@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\AcademicJobTitle;
 use App\Models\BroadSubject;
 use App\Models\Country;
+use App\Models\EmployerIndustry;
 use App\Models\EmployerPosition;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
@@ -42,6 +44,8 @@ class ExcelTemplateService
         $countries   = Country::where('is_active', true)->orderBy('name')->get();
         $territories = Territory::where('is_active', true)->orderBy('name')->get();
         $positions   = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $industries  = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $jobTitles   = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $requiredMap = ImportColumnSetting::requiredMap();
         $isRequired = fn(string $key): bool => (bool) ($requiredMap[$key] ?? true);
         $titleLastColumn = $peerType === 'employer' ? self::EMPLOYER_LAST_COLUMN : self::ACADEMIC_LAST_COLUMN;
@@ -59,9 +63,9 @@ class ExcelTemplateService
         $lk = $book->getActiveSheet()->setTitle('Lookup');
         $lk->setSheetState(Worksheet::SHEETSTATE_VERYHIDDEN);
 
-        // A: peer types
-        $lk->setCellValue('A1', 'academic');
-        $lk->setCellValue('A2', 'employer');
+        // A: peer type for this template only
+        $lk->setCellValue('A1', $peerType);
+        $peerTypeCount = 1;
 
         // B: titles
         $titles = [
@@ -160,6 +164,21 @@ class ExcelTemplateService
         foreach ($positions as $i => $position) {
             $lk->setCellValue($positionCol . ($i + 1), $position->name);
         }
+        $positionListLastRow = max(1, $positionCount);
+
+        $industryCol = Coordinate::stringFromColumnIndex(9 + $broadCount + 3 + $countryCount);
+        $industryCount = $industries->count();
+        foreach ($industries as $i => $industry) {
+            $lk->setCellValue($industryCol . ($i + 1), $industry->name);
+        }
+        $industryListLastRow = max(1, $industryCount);
+
+        $jobTitleCol = Coordinate::stringFromColumnIndex(10 + $broadCount + 3 + $countryCount);
+        $jobTitleCount = $jobTitles->count();
+        foreach ($jobTitles as $i => $jobTitle) {
+            $lk->setCellValue($jobTitleCol . ($i + 1), $jobTitle->name);
+        }
+        $jobTitleListLastRow = max(1, $jobTitleCount);
 
         /* ─────────────────────────────────────────────────────
          |  SHEET 2: Template (main data entry)
@@ -297,6 +316,9 @@ class ExcelTemplateService
         if ($records === null) {
             $firstBroad = $broadSubjects->first();
             $firstSpec  = $specificSubjects->where('broad_subject_id', $firstBroad?->id)->first();
+            $firstPosition = $positions->first()?->name ?? 'Chief Executive Officer';
+            $firstIndustry = $industries->first()?->name ?? '';
+            $firstJobTitle = $jobTitles->first()?->name ?? '';
 
             $ws->setCellValue("A{$sampleRow}", (int) date('Y'));
             $ws->setCellValue("B{$sampleRow}", $peerType);
@@ -306,8 +328,8 @@ class ExcelTemplateService
             $ws->setCellValue("F{$sampleRow}", 'Doe');
 
             if ($peerType === 'employer') {
-                $ws->setCellValue("G{$sampleRow}", 'Chief Executive Officer');
-                $ws->setCellValue("H{$sampleRow}", 'Technology');
+                $ws->setCellValue("G{$sampleRow}", $firstPosition);
+                $ws->setCellValue("H{$sampleRow}", $firstIndustry);
                 $ws->setCellValue("I{$sampleRow}", 'Tech Corp International');
                 $ws->setCellValue("J{$sampleRow}", 'United States');
                 $ws->setCellValue("K{$sampleRow}", 'john.doe@techcorp.com');
@@ -315,7 +337,7 @@ class ExcelTemplateService
                 $ws->setCellValue("M{$sampleRow}", '<- Ini hanyalah baris contoh saja. Silahkan dihapus');
                 $ws->setCellValue("N{$sampleRow}", '');
             } else {
-                $ws->setCellValue("G{$sampleRow}", 'Professor of Engineering');
+                $ws->setCellValue("G{$sampleRow}", $firstJobTitle);
                 $ws->setCellValue("H{$sampleRow}", 'Engineering Department');
                 $ws->setCellValue("I{$sampleRow}", 'Massachusetts Institute of Technology');
                 $ws->setCellValue("J{$sampleRow}", 'United States');
@@ -439,7 +461,7 @@ class ExcelTemplateService
             ->setPrompt("Pilih jenis peer dari dropdown:\n• academic  → peer akademik/universitas\n• employer → peer industri/perusahaan")
             ->setErrorTitle('Peer Type Tidak Valid')
             ->setError("Harus 'academic' atau 'employer'.\nPilih dari dropdown.")
-            ->setFormula1('Lookup!$A$1:$A$2');
+            ->setFormula1("Lookup!\$A\$1:\$A\${$peerTypeCount}");
 
         // C: Fakultas (dropdown)
         $ws->getDataValidation("C{$validationStartRow}:C{$lastRow}")
@@ -487,20 +509,19 @@ class ExcelTemplateService
                 ->setPrompt("Jabatan responden employer.\nPilih dari daftar QS-oriented atau ketik manual.\nContoh: HR Manager, Talent Acquisition Manager, Director")
                 ->setErrorTitle('Position')
                 ->setError("Position belum ada di daftar master, namun data tetap tersimpan.")
-                ->setFormula1("Lookup!\${$positionCol}\$1:\${$positionCol}\${$positionCount}");
+                ->setFormula1("Lookup!\${$positionCol}\$1:\${$positionCol}\${$positionListLastRow}");
 
             // H: Industry (required)
             $ws->getDataValidation("H{$validationStartRow}:H{$lastRow}")
-                ->setType(DataValidation::TYPE_TEXTLENGTH)
-                ->setErrorStyle(DataValidation::STYLE_STOP)
-                ->setAllowBlank(false)
-                ->setShowInputMessage(true)->setShowErrorMessage(true)
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_INFORMATION)
+                ->setAllowBlank(!$isRequired('industry'))
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
                 ->setPromptTitle('🏭 Industry (Wajib)')
-                ->setPrompt("Sektor industri perusahaan.\nWajib diisi.\nContoh: Technology, Manufacturing, Finance, Energy")
-                ->setErrorTitle('Industry Kosong')
-                ->setError("Industry wajib diisi.")
-                ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
-                ->setFormula1('1');
+                ->setPrompt("Sektor industri perusahaan.\nPilih dari master Employer Industry atau ketik manual jika belum tersedia.")
+                ->setErrorTitle('Industry')
+                ->setError("Industry belum ada di daftar master, namun data tetap tersimpan.")
+                ->setFormula1("Lookup!\${$industryCol}\$1:\${$industryCol}\${$industryListLastRow}");
 
             // I: Company (required)
             $ws->getDataValidation("I{$validationStartRow}:I{$lastRow}")
@@ -543,16 +564,15 @@ class ExcelTemplateService
         } else {
             // G: Job Title (required)
             $ws->getDataValidation("G{$validationStartRow}:G{$lastRow}")
-                ->setType(DataValidation::TYPE_TEXTLENGTH)
-                ->setErrorStyle(DataValidation::STYLE_STOP)
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_INFORMATION)
                 ->setAllowBlank(!$isRequired('job_title'))
-                ->setShowInputMessage(true)->setShowErrorMessage(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
                 ->setPromptTitle('💼 Job Title (Wajib)')
-                ->setPrompt("Jabatan atau posisi pekerjaan.\nWajib diisi.\nContoh: Professor, CEO, Director, Researcher, Lecturer")
-                ->setErrorTitle('Job Title Kosong')
-                ->setError("Job Title wajib diisi.")
-                ->setOperator(DataValidation::OPERATOR_GREATERTHANOREQUAL)
-                ->setFormula1('1');
+                ->setPrompt("Jabatan akademik.\nPilih dari master Academic Job Title atau ketik manual jika belum tersedia.")
+                ->setErrorTitle('Job Title')
+                ->setError("Job Title belum ada di daftar master, namun data tetap tersimpan.")
+                ->setFormula1("Lookup!\${$jobTitleCol}\$1:\${$jobTitleCol}\${$jobTitleListLastRow}");
 
             // I: Institution (required)
             $ws->getDataValidation("I{$validationStartRow}:I{$lastRow}")

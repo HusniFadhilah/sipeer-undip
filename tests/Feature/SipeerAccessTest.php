@@ -149,6 +149,44 @@ class SipeerAccessTest extends TestCase
         $response->assertSessionHasErrors('specific_subject_id');
     }
 
+    public function test_peer_email_check_detects_existing_email(): void
+    {
+        $this->createPeerRecord($this->facultyA, 'draft', [
+            'email' => 'alice@mit.edu',
+        ]);
+
+        $response = $this->getJson(route('public.peer-email-check', [
+            'peer_type' => 'academic',
+            'email' => 'Alice@MIT.edu',
+        ]));
+
+        $response->assertOk();
+        $response->assertJsonPath('exists', true);
+    }
+
+    public function test_duplicate_peer_email_fails_validation(): void
+    {
+        $this->createPeerRecord($this->facultyA, 'draft', [
+            'email' => 'alice@mit.edu',
+        ]);
+
+        $response = $this->actingAs($this->adminUser)
+            ->post(route('peer-records.store', 'academic'), [
+                'peer_type' => 'academic',
+                'year' => 2026,
+                'faculty_id' => $this->facultyA->id,
+                'first_name' => 'Different',
+                'last_name' => 'Person',
+                'job_title' => 'Professor',
+                'institution' => 'MIT',
+                'broad_subject_id' => $this->broad->id,
+                'specific_subject_id' => $this->specific->id,
+                'email' => 'alice@mit.edu',
+            ]);
+
+        $response->assertSessionHasErrors('email');
+    }
+
     public function test_admin_can_filter_peer_records_with_multiple_values(): void
     {
         $countryUs = Country::create(['name' => 'United States', 'code' => 'US', 'is_active' => true]);

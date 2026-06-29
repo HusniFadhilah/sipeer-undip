@@ -150,6 +150,7 @@ class PeerRecordController extends Controller
             $data['faculty_id'] = $user->faculty_id;
         }
 
+        $this->ensureUniquePeerEmail($data, $peerType);
         $this->ensureUniquePeerIdentity($data, $peerType);
 
         $record = PeerRecord::create($data);
@@ -210,6 +211,7 @@ class PeerRecordController extends Controller
         $data = $this->validatePeerData($request, $peerType, $user, $peerRecord);
         $data['updated_by'] = $user->id;
 
+        $this->ensureUniquePeerEmail($data, $peerType, $peerRecord);
         $this->ensureUniquePeerIdentity($data, $peerType, $peerRecord);
 
         $peerRecord->update($data);
@@ -359,6 +361,7 @@ class PeerRecordController extends Controller
         $created = 0;
         $recordsToCreate = [];
 
+        $seenEmails = [];
         $seenIdentities = [];
 
         foreach ($validated['rows'] as $index => $row) {
@@ -448,6 +451,20 @@ class PeerRecordController extends Controller
                 $seenIdentities[$identityKey] = $index;
             }
 
+            $emailKey = $this->peerEmailKey($recordData, $peerType);
+            if ($emailKey !== null) {
+                if (isset($seenEmails[$emailKey])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "rows.$index.email" => [__('peer.duplicate_email_row', [
+                            'email' => $recordData['email'],
+                        ])],
+                    ]);
+                }
+
+                $seenEmails[$emailKey] = $index;
+            }
+
+            $this->ensureUniquePeerEmail($recordData, $peerType, null, "rows.$index.email");
             $this->ensureUniquePeerIdentity($recordData, $peerType, null, "rows.$index.email");
             $recordsToCreate[] = $recordData;
         }
@@ -1010,6 +1027,44 @@ class PeerRecordController extends Controller
                 'name' => $this->peerIdentityName($data),
                 'email' => $data['email'],
             ])],
+        ]);
+    }
+
+    private function ensureUniquePeerEmail(array $data, string $peerType, ?PeerRecord $ignore = null, string $field = 'email'): void
+    {
+        if ($this->peerEmailKey($data, $peerType) === null) {
+            return;
+        }
+
+        $query = PeerRecord::query()
+            ->where('peer_type', $peerType)
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')]);
+
+        if ($ignore) {
+            $query->whereKeyNot($ignore->getKey());
+        }
+
+        if (!$query->exists()) {
+            return;
+        }
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            $field => [__('peer.duplicate_email', [
+                'type' => __('peer.' . $peerType . '_peer'),
+                'email' => $data['email'],
+            ])],
+        ]);
+    }
+
+    private function peerEmailKey(array $data, string $peerType): ?string
+    {
+        if ($this->normalizeIdentityPart($data['email'] ?? '') === '') {
+            return null;
+        }
+
+        return implode('|', [
+            $this->normalizeIdentityPart($peerType),
+            $this->normalizeIdentityPart($data['email'] ?? ''),
         ]);
     }
 

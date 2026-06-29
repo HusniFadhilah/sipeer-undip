@@ -13,8 +13,20 @@
         'fastmail.com',
         'tutanota.com', 'tuta.com',
     ]);
-    const message = @json(__('peer.institutional_email_required'));
+    const institutionalMessage = @json(__('peer.institutional_email_required'));
+    const duplicateEmailTemplate = @json(__('peer.duplicate_email', ['type' => ':type', 'email' => ':email']));
+    const duplicateRowTemplate = @json(__('peer.duplicate_email_row', ['email' => ':email']));
+    const checkingMessage = @json(__('peer.checking_email'));
+    const peerTypeLabels = {
+        academic: @json(__('peer.academic_peer')),
+        employer: @json(__('peer.employer_peer')),
+    };
+    const duplicateCheckUrl = @json(route('public.peer-email-check'));
+    const defaultPeerType = @json($peerType ?? null);
+    const ignoreId = @json(isset($peerRecord) ? $peerRecord->id : null);
     const selector = 'input[type="email"][name="email"], input[type="email"][name$="[email]"]';
+    const debounceTimers = new WeakMap();
+    const abortControllers = new WeakMap();
 
     const emailDomain = (value) => {
         const atPos = String(value || '').trim().toLowerCase().lastIndexOf('@');
@@ -32,11 +44,11 @@
     };
 
     const errorClass = (input) => input.classList.contains('pub-input')
-        ? 'js-institutional-email-error pub-err'
-        : 'js-institutional-email-error text-red-500 text-xs mt-1';
+        ? 'js-peer-email-error pub-err'
+        : 'js-peer-email-error text-red-500 text-xs mt-1';
 
     const ensureError = (input) => {
-        let error = input.parentElement?.querySelector('.js-institutional-email-error');
+        let error = input.parentElement?.querySelector('.js-peer-email-error');
         if (!error) {
             error = document.createElement('p');
             error.className = errorClass(input);
@@ -52,24 +64,136 @@
         }
     };
 
-    const validate = (input) => {
+    const emailValue = (input) => String(input?.value || '').trim().toLowerCase();
+
+    const peerTypeFor = (input) => input?.dataset?.peerType
+        || input?.closest('form')?.querySelector('input[name="peer_type"]')?.value
+        || defaultPeerType;
+
+    const duplicateMessage = (template, replacements) => Object.entries(replacements).reduce(
+        (message, [key, value]) => message.replaceAll(`:${key}`, value),
+        template
+    );
+
+    const localDuplicateInput = (input) => {
+        const value = emailValue(input);
+        if (!value) return null;
+
+        const peerType = peerTypeFor(input);
+        return Array.from(document.querySelectorAll(selector)).find((other) => {
+            if (other === input) return false;
+            if (peerTypeFor(other) !== peerType) return false;
+            return emailValue(other) === value;
+        });
+    };
+
+    const setMessage = (input, message, invalid = Boolean(message)) => {
+        const error = ensureError(input);
+        error.textContent = message || '';
+        error.style.display = message ? 'block' : 'none';
+        input.setCustomValidity(invalid ? message : '');
+        setInvalidClass(input, invalid);
+    };
+
+    const validateInstitutional = (input) => {
         if (!input?.matches?.(selector)) return true;
 
         const domain = emailDomain(input.value);
         const invalid = Boolean(input.value.trim()) && isPublicDomain(domain);
-        const error = ensureError(input);
-
-        error.textContent = invalid ? message : '';
-        error.style.display = invalid ? 'block' : 'none';
-        input.setCustomValidity(invalid ? message : '');
-        setInvalidClass(input, invalid);
+        if (invalid) {
+            setMessage(input, institutionalMessage);
+        }
 
         return !invalid;
     };
 
-    document.addEventListener('input', (event) => validate(event.target));
-    document.addEventListener('change', (event) => validate(event.target));
-    document.addEventListener('blur', (event) => validate(event.target), true);
+    const validateLocalDuplicate = (input) => {
+        if (!input?.matches?.(selector)) return true;
+
+        if (localDuplicateInput(input)) {
+            setMessage(input, duplicateMessage(duplicateRowTemplate, { email: emailValue(input) }));
+            return false;
+        }
+
+        return true;
+    };
+
+    const checkRemoteDuplicate = async (input) => {
+        if (!input?.matches?.(selector)) return true;
+        if (!input.value.trim() || !validateInstitutional(input) || !validateLocalDuplicate(input)) return false;
+
+        const peerType = peerTypeFor(input);
+        if (!peerType) return true;
+
+        abortControllers.get(input)?.abort();
+        const controller = new AbortController();
+        abortControllers.set(input, controller);
+
+        setMessage(input, checkingMessage, false);
+
+        try {
+            const url = new URL(duplicateCheckUrl, window.location.origin);
+            url.searchParams.set('peer_type', peerType);
+            url.searchParams.set('email', input.value.trim());
+            if (ignoreId) url.searchParams.set('ignore_id', ignoreId);
+
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json' },
+                signal: controller.signal,
+            });
+            if (!response.ok) return true;
+
+            const data = await response.json();
+            if (data.exists) {
+                setMessage(input, duplicateMessage(duplicateEmailTemplate, {
+                    type: peerTypeLabels[peerType] || peerType,
+                    email: input.value.trim(),
+                }));
+                return false;
+            }
+
+            if (emailValue(input) && validateInstitutional(input) && validateLocalDuplicate(input)) {
+                setMessage(input, '');
+            }
+            return true;
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                setMessage(input, '');
+            }
+            return true;
+        }
+    };
+
+    const validate = (input) => {
+        if (!input?.matches?.(selector)) return true;
+        if (!input.value.trim()) {
+            setMessage(input, '');
+            return true;
+        }
+        if (!validateInstitutional(input)) return false;
+        if (!validateLocalDuplicate(input)) return false;
+        setMessage(input, '');
+        return true;
+    };
+
+    const scheduleRemoteCheck = (input) => {
+        if (!input?.matches?.(selector)) return;
+        window.clearTimeout(debounceTimers.get(input));
+        debounceTimers.set(input, window.setTimeout(() => checkRemoteDuplicate(input), 450));
+    };
+
+    document.addEventListener('input', (event) => {
+        validate(event.target);
+        scheduleRemoteCheck(event.target);
+    });
+    document.addEventListener('change', (event) => {
+        validate(event.target);
+        scheduleRemoteCheck(event.target);
+    });
+    document.addEventListener('blur', (event) => {
+        validate(event.target);
+        checkRemoteDuplicate(event.target);
+    }, true);
 
     document.addEventListener('submit', (event) => {
         const invalidInput = Array.from(event.target.querySelectorAll(selector)).find((input) => !validate(input));
@@ -81,7 +205,10 @@
     }, true);
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll(selector).forEach(validate);
+        document.querySelectorAll(selector).forEach((input) => {
+            validate(input);
+            scheduleRemoteCheck(input);
+        });
     });
 })();
 </script>

@@ -168,6 +168,7 @@ class PublicSurveyController extends Controller
                 'updated_by'       => null,
             ];
 
+            $this->ensureUniquePeerEmail($recordData, 'employer');
             $this->ensureUniquePeerIdentity($recordData, 'employer');
 
             PeerRecord::create($recordData);
@@ -232,6 +233,7 @@ class PublicSurveyController extends Controller
                 'updated_by'             => null,
             ];
 
+            $this->ensureUniquePeerEmail($recordData, 'academic');
             $this->ensureUniquePeerIdentity($recordData, 'academic');
 
             PeerRecord::create($recordData);
@@ -309,6 +311,29 @@ class PublicSurveyController extends Controller
             'email' => [__('peer.duplicate_identity', [
                 'type' => __('peer.' . $peerType . '_peer'),
                 'name' => trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')),
+                'email' => $data['email'],
+            ])],
+        ]);
+    }
+
+    private function ensureUniquePeerEmail(array $data, string $peerType): void
+    {
+        if ($this->normalizeIdentityPart($data['email'] ?? '') === '') {
+            return;
+        }
+
+        $exists = PeerRecord::query()
+            ->where('peer_type', $peerType)
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
+            ->exists();
+
+        if (!$exists) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'email' => [__('peer.duplicate_email', [
+                'type' => __('peer.' . $peerType . '_peer'),
                 'email' => $data['email'],
             ])],
         ]);

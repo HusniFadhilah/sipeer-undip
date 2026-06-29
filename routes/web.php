@@ -243,6 +243,24 @@ Route::get('/qs-academic-survey-consent-form', function () {
 
 // Public API for survey form dropdowns (mirrors /api/* but without auth)
 Route::prefix('public-api')->group(function () {
+    Route::get('/peer-email-check', function (Request $request) {
+        $request->validate([
+            'peer_type' => 'required|in:academic,employer',
+            'email' => 'required|email',
+            'ignore_id' => 'nullable|integer',
+        ]);
+
+        $query = \App\Models\PeerRecord::query()
+            ->where('peer_type', $request->peer_type)
+            ->whereRaw('LOWER(TRIM(email)) = ?', [mb_strtolower(trim($request->email))]);
+
+        if ($request->filled('ignore_id')) {
+            $query->whereKeyNot($request->integer('ignore_id'));
+        }
+
+        return response()->json(['exists' => $query->exists()]);
+    })->name('public.peer-email-check');
+
     Route::get('/specific-subjects', function (Request $request) {
         $subjects = SpecificSubject::where('is_active', true)
             ->when($request->broad_subject_id, fn($q) => $q->where('broad_subject_id', $request->broad_subject_id))

@@ -72,8 +72,11 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
             <form method="POST" action="{{ route('peer-records.upload.import', $peerType) }}" style="display:contents;">
                 @csrf
                 <input type="hidden" name="batch_id" value="{{ $batch->id }}">
-                <button type="button" class="prev-btn prev-btn-success"
-                    onclick="swalConfirm(this.closest('form'), @json(__('peer.confirm_import')), @json(__('peer.import_valid_only')), @json(__('app.btn_import')), '#16a34a')">
+                <button type="button" class="prev-btn prev-btn-success js-preview-import"
+                    data-confirm-title="{{ __('peer.confirm_import') }}"
+                    data-confirm-text="{{ __('peer.import_valid_only') }}"
+                    data-confirm-button="{{ __('app.btn_import') }}"
+                    data-confirm-color="#16a34a">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     {{ __('peer.preview_import_btn', ['count' => $batch->valid_rows]) }}
                 </button>
@@ -314,4 +317,22 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
         </table>
     </div>
 </div>
+
+<script>
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('.js-preview-import');
+
+    if (!button) {
+        return;
+    }
+
+    swalConfirm(
+        button.closest('form'),
+        button.dataset.confirmTitle,
+        button.dataset.confirmText,
+        button.dataset.confirmButton,
+        button.dataset.confirmColor
+    );
+});
+</script>
 </x-app-layout>

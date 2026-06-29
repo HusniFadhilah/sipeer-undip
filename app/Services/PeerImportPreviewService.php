@@ -69,6 +69,7 @@ class PeerImportPreviewService
 
         $result = [];
         $validCount = $invalidCount = 0;
+        $seenEmails = [];
         $seenIdentities = [];
 
         foreach ($dataRows as $rowIdx => $row) {
@@ -99,12 +100,14 @@ class PeerImportPreviewService
             }
 
             // ── Peer Type ────────────────────────────────────
-            $ptRaw = strtolower($mapped['peer type'] ?? $mapped['peer_type'] ?? '');
-            $data['peer_type'] = in_array($ptRaw, ['academic', 'employer']) ? $ptRaw : $peerType;
+            $ptRaw = strtolower(trim($mapped['peer type'] ?? $mapped['peer_type'] ?? ''));
+            $data['peer_type'] = $peerType;
             if ($ptRaw === '') {
                 $this->requireValue($errors, 'peer_type', 'Peer Type', $ptRaw);
             } elseif (!in_array($ptRaw, ['academic', 'employer'])) {
                 $errors[] = "Kolom Peer Type: '{$ptRaw}' tidak valid. Harus academic atau employer.";
+            } elseif ($ptRaw !== $peerType) {
+                $errors[] = "Kolom Peer Type harus '{$peerType}' sesuai template yang diupload.";
             }
 
             // ── Nama fields ──────────────────────────────────
@@ -281,6 +284,24 @@ class PeerImportPreviewService
                     $seenIdentities[$identityKey] ??= $excelRow;
                 }
 
+                $emailKey = $this->peerEmailKey($data);
+                if ($emailKey !== null && isset($seenEmails[$emailKey])) {
+                    $errors[] = __('peer.duplicate_email_row', [
+                        'email' => $data['email'],
+                    ]);
+                }
+
+                if ($emailKey !== null) {
+                    $seenEmails[$emailKey] ??= $excelRow;
+                }
+
+                if ($this->existingPeerEmailExists($data)) {
+                    $errors[] = __('peer.duplicate_email', [
+                        'type' => __('peer.' . $data['peer_type'] . '_peer'),
+                        'email' => $data['email'],
+                    ]);
+                }
+
                 if ($this->existingPeerIdentityExists($data)) {
                     $errors[] = __('peer.duplicate_identity_import', [
                         'type' => __('peer.' . $data['peer_type'] . '_peer'),
@@ -325,6 +346,30 @@ class PeerImportPreviewService
             ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
             ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
             ->exists();
+    }
+
+    private function existingPeerEmailExists(array $data): bool
+    {
+        if ($this->peerEmailKey($data) === null) {
+            return false;
+        }
+
+        return PeerRecord::query()
+            ->where('peer_type', $data['peer_type'])
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
+            ->exists();
+    }
+
+    private function peerEmailKey(array $data): ?string
+    {
+        if ($this->normalizeIdentityPart($data['email'] ?? '') === '') {
+            return null;
+        }
+
+        return implode('|', [
+            $this->normalizeIdentityPart($data['peer_type'] ?? ''),
+            $this->normalizeIdentityPart($data['email'] ?? ''),
+        ]);
     }
 
     private function peerIdentityKey(array $data): ?string
