@@ -1,3 +1,6 @@
+@php
+    $dialCodes = \App\Support\DialCodes::map();
+@endphp
 <x-app-layout :title="__('app.btn_add') . ' ' . __('peer.' . $peerType . '_peer')">
     <div class="max-w-4xl">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -96,11 +99,12 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.country') }}</label>
-                    <select name="country" id="country-select" data-select2="false"
+                    <select name="country" id="country-select"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @if(old('country'))
-                            <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
-                        @endif
+                        <option value="">{{ __('app.select_country') }}</option>
+                        @foreach($countries as $c)
+                            <option value="{{ $c->name }}" data-dial-code="{{ $dialCodes[strtoupper((string) $c->code)] ?? '' }}" {{ old('country') == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -149,11 +153,12 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.country') }}</label>
-                    <select name="country" id="country-select" data-select2="false"
+                    <select name="country" id="country-select"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @if(old('country'))
-                            <option value="{{ old('country') }}" selected>{{ old('country') }}</option>
-                        @endif
+                        <option value="">{{ __('app.select_country') }}</option>
+                        @foreach($countries as $c)
+                            <option value="{{ $c->name }}" data-dial-code="{{ $dialCodes[strtoupper((string) $c->code)] ?? '' }}" {{ old('country') == $c->name ? 'selected' : '' }}>{{ $c->name }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -344,40 +349,9 @@
         document.getElementById(wrapId).classList.toggle('hidden', select.value !== 'Other');
     }
     </script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
-
-        function select2Opts(url, placeholder, getExtraData) {
-            return {
-                placeholder: placeholder,
-                allowClear: true,
-                tags: true,
-                width: '100%',
-                ajax: {
-                    url: url,
-                    delay: 200,
-                    data: function(params) {
-                        var extra = getExtraData ? getExtraData() : {};
-                        extra.q = params.term || '';
-                        return extra;
-                    },
-                    processResults: function(data) {
-                        return { results: data.map(function(r) { return { id: r.name, text: r.name }; }) };
-                    },
-                    cache: true,
-                },
-                minimumInputLength: 0,
-            };
-        }
-
-        $('#country-select').select2(select2Opts('/api/countries', @json(__('app.select_country')), null));
-    });
-    </script>
     @include('peer-records.partials.institutional-email-client-validation')
 
     @php
-    $dialCodes = \App\Support\DialCodes::map();
     $phoneCountriesJson = $countries->map(fn($c) => [
         'name' => $c->name,
         'dial_code' => $dialCodes[strtoupper((string) $c->code)] ?? null,

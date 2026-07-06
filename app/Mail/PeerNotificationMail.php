@@ -40,8 +40,9 @@ class PeerNotificationMail extends Mailable
     public function headers(): Headers
     {
         $from = config('mail.from.address');
+
         return new Headers(
-            messageId: null,
+            messageId: $this->makeMessageId($from),
             references: [],
             text: [
                 'List-Unsubscribe' => "<mailto:{$from}?subject=unsubscribe>",
@@ -57,5 +58,16 @@ class PeerNotificationMail extends Mailable
             view: 'emails.peer-notification',
             text: 'emails.peer-notification-text',
         );
+    }
+
+    private function makeMessageId(?string $from): string
+    {
+        $domain = 'sipeer.siraga-undip.id';
+
+        if (is_string($from) && filter_var($from, FILTER_VALIDATE_EMAIL)) {
+            $domain = substr(strrchr($from, '@'), 1) ?: $domain;
+        }
+
+        return bin2hex(random_bytes(16)) . '@' . $domain;
     }
 }
