@@ -151,6 +151,7 @@ return [
     'btn_upload_preview'        => 'Unggah & Pratinjau',
     'lbl_faculty'               => 'Fakultas',
     'lbl_back'                  => '← Kembali',
+    'updated_at'                => 'Diperbarui',
 
     // Dashboard
     'hello'                 => 'Halo,',

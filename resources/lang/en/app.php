@@ -151,6 +151,7 @@ return [
     'btn_upload_preview'        => 'Upload & Preview',
     'lbl_faculty'               => 'Faculty',
     'lbl_back'                  => '← Back',
+    'updated_at'                => 'Updated',
 
     // Dashboard
     'hello'                 => 'Hello,',

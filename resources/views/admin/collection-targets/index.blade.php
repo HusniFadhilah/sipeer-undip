@@ -100,7 +100,7 @@
                         {{ __('admin.target_total') }}: <strong>{{ number_format($target->target_total) }}</strong>
                     </div>
                     <div class="text-xs text-gray-400 mt-0.5">
-                        {{ __('app.updated_at') ?? 'Updated' }}: {{ $target->updated_at->format('d M Y H:i') }}
+                        {{ __('app.updated_at') }}: {{ $target->updated_at->format('d M Y H:i') }}
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
