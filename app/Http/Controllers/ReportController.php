@@ -174,22 +174,22 @@ class ReportController extends Controller
         $peerTypeLabel = match($filters['peer_type'] ?? null) {
             'academic' => 'Academic',
             'employer' => 'Employer',
-            default    => 'Academic & Employer',
+            default    => __('admin.pdf_academic_and_employer'),
         };
 
-        $docTitle = "Export Data {$peerTypeLabel} Peer — SIPEER UNDIP";
+        $docTitle = __('admin.export_data_title', ['label' => $peerTypeLabel]);
 
-        $filterYear         = $filters['year'] ?? 'Semua';
-        $filterPeerType     = ucfirst($filters['peer_type'] ?? 'Semua');
+        $filterYear         = $filters['year'] ?? __('admin.label_all');
+        $filterPeerType     = ucfirst($filters['peer_type'] ?? __('admin.label_all'));
         $filterFaculty      = isset($filters['faculty_id'])
-            ? (Faculty::find($filters['faculty_id'])?->name ?? 'Semua')
-            : 'Semua';
+            ? (Faculty::find($filters['faculty_id'])?->name ?? __('admin.label_all'))
+            : __('admin.label_all');
         $filterStatus       = isset($filters['status'])
             ? ucfirst(str_replace('_', ' ', $filters['status']))
-            : 'Semua';
+            : __('admin.label_all');
         $filterBroadSubject = isset($filters['broad_subject_id'])
-            ? (BroadSubject::find($filters['broad_subject_id'])?->name ?? 'Semua')
-            : 'Semua';
+            ? (BroadSubject::find($filters['broad_subject_id'])?->name ?? __('admin.label_all'))
+            : __('admin.label_all');
 
         $pdf = Pdf::loadView('reports.pdf', compact(
             'records', 'logoBase64', 'docTitle',

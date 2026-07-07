@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Export PDF - SIPEER UNDIP</title>
+    <title>{{ __('admin.export_pdf_title') }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -171,29 +171,29 @@
         </div>
         <div class="kop-text">
             <div class="kop-title">Universitas Diponegoro</div>
-            <div class="kop-sub">SIPEER — Sistem Informasi Academic &amp; Employer Peer</div>
+            <div class="kop-sub">{{ __('admin.pdf_system_name') }}</div>
             <div class="kop-doc">{{ $docTitle }}</div>
         </div>
         <div class="kop-right">
-            Tanggal Cetak: {{ now()->format('d/m/Y H:i') }}<br>
-            Dicetak oleh: {{ auth()->user()->name }}
+            {{ __('admin.pdf_print_date') }}: {{ now()->format('d/m/Y H:i') }}<br>
+            {{ __('admin.pdf_printed_by') }}: {{ auth()->user()->name }}
         </div>
     </div>
 
     <!-- ══ FILTER INFO ════════════════════════════════════════════ -->
     <div class="filter-bar">
-        <span><span class="filter-label">Tahun:</span> {{ $filterYear }}</span>
+        <span><span class="filter-label">{{ __('admin.pdf_year_label') }}:</span> {{ $filterYear }}</span>
         <span><span class="filter-label">Peer Type:</span> {{ $filterPeerType }}</span>
-        @if($filterFaculty !== 'Semua')<span><span class="filter-label">Fakultas:</span> {{ $filterFaculty }}</span>@endif
-        @if($filterStatus !== 'Semua')<span><span class="filter-label">Status:</span> {{ $filterStatus }}</span>@endif
-        @if($filterBroadSubject !== 'Semua')<span><span class="filter-label">Broad Subject:</span> {{ $filterBroadSubject }}</span>@endif
+        @if($filterFaculty !== __('admin.label_all'))<span><span class="filter-label">{{ __('app.nav_faculty') }}:</span> {{ $filterFaculty }}</span>@endif
+        @if($filterStatus !== __('admin.label_all'))<span><span class="filter-label">{{ __('app.status') }}:</span> {{ $filterStatus }}</span>@endif
+        @if($filterBroadSubject !== __('admin.label_all'))<span><span class="filter-label">{{ __('peer.broad_subject') }}:</span> {{ $filterBroadSubject }}</span>@endif
     </div>
 
     <!-- ══ SUMMARY ════════════════════════════════════════════════ -->
     <div class="summary">
         <div class="summary-box">
             <div class="summary-num">{{ $records->count() }}</div>
-            <div class="summary-lbl">Total Data</div>
+            <div class="summary-lbl">{{ __('admin.total_data') }}</div>
         </div>
         <div class="summary-box">
             <div class="summary-num">{{ $records->where('peer_type', 'academic')->count() }}</div>
@@ -205,11 +205,11 @@
         </div>
         <div class="summary-box">
             <div class="summary-num">{{ $records->pluck('faculty_id')->unique()->count() }}</div>
-            <div class="summary-lbl">Fakultas</div>
+            <div class="summary-lbl">{{ __('app.nav_faculty') }}</div>
         </div>
         <div class="summary-box">
             <div class="summary-num">{{ $records->where('status', 'validated')->count() }}</div>
-            <div class="summary-lbl">Validated</div>
+            <div class="summary-lbl">{{ __('app.status_validated') }}</div>
         </div>
     </div>
 
@@ -227,19 +227,19 @@
         <thead>
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
-                <th style="width:4%;">Year</th>
-                <th style="width:7%;">Fakultas</th>
-                <th style="width:4%;">Title</th>
-                <th style="width:10%;">First Name</th>
-                <th style="width:10%;">Last Name</th>
-                <th style="width:12%;">Position</th>
-                <th style="width:10%;">Industry</th>
-                <th style="width:10%;">Company</th>
-                <th style="width:6%;">Country</th>
-                <th style="width:9%;">Email</th>
-                <th style="width:6%;">Phone</th>
-                <th style="width:7%;">Kontak Person</th>
-                <th style="width:3%;">Status</th>
+                <th style="width:4%;">{{ __('peer.year') }}</th>
+                <th style="width:7%;">{{ __('app.nav_faculty') }}</th>
+                <th style="width:4%;">{{ __('peer.title') }}</th>
+                <th style="width:10%;">{{ __('peer.first_name') }}</th>
+                <th style="width:10%;">{{ __('peer.last_name') }}</th>
+                <th style="width:12%;">{{ __('peer.position') }}</th>
+                <th style="width:10%;">{{ __('peer.industry') }}</th>
+                <th style="width:10%;">{{ __('peer.company') }}</th>
+                <th style="width:6%;">{{ __('peer.country') }}</th>
+                <th style="width:9%;">{{ __('peer.email') }}</th>
+                <th style="width:6%;">{{ __('peer.phone') }}</th>
+                <th style="width:7%;">{{ __('peer.faculty_contact_person') }}</th>
+                <th style="width:3%;">{{ __('peer.status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -265,7 +265,7 @@
             @empty
             <tr>
                 <td colspan="14" class="text-center" style="padding:12pt; color:#999;">
-                    Tidak ada data ditemukan
+                    {{ __('admin.no_data_found') }}
                 </td>
             </tr>
             @endforelse
@@ -277,19 +277,19 @@
         <thead>
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
-                <th style="width:4%;">Year</th>
-                <th style="width:6%;">Fakultas</th>
-                <th style="width:4%;">Title</th>
-                <th style="width:9%;">First Name</th>
-                <th style="width:9%;">Last Name</th>
-                <th style="width:10%;">Job Title</th>
-                <th style="width:10%;">Institution</th>
-                <th style="width:6%;">Country</th>
-                <th style="width:8%;">Email</th>
-                <th style="width:8%;">Broad Subject</th>
+                <th style="width:4%;">{{ __('peer.year') }}</th>
+                <th style="width:6%;">{{ __('app.nav_faculty') }}</th>
+                <th style="width:4%;">{{ __('peer.title') }}</th>
+                <th style="width:9%;">{{ __('peer.first_name') }}</th>
+                <th style="width:9%;">{{ __('peer.last_name') }}</th>
+                <th style="width:10%;">{{ __('peer.job_title') }}</th>
+                <th style="width:10%;">{{ __('peer.institution') }}</th>
+                <th style="width:6%;">{{ __('peer.country') }}</th>
+                <th style="width:8%;">{{ __('peer.email') }}</th>
+                <th style="width:8%;">{{ __('peer.broad_subject') }}</th>
                 <th style="width:8%;">Specific Subject</th>
-                <th style="width:10%;">Kontak Person</th>
-                <th style="width:6%;">Status</th>
+                <th style="width:10%;">{{ __('peer.faculty_contact_person') }}</th>
+                <th style="width:6%;">{{ __('peer.status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -305,8 +305,8 @@
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
-                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
-                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? __('peer.other_prefix').' '.$r->broad_subject_other : '–') }}</td>
+                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? __('peer.other_prefix').' '.$r->specific_subject_other : '–') }}</td>
                 <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
@@ -315,7 +315,7 @@
             @empty
             <tr>
                 <td colspan="14" class="text-center" style="padding:12pt; color:#999;">
-                    Tidak ada data ditemukan
+                    {{ __('admin.no_data_found') }}
                 </td>
             </tr>
             @endforelse
@@ -332,19 +332,19 @@
         <thead>
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
-                <th style="width:4%;">Year</th>
-                <th style="width:6%;">Fakultas</th>
-                <th style="width:4%;">Title</th>
-                <th style="width:9%;">First Name</th>
-                <th style="width:9%;">Last Name</th>
-                <th style="width:10%;">Job Title</th>
-                <th style="width:10%;">Institution</th>
-                <th style="width:6%;">Country</th>
-                <th style="width:8%;">Email</th>
-                <th style="width:8%;">Broad Subject</th>
+                <th style="width:4%;">{{ __('peer.year') }}</th>
+                <th style="width:6%;">{{ __('app.nav_faculty') }}</th>
+                <th style="width:4%;">{{ __('peer.title') }}</th>
+                <th style="width:9%;">{{ __('peer.first_name') }}</th>
+                <th style="width:9%;">{{ __('peer.last_name') }}</th>
+                <th style="width:10%;">{{ __('peer.job_title') }}</th>
+                <th style="width:10%;">{{ __('peer.institution') }}</th>
+                <th style="width:6%;">{{ __('peer.country') }}</th>
+                <th style="width:8%;">{{ __('peer.email') }}</th>
+                <th style="width:8%;">{{ __('peer.broad_subject') }}</th>
                 <th style="width:8%;">Specific Subject</th>
-                <th style="width:10%;">Kontak Person</th>
-                <th style="width:6%;">Status</th>
+                <th style="width:10%;">{{ __('peer.faculty_contact_person') }}</th>
+                <th style="width:6%;">{{ __('peer.status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -360,15 +360,15 @@
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
-                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? 'Other: '.$r->broad_subject_other : '–') }}</td>
-                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? 'Other: '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? __('peer.other_prefix').' '.$r->broad_subject_other : '–') }}</td>
+                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? __('peer.other_prefix').' '.$r->specific_subject_other : '–') }}</td>
                 <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
                 </td>
             </tr>
             @empty
-            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">{{ __('app.no_data') }}</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -383,19 +383,19 @@
         <thead>
             <tr>
                 <th style="width:2%; text-align:center;">#</th>
-                <th style="width:4%;">Year</th>
-                <th style="width:7%;">Fakultas</th>
-                <th style="width:4%;">Title</th>
-                <th style="width:10%;">First Name</th>
-                <th style="width:10%;">Last Name</th>
-                <th style="width:11%;">Position</th>
-                <th style="width:9%;">Industry</th>
-                <th style="width:11%;">Company</th>
-                <th style="width:6%;">Country</th>
-                <th style="width:9%;">Email</th>
-                <th style="width:6%;">Phone</th>
-                <th style="width:8%;">Kontak Person</th>
-                <th style="width:3%;">Status</th>
+                <th style="width:4%;">{{ __('peer.year') }}</th>
+                <th style="width:7%;">{{ __('app.nav_faculty') }}</th>
+                <th style="width:4%;">{{ __('peer.title') }}</th>
+                <th style="width:10%;">{{ __('peer.first_name') }}</th>
+                <th style="width:10%;">{{ __('peer.last_name') }}</th>
+                <th style="width:11%;">{{ __('peer.position') }}</th>
+                <th style="width:9%;">{{ __('peer.industry') }}</th>
+                <th style="width:11%;">{{ __('peer.company') }}</th>
+                <th style="width:6%;">{{ __('peer.country') }}</th>
+                <th style="width:9%;">{{ __('peer.email') }}</th>
+                <th style="width:6%;">{{ __('peer.phone') }}</th>
+                <th style="width:8%;">{{ __('peer.faculty_contact_person') }}</th>
+                <th style="width:3%;">{{ __('peer.status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -419,7 +419,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">Tidak ada data</td></tr>
+            <tr><td colspan="14" class="text-center" style="padding:8pt; color:#999;">{{ __('app.no_data') }}</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -429,7 +429,7 @@
     <table class="data">
         <tbody>
             <tr>
-                <td class="text-center" style="padding:12pt; color:#999;">Tidak ada data ditemukan</td>
+                <td class="text-center" style="padding:12pt; color:#999;">{{ __('admin.no_data_found') }}</td>
             </tr>
         </tbody>
     </table>
@@ -439,11 +439,11 @@
     <!-- ══ FOOTER ═════════════════════════════════════════════════ -->
     <div class="footer">
         <div class="footer-left">
-            SIPEER — Sistem Informasi Academic &amp; Employer Peer Universitas Diponegoro &nbsp;|&nbsp;
-            Dokumen ini digenerate otomatis — {{ now()->format('d F Y') }}
+            {{ __('admin.pdf_system_name') }} Universitas Diponegoro &nbsp;|&nbsp;
+            {{ __('admin.pdf_auto_generated') }} — {{ now()->format('d F Y') }}
         </div>
         <div class="footer-right">
-            Total: {{ $records->count() }} data
+            {{ __('admin.pdf_col_total') }}: {{ $records->count() }} data
         </div>
     </div>
 

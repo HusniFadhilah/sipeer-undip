@@ -1,9 +1,9 @@
-<x-app-layout title="Pengaturan Kolom Import">
+<x-app-layout :title="__('admin.import_column_settings_title')">
     <div class="max-w-3xl space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-200">
                 <h2 class="font-semibold text-gray-800">{{ __('admin.import_required_columns') }}</h2>
-                <p class="text-xs text-gray-500 mt-1">Centang kolom yang wajib diisi saat preview/import Excel. Default sistem: semua wajib kecuali Phone.</p>
+                <p class="text-xs text-gray-500 mt-1">{{ __('admin.import_column_settings_desc') }}</p>
             </div>
 
             <form method="POST" action="{{ route('import-column-settings.update') }}">

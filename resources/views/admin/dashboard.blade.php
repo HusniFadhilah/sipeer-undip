@@ -1181,7 +1181,7 @@
                             <option value="line">Line</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartType">
-                            <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                             </button>
@@ -1208,7 +1208,7 @@
                             <option value="asc">{{ __('admin.sort_asc') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartSort">
-                            <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                             </button>
@@ -1231,7 +1231,7 @@
                             <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartLabel">
-                            <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                             </button>
@@ -1262,7 +1262,7 @@
                             <option value="polarArea">Polar</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartType">
-                            <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <circle cx="12" cy="12" r="8" stroke-width="2" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v8h8" /></svg>
@@ -1287,7 +1287,7 @@
                             <option value="employer">Employer</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartSeries">
-                            <button type="button" class="adb-icon-btn" title="Data chart" aria-label="Data chart">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_data') }}" aria-label="{{ __('admin.chart_data') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h6" /></svg>
                             </button>
@@ -1310,7 +1310,7 @@
                             <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartLabel">
-                            <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                             </button>
@@ -1353,7 +1353,7 @@
                         <option value="line">Line</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahChartType">
-                        <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1370,7 +1370,7 @@
                         <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahSort">
-                        <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1389,7 +1389,7 @@
                         <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahLabel">
-                        <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1419,7 +1419,7 @@
                 <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Belum ada data untuk kategori ini.
+                {{ __('admin.no_category_data') }}
             </div>
             <div class="dist-chart-wrap" id="distChartWrap">
                 <canvas id="distChart"></canvas>
@@ -1431,7 +1431,7 @@
                 <div class="dist-settings-panel" id="distSettingsPanel">
                     <div class="dist-sp-head">
                         <span>{{ __('admin.map_settings') }}</span>
-                        <button type="button" class="dist-sp-close" id="distSettingsClose" aria-label="Tutup">
+                        <button type="button" class="dist-sp-close" id="distSettingsClose" aria-label="{{ __('admin.close') }}">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
@@ -1510,7 +1510,7 @@
                         <option value="card">Card</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartType">
-                        <button type="button" class="adb-icon-btn" title="Tipe chart" aria-label="Tipe chart">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1536,7 +1536,7 @@
                         <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartSort">
-                        <button type="button" class="adb-icon-btn" title="Urutan data" aria-label="Urutan data">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1555,7 +1555,7 @@
                         <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartLabel">
-                        <button type="button" class="adb-icon-btn" title="Label chart" aria-label="Label chart">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
@@ -1577,7 +1577,7 @@
                 <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Belum ada data untuk kategori ini.
+                {{ __('admin.no_category_data') }}
             </div>
             <div id="subjectChartWrap" style="position:relative; height:260px; display:none;">
                 <canvas id="subjectChart"></canvas>
@@ -1593,7 +1593,7 @@
         </div>
         <div class="adb-table-wrap">
             @php
-            $maxFacultyTotal = max(1, collect($facultyStats)->max('total'));
+            $grandFacultyTotal = max(1, collect($facultyStats)->sum('total'));
             $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
             @endphp
             @if($hasTarget)
@@ -1621,7 +1621,7 @@
                 <tbody>
                     @foreach($facultyStats as $fs)
                     @php
-                    $proportion = min(100, round($fs['total'] / $maxFacultyTotal * 100));
+                    $proportion = min(100, round($fs['total'] / $grandFacultyTotal * 100));
                     $progressTarget = $hasTarget ? min(100, round($fs['total'] / $collectionTarget->target_total * 100)) : 0;
                     @endphp
                     <tr>
@@ -2842,7 +2842,7 @@
             }).addTo(distLeafletMap);
 
             const densityLegend = document.getElementById('distDensityLegend');
-            densityLegend.innerHTML = '<div class="dist-density-legend-title">Kategori Wilayah</div>'
+            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('admin.region_category') }}</div>'
                 + '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>'
                 + '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>'
                 + '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
