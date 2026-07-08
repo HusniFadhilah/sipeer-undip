@@ -380,6 +380,27 @@
                         <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
                         <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" class="${ic}">
                     </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)} <span class="text-red-500">*</span></label>
+                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
+                            ${opts(broadSubjects, cm.selectBroadSubject)}
+                            <option value="__other">${escapeHtml(cm.otherLabel)}</option>
+                        </select>
+                        <div id="broad-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][broad_subject_other]" id="broad-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'broad_subject_other'))}" placeholder="${escapeHtml(cm.phBroadOther)}" class="${ic}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)} <span class="text-red-500">*</span></label>
+                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
+                            <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
+                        </select>
+                        <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
+                            <input type="text" name="rows[${idx}][specific_subject_other]" id="specific-other-${idx}"
+                                   value="${escapeHtml(fieldValue(initialData, 'specific_subject_other'))}" placeholder="${escapeHtml(cm.phSpecificOther)}" class="${ic}">
+                        </div>
+                    </div>
                     ${phoneInputGroup(idx, initialData)}
                     <div class="sm:col-span-2 lg:col-span-3">
                         <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
@@ -617,7 +638,6 @@
             const _pendingRows = [];
 
             function bindRowEvents(idx) {
-                if (isEmployer) return;
                 $(`#broad-${idx}`).off('change.specific').on('change.specific', function() {
                     loadSpecific(idx);
                 });
@@ -651,7 +671,7 @@
                     $(`#country-${idx}`).val(String(country)).trigger('change.select2');
                 }
 
-                if (!isEmployer && broadSubjectId) {
+                if (broadSubjectId) {
                     $(`#broad-${idx}`).val(String(broadSubjectId)).trigger('change.select2');
                     loadSpecific(idx, specificSubjectId);
                 }

@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\BroadSubject;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class BroadSubjectController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         return view('admin.broad-subjects.index');
     }
@@ -22,9 +23,10 @@ class BroadSubjectController extends Controller
         $search = trim((string) $request->input('search.value', ''));
         $orderCol = (int) $request->input('order.0.column', 0);
         $orderDir = $request->input('order.0.dir') === 'desc' ? 'desc' : 'asc';
+        $type   = in_array($request->input('type'), ['academic', 'employer']) ? $request->input('type') : 'academic';
 
-        $total = BroadSubject::count();
-        $query = BroadSubject::withCount('specificSubjects');
+        $total = BroadSubject::ofType($type)->count();
+        $query = BroadSubject::ofType($type)->withCount('specificSubjects');
 
         if ($search !== '') {
             $query->where('name', 'like', "%{$search}%");
@@ -88,7 +90,8 @@ class BroadSubjectController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255|unique:broad_subjects',
+            'type' => 'required|in:academic,employer',
+            'name' => ['required', 'string', 'max:255', Rule::unique('broad_subjects')->where('type', $request->input('type'))],
             'sort_order' => 'integer|min:0',
             'is_active' => 'boolean',
         ]);
@@ -96,7 +99,7 @@ class BroadSubjectController extends Controller
         $subject = BroadSubject::create($data);
         AuditLogService::log('create_broad_subject', 'BroadSubject', $subject->id);
 
-        return redirect()->route('broad-subjects.index')->with('success', __('admin.broad_subject_created'));
+        return redirect()->route('broad-subjects.index', ['type' => $data['type']])->with('success', __('admin.broad_subject_created'));
     }
 
     public function edit(BroadSubject $broadSubject)
@@ -107,7 +110,8 @@ class BroadSubjectController extends Controller
     public function update(Request $request, BroadSubject $broadSubject)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255|unique:broad_subjects,name,'.$broadSubject->id,
+            'type' => 'required|in:academic,employer',
+            'name' => ['required', 'string', 'max:255', Rule::unique('broad_subjects')->where('type', $request->input('type'))->ignore($broadSubject->id)],
             'sort_order' => 'integer|min:0',
             'is_active' => 'boolean',
         ]);
@@ -115,7 +119,7 @@ class BroadSubjectController extends Controller
         $broadSubject->update($data);
         AuditLogService::log('update_broad_subject', 'BroadSubject', $broadSubject->id);
 
-        return redirect()->route('broad-subjects.index')->with('success', __('admin.broad_subject_updated'));
+        return redirect()->route('broad-subjects.index', ['type' => $data['type']])->with('success', __('admin.broad_subject_updated'));
     }
 
     public function destroy(BroadSubject $broadSubject)

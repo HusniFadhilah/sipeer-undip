@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
@@ -19,14 +20,29 @@ class PeerNotificationMail extends Mailable
 
     public string $recipientName;
 
+    /** @var array<int, array{path: string, name: string, mime: ?string}> */
+    public array $attachmentFiles;
+
     public function __construct(
         ?string $emailSubject,
         ?string $emailBody,
         ?string $recipientName = '',
+        array $attachmentFiles = [],
     ) {
         $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
         $this->emailBody = (string) $emailBody;
         $this->recipientName = trim((string) $recipientName);
+        $this->attachmentFiles = $attachmentFiles;
+    }
+
+    public function attachments(): array
+    {
+        return array_map(
+            fn(array $file) => Attachment::fromStorageDisk('local', $file['path'])
+                ->as($file['name'])
+                ->withMime($file['mime'] ?? 'application/octet-stream'),
+            $this->attachmentFiles
+        );
     }
 
     public function envelope(): Envelope

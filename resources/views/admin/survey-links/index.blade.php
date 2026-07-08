@@ -24,18 +24,26 @@
                 <h2 class="font-semibold text-gray-800">{{ __('survey.links_academic_title') }}</h2>
                 <p class="text-xs text-gray-500 mt-0.5">{{ __('survey.links_academic_desc') }}</p>
             </div>
+            @if(\App\Services\ImportSettingService::isEnabled('survey_academic_nomination') || \App\Services\ImportSettingService::isEnabled('survey_academic_self'))
             <form method="POST" action="{{ route('survey-links.store') }}" class="flex flex-wrap justify-end gap-2">
                 @csrf
                 <input type="hidden" name="peer_type" value="academic">
                 <input type="text" name="label" value="{{ old('peer_type') === 'academic' ? old('label') : '' }}" placeholder="{{ __('survey.links_label_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44">
                 <input type="text" name="survey_title" value="{{ old('peer_type') === 'academic' ? old('survey_title') : '' }}" placeholder="{{ __('survey.links_survey_title_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-52">
                 <select name="form_type" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+                    @if(\App\Services\ImportSettingService::isEnabled('survey_academic_nomination'))
                     <option value="nominate" {{ (old('peer_type') === 'academic' && old('form_type') === 'nominate') ? 'selected' : '' }}>{{ __('survey.links_form_type_nominate') }}</option>
+                    @endif
+                    @if(\App\Services\ImportSettingService::isEnabled('survey_academic_self'))
                     <option value="self"     {{ (old('peer_type') === 'academic' && old('form_type') === 'self')     ? 'selected' : '' }}>{{ __('survey.links_form_type_self') }}</option>
+                    @endif
                 </select>
                 <input type="text" name="custom_token" value="{{ old('peer_type') === 'academic' ? old('custom_token') : '' }}" placeholder="{{ __('survey.links_slug_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44">
                 <button type="submit" class="btn-sipeer text-sm">+ {{ __('survey.links_generate') }}</button>
             </form>
+            @else
+            <span class="text-xs text-red-400 italic">{{ __('survey.mode_disabled') }}</span>
+            @endif
         </div>
 
         @php $academicLinks = $links->where('peer_type', 'academic'); @endphp
@@ -96,18 +104,26 @@
                 <h2 class="font-semibold text-gray-800">{{ __('survey.links_employer_title') }}</h2>
                 <p class="text-xs text-gray-500 mt-0.5">{{ __('survey.links_employer_desc') }}</p>
             </div>
+            @if(\App\Services\ImportSettingService::isEnabled('survey_employer_nomination') || \App\Services\ImportSettingService::isEnabled('survey_employer_self'))
             <form method="POST" action="{{ route('survey-links.store') }}" class="flex flex-wrap justify-end gap-2">
                 @csrf
                 <input type="hidden" name="peer_type" value="employer">
                 <input type="text" name="label" value="{{ old('peer_type') === 'employer' ? old('label') : '' }}" placeholder="{{ __('survey.links_label_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44">
                 <input type="text" name="survey_title" value="{{ old('peer_type') === 'employer' ? old('survey_title') : '' }}" placeholder="{{ __('survey.links_survey_title_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-52">
                 <select name="form_type" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+                    @if(\App\Services\ImportSettingService::isEnabled('survey_employer_nomination'))
                     <option value="nominate" {{ (old('peer_type') === 'employer' && old('form_type') === 'nominate') ? 'selected' : '' }}>{{ __('survey.links_form_type_nominate') }}</option>
+                    @endif
+                    @if(\App\Services\ImportSettingService::isEnabled('survey_employer_self'))
                     <option value="self"     {{ (old('peer_type') === 'employer' && old('form_type') === 'self')     ? 'selected' : '' }}>{{ __('survey.links_form_type_self') }}</option>
+                    @endif
                 </select>
                 <input type="text" name="custom_token" value="{{ old('peer_type') === 'employer' ? old('custom_token') : '' }}" placeholder="{{ __('survey.links_slug_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44">
                 <button type="submit" class="btn-sipeer text-sm">+ {{ __('survey.links_generate') }}</button>
             </form>
+            @else
+            <span class="text-xs text-red-400 italic">{{ __('survey.mode_disabled') }}</span>
+            @endif
         </div>
 
         @php $employerLinks = $links->where('peer_type', 'employer'); @endphp

@@ -1,12 +1,19 @@
 <x-app-layout title="Broad Subject">
+    @php $type = request('type', 'academic'); @endphp
     <div class="space-y-4">
-        <div class="flex justify-end">
-            <a href="{{ route('broad-subjects.create') }}" class="btn-sipeer text-sm">+ {{ __('admin.add_broad_subject') }}</a>
+        <div class="flex items-center justify-between">
+            <div class="flex gap-2">
+                <a href="{{ route('broad-subjects.index', ['type' => 'academic']) }}"
+                   class="px-3 py-1.5 rounded-lg text-sm font-medium {{ $type === 'academic' ? 'bg-orange-100 text-orange-700' : 'text-gray-500 hover:bg-gray-100' }}">{{ __('peer.academic_peer') }}</a>
+                <a href="{{ route('broad-subjects.index', ['type' => 'employer']) }}"
+                   class="px-3 py-1.5 rounded-lg text-sm font-medium {{ $type === 'employer' ? 'bg-orange-100 text-orange-700' : 'text-gray-500 hover:bg-gray-100' }}">{{ __('peer.employer_peer') }}</a>
+            </div>
+            <a href="{{ route('broad-subjects.create', ['type' => $type]) }}" class="btn-sipeer text-sm">+ {{ __('admin.add_broad_subject') }}</a>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <table class="w-full text-sm js-data-table"
                    data-dt-server-side="true"
-                   data-dt-ajax="{{ route('broad-subjects.datatable') }}">
+                   data-dt-ajax="{{ route('broad-subjects.datatable', ['type' => $type]) }}">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="text-left px-4 py-3 font-semibold text-gray-600">{{ __('admin.sort_order') }}</th>

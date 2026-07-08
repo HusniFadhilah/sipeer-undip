@@ -368,6 +368,7 @@ window.SIPEER_I18N = {
                 <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                 @if(Auth::user()->isSuperAdmin())
                 <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
+                <a href="{{ route('duplicate-settings.edit') }}" class="sp-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
                 <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
                 @endif
             </div>

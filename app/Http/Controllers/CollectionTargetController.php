@@ -3,28 +3,39 @@
 namespace App\Http\Controllers;
 
 use App\Models\CollectionTarget;
+use App\Models\Faculty;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CollectionTargetController extends Controller
 {
     public function index(Request $request)
     {
-        $targets    = CollectionTarget::orderByDesc('year')->get();
+        $targets    = CollectionTarget::global()->orderByDesc('year')->get();
         $editId     = $request->integer('edit_id') ?: null;
         $editTarget = $editId ? $targets->firstWhere('id', $editId) : null;
 
-        return view('admin.collection-targets.index', compact('targets', 'editTarget'));
+        $facultyYear = $request->integer('faculty_year')
+            ?: ($targets->firstWhere('is_active', true)?->year ?? $targets->first()?->year ?? now()->year);
+
+        $faculties = Faculty::where('is_active', true)->orderBy('code')->get();
+        [$globalTargetForYear, $facultyTargetMap] = CollectionTarget::targetMapForYear($facultyYear);
+
+        return view('admin.collection-targets.index', compact(
+            'targets', 'editTarget', 'faculties', 'facultyYear', 'globalTargetForYear', 'facultyTargetMap'
+        ));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'year'         => 'required|integer|min:2000|max:2100|unique:collection_targets,year',
+            'year'         => ['required', 'integer', 'min:2000', 'max:2100', Rule::unique('collection_targets', 'year')->where(fn($q) => $q->whereNull('faculty_id'))],
             'target_total' => 'required|integer|min:1',
             'is_active'    => 'boolean',
         ]);
 
+        $data['faculty_id'] = null;
         $data['is_active']  = $request->boolean('is_active');
         $data['created_by'] = auth()->id();
         $data['updated_by'] = auth()->id();
@@ -39,7 +50,7 @@ class CollectionTargetController extends Controller
     public function update(Request $request, CollectionTarget $collectionTarget)
     {
         $data = $request->validate([
-            'year'         => 'required|integer|min:2000|max:2100|unique:collection_targets,year,' . $collectionTarget->id,
+            'year'         => ['required', 'integer', 'min:2000', 'max:2100', Rule::unique('collection_targets', 'year')->where(fn($q) => $q->whereNull('faculty_id'))->ignore($collectionTarget->id)],
             'target_total' => 'required|integer|min:1',
             'is_active'    => 'boolean',
         ]);
@@ -62,7 +73,7 @@ class CollectionTargetController extends Controller
         ]);
         AuditLogService::log('toggle_collection_target', 'CollectionTarget', $collectionTarget->id);
 
-        return redirect()->route('collection-targets.index');
+        return redirect()->back();
     }
 
     public function destroy(CollectionTarget $collectionTarget)
@@ -70,7 +81,51 @@ class CollectionTargetController extends Controller
         AuditLogService::log('delete_collection_target', 'CollectionTarget', $collectionTarget->id);
         $collectionTarget->delete();
 
-        return redirect()->route('collection-targets.index')
-            ->with('success', __('admin.target_deleted'));
+        return redirect()->back()->with('success', __('admin.target_deleted'));
+    }
+
+    public function storeFaculty(Request $request)
+    {
+        $data = $request->validate([
+            'year'                    => 'required|integer|min:2000|max:2100',
+            'targets'                 => 'array',
+            'targets.*'               => 'nullable|integer|min:1',
+        ]);
+
+        foreach ($data['targets'] ?? [] as $facultyId => $targetTotal) {
+            $facultyId = (int) $facultyId;
+
+            if ($targetTotal === null || $targetTotal === '') {
+                CollectionTarget::where('year', $data['year'])->where('faculty_id', $facultyId)->delete();
+                continue;
+            }
+
+            CollectionTarget::updateOrCreate(
+                ['year' => $data['year'], 'faculty_id' => $facultyId],
+                [
+                    'target_total' => $targetTotal,
+                    'is_active'    => true,
+                    'created_by'   => auth()->id(),
+                    'updated_by'   => auth()->id(),
+                ]
+            );
+        }
+        AuditLogService::log('set_faculty_collection_targets', 'CollectionTarget', null);
+
+        return redirect()->route('collection-targets.index', ['faculty_year' => $data['year']])
+            ->with('success', __('admin.target_faculty_saved'));
+    }
+
+    public function resetFacultyTargets(Request $request)
+    {
+        $data = $request->validate([
+            'year' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        CollectionTarget::where('year', $data['year'])->whereNotNull('faculty_id')->delete();
+        AuditLogService::log('reset_faculty_collection_targets', 'CollectionTarget', null);
+
+        return redirect()->route('collection-targets.index', ['faculty_year' => $data['year']])
+            ->with('success', __('admin.target_faculty_reset'));
     }
 }

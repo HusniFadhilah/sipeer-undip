@@ -3,10 +3,10 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AcademicJobTitleController;
 use App\Http\Controllers\CollectionTargetController;
-use App\Http\Controllers\GlobalDownloadController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\EmployerIndustryController;
-use App\Http\Controllers\FacultyDownloadController;
+use App\Http\Controllers\ImportSettingController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\SurveyLinkController;
 use App\Http\Controllers\DataResetController;
@@ -77,14 +77,18 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
-        // Global downloads management
-        Route::get('/admin/global-downloads', [GlobalDownloadController::class, 'index'])->name('global-downloads.index');
-        Route::get('/admin/global-downloads/create', [GlobalDownloadController::class, 'create'])->name('global-downloads.create');
-        Route::post('/admin/global-downloads', [GlobalDownloadController::class, 'store'])->name('global-downloads.store');
-        Route::get('/admin/global-downloads/{download}/edit', [GlobalDownloadController::class, 'edit'])->name('global-downloads.edit');
-        Route::put('/admin/global-downloads/{download}', [GlobalDownloadController::class, 'update'])->name('global-downloads.update');
-        Route::patch('/admin/global-downloads/{download}/toggle', [GlobalDownloadController::class, 'toggle'])->name('global-downloads.toggle');
-        Route::delete('/admin/global-downloads/{download}', [GlobalDownloadController::class, 'destroy'])->name('global-downloads.destroy');
+        // Unified file & download management
+        Route::get('/admin/downloads', [DownloadController::class, 'index'])->name('downloads.index');
+        Route::get('/admin/downloads/create', [DownloadController::class, 'create'])->name('downloads.create');
+        Route::post('/admin/downloads', [DownloadController::class, 'store'])->name('downloads.store');
+        Route::get('/admin/downloads/{download}/edit', [DownloadController::class, 'edit'])->name('downloads.edit');
+        Route::put('/admin/downloads/{download}', [DownloadController::class, 'update'])->name('downloads.update');
+        Route::patch('/admin/downloads/{download}/toggle', [DownloadController::class, 'toggle'])->name('downloads.toggle');
+        Route::delete('/admin/downloads/{download}', [DownloadController::class, 'destroy'])->name('downloads.destroy');
+
+        // Data input settings (import/create/survey-link toggles)
+        Route::get('/admin/data-input-settings', [ImportSettingController::class, 'edit'])->name('data-input-settings.edit');
+        Route::put('/admin/data-input-settings', [ImportSettingController::class, 'update'])->name('data-input-settings.update');
 
         // Collection targets
         Route::get('/admin/collection-targets', [CollectionTargetController::class, 'index'])->name('collection-targets.index');
@@ -92,11 +96,18 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/admin/collection-targets/{collectionTarget}', [CollectionTargetController::class, 'update'])->name('collection-targets.update');
         Route::patch('/admin/collection-targets/{collectionTarget}/toggle', [CollectionTargetController::class, 'toggle'])->name('collection-targets.toggle');
         Route::delete('/admin/collection-targets/{collectionTarget}', [CollectionTargetController::class, 'destroy'])->name('collection-targets.destroy');
+        Route::post('/admin/collection-targets/faculty', [CollectionTargetController::class, 'storeFaculty'])->name('collection-targets.faculty.store');
+        Route::post('/admin/collection-targets/faculty/reset', [CollectionTargetController::class, 'resetFacultyTargets'])->name('collection-targets.faculty.reset');
 
         Route::get('/admin/import-column-settings', [ImportColumnSettingController::class, 'edit'])
             ->name('import-column-settings.edit');
         Route::put('/admin/import-column-settings', [ImportColumnSettingController::class, 'update'])
             ->name('import-column-settings.update');
+
+        Route::get('/admin/duplicate-settings', [\App\Http\Controllers\DuplicateSettingController::class, 'edit'])
+            ->name('duplicate-settings.edit');
+        Route::put('/admin/duplicate-settings', [\App\Http\Controllers\DuplicateSettingController::class, 'update'])
+            ->name('duplicate-settings.update');
 
         Route::get('/admin/data-reset', [DataResetController::class, 'index'])->name('data-reset.index');
         Route::delete('/admin/data-reset', [DataResetController::class, 'destroy'])->name('data-reset.destroy');
@@ -107,21 +118,14 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/admin/survey-links/{surveyLink}/toggle', [SurveyLinkController::class, 'toggle'])->name('survey-links.toggle');
         Route::delete('/admin/survey-links/{surveyLink}', [SurveyLinkController::class, 'destroy'])->name('survey-links.destroy');
 
-        // Faculty downloads — manage (super_admin only)
-        Route::get('/faculties/{faculty}/downloads/create', [FacultyDownloadController::class, 'create'])->name('faculty-downloads.create');
-        Route::post('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'store'])->name('faculty-downloads.store');
-        Route::get('/faculties/{faculty}/downloads/{download}/edit', [FacultyDownloadController::class, 'edit'])->name('faculty-downloads.edit');
-        Route::put('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'update'])->name('faculty-downloads.update');
-        Route::patch('/faculties/{faculty}/downloads/{download}/toggle', [FacultyDownloadController::class, 'toggle'])->name('faculty-downloads.toggle');
-        Route::delete('/faculties/{faculty}/downloads/{download}', [FacultyDownloadController::class, 'destroy'])->name('faculty-downloads.destroy');
     });
 
-    // Global downloads — download (all authenticated roles)
-    Route::get('/global-downloads/{download}/download', [GlobalDownloadController::class, 'download'])->name('global-downloads.download');
+    // Unified downloads — download (all authenticated roles)
+    Route::get('/downloads/{download}/download', [DownloadController::class, 'download'])->name('downloads.download');
 
-    // Faculty downloads — view & download (all authenticated roles)
-    Route::get('/faculties/{faculty}/downloads', [FacultyDownloadController::class, 'index'])->name('faculty-downloads.index');
-    Route::get('/faculties/{faculty}/downloads/{download}/download', [FacultyDownloadController::class, 'download'])->name('faculty-downloads.download');
+    // Faculty downloads — read-only view & download (all authenticated roles)
+    Route::get('/faculties/{faculty}/downloads', [DownloadController::class, 'facultyIndex'])->name('faculty-downloads.index');
+    Route::get('/faculties/{faculty}/downloads/{download}/download', [DownloadController::class, 'facultyDownload'])->name('faculty-downloads.download');
 
     // Peer records (faculty + admin)
     Route::get('/peer-records/{peerType}', [PeerRecordController::class, 'index'])->name('peer-records.index');
@@ -153,6 +157,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
         Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');
         Route::post('/emails/{emailCampaign}/retry', [EmailController::class, 'retryFailed'])->name('emails.retry');
+        Route::get('/emails/{emailCampaign}/attachments/{attachment}', [EmailController::class, 'downloadAttachment'])->name('emails.attachments.download');
     });
 
     // Reports & export
@@ -248,17 +253,17 @@ Route::prefix('public-api')->group(function () {
             'peer_type' => 'required|in:academic,employer',
             'email' => 'required|email',
             'ignore_id' => 'nullable|integer',
+            'year' => 'nullable|integer|digits:4',
         ]);
 
-        $query = \App\Models\PeerRecord::query()
-            ->where('peer_type', $request->peer_type)
-            ->whereRaw('LOWER(TRIM(email)) = ?', [mb_strtolower(trim($request->email))]);
+        $conflict = app(\App\Services\PeerDuplicateChecker::class)->findConflictingEmail(
+            $request->peer_type,
+            $request->email,
+            $request->filled('year') ? $request->integer('year') : (int) date('Y'),
+            $request->filled('ignore_id') ? $request->integer('ignore_id') : null
+        );
 
-        if ($request->filled('ignore_id')) {
-            $query->whereKeyNot($request->integer('ignore_id'));
-        }
-
-        return response()->json(['exists' => $query->exists()]);
+        return response()->json(['exists' => $conflict !== null]);
     })->name('public.peer-email-check');
 
     Route::get('/specific-subjects', function (Request $request) {

@@ -46,6 +46,13 @@
                     <input type="text" name="last_name" value="{{ old('last_name', $peerRecord->last_name) }}" placeholder="{{ __('peer.placeholder_last_name') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                 </div>
 
+                @php
+                    $broadIsOther = is_null($peerRecord->broad_subject_id) && $peerRecord->broad_subject_other;
+                    $specificIsOther = is_null($peerRecord->specific_subject_id) && $peerRecord->specific_subject_other;
+                    $broadSelectVal = old('broad_subject_id', $broadIsOther ? '__other' : $peerRecord->broad_subject_id);
+                    $specificSelectVal = old('specific_subject_id', $specificIsOther ? '__other' : $peerRecord->specific_subject_id);
+                @endphp
+
                 @if($peerType === 'employer')
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.position') }} <span class="text-red-500">*</span></label>
@@ -115,6 +122,8 @@
                         <input type="text" name="phone" id="phone-input" value="{{ old('phone', $peerRecord->phone) }}" placeholder="{{ __('peer.placeholder_phone') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                     </div>
                 </div>
+
+                @include('peer-records.partials.subject-fields-edit')
                 @else
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.job_title') }} <span class="text-red-500">*</span></label>
@@ -171,43 +180,7 @@
                     </div>
                 </div>
 
-                @php
-                    $broadIsOther = is_null($peerRecord->broad_subject_id) && $peerRecord->broad_subject_other;
-                    $specificIsOther = is_null($peerRecord->specific_subject_id) && $peerRecord->specific_subject_other;
-                    $broadSelectVal = old('broad_subject_id', $broadIsOther ? '__other' : $peerRecord->broad_subject_id);
-                    $specificSelectVal = old('specific_subject_id', $specificIsOther ? '__other' : $peerRecord->specific_subject_id);
-                @endphp
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.broad_subject') }} <span class="text-red-500">*</span></label>
-                    <select name="broad_subject_id" id="broad_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        <option value="">{{ __('peer.select_broad_subject') }}</option>
-                        @foreach($broadSubjects as $bs)
-                            <option value="{{ $bs->id }}" {{ $broadSelectVal == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
-                        @endforeach
-                        <option value="__other" {{ $broadSelectVal === '__other' ? 'selected' : '' }}>{{ __('peer.other') }}</option>
-                    </select>
-                    @error('broad_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    <div id="broad_subject_other_wrap" class="mt-2 {{ $broadSelectVal === '__other' ? '' : 'hidden' }}">
-                        <input type="text" name="broad_subject_other" id="broad_subject_other" value="{{ old('broad_subject_other', $peerRecord->broad_subject_other) }}" placeholder="{{ __('peer.placeholder_broad_other') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @error('broad_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.specific_subject') }} <span class="text-red-500">*</span></label>
-                    <select name="specific_subject_id" id="specific_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @foreach($specificSubjects as $ss)
-                            <option value="{{ $ss->id }}" {{ $specificSelectVal == $ss->id ? 'selected' : '' }}>{{ $ss->name }}</option>
-                        @endforeach
-                        <option value="__other" {{ $specificSelectVal === '__other' ? 'selected' : '' }}>{{ __('peer.other') }}</option>
-                    </select>
-                    @error('specific_subject_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    <div id="specific_subject_other_wrap" class="mt-2 {{ $specificSelectVal === '__other' ? '' : 'hidden' }}">
-                        <input type="text" name="specific_subject_other" id="specific_subject_other" value="{{ old('specific_subject_other', $peerRecord->specific_subject_other) }}" placeholder="{{ __('peer.placeholder_specific_other') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                        @error('specific_subject_other')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                    </div>
-                </div>
+                @include('peer-records.partials.subject-fields-edit')
                 @endif
 
                 @if($user->isAdmin())
@@ -246,7 +219,7 @@
         </div>
     </div>
 
-    @if($peerType === 'academic')
+    @if(in_array($peerType, ['academic', 'employer']))
     @php
         $editSpecificSubjects = $specificSubjects->map(fn($s) => ['id' => $s->id, 'broad_subject_id' => $s->broad_subject_id, 'name' => $s->name])->values();
     @endphp

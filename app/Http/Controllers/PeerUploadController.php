@@ -10,6 +10,7 @@ use App\Models\SpecificSubject;
 use App\Models\UploadBatch;
 use App\Services\AuditLogService;
 use App\Services\ExcelTemplateService;
+use App\Services\ImportSettingService;
 use App\Services\PeerImportPreviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,7 @@ class PeerUploadController extends Controller
     public function create(Request $request, string $peerType)
     {
         $this->validatePeerType($peerType);
+        $this->ensureFeatureEnabled("internal_{$peerType}_excel");
         $requiredColumns = ImportColumnSetting::ordered()
             ->where('is_required', true)
             ->pluck('label')
@@ -32,6 +34,7 @@ class PeerUploadController extends Controller
     public function preview(Request $request, string $peerType)
     {
         $this->validatePeerType($peerType);
+        $this->ensureFeatureEnabled("internal_{$peerType}_excel");
         $user = Auth::user();
 
         $request->validate([
@@ -78,6 +81,7 @@ class PeerUploadController extends Controller
     public function import(Request $request, string $peerType)
     {
         $this->validatePeerType($peerType);
+        $this->ensureFeatureEnabled("internal_{$peerType}_excel");
         $user = Auth::user();
 
         $request->validate([
@@ -140,6 +144,13 @@ class PeerUploadController extends Controller
     {
         if (!in_array($type, ['academic', 'employer'])) {
             abort(404);
+        }
+    }
+
+    private function ensureFeatureEnabled(string $key): void
+    {
+        if (!ImportSettingService::isEnabled($key)) {
+            abort(403, __('peer.feature_disabled'));
         }
     }
 }

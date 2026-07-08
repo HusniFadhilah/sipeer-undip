@@ -506,8 +506,7 @@ class PeerRecordSeeder extends Seeder
 
         for ($i = $start; $i < $targetCount; $i++) {
             $isIntl        = mt_rand(1, 100) <= 38;
-            $noEmail       = mt_rand(1, 100) <= 20;
-            $personalEmail = !$noEmail && mt_rand(1, 100) <= 6;
+            $personalEmail = mt_rand(1, 100) <= 6;
             $noDept        = mt_rand(1, 100) <= 12;
             $hasPhone      = mt_rand(1, 100) <= 28;
             $hasNotes      = mt_rand(1, 100) <= 15;
@@ -530,9 +529,7 @@ class PeerRecordSeeder extends Seeder
             $title  = $titlePool[mt_rand(0, $lastTitleIdx)];
 
             // Email
-            if ($noEmail) {
-                $email = null;
-            } elseif ($personalEmail) {
+            if ($personalEmail) {
                 $freemail = ['gmail.com','yahoo.com','hotmail.com','outlook.com'];
                 $slug = strtolower($first) . '.' . strtolower(preg_replace('/[^a-zA-Z]/', '', $last));
                 $email = $slug . '@' . $freemail[mt_rand(0, 3)];

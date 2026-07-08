@@ -47,7 +47,7 @@ class ImportColumnSetting extends Model
                     'label'      => $meta['label'],
                     'sort_order' => $meta['sort_order'],
                     'is_required' => !in_array($key, ['phone', 'notes', 'title', 'last_name', 'department',
-                                                       'country', 'territory', 'email', 'faculty_contact_person']),
+                                                       'country', 'territory', 'faculty_contact_person']),
                 ]
             );
         }

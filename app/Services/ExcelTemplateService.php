@@ -25,7 +25,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class ExcelTemplateService
 {
     private const ACADEMIC_LAST_COLUMN = 'R';
-    private const EMPLOYER_LAST_COLUMN = 'N';
+    private const EMPLOYER_LAST_COLUMN = 'R';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
     private const DATA_START_ROW = 7;
@@ -35,8 +35,8 @@ class ExcelTemplateService
     public function generate(string $peerType, ?iterable $records = null): Spreadsheet
     {
         $faculties      = Faculty::where('is_active', true)->orderBy('code')->get();
-        $broadSubjects  = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
-        $specificSubjects = SpecificSubject::where('is_active', true)
+        $broadSubjects  = BroadSubject::ofType($peerType)->where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::ofType($peerType)->where('is_active', true)
             ->with('broadSubject')
             ->orderBy('broad_subject_id')
             ->orderBy('sort_order')
@@ -247,9 +247,13 @@ class ExcelTemplateService
                 'I' => ['Company',     $isRequired('company'),    32],
                 'J' => ['Country',     $isRequired('country'),    16],
                 'K' => ['Email',       $isRequired('email'),      26],
-                'L' => ['Phone',       $isRequired('phone'),      15],
-                'M' => ['Notes',       $isRequired('notes'),      28],
-                'N' => ['Kontak Person Fakultas', false,           22],
+                'L' => ['Broad Subject',     $isRequired('broad_subject'),    26],
+                'M' => ['Specific Subject',  $isRequired('specific_subject'), 28],
+                'N' => ['Phone',       $isRequired('phone'),      15],
+                'O' => ['Notes',       $isRequired('notes'),      28],
+                'P' => ['Broad Subject Other',    false, 26],
+                'Q' => ['Specific Subject Other', false, 28],
+                'R' => ['Kontak Person Fakultas', false,           22],
             ];
             $titleLastColumn = self::EMPLOYER_LAST_COLUMN;
         } else {
@@ -340,9 +344,13 @@ class ExcelTemplateService
                 $ws->setCellValue("I{$sampleRow}", 'Tech Corp International');
                 $ws->setCellValue("J{$sampleRow}", 'United States');
                 $ws->setCellValue("K{$sampleRow}", 'john.doe@techcorp.com');
-                $ws->setCellValue("L{$sampleRow}", '+1-617-555-0100');
-                $ws->setCellValue("M{$sampleRow}", __('excel_template.sample_row_note'));
-                $ws->setCellValue("N{$sampleRow}", '');
+                $ws->setCellValue("L{$sampleRow}", $firstBroad?->name ?? '');
+                $ws->setCellValue("M{$sampleRow}", $firstSpec?->name ?? '');
+                $ws->setCellValue("N{$sampleRow}", '+1-617-555-0100');
+                $ws->setCellValue("O{$sampleRow}", __('excel_template.sample_row_note'));
+                $ws->setCellValue("P{$sampleRow}", '');
+                $ws->setCellValue("Q{$sampleRow}", '');
+                $ws->setCellValue("R{$sampleRow}", '');
             } else {
                 $ws->setCellValue("G{$sampleRow}", $firstJobTitle);
                 $ws->setCellValue("H{$sampleRow}", 'Engineering Department');
@@ -380,8 +388,12 @@ class ExcelTemplateService
                         $record->company,
                         $record->country,
                         $record->email,
+                        $record->broadSubject?->name,
+                        $record->specificSubject?->name,
                         $record->phone,
                         $record->notes,
+                        $record->broad_subject_other,
+                        $record->specific_subject_other,
                         $record->faculty_contact_person,
                     ];
                 } else {
@@ -568,6 +580,46 @@ class ExcelTemplateService
                 ->setFormula1($isRequired('email')
                     ? "AND(ISNUMBER(FIND(\"@\",K{$validationStartRow})),ISNUMBER(FIND(\".\",K{$validationStartRow},FIND(\"@\",K{$validationStartRow})+1)),LEN(K{$validationStartRow})>5)"
                     : "OR(LEN(K{$validationStartRow})=0,AND(ISNUMBER(FIND(\"@\",K{$validationStartRow})),ISNUMBER(FIND(\".\",K{$validationStartRow},FIND(\"@\",K{$validationStartRow})+1)),LEN(K{$validationStartRow})>5))");
+
+            // L: Broad Subject (dropdown)
+            $ws->getDataValidation("L{$validationStartRow}:L{$lastRow}")
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_WARNING)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
+                ->setPromptTitle(__('excel_template.dv_broad_subject_title'))
+                ->setPrompt(__('excel_template.dv_broad_subject_prompt'))
+                ->setErrorTitle(__('excel_template.dv_broad_subject_error_title'))
+                ->setError(__('excel_template.dv_broad_subject_error'))
+                ->setFormula1("Lookup!\$D\$1:\$D\${$broadCount}");
+
+            // M: Specific Subject (dropdown)
+            $ws->getDataValidation("M{$validationStartRow}:M{$lastRow}")
+                ->setType(DataValidation::TYPE_LIST)
+                ->setErrorStyle(DataValidation::STYLE_WARNING)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
+                ->setPromptTitle(__('excel_template.dv_specific_subject_title'))
+                ->setPrompt(__('excel_template.dv_specific_subject_prompt'))
+                ->setErrorTitle(__('excel_template.dv_specific_subject_error_title'))
+                ->setError(__('excel_template.dv_specific_subject_error'))
+                ->setFormula1("INDIRECT(VLOOKUP(\$L{$validationStartRow},Lookup!\$F\$1:\$G\${$broadCount},2,FALSE))");
+
+            // P: Broad Subject Other
+            $ws->getDataValidation("P{$validationStartRow}:P{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle(__('excel_template.dv_broad_subject_other_title'))
+                ->setPrompt(__('excel_template.dv_broad_subject_other_prompt'));
+
+            // Q: Specific Subject Other
+            $ws->getDataValidation("Q{$validationStartRow}:Q{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle(__('excel_template.dv_specific_subject_other_title'))
+                ->setPrompt(__('excel_template.dv_specific_subject_other_prompt'));
         } else {
             // G: Job Title (required)
             $ws->getDataValidation("G{$validationStartRow}:G{$lastRow}")
@@ -665,9 +717,9 @@ class ExcelTemplateService
         if ($peerType === 'employer') {
             $textHints = [
                 'F' => ['last_name', __('peer.last_name'), __('excel_template.dv_last_name_msg')],
-                'L' => ['phone', __('peer.phone'), __('excel_template.dv_phone_msg')],
-                'M' => ['notes', __('peer.notes'), __('excel_template.dv_notes_msg')],
-                'N' => ['faculty_contact_person', __('peer.faculty_contact_person'), __('excel_template.dv_faculty_contact_msg')],
+                'N' => ['phone', __('peer.phone'), __('excel_template.dv_phone_msg')],
+                'O' => ['notes', __('peer.notes'), __('excel_template.dv_notes_msg')],
+                'R' => ['faculty_contact_person', __('peer.faculty_contact_person'), __('excel_template.dv_faculty_contact_msg')],
             ];
         } else {
             $textHints = [
@@ -732,6 +784,8 @@ class ExcelTemplateService
                 [__('excel_template.rule_data_row_label'), __('excel_template.rule_data_row_val')],
                 [__('excel_template.rule_required_col_label'), collect($columns)->filter(fn($column) => $column[1])->map(fn($column) => $column[0])->implode(', ')],
                 [__('excel_template.rule_dropdown_label'), __('excel_template.rule_dropdown_val_employer')],
+                [__('excel_template.rule_subject_match_label'), __('excel_template.rule_subject_match_val')],
+                [__('excel_template.rule_other_cols_label'), __('excel_template.rule_other_cols_val')],
                 [__('excel_template.rule_file_format_label'), __('excel_template.rule_file_format_val')],
                 [__('excel_template.rule_row_limit_label'), __('excel_template.rule_row_limit_val')],
             ];
@@ -775,6 +829,8 @@ class ExcelTemplateService
                 [__('excel_template.val_industry_empty'), __('excel_template.val_industry_empty_desc')],
                 [__('excel_template.val_company_empty'), __('excel_template.val_company_empty_desc')],
                 [__('excel_template.val_faculty_not_found'), __('excel_template.val_faculty_not_found_desc')],
+                [__('excel_template.val_broad_subject_not_found'), __('excel_template.val_broad_subject_not_found_desc')],
+                [__('excel_template.val_specific_subject_mismatch'), __('excel_template.val_specific_subject_mismatch_desc')],
                 [__('excel_template.val_duplicate'), __('excel_template.val_duplicate_desc')],
             ];
         } else {
@@ -802,8 +858,8 @@ class ExcelTemplateService
             $row++;
         }
 
-        if ($peerType === 'academic') {
-            // Section: Broad → Specific mapping (academic only)
+        if (in_array($peerType, ['academic', 'employer'])) {
+            // Section: Broad → Specific mapping
             $row++;
             $info->setCellValue('B' . $row, __('excel_template.section_subject_list'));
             $info->getStyle('B' . $row)->getFont()->setBold(true)->setSize(10)->getColor()->setRGB('F37021');

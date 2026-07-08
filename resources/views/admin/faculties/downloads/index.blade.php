@@ -9,7 +9,7 @@
                 <span class="text-sm font-semibold text-gray-700">{{ $faculty->code }} — {{ $faculty->name }}</span>
             </div>
             @if(Auth::user()->isSuperAdmin())
-            <a href="{{ route('faculty-downloads.create', $faculty) }}" class="btn-sipeer text-sm">+ {{ __('admin.add_file') }}</a>
+            <a href="{{ route('downloads.index') }}" class="btn-sipeer text-sm">{{ __('admin.files_downloads_title') }}</a>
             @endif
         </div>
 
@@ -30,7 +30,7 @@
                 <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full font-medium">{{ __('admin.global_download_badge') }}</span>
                 <span class="ml-auto text-xs text-gray-400">{{ $globalDownloads->count() }} file</span>
                 @if(Auth::user()->isSuperAdmin())
-                <a href="{{ route('global-downloads.index') }}" class="text-xs text-blue-500 hover:text-blue-700 font-medium">{{ __('admin.global_downloads_manage') }}</a>
+                <a href="{{ route('downloads.index', ['scope' => 'global']) }}" class="text-xs text-blue-500 hover:text-blue-700 font-medium">{{ __('admin.global_downloads_manage') }}</a>
                 @endif
             </div>
             <table class="w-full text-sm">
@@ -54,7 +54,7 @@
                         <td class="px-4 py-3 text-center text-gray-500 text-xs">{{ $dl->formatted_size }}</td>
                         <td class="px-4 py-3 text-center text-gray-500 text-xs">{{ $dl->created_at->format('d M Y') }}</td>
                         <td class="px-4 py-3 text-center">
-                            <a href="{{ route('global-downloads.download', $dl) }}"
+                            <a href="{{ route('downloads.download', $dl) }}"
                                class="inline-flex items-center gap-1 text-sipeer hover:text-orange-700 text-xs font-medium">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -126,20 +126,7 @@
                                     {{ __('admin.downloads') }}
                                 </a>
                                 @if(Auth::user()->isSuperAdmin())
-                                <form method="POST" action="{{ route('faculty-downloads.toggle', [$faculty, $dl]) }}">
-                                    @csrf @method('PATCH')
-                                    <button type="submit"
-                                        class="text-xs font-medium {{ $dl->is_active ? 'text-orange-500 hover:text-orange-700' : 'text-green-600 hover:text-green-800' }}">
-                                        {{ $dl->is_active ? __('app.btn_deactivate') : __('app.btn_activate') }}
-                                    </button>
-                                </form>
-                                <a href="{{ route('faculty-downloads.edit', [$faculty, $dl]) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">{{ __('app.btn_edit') }}</a>
-                                <form method="POST" action="{{ route('faculty-downloads.destroy', [$faculty, $dl]) }}">
-                                    @csrf @method('DELETE')
-                                    <button type="button"
-                                        onclick="swalDelete(this.closest('form'), @json(__('admin.download_delete_confirm')))"
-                                        class="text-red-500 hover:text-red-700 text-xs font-medium">{{ __('app.btn_delete') }}</button>
-                                </form>
+                                <a href="{{ route('downloads.edit', $dl) }}" class="text-blue-500 hover:text-blue-700 text-xs font-medium">{{ __('app.btn_edit') }}</a>
                                 @endif
                             </div>
                         </td>

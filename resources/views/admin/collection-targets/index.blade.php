@@ -67,7 +67,7 @@
                     </button>
                     @if($editTarget)
                     <a href="{{ route('collection-targets.index') }}" class="text-sm px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">
-                        {{ __('app.btn_cancel') ?? __('app.btn_back') }}
+                        {{ __('app.btn_cancel') }}
                     </a>
                     @endif
                 </div>
@@ -131,5 +131,69 @@
     </div>
 
     <p class="text-xs text-gray-400 px-1">{{ __('admin.target_note') }}</p>
+
+    {{-- Target per fakultas --}}
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-3">
+            <h2 class="font-semibold text-gray-800">{{ __('admin.target_per_faculty_title') }}</h2>
+            <form method="GET" action="{{ route('collection-targets.index') }}" class="flex items-center gap-2">
+                <label class="text-xs text-gray-500 font-medium">{{ __('admin.target_faculty_select_year') }}</label>
+                <input type="number" name="faculty_year" min="2000" max="2100" value="{{ $facultyYear }}"
+                    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-24">
+                <button type="submit" class="text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">
+                    {{ __('app.btn_view') }}
+                </button>
+            </form>
+        </div>
+
+        <div class="px-5 py-4">
+            <p class="text-xs text-gray-500 mb-3">{{ __('admin.target_per_faculty_note') }}</p>
+
+            @unless($globalTargetForYear)
+            <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:12px;">
+                {{ __('admin.target_faculty_no_global') }}
+            </div>
+            @else
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:12px;">
+                {{ __('admin.target_active') }} {{ $facultyYear }}: <strong>{{ number_format($globalTargetForYear->target_total) }}</strong>
+            </div>
+            @endunless
+
+            <form method="POST" action="{{ route('collection-targets.faculty.store') }}">
+                @csrf
+                <input type="hidden" name="year" value="{{ $facultyYear }}">
+                <div class="divide-y divide-gray-100 border border-gray-100 rounded-lg">
+                    @foreach($faculties as $faculty)
+                    @php $facTarget = $facultyTargetMap->get($faculty->id); @endphp
+                    <div class="px-4 py-2.5 flex items-center gap-3">
+                        <div class="flex-1 min-w-0 flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700">{{ $faculty->name }}</span>
+                            <span class="text-xs text-gray-400">{{ $faculty->code }}</span>
+                            @if($facTarget)
+                            <span class="badge badge-validated text-xs">{{ __('admin.target_faculty_specific_badge') }}</span>
+                            @endif
+                        </div>
+                        <input type="number" name="targets[{{ $faculty->id }}]" min="1"
+                            value="{{ old('targets.'.$faculty->id, $facTarget?->target_total) }}"
+                            placeholder="{{ __('admin.target_faculty_placeholder') }}"
+                            class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44">
+                    </div>
+                    @endforeach
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn-sipeer text-sm">{{ __('admin.target_faculty_save_all') }}</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ route('collection-targets.faculty.reset') }}" class="mt-3"
+                onsubmit='return confirm(@json(__("admin.target_faculty_reset_confirm")))'>
+                @csrf
+                <input type="hidden" name="year" value="{{ $facultyYear }}">
+                <button type="submit" class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50">
+                    {{ __('admin.target_faculty_reset_all') }}
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
 </x-app-layout>

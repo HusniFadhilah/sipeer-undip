@@ -57,6 +57,7 @@ return [
     'multiple_saved_submitted'  => ':count peer records submitted.',
     'imported'                  => ':count records imported successfully.',
     'batch_processed'           => 'This batch has already been processed.',
+    'feature_disabled'          => 'This data entry method is currently disabled by the administrator.',
 
     // Validation
     'broad_subject_invalid'     => 'Broad subject is not valid.',

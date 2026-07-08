@@ -57,6 +57,7 @@ return [
     'multiple_saved_submitted'  => ':count data peer berhasil disubmit.',
     'imported'                  => ':count data berhasil diimpor.',
     'batch_processed'           => 'Batch ini sudah diproses.',
+    'feature_disabled'          => 'Metode input data ini sedang dinonaktifkan oleh administrator.',
 
     // Validation
     'broad_subject_invalid'     => 'Bidang umum tidak valid.',

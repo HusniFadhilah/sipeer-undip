@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class EmailCampaign extends Model
 {
@@ -21,9 +22,23 @@ class EmailCampaign extends Model
         'sent_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (EmailCampaign $campaign) {
+            foreach ($campaign->attachments as $attachment) {
+                Storage::disk('local')->delete($attachment->storagePath());
+            }
+        });
+    }
+
     public function recipients()
     {
         return $this->hasMany(EmailCampaignRecipient::class);
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(EmailCampaignAttachment::class);
     }
 
     public function creator()

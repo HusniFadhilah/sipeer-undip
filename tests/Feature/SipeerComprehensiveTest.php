@@ -423,6 +423,11 @@ class SipeerComprehensiveTest extends TestCase
         [$faculty] = $this->makeBaseData();
         $user = $this->makeFaculty($faculty->id);
 
+        $broad = BroadSubject::create(['name' => 'Manufacturing', 'type' => 'employer', 'sort_order' => 1, 'is_active' => true]);
+        $specific = SpecificSubject::create([
+            'broad_subject_id' => $broad->id, 'name' => 'Automotive', 'sort_order' => 1, 'is_active' => true,
+        ]);
+
         $response = $this->actingAs($user)->post(route('peer-records.store', 'employer'), [
             'peer_type'  => 'employer',
             'year'       => 2026,
@@ -430,6 +435,8 @@ class SipeerComprehensiveTest extends TestCase
             'position'   => 'CEO',
             'industry'   => 'Technology',
             'company'    => 'Acme Corp',
+            'broad_subject_id'    => $broad->id,
+            'specific_subject_id' => $specific->id,
         ]);
 
         $response->assertRedirect(route('peer-records.index', 'employer'));

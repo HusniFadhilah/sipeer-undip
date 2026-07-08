@@ -13,6 +13,7 @@ use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\SurveyLink;
 use App\Rules\InstitutionalEmail;
+use App\Services\ImportSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -21,6 +22,7 @@ class PublicSurveyController extends Controller
     public function show(string $token)
     {
         $link = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
+        $this->ensureModeEnabled($link);
 
         $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects    = collect();
@@ -61,6 +63,7 @@ class PublicSurveyController extends Controller
     public function store(Request $request, string $token)
     {
         $link     = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
+        $this->ensureModeEnabled($link);
         $peerType = $link->peer_type;
         $formType = $link->form_type ?? 'nominate';
         $isSelf   = $formType === 'self';
@@ -244,10 +247,7 @@ class PublicSurveyController extends Controller
 
     public function showByType(string $peerType)
     {
-        $link = SurveyLink::where('peer_type', $peerType)
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->firstOrFail();
+        $link = $this->firstEnabledLink($peerType);
 
         $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
         $broadSubjects    = $specificSubjects = $jobTitles = $positions = $industries = collect();
@@ -281,12 +281,35 @@ class PublicSurveyController extends Controller
 
     public function storeByType(Request $request, string $peerType)
     {
-        $link = SurveyLink::where('peer_type', $peerType)
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->firstOrFail();
+        $link = $this->firstEnabledLink($peerType);
 
         return $this->store($request, $link->token);
+    }
+
+    private function firstEnabledLink(string $peerType): SurveyLink
+    {
+        $links = SurveyLink::where('peer_type', $peerType)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+
+        $link = $links->first(function (SurveyLink $link) {
+            $formType = $link->form_type ?? 'nominate';
+            $modeKey = "survey_{$link->peer_type}_" . ($formType === 'self' ? 'self' : 'nomination');
+            return ImportSettingService::isEnabled($modeKey);
+        });
+
+        abort_if(!$link, 404);
+
+        return $link;
+    }
+
+    private function ensureModeEnabled(SurveyLink $link): void
+    {
+        $formType = $link->form_type ?? 'nominate';
+        $modeKey = "survey_{$link->peer_type}_" . ($formType === 'self' ? 'self' : 'nomination');
+
+        abort_if(!ImportSettingService::isEnabled($modeKey), 404);
     }
 
     private function ensureUniquePeerIdentity(array $data, string $peerType): void
@@ -296,14 +319,15 @@ class PublicSurveyController extends Controller
             return;
         }
 
-        $exists = PeerRecord::query()
-            ->where('peer_type', $peerType)
-            ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizeIdentityPart($data['first_name'] ?? '')])
-            ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
-            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
-            ->exists();
+        $conflict = app(\App\Services\PeerDuplicateChecker::class)->findConflictingIdentity(
+            $peerType,
+            $data['first_name'] ?? '',
+            $data['last_name'] ?? null,
+            $data['email'] ?? '',
+            isset($data['year']) ? (int) $data['year'] : null
+        );
 
-        if (!$exists) {
+        if (!$conflict) {
             return;
         }
 
@@ -322,12 +346,13 @@ class PublicSurveyController extends Controller
             return;
         }
 
-        $exists = PeerRecord::query()
-            ->where('peer_type', $peerType)
-            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
-            ->exists();
+        $conflict = app(\App\Services\PeerDuplicateChecker::class)->findConflictingEmail(
+            $peerType,
+            $data['email'] ?? '',
+            isset($data['year']) ? (int) $data['year'] : null
+        );
 
-        if (!$exists) {
+        if (!$conflict) {
             return;
         }
 

@@ -1622,7 +1622,7 @@
                     @foreach($facultyStats as $fs)
                     @php
                     $proportion = min(100, round($fs['total'] / $grandFacultyTotal * 100));
-                    $progressTarget = $hasTarget ? min(100, round($fs['total'] / $collectionTarget->target_total * 100)) : 0;
+                    $progressTarget = ($hasTarget && !empty($fs['target_total'])) ? min(100, round($fs['total'] / $fs['target_total'] * 100)) : 0;
                     @endphp
                     <tr>
                         <td>
@@ -1648,13 +1648,17 @@
                         </td>
                         @if($hasTarget)
                         <td class="progress-cell" data-order="{{ $progressTarget }}">
+                            @if(!empty($fs['target_total']))
                             <div class="progress-meta">
-                                <span>{{ $fs['total'] }} / {{ number_format($collectionTarget->target_total) }}</span>
+                                <span>{{ $fs['total'] }} / {{ number_format($fs['target_total']) }}{{ $fs['target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
                                 <span style="color:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $progressTarget }}%</span>
                             </div>
                             <div class="progress-track">
                                 <div class="progress-fill" style="width:{{ $progressTarget }}%;background:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
                             </div>
+                            @else
+                            <span style="color:#9ca3af;">—</span>
+                            @endif
                         </td>
                         @endif
                         <td style="text-align:center;">

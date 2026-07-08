@@ -8,6 +8,14 @@
             <form method="POST" action="{{ route('broad-subjects.store') }}" class="px-6 py-5 space-y-4">
                 @csrf
                 <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.peer_type') }} <span class="text-red-500">*</span></label>
+                    <select name="type" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                        <option value="academic" {{ old('type', request('type', 'academic')) === 'academic' ? 'selected' : '' }}>{{ __('peer.academic_peer') }}</option>
+                        <option value="employer" {{ old('type', request('type', 'academic')) === 'employer' ? 'selected' : '' }}>{{ __('peer.employer_peer') }}</option>
+                    </select>
+                    @error('type')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.name') }} <span class="text-red-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                     @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror

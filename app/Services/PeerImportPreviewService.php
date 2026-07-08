@@ -21,7 +21,7 @@ class PeerImportPreviewService
     private array $requiredMap  = [];
     private array $specByBroad  = [];   // broadId → [lower(name) => SpecificSubject]
 
-    private function loadMasterData(): void
+    private function loadMasterData(string $peerType): void
     {
         $this->requiredMap = ImportColumnSetting::requiredMap();
 
@@ -30,12 +30,12 @@ class PeerImportPreviewService
             $this->facultyByCode[strtolower($f->code)] = $f;
         }
 
-        foreach (BroadSubject::all() as $bs) {
+        foreach (BroadSubject::ofType($peerType)->get() as $bs) {
             $this->broadMap[strtolower($bs->name)] = $bs;
             $this->validBroads[] = $bs->name;
         }
 
-        foreach (SpecificSubject::with('broadSubject')->get() as $ss) {
+        foreach (SpecificSubject::ofType($peerType)->with('broadSubject')->get() as $ss) {
             $this->specificMap[strtolower($ss->name)] = $ss;
             $this->specByBroad[$ss->broad_subject_id][strtolower($ss->name)] = $ss;
         }
@@ -43,7 +43,7 @@ class PeerImportPreviewService
 
     public function preview(string $storedPath, string $peerType, \App\Models\User $user, int $year): array
     {
-        $this->loadMasterData();
+        $this->loadMasterData($peerType);
 
         $fullPath   = Storage::disk('local')->path($storedPath);
         $spreadsheet = IOFactory::load($fullPath);
@@ -143,10 +143,6 @@ class PeerImportPreviewService
                 $data['department']             = null;
                 $data['institution']            = null;
                 $data['territory']              = null;
-                $data['broad_subject_id']       = null;
-                $data['broad_subject_other']    = null;
-                $data['specific_subject_id']    = null;
-                $data['specific_subject_other'] = null;
             } else {
                 // ── Academic-specific fields ──────────────────
                 $data['job_title']  = $mapped['job title']  ?? $mapped['job_title']  ?? '';
@@ -213,54 +209,52 @@ class PeerImportPreviewService
 
             $data['source_faculty_id'] = $data['faculty_id'] ?? null;
 
-            if ($currentPeerType === 'academic') {
-                // ── Broad Subject ─────────────────────────────
-                $broadRaw   = $mapped['broad subject'] ?? $mapped['broad_subject'] ?? '';
-                $broadOther = trim($mapped['broad subject other'] ?? $mapped['broad_subject_other'] ?? '');
-                $broad      = $broadRaw !== '' ? ($this->broadMap[strtolower($broadRaw)] ?? null) : null;
+            // ── Broad Subject ─────────────────────────────
+            $broadRaw   = $mapped['broad subject'] ?? $mapped['broad_subject'] ?? '';
+            $broadOther = trim($mapped['broad subject other'] ?? $mapped['broad_subject_other'] ?? '');
+            $broad      = $broadRaw !== '' ? ($this->broadMap[strtolower($broadRaw)] ?? null) : null;
 
-                if ($broadOther !== '') {
-                    $data['broad_subject_id']    = null;
-                    $data['broad_subject_other'] = $broadOther;
-                } elseif ($broad) {
-                    $data['broad_subject_id']    = $broad->id;
-                    $data['broad_subject_other'] = null;
-                } elseif ($broadRaw !== '') {
-                    $errors[] = "Kolom Broad Subject: '{$broadRaw}' tidak dikenali. Pilihan valid: " . implode(', ', $this->validBroads) . ". Atau kosongkan dan isi kolom Broad Subject Other.";
-                } else {
-                    $this->requireValue($errors, 'broad_subject', 'Broad Subject', $broadRaw);
+            if ($broadOther !== '') {
+                $data['broad_subject_id']    = null;
+                $data['broad_subject_other'] = $broadOther;
+            } elseif ($broad) {
+                $data['broad_subject_id']    = $broad->id;
+                $data['broad_subject_other'] = null;
+            } elseif ($broadRaw !== '') {
+                $errors[] = "Kolom Broad Subject: '{$broadRaw}' tidak dikenali. Pilihan valid: " . implode(', ', $this->validBroads) . ". Atau kosongkan dan isi kolom Broad Subject Other.";
+            } else {
+                $this->requireValue($errors, 'broad_subject', 'Broad Subject', $broadRaw);
+            }
+
+            // ── Specific Subject ──────────────────────────
+            $specRaw   = $mapped['specific subject'] ?? $mapped['specific_subject'] ?? '';
+            $specOther = trim($mapped['specific subject other'] ?? $mapped['specific_subject_other'] ?? '');
+            $specific  = $specRaw !== '' ? ($this->specificMap[strtolower($specRaw)] ?? null) : null;
+
+            if (isset($data['broad_subject_other']) && $data['broad_subject_other'] !== null) {
+                $data['specific_subject_id']    = null;
+                $data['specific_subject_other'] = $specOther !== '' ? $specOther : $specRaw;
+                if ($data['specific_subject_other'] === '') {
+                    $this->requireValue($errors, 'specific_subject', 'Specific Subject Other', '');
                 }
-
-                // ── Specific Subject ──────────────────────────
-                $specRaw   = $mapped['specific subject'] ?? $mapped['specific_subject'] ?? '';
-                $specOther = trim($mapped['specific subject other'] ?? $mapped['specific_subject_other'] ?? '');
-                $specific  = $specRaw !== '' ? ($this->specificMap[strtolower($specRaw)] ?? null) : null;
-
-                if (isset($data['broad_subject_other']) && $data['broad_subject_other'] !== null) {
-                    $data['specific_subject_id']    = null;
-                    $data['specific_subject_other'] = $specOther !== '' ? $specOther : $specRaw;
-                    if ($data['specific_subject_other'] === '') {
-                        $this->requireValue($errors, 'specific_subject', 'Specific Subject Other', '');
-                    }
-                } elseif ($specOther !== '') {
-                    $data['specific_subject_id']    = null;
-                    $data['specific_subject_other'] = $specOther;
-                } elseif ($specific) {
-                    $data['specific_subject_id']    = $specific->id;
-                    $data['specific_subject_other'] = null;
-                    if (isset($data['broad_subject_id']) && $specific->broad_subject_id !== $data['broad_subject_id']) {
-                        $validForBroad = array_map(
-                            fn($ss) => $ss->name,
-                            array_values($this->specByBroad[$data['broad_subject_id']] ?? [])
-                        );
-                        $sample = implode(', ', array_slice($validForBroad, 0, 5));
-                        $errors[] = "Kolom Specific Subject: '{$specRaw}' tidak termasuk dalam '{$broad->name}'.\nContoh valid: {$sample}...";
-                    }
-                } elseif ($specRaw !== '') {
-                    $errors[] = "Kolom Specific Subject: '{$specRaw}' tidak dikenali. Pilih dari daftar dropdown atau kosongkan dan isi kolom Specific Subject Other.";
-                } else {
-                    $this->requireValue($errors, 'specific_subject', 'Specific Subject', $specRaw);
+            } elseif ($specOther !== '') {
+                $data['specific_subject_id']    = null;
+                $data['specific_subject_other'] = $specOther;
+            } elseif ($specific) {
+                $data['specific_subject_id']    = $specific->id;
+                $data['specific_subject_other'] = null;
+                if (isset($data['broad_subject_id']) && $specific->broad_subject_id !== $data['broad_subject_id']) {
+                    $validForBroad = array_map(
+                        fn($ss) => $ss->name,
+                        array_values($this->specByBroad[$data['broad_subject_id']] ?? [])
+                    );
+                    $sample = implode(', ', array_slice($validForBroad, 0, 5));
+                    $errors[] = "Kolom Specific Subject: '{$specRaw}' tidak termasuk dalam '{$broad->name}'.\nContoh valid: {$sample}...";
                 }
+            } elseif ($specRaw !== '') {
+                $errors[] = "Kolom Specific Subject: '{$specRaw}' tidak dikenali. Pilih dari daftar dropdown atau kosongkan dan isi kolom Specific Subject Other.";
+            } else {
+                $this->requireValue($errors, 'specific_subject', 'Specific Subject', $specRaw);
             }
 
             // ── Full name ────────────────────────────────────
@@ -340,12 +334,13 @@ class PeerImportPreviewService
             return false;
         }
 
-        return PeerRecord::query()
-            ->where('peer_type', $data['peer_type'])
-            ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizeIdentityPart($data['first_name'] ?? '')])
-            ->whereRaw("LOWER(TRIM(COALESCE(last_name, ''))) = ?", [$this->normalizeIdentityPart($data['last_name'] ?? '')])
-            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
-            ->exists();
+        return (new PeerDuplicateChecker())->findConflictingIdentity(
+            $data['peer_type'],
+            $data['first_name'] ?? '',
+            $data['last_name'] ?? null,
+            $data['email'] ?? '',
+            isset($data['year']) ? (int) $data['year'] : null
+        ) !== null;
     }
 
     private function existingPeerEmailExists(array $data): bool
@@ -354,10 +349,11 @@ class PeerImportPreviewService
             return false;
         }
 
-        return PeerRecord::query()
-            ->where('peer_type', $data['peer_type'])
-            ->whereRaw('LOWER(TRIM(email)) = ?', [$this->normalizeIdentityPart($data['email'] ?? '')])
-            ->exists();
+        return (new PeerDuplicateChecker())->findConflictingEmail(
+            $data['peer_type'],
+            $data['email'] ?? '',
+            isset($data['year']) ? (int) $data['year'] : null
+        ) !== null;
     }
 
     private function peerEmailKey(array $data): ?string

@@ -1,6 +1,8 @@
 @php
     $chartImages = $chartImages ?? [];
     $specificSubjectStats = $specificSubjectStats ?? collect();
+    $collectionTarget = $collectionTarget ?? null;
+    $hasTarget = $hasTarget ?? false;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -248,6 +250,14 @@
 
         /* ── Rank column ── */
         .rank { color: #94a3b8; font-size: 6.5pt; }
+
+        /* ── Target banner ── */
+        .target-banner {
+            background: #fffbeb; border: 0.5pt solid #fde68a; color: #92400e;
+            padding: 4pt 8pt; border-radius: 3pt; margin-bottom: 6pt; font-size: 7.5pt;
+        }
+        .prog-fill-target { background: #F37021; }
+        .prog-fill-target.done { background: #16a34a; }
     </style>
 </head>
 <body>
@@ -488,6 +498,12 @@
 
     <!-- FACULTY TABLE -->
     <div class="section-title">{{ __('admin.pdf_faculty_status_title', ['year' => $year]) }}</div>
+    @if($hasTarget)
+    <div class="target-banner">
+        {{ __('admin.target_active') }}: <span class="fw-bold">{{ $collectionTarget->year }}</span>
+        &nbsp;—&nbsp; {{ __('admin.target_total') }}: <span class="fw-bold">{{ number_format($collectionTarget->target_total) }}</span>
+    </div>
+    @endif
     @php $grandTotal = max(1, collect($facultyStats)->sum('total')); @endphp
     <table class="overview">
         <thead>
@@ -495,16 +511,20 @@
                 <th style="width:3%;">#</th>
                 <th style="text-align:left; width:8%;">{{ __('admin.code') }}</th>
                 <th style="text-align:left;">{{ __('admin.faculty_name') }}</th>
-                <th style="width:10%;">Academic</th>
-                <th style="width:10%;">Employer</th>
-                <th style="width:10%;">{{ __('admin.pdf_col_total') }}</th>
-                <th style="width:22%;">{{ __('admin.pdf_col_progress') }}</th>
+                <th style="width:9%;">Academic</th>
+                <th style="width:9%;">Employer</th>
+                <th style="width:9%;">{{ __('admin.pdf_col_total') }}</th>
+                <th style="width:{{ $hasTarget ? '14%' : '22%' }};">{{ __('admin.pdf_col_progress') }}</th>
+                @if($hasTarget)<th style="width:14%;">{{ __('admin.progress_target') }}</th>@endif
                 <th style="width:8%;">{{ __('app.status') }}</th>
             </tr>
         </thead>
         <tbody>
             @foreach($facultyStats as $i => $fs)
-            @php $pct = min(100, round($fs['total'] / $grandTotal * 100)); @endphp
+            @php
+                $pct = min(100, round($fs['total'] / $grandTotal * 100));
+                $pctTarget = ($hasTarget && !empty($fs['target_total'])) ? min(100, round($fs['total'] / $fs['target_total'] * 100)) : 0;
+            @endphp
             <tr>
                 <td class="text-center rank">{{ $i + 1 }}</td>
                 <td class="fw-bold" style="color:#F37021;">{{ $fs['faculty']->code }}</td>
@@ -516,6 +536,16 @@
                     <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $pct }}%</div>
                     <div class="prog-wrap"><div class="prog-fill" style="width:{{ $pct }}%;"></div></div>
                 </td>
+                @if($hasTarget)
+                <td>
+                    @if(!empty($fs['target_total']))
+                    <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $fs['total'] }}/{{ number_format($fs['target_total']) }} ({{ $pctTarget }}%)</div>
+                    <div class="prog-wrap"><div class="prog-fill prog-fill-target{{ $pctTarget >= 100 ? ' done' : '' }}" style="width:{{ $pctTarget }}%;"></div></div>
+                    @else
+                    <span style="color:#9ca3af;">—</span>
+                    @endif
+                </td>
+                @endif
                 <td class="text-center">
                     @if($fs['total'] > 0)
                     <span class="badge badge-ok">{{ __('admin.pdf_uploaded_yes') }}</span>

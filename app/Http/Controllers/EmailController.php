@@ -5,14 +5,22 @@ namespace App\Http\Controllers;
 use App\Jobs\SendPeerEmailJob;
 use App\Mail\PeerNotificationMail;
 use App\Models\EmailCampaign;
+use App\Models\EmailCampaignAttachment;
 use App\Models\EmailCampaignRecipient;
 use App\Models\PeerRecord;
+use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class EmailController extends Controller
 {
+    public const MAX_ATTACHMENTS = 5;
+    public const MAX_ATTACHMENT_KB = 10240; // 10 MB per file
+    public const ALLOWED_ATTACHMENT_MIMES = 'pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,csv,txt,zip';
+
     public function index()
     {
         $campaigns = EmailCampaign::with('creator')
@@ -46,11 +54,13 @@ class EmailController extends Controller
             ->all();
 
         $template = null;
+        $templateAttachments = collect();
         if ($request->filled('campaign_id')) {
             $template = EmailCampaign::find($request->integer('campaign_id'));
+            $templateAttachments = $template?->attachments ?? collect();
         }
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments'));
     }
 
     public function preview(Request $request)
@@ -71,15 +81,20 @@ class EmailController extends Controller
     public function send(Request $request)
     {
         $request->validate([
-            'subject'          => 'required|string|max:255',
-            'body'             => 'required|string',
-            'recipient_ids'    => 'required|array|min:1',
-            'recipient_ids.*'  => 'integer|exists:peer_records,id',
+            'subject'           => 'required|string|max:255',
+            'body'              => 'required|string',
+            'recipient_ids'     => 'required|array|min:1',
+            'recipient_ids.*'   => 'integer|exists:peer_records,id',
+            'attachments'       => 'nullable|array|max:' . self::MAX_ATTACHMENTS,
+            'attachments.*'     => 'file|max:' . self::MAX_ATTACHMENT_KB . '|mimes:' . self::ALLOWED_ATTACHMENT_MIMES,
         ], [
             'recipient_ids.required' => __('app.newsletter_choose_min_recipient'),
             'recipient_ids.min'      => __('app.newsletter_choose_min_recipient'),
             'subject.required'       => __('app.newsletter_subject_required'),
             'body.required'          => __('app.newsletter_body_required'),
+            'attachments.max'        => __('app.newsletter_attachment_max_files', ['count' => self::MAX_ATTACHMENTS]),
+            'attachments.*.max'      => __('app.newsletter_attachment_max_size', ['size' => self::MAX_ATTACHMENT_KB / 1024]),
+            'attachments.*.mimes'    => __('app.newsletter_attachment_invalid_type'),
         ]);
 
         $records = PeerRecord::whereIn('id', $request->recipient_ids)
@@ -97,6 +112,19 @@ class EmailController extends Controller
             'created_by'      => Auth::id(),
         ]);
 
+        foreach ($request->file('attachments', []) as $file) {
+            $stored = $this->storeAttachment($file);
+
+            EmailCampaignAttachment::create([
+                'email_campaign_id' => $campaign->id,
+                'original_filename' => $file->getClientOriginalName(),
+                'stored_filename'   => $stored,
+                'file_size'         => $file->getSize(),
+                'mime_type'         => $file->getMimeType(),
+                'uploaded_by'       => Auth::id(),
+            ]);
+        }
+
         foreach ($records as $record) {
             $recipientName = $record->full_name ?: trim($record->first_name . ' ' . $record->last_name) ?: 'Bapak/Ibu';
 
@@ -112,13 +140,18 @@ class EmailController extends Controller
             SendPeerEmailJob::dispatch($log, $request->subject, $request->body);
         }
 
+        AuditLogService::log('send_newsletter', 'EmailCampaign', $campaign->id, [
+            'recipient_count'  => $records->count(),
+            'attachment_count' => $campaign->attachments()->count(),
+        ]);
+
         return redirect()->route('emails.show', $campaign)
             ->with('queued', $records->count());
     }
 
     public function show(EmailCampaign $emailCampaign)
     {
-        $emailCampaign->load('creator');
+        $emailCampaign->load('creator', 'attachments');
 
         $recipients = $emailCampaign->recipients()
             ->with('peerRecord.faculty')
@@ -161,6 +194,31 @@ class EmailController extends Controller
         }
 
         return back()->with('retried', $failed->count());
+    }
+
+    public function downloadAttachment(EmailCampaign $emailCampaign, EmailCampaignAttachment $attachment)
+    {
+        if ($attachment->email_campaign_id !== $emailCampaign->id) {
+            abort(404);
+        }
+
+        if (!Storage::disk('local')->exists($attachment->storagePath())) {
+            abort(404, __('admin.file_not_found'));
+        }
+
+        AuditLogService::log('download_newsletter_attachment', 'EmailCampaignAttachment', $attachment->id);
+
+        return Storage::disk('local')->download($attachment->storagePath(), $attachment->original_filename);
+    }
+
+    private function storeAttachment($file): string
+    {
+        $ext = $file->getClientOriginalExtension();
+        $stored = Str::uuid() . '.' . $ext;
+
+        Storage::disk('local')->putFileAs('email-attachments', $file, $stored);
+
+        return $stored;
     }
 
     private function renderEmailBody(string $body, string $recipientName, string $peerType = ''): string

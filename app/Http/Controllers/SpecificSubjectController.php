@@ -11,7 +11,8 @@ class SpecificSubjectController extends Controller
 {
     public function index(Request $request)
     {
-        $broadSubjects = BroadSubject::orderBy('sort_order')->get();
+        $type = in_array($request->input('type'), ['academic', 'employer']) ? $request->input('type') : 'academic';
+        $broadSubjects = BroadSubject::ofType($type)->orderBy('sort_order')->get();
         return view('admin.specific-subjects.index', compact('broadSubjects'));
     }
 
@@ -25,9 +26,10 @@ class SpecificSubjectController extends Controller
         $orderCol = (int) $request->input('order.0.column', 0);
         $orderDir = $request->input('order.0.dir') === 'desc' ? 'desc' : 'asc';
         $bsId   = $request->input('broad_subject_id');
+        $type   = in_array($request->input('type'), ['academic', 'employer']) ? $request->input('type') : 'academic';
 
-        $total = SpecificSubject::count();
-        $query = SpecificSubject::query();
+        $total = SpecificSubject::ofType($type)->count();
+        $query = SpecificSubject::ofType($type);
 
         if ($bsId) {
             $query->where('broad_subject_id', $bsId);
@@ -102,9 +104,10 @@ class SpecificSubjectController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+        $type = in_array($request->input('type'), ['academic', 'employer']) ? $request->input('type') : 'academic';
+        $broadSubjects = BroadSubject::ofType($type)->where('is_active', true)->orderBy('sort_order')->get();
         return view('admin.specific-subjects.create', compact('broadSubjects'));
     }
 
@@ -120,12 +123,14 @@ class SpecificSubjectController extends Controller
         $subject = SpecificSubject::create($data);
         AuditLogService::log('create_specific_subject', 'SpecificSubject', $subject->id);
 
-        return redirect()->route('specific-subjects.index')->with('success', __('admin.specific_subject_created'));
+        $type = BroadSubject::find($data['broad_subject_id'])?->type ?? 'academic';
+        return redirect()->route('specific-subjects.index', ['type' => $type])->with('success', __('admin.specific_subject_created'));
     }
 
     public function edit(SpecificSubject $specificSubject)
     {
-        $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
+        $type = $specificSubject->broadSubject?->type ?? 'academic';
+        $broadSubjects = BroadSubject::ofType($type)->where('is_active', true)->orderBy('sort_order')->get();
         return view('admin.specific-subjects.edit', compact('specificSubject', 'broadSubjects'));
     }
 
@@ -141,7 +146,8 @@ class SpecificSubjectController extends Controller
         $specificSubject->update($data);
         AuditLogService::log('update_specific_subject', 'SpecificSubject', $specificSubject->id);
 
-        return redirect()->route('specific-subjects.index')->with('success', __('admin.specific_subject_updated'));
+        $type = BroadSubject::find($data['broad_subject_id'])?->type ?? 'academic';
+        return redirect()->route('specific-subjects.index', ['type' => $type])->with('success', __('admin.specific_subject_updated'));
     }
 
     public function destroy(SpecificSubject $specificSubject)

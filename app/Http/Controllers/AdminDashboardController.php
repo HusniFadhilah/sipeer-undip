@@ -66,17 +66,24 @@ class AdminDashboardController extends Controller
             ? $faculties->where('id', $facultyId)
             : $faculties;
 
+        [$collectionTarget, $facultyTargetMap] = $year > 0 ? CollectionTarget::targetMapForYear($year) : [null, collect()];
+        $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
+
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
             $fBase = PeerRecord::where('faculty_id', $faculty->id)
                 ->when($year, fn($q) => $q->where('year', $year))
                 ->when($peerType !== '', fn($q) => $q->where('peer_type', $peerType));
 
+            $facultyTarget = $facultyTargetMap->get($faculty->id) ?? $collectionTarget;
+
             $facultyStats[] = [
-                'faculty'  => $faculty,
-                'academic' => (clone $fBase)->where('peer_type', 'academic')->count(),
-                'employer' => (clone $fBase)->where('peer_type', 'employer')->count(),
-                'total'    => (clone $fBase)->count(),
+                'faculty'            => $faculty,
+                'academic'           => (clone $fBase)->where('peer_type', 'academic')->count(),
+                'employer'           => (clone $fBase)->where('peer_type', 'employer')->count(),
+                'total'              => (clone $fBase)->count(),
+                'target_total'       => $hasTarget ? $facultyTarget?->target_total : null,
+                'target_is_specific' => $facultyTargetMap->has($faculty->id),
             ];
         }
 
@@ -130,8 +137,6 @@ class AdminDashboardController extends Controller
             'total'    => $fs['total'],
         ])->values();
 
-        $collectionTarget = $year > 0 ? CollectionTarget::where('year', $year)->first() : null;
-
         return view('admin.dashboard', compact(
             'stats', 'facultyStats', 'years', 'year',
             'faculties', 'facultyId', 'selectedFaculty', 'peerType',
@@ -146,12 +151,12 @@ class AdminDashboardController extends Controller
     {
         ini_set('memory_limit', '256M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-         $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
-            'year', 'selectedFaculty', 'logoBase64', 'peerType'
+            'year', 'selectedFaculty', 'logoBase64', 'peerType', 'collectionTarget', 'hasTarget'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
@@ -163,7 +168,7 @@ class AdminDashboardController extends Controller
     {
         ini_set('memory_limit', '512M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-         $year, $selectedFaculty, $logoBase64, $peerType] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
 
         // Collect captured chart images (base64 PNG from JS canvas capture)
         $chartImages = [];
@@ -177,7 +182,7 @@ class AdminDashboardController extends Controller
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topCountries',
-            'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType'
+            'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType', 'collectionTarget', 'hasTarget'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
@@ -231,16 +236,25 @@ class AdminDashboardController extends Controller
         ];
 
         $facultiesForStats = $facultyId ? $faculties->where('id', $facultyId) : $faculties;
+
+        [$collectionTarget, $facultyTargetMap] = $year > 0 ? CollectionTarget::targetMapForYear($year) : [null, collect()];
+        $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
+
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
             $fBase = PeerRecord::where('faculty_id', $faculty->id)
                 ->when($year, fn($q) => $q->where('year', $year))
                 ->when($peerType !== 'both', fn($q) => $q->where('peer_type', $peerType));
+
+            $facultyTarget = $facultyTargetMap->get($faculty->id) ?? $collectionTarget;
+
             $facultyStats[] = [
-                'faculty'  => $faculty,
-                'academic' => (clone $fBase)->where('peer_type', 'academic')->count(),
-                'employer' => (clone $fBase)->where('peer_type', 'employer')->count(),
-                'total'    => (clone $fBase)->count(),
+                'faculty'            => $faculty,
+                'academic'           => (clone $fBase)->where('peer_type', 'academic')->count(),
+                'employer'           => (clone $fBase)->where('peer_type', 'employer')->count(),
+                'total'              => (clone $fBase)->count(),
+                'target_total'       => $hasTarget ? $facultyTarget?->target_total : null,
+                'target_is_specific' => $facultyTargetMap->has($faculty->id),
             ];
         }
 
@@ -274,6 +288,6 @@ class AdminDashboardController extends Controller
             : '';
 
         return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
-                $year, $selectedFaculty, $logoBase64, $peerType];
+                $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget];
     }
 }

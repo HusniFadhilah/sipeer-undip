@@ -66,7 +66,7 @@
         </div>
         @endif
 
-        <form method="POST" action="{{ route('emails.send') }}" id="email-form">
+        <form method="POST" action="{{ route('emails.send') }}" id="email-form" enctype="multipart/form-data">
             @csrf
             <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
 
@@ -183,6 +183,31 @@
                                 ↻ {{ __('app.newsletter_update_preview') }}
                             </button>
                         </div>
+                    </div>
+
+                    {{-- Attachments --}}
+                    <div class="ec-card p-5">
+                        <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                            <span class="ec-label mb-0">{{ __('app.newsletter_attachments') }}</span>
+                            <span class="text-xs text-gray-400">{{ __('app.newsletter_attachments_hint', ['count' => \App\Http\Controllers\EmailController::MAX_ATTACHMENTS, 'size' => \App\Http\Controllers\EmailController::MAX_ATTACHMENT_KB / 1024, 'types' => \App\Http\Controllers\EmailController::ALLOWED_ATTACHMENT_MIMES]) }}</span>
+                        </div>
+
+                        @if($templateAttachments->isNotEmpty())
+                        <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
+                            {{ __('app.newsletter_attachment_from_template') }}
+                            <span class="font-medium">{{ $templateAttachments->pluck('original_filename')->implode(', ') }}</span>
+                        </div>
+                        @endif
+
+                        <div id="attachment-rows" class="space-y-2"></div>
+
+                        <button type="button" id="add-attachment-btn"
+                            class="mt-3 w-full border-2 border-dashed border-gray-300 hover:border-orange-400 text-gray-400 hover:text-orange-500 rounded-xl py-2.5 text-sm font-medium transition-colors">
+                            + {{ __('app.newsletter_attachment_add') }}
+                        </button>
+                        @error('attachments')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -403,6 +428,39 @@
         });
 
         updateCount();
+
+        // ── Attachment rows (add/remove, capped) ─────────────────────
+        const maxAttachments = {{ \App\Http\Controllers\EmailController::MAX_ATTACHMENTS }};
+        const attachmentRows = document.getElementById('attachment-rows');
+        const addAttachmentBtn = document.getElementById('add-attachment-btn');
+        let attachmentCount = 0;
+
+        function addAttachmentRow() {
+            if (attachmentCount >= maxAttachments) return;
+            attachmentCount++;
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            row.innerHTML = `
+                <input type="file" name="attachments[]"
+                    class="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-orange-400 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100">
+                <button type="button" class="remove-attachment-btn text-gray-300 hover:text-red-400 text-lg font-bold leading-none px-1" title="{{ __('app.btn_delete') }}">×</button>
+            `;
+            row.querySelector('.remove-attachment-btn').addEventListener('click', () => {
+                row.remove();
+                attachmentCount--;
+                syncAddButton();
+            });
+            attachmentRows.appendChild(row);
+            syncAddButton();
+        }
+
+        function syncAddButton() {
+            addAttachmentBtn.classList.toggle('hidden', attachmentCount >= maxAttachments);
+        }
+
+        addAttachmentBtn.addEventListener('click', addAttachmentRow);
+        addAttachmentRow();
     })();
     </script>
 </x-app-layout>

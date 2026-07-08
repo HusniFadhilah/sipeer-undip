@@ -111,4 +111,5 @@ return [
     'link_created'              => 'Link berhasil dibuat.',
     'link_status_updated'       => 'Status link diperbarui.',
     'link_deleted'              => 'Link berhasil dihapus.',
+    'mode_disabled'             => 'Mode link survey ini sedang dinonaktifkan oleh administrator.',
 ];

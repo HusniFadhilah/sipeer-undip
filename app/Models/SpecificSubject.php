@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class SpecificSubject extends Model
@@ -12,5 +13,10 @@ class SpecificSubject extends Model
     public function broadSubject()
     {
         return $this->belongsTo(BroadSubject::class);
+    }
+
+    public function scopeOfType(Builder $query, string $type): Builder
+    {
+        return $query->whereHas('broadSubject', fn($q) => $q->where('type', $type));
     }
 }

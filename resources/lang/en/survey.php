@@ -111,4 +111,5 @@ return [
     'link_created'              => 'Link generated successfully.',
     'link_status_updated'       => 'Link status updated.',
     'link_deleted'              => 'Link deleted successfully.',
+    'mode_disabled'             => 'This survey link mode is currently disabled by the administrator.',
 ];

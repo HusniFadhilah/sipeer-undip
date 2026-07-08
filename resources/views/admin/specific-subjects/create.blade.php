@@ -7,8 +7,12 @@
             </div>
             <form method="POST" action="{{ route('specific-subjects.store') }}" class="px-6 py-5 space-y-4">
                 @csrf
+                <input type="hidden" name="type" value="{{ request('type', 'academic') }}">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.select_broad_subject') }} <span class="text-red-500">*</span></label>
+                    @if($broadSubjects->isEmpty())
+                        <p class="text-xs text-amber-600">{{ __('admin.no_broad_subjects_for_type') }}</p>
+                    @endif
                     <select name="broad_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         <option value="">{{ __('admin.select_broad_subject') }}</option>
                         @foreach($broadSubjects as $bs)

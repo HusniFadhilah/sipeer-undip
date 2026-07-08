@@ -36,8 +36,18 @@ class SendPeerEmailJob implements ShouldQueue
             '{type}' => $peerType,
         ]);
 
+        $campaign = EmailCampaign::with('attachments')->find($this->recipient->email_campaign_id);
+
+        $attachmentFiles = $campaign
+            ? $campaign->attachments->map(fn($a) => [
+                'path' => $a->storagePath(),
+                'name' => $a->original_filename,
+                'mime' => $a->mime_type,
+            ])->all()
+            : [];
+
         Mail::to($this->recipient->recipient_email, $this->recipient->recipient_name ?: null)
-            ->send(new PeerNotificationMail($this->subject, $renderedBody, $recipientName));
+            ->send(new PeerNotificationMail($this->subject, $renderedBody, $recipientName, $attachmentFiles));
 
         $this->recipient->update([
             'status'        => 'sent',

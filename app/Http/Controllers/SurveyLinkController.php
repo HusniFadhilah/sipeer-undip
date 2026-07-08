@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SurveyLink;
+use App\Services\ImportSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -31,6 +32,13 @@ class SurveyLinkController extends Controller
                 Rule::unique('survey_links', 'token'),
             ],
         ]);
+
+        $formType = $validated['form_type'] ?? 'nominate';
+        $modeKey = "survey_{$validated['peer_type']}_" . ($formType === 'self' ? 'self' : 'nomination');
+
+        if (!ImportSettingService::isEnabled($modeKey)) {
+            return back()->withErrors(['form_type' => __('survey.mode_disabled')])->withInput();
+        }
 
         SurveyLink::create([
             'peer_type'    => $validated['peer_type'],
