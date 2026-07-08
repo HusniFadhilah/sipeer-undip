@@ -68,7 +68,9 @@ class PublicSurveyController extends Controller
         $formType = $link->form_type ?? 'nominate';
         $isSelf   = $formType === 'self';
 
-        $reqMap = ImportColumnSetting::requiredMap();
+        $reqMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, $isSelf ? 'survey_self' : 'survey_nomination')
+        );
         $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
 
         $commonRules = [
@@ -90,11 +92,11 @@ class PublicSurveyController extends Controller
 
         if ($peerType === 'employer') {
             $rules = array_merge($commonRules, [
-                'position'       => 'required|string|max:255',
+                'position'       => $r('position').'|string|max:255',
                 'position_other' => 'required_if:position,Other|nullable|string|max:255',
-                'industry'       => 'required|string|max:255',
+                'industry'       => $r('industry').'|string|max:255',
                 'industry_other' => 'required_if:industry,Other|nullable|string|max:255',
-                'company'        => 'required|string|max:255',
+                'company'        => $r('company').'|string|max:255',
             ]);
         } else {
             $rules = array_merge($commonRules, [
@@ -135,13 +137,13 @@ class PublicSurveyController extends Controller
             : ($validated['submitter_email'] ?? null);
 
         if ($peerType === 'employer') {
-            $positionVal   = $validated['position'];
+            $positionVal   = $validated['position'] ?? null;
             $positionOther = null;
             if ($positionVal === 'Other') {
                 $positionOther = trim($validated['position_other'] ?? '');
                 $positionVal   = null;
             }
-            $industryVal   = $validated['industry'];
+            $industryVal   = $validated['industry'] ?? null;
             $industryOther = null;
             if ($industryVal === 'Other') {
                 $industryOther = trim($validated['industry_other'] ?? '');
@@ -154,13 +156,13 @@ class PublicSurveyController extends Controller
                 'year'             => (int) date('Y'),
                 'peer_type'        => 'employer',
                 'title'            => $validated['title'] ?? null,
-                'first_name'       => $validated['first_name'],
+                'first_name'       => $validated['first_name'] ?? null,
                 'last_name'        => $validated['last_name'] ?? null,
                 'position'         => $positionVal,
                 'position_other'   => $positionOther,
                 'industry'         => $industryVal,
                 'industry_other'   => $industryOther,
-                'company'          => $validated['company'],
+                'company'          => $validated['company'] ?? null,
                 'country'          => $validated['country'] ?? null,
                 'email'            => $validated['email'] ?? null,
                 'phone'            => $validated['phone'] ?? null,
@@ -176,8 +178,8 @@ class PublicSurveyController extends Controller
 
             PeerRecord::create($recordData);
         } else {
-            $broadSubjectId       = $validated['broad_subject_id'];
-            $specificSubjectId    = $validated['specific_subject_id'];
+            $broadSubjectId       = $validated['broad_subject_id'] ?? null;
+            $specificSubjectId    = $validated['specific_subject_id'] ?? null;
             $broadSubjectOther    = null;
             $specificSubjectOther = null;
 
@@ -190,7 +192,7 @@ class PublicSurveyController extends Controller
                 $specificSubjectOther = trim($validated['specific_subject_other'] ?? '');
                 $specificSubjectId    = null;
                 $broadSubjectId       = (int) $broadSubjectId;
-            } else {
+            } elseif ($broadSubjectId && $specificSubjectId) {
                 $broadSubjectId    = (int) $broadSubjectId;
                 $specificSubjectId = (int) $specificSubjectId;
 
@@ -202,7 +204,7 @@ class PublicSurveyController extends Controller
                 }
             }
 
-            $jobTitleVal   = $validated['job_title'];
+            $jobTitleVal   = $validated['job_title'] ?? null;
             $jobTitleOther = null;
             if ($jobTitleVal === 'Other') {
                 $jobTitleOther = trim($validated['job_title_other'] ?? '');
@@ -215,12 +217,12 @@ class PublicSurveyController extends Controller
                 'year'                   => (int) date('Y'),
                 'peer_type'              => 'academic',
                 'title'                  => $validated['title'] ?? null,
-                'first_name'             => $validated['first_name'],
+                'first_name'             => $validated['first_name'] ?? null,
                 'last_name'              => $validated['last_name'] ?? null,
                 'job_title'              => $jobTitleVal,
                 'job_title_other'        => $jobTitleOther,
                 'department'             => $validated['department'] ?? null,
-                'institution'            => $validated['institution'],
+                'institution'            => $validated['institution'] ?? null,
                 'broad_subject_id'       => $broadSubjectId,
                 'broad_subject_other'    => $broadSubjectOther,
                 'specific_subject_id'    => $specificSubjectId,

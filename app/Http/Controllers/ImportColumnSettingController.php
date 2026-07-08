@@ -10,24 +10,26 @@ class ImportColumnSettingController extends Controller
 {
     public function edit()
     {
-        $settings = ImportColumnSetting::ordered();
+        $contexts = ImportColumnSetting::CONTEXTS;
+        $settingsByContext = ImportColumnSetting::groupedByContext();
 
-        return view('admin.import-column-settings.edit', compact('settings'));
+        return view('admin.import-column-settings.edit', compact('contexts', 'settingsByContext'));
     }
 
     public function update(Request $request)
     {
-        $settings = ImportColumnSetting::ordered();
         $required = $request->input('required', []);
+        $settings = ImportColumnSetting::ordered();
 
         foreach ($settings as $setting) {
             $setting->update([
-                'is_required' => array_key_exists($setting->column_key, $required),
+                'is_required' => isset($required[$setting->context])
+                    && array_key_exists($setting->column_key, $required[$setting->context]),
             ]);
         }
 
         AuditLogService::log('update_import_column_settings', 'ImportColumnSetting', null, [
-            'required' => array_keys($required),
+            'required' => $required,
         ]);
 
         return redirect()->route('import-column-settings.edit')

@@ -23,7 +23,9 @@ class PeerImportPreviewService
 
     private function loadMasterData(string $peerType): void
     {
-        $this->requiredMap = ImportColumnSetting::requiredMap();
+        $this->requiredMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, 'excel')
+        );
 
         foreach (Faculty::all() as $f) {
             $this->facultyMap[strtolower($f->name)] = $f;

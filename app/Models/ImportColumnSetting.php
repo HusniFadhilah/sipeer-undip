@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 class ImportColumnSetting extends Model
 {
     protected $fillable = [
+        'context',
         'column_key',
         'label',
         'is_required',
@@ -26,8 +27,11 @@ class ImportColumnSetting extends Model
         'first_name' => ['label' => 'First Name', 'sort_order' => 60],
         'last_name' => ['label' => 'Last Name', 'sort_order' => 70],
         'job_title' => ['label' => 'Job Title', 'sort_order' => 80],
+        'position' => ['label' => 'Position', 'sort_order' => 85],
         'department' => ['label' => 'Department', 'sort_order' => 90],
+        'industry' => ['label' => 'Industry', 'sort_order' => 95],
         'institution' => ['label' => 'Institution', 'sort_order' => 100],
+        'company' => ['label' => 'Company', 'sort_order' => 105],
         'country' => ['label' => 'Country', 'sort_order' => 110],
         'territory' => ['label' => 'Territory', 'sort_order' => 120],
         'email' => ['label' => 'Email', 'sort_order' => 130],
@@ -38,34 +42,75 @@ class ImportColumnSetting extends Model
         'faculty_contact_person' => ['label' => 'Kontak Person Fakultas', 'sort_order' => 180],
     ];
 
+    public const CONTEXTS = [
+        'academic_excel' => 'Academic - Import Excel',
+        'employer_excel' => 'Employer - Import Excel',
+        'academic_internal' => 'Academic - Manual/Create Multiple',
+        'employer_internal' => 'Employer - Manual/Create Multiple',
+        'academic_survey_nomination' => 'Academic - Survey Nominasikan Orang Lain',
+        'academic_survey_self' => 'Academic - Survey Isi Sendiri',
+        'employer_survey_nomination' => 'Employer - Survey Nominasikan Orang Lain',
+        'employer_survey_self' => 'Employer - Survey Isi Sendiri',
+    ];
+
     public static function seedDefaults(): void
     {
-        foreach (self::COLUMNS as $key => $meta) {
-            self::query()->firstOrCreate(
-                ['column_key' => $key],
-                [
-                    'label'      => $meta['label'],
-                    'sort_order' => $meta['sort_order'],
-                    'is_required' => !in_array($key, ['phone', 'notes', 'title', 'last_name', 'department',
-                                                       'country', 'territory', 'faculty_contact_person']),
-                ]
-            );
+        foreach (array_keys(self::CONTEXTS) as $context) {
+            foreach (self::COLUMNS as $key => $meta) {
+                self::query()->firstOrCreate(
+                    ['context' => $context, 'column_key' => $key],
+                    [
+                        'label'       => $meta['label'],
+                        'sort_order'  => $meta['sort_order'],
+                        'is_required' => self::defaultRequired($key),
+                    ]
+                );
+            }
         }
     }
 
-    public static function ordered(): Collection
+    public static function ordered(?string $context = null): Collection
     {
         self::seedDefaults();
 
         return self::query()
+            ->when($context, fn($query) => $query->where('context', $context))
+            ->orderBy('context')
             ->orderBy('sort_order')
             ->get();
     }
 
-    public static function requiredMap(): array
+    public static function requiredMap(?string $context = null): array
     {
-        return self::ordered()
+        $context ??= 'academic_excel';
+
+        return self::ordered($context)
             ->mapWithKeys(fn(self $setting) => [$setting->column_key => $setting->is_required])
             ->all();
+    }
+
+    public static function groupedByContext(): Collection
+    {
+        return self::ordered()
+            ->groupBy('context');
+    }
+
+    public static function contextFor(string $peerType, string $method): string
+    {
+        return "{$peerType}_{$method}";
+    }
+
+    public static function defaultRequired(string $key): bool
+    {
+        return !in_array($key, [
+            'phone',
+            'notes',
+            'title',
+            'last_name',
+            'department',
+            'country',
+            'territory',
+            'faculty_contact_person',
+        ], true);
     }
 }

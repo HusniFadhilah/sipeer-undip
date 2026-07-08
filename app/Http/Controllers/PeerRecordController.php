@@ -268,7 +268,9 @@ class PeerRecordController extends Controller
         $this->ensureFeatureEnabled("internal_{$peerType}_multiple");
         $user = Auth::user();
 
-        $reqMap = ImportColumnSetting::requiredMap();
+        $reqMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, 'internal')
+        );
         $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
 
         $rules = [
@@ -302,11 +304,11 @@ class PeerRecordController extends Controller
 
         if ($peerType === 'employer') {
             $rules = array_merge($rules, [
-                'rows.*.position'       => 'required|string|max:255',
+                'rows.*.position'       => $r('position').'|string|max:255',
                 'rows.*.position_other' => 'nullable|string|max:255',
-                'rows.*.industry'       => 'required|string|max:255',
+                'rows.*.industry'       => $r('industry').'|string|max:255',
                 'rows.*.industry_other' => 'nullable|string|max:255',
-                'rows.*.company'        => 'required|string|max:255',
+                'rows.*.company'        => $r('company').'|string|max:255',
             ]);
         } else {
             $rules = array_merge($rules, [
@@ -873,7 +875,9 @@ class PeerRecordController extends Controller
 
     private function validatePeerData(Request $request, string $peerType, $user, ?PeerRecord $existing = null): array
     {
-        $reqMap = ImportColumnSetting::requiredMap();
+        $reqMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, 'internal')
+        );
         $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
 
         $baseRules = [
@@ -911,11 +915,11 @@ class PeerRecordController extends Controller
 
         if ($peerType === 'employer') {
             $typeRules = [
-                'position'       => 'required|string|max:255',
+                'position'       => $r('position').'|string|max:255',
                 'position_other' => 'required_if:position,Other|nullable|string|max:255',
-                'industry'       => 'required|string|max:255',
+                'industry'       => $r('industry').'|string|max:255',
                 'industry_other' => 'required_if:industry,Other|nullable|string|max:255',
-                'company'        => 'required|string|max:255',
+                'company'        => $r('company').'|string|max:255',
             ];
         } else {
             $typeRules = [

@@ -23,7 +23,9 @@ class PeerUploadController extends Controller
     {
         $this->validatePeerType($peerType);
         $this->ensureFeatureEnabled("internal_{$peerType}_excel");
-        $requiredColumns = ImportColumnSetting::ordered()
+        $requiredColumns = ImportColumnSetting::ordered(
+                ImportColumnSetting::contextFor($peerType, 'excel')
+            )
             ->where('is_required', true)
             ->pluck('label')
             ->implode(', ');

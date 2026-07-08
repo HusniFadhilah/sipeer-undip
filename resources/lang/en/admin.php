@@ -191,7 +191,7 @@ return [
     'duplicate_year_gap_placeholder'=> 'Leave blank = strict, never reusable',
     'duplicate_year_gap_hint'       => 'Example: set to 2, an email entered in 2021 can only be entered again starting 2023.',
     'duplicate_settings_updated'    => 'Duplicate email settings saved successfully.',
-    'import_required_columns'       => 'Required Excel Import Columns',
+    'import_required_columns'       => 'Required Columns by Input Method',
     'data_stats_title'              => 'Current Data Statistics',
     'data_reset_title'              => 'Data Reset Form',
     'delete_upload_history'         => 'Also delete upload batch history',
@@ -308,7 +308,7 @@ return [
 
     // ── Import Column Settings (extra) ───────────────────────────────
     'import_column_settings_title'  => 'Import Column Settings',
-    'import_column_settings_desc'   => 'Check the columns that are required when previewing/importing Excel. System default: all required except Phone.',
+    'import_column_settings_desc'   => 'Check the columns required for each peer type and input method combination.',
     'pdf_col_total'                 => 'Total',
 
     // ── Chart controls (dashboard) ────────────────────────────────────

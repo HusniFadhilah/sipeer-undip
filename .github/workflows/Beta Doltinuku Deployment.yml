@@ -25,4 +25,4 @@ jobs:
           target: "/home/doltinuku/sipeer"
           overwrite: true
           rm: false
-          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**"]'
+          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**", "bootstrap/cache/**", "storage/**"]'

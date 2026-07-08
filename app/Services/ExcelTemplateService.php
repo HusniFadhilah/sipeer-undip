@@ -46,7 +46,9 @@ class ExcelTemplateService
         $positions   = EmployerPosition::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $industries  = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
         $jobTitles   = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
-        $requiredMap = ImportColumnSetting::requiredMap();
+        $requiredMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, 'excel')
+        );
         $isRequired = fn(string $key): bool => (bool) ($requiredMap[$key] ?? true);
         $titleLastColumn = $peerType === 'employer' ? self::EMPLOYER_LAST_COLUMN : self::ACADEMIC_LAST_COLUMN;
 

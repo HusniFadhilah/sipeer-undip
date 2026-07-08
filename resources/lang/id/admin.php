@@ -191,7 +191,7 @@ return [
     'duplicate_year_gap_placeholder'=> 'Kosongkan = strict, tidak boleh diulang',
     'duplicate_year_gap_hint'       => 'Contoh: diisi 2, email yang diinput tahun 2021 baru boleh diinput ulang mulai tahun 2023.',
     'duplicate_settings_updated'    => 'Pengaturan duplikat email berhasil disimpan.',
-    'import_required_columns'       => 'Kolom Wajib Import Excel',
+    'import_required_columns'       => 'Kolom Wajib per Metode Input',
     'data_stats_title'              => 'Statistik Data Saat Ini',
     'data_reset_title'              => 'Form Reset Data',
     'delete_upload_history'         => 'Hapus juga riwayat upload batch',
@@ -308,7 +308,7 @@ return [
 
     // ── Import Column Settings (extra) ───────────────────────────────
     'import_column_settings_title'  => 'Pengaturan Kolom Import',
-    'import_column_settings_desc'   => 'Centang kolom yang wajib diisi saat preview/import Excel. Default sistem: semua wajib kecuali Phone.',
+    'import_column_settings_desc'   => 'Centang kolom yang wajib diisi untuk setiap kombinasi tipe peer dan metode input.',
     'pdf_col_total'                 => 'Total',
 
     // ── Chart controls (dashboard) ────────────────────────────────────
