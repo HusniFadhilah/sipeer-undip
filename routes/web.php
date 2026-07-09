@@ -47,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password-prompt/dismiss', [ProfileController::class, 'dismissPasswordPrompt'])->name('profile.password-prompt.dismiss');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Admin dashboard
@@ -61,6 +62,46 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/academic-job-titles/datatable', [AcademicJobTitleController::class, 'datatable'])->name('academic-job-titles.datatable');
         Route::get('/employer-industries/datatable', [EmployerIndustryController::class, 'datatable'])->name('employer-industries.datatable');
         Route::get('/employer-positions/datatable', [EmployerPositionController::class, 'datatable'])->name('employer-positions.datatable');
+        Route::get('/broad-subjects/create-multiple', [BroadSubjectController::class, 'createMultiple'])->name('broad-subjects.create-multiple');
+        Route::post('/broad-subjects/store-multiple', [BroadSubjectController::class, 'storeMultiple'])->name('broad-subjects.store-multiple');
+        Route::get('/broad-subjects/edit-multiple', [BroadSubjectController::class, 'editMultiple'])->name('broad-subjects.edit-multiple');
+        Route::put('/broad-subjects/update-multiple', [BroadSubjectController::class, 'updateMultiple'])->name('broad-subjects.update-multiple');
+        Route::delete('/broad-subjects/destroy-multiple', [BroadSubjectController::class, 'destroyMultiple'])->name('broad-subjects.destroy-multiple');
+        Route::get('/specific-subjects/create-multiple', [SpecificSubjectController::class, 'createMultiple'])->name('specific-subjects.create-multiple');
+        Route::post('/specific-subjects/store-multiple', [SpecificSubjectController::class, 'storeMultiple'])->name('specific-subjects.store-multiple');
+        Route::get('/specific-subjects/edit-multiple', [SpecificSubjectController::class, 'editMultiple'])->name('specific-subjects.edit-multiple');
+        Route::put('/specific-subjects/update-multiple', [SpecificSubjectController::class, 'updateMultiple'])->name('specific-subjects.update-multiple');
+        Route::delete('/specific-subjects/destroy-multiple', [SpecificSubjectController::class, 'destroyMultiple'])->name('specific-subjects.destroy-multiple');
+        Route::get('/academic-job-titles/create-multiple', [AcademicJobTitleController::class, 'createMultiple'])->name('academic-job-titles.create-multiple');
+        Route::post('/academic-job-titles/store-multiple', [AcademicJobTitleController::class, 'storeMultiple'])->name('academic-job-titles.store-multiple');
+        Route::get('/academic-job-titles/edit-multiple', [AcademicJobTitleController::class, 'editMultiple'])->name('academic-job-titles.edit-multiple');
+        Route::put('/academic-job-titles/update-multiple', [AcademicJobTitleController::class, 'updateMultiple'])->name('academic-job-titles.update-multiple');
+        Route::delete('/academic-job-titles/destroy-multiple', [AcademicJobTitleController::class, 'destroyMultiple'])->name('academic-job-titles.destroy-multiple');
+        Route::get('/employer-industries/create-multiple', [EmployerIndustryController::class, 'createMultiple'])->name('employer-industries.create-multiple');
+        Route::post('/employer-industries/store-multiple', [EmployerIndustryController::class, 'storeMultiple'])->name('employer-industries.store-multiple');
+        Route::get('/employer-industries/edit-multiple', [EmployerIndustryController::class, 'editMultiple'])->name('employer-industries.edit-multiple');
+        Route::put('/employer-industries/update-multiple', [EmployerIndustryController::class, 'updateMultiple'])->name('employer-industries.update-multiple');
+        Route::delete('/employer-industries/destroy-multiple', [EmployerIndustryController::class, 'destroyMultiple'])->name('employer-industries.destroy-multiple');
+        Route::get('/employer-positions/create-multiple', [EmployerPositionController::class, 'createMultiple'])->name('employer-positions.create-multiple');
+        Route::post('/employer-positions/store-multiple', [EmployerPositionController::class, 'storeMultiple'])->name('employer-positions.store-multiple');
+        Route::get('/employer-positions/edit-multiple', [EmployerPositionController::class, 'editMultiple'])->name('employer-positions.edit-multiple');
+        Route::put('/employer-positions/update-multiple', [EmployerPositionController::class, 'updateMultiple'])->name('employer-positions.update-multiple');
+        Route::delete('/employer-positions/destroy-multiple', [EmployerPositionController::class, 'destroyMultiple'])->name('employer-positions.destroy-multiple');
+        Route::get('/faculties/create-multiple', [FacultyController::class, 'createMultiple'])->name('faculties.create-multiple');
+        Route::post('/faculties/store-multiple', [FacultyController::class, 'storeMultiple'])->name('faculties.store-multiple');
+        Route::get('/faculties/edit-multiple', [FacultyController::class, 'editMultiple'])->name('faculties.edit-multiple');
+        Route::put('/faculties/update-multiple', [FacultyController::class, 'updateMultiple'])->name('faculties.update-multiple');
+        Route::delete('/faculties/destroy-multiple', [FacultyController::class, 'destroyMultiple'])->name('faculties.destroy-multiple');
+        Route::get('/countries/create-multiple', [CountryController::class, 'createMultiple'])->name('countries.create-multiple');
+        Route::post('/countries/store-multiple', [CountryController::class, 'storeMultiple'])->name('countries.store-multiple');
+        Route::get('/countries/edit-multiple', [CountryController::class, 'editMultiple'])->name('countries.edit-multiple');
+        Route::put('/countries/update-multiple', [CountryController::class, 'updateMultiple'])->name('countries.update-multiple');
+        Route::delete('/countries/destroy-multiple', [CountryController::class, 'destroyMultiple'])->name('countries.destroy-multiple');
+        Route::get('/territories/create-multiple', [TerritoryController::class, 'createMultiple'])->name('territories.create-multiple');
+        Route::post('/territories/store-multiple', [TerritoryController::class, 'storeMultiple'])->name('territories.store-multiple');
+        Route::get('/territories/edit-multiple', [TerritoryController::class, 'editMultiple'])->name('territories.edit-multiple');
+        Route::put('/territories/update-multiple', [TerritoryController::class, 'updateMultiple'])->name('territories.update-multiple');
+        Route::delete('/territories/destroy-multiple', [TerritoryController::class, 'destroyMultiple'])->name('territories.destroy-multiple');
         Route::resource('/faculties', FacultyController::class);
         Route::resource('/users', UserController::class);
         Route::resource('/broad-subjects', BroadSubjectController::class);
@@ -115,6 +156,7 @@ Route::middleware(['auth'])->group(function () {
         // Survey links management
         Route::get('/admin/survey-links', [SurveyLinkController::class, 'index'])->name('survey-links.index');
         Route::post('/admin/survey-links', [SurveyLinkController::class, 'store'])->name('survey-links.store');
+        Route::patch('/admin/survey-links/{surveyLink}/visibility', [SurveyLinkController::class, 'updateVisibility'])->name('survey-links.visibility');
         Route::patch('/admin/survey-links/{surveyLink}/toggle', [SurveyLinkController::class, 'toggle'])->name('survey-links.toggle');
         Route::delete('/admin/survey-links/{surveyLink}', [SurveyLinkController::class, 'destroy'])->name('survey-links.destroy');
 
@@ -122,10 +164,15 @@ Route::middleware(['auth'])->group(function () {
 
     // Unified downloads — download (all authenticated roles)
     Route::get('/downloads/{download}/download', [DownloadController::class, 'download'])->name('downloads.download');
+    Route::get('/downloads/{download}/thumbnail', [DownloadController::class, 'thumbnail'])->name('downloads.thumbnail');
+    Route::post('/downloads/popup-seen', [DownloadController::class, 'markPopupSeen'])->name('downloads.popup-seen');
 
     // Faculty downloads — read-only view & download (all authenticated roles)
     Route::get('/faculties/{faculty}/downloads', [DownloadController::class, 'facultyIndex'])->name('faculty-downloads.index');
     Route::get('/faculties/{faculty}/downloads/{download}/download', [DownloadController::class, 'facultyDownload'])->name('faculty-downloads.download');
+
+    // Faculty survey links — read-only view when enabled by superadmin
+    Route::get('/faculty/survey-links', [SurveyLinkController::class, 'facultyIndex'])->name('faculty-survey-links.index');
 
     // Peer records (faculty + admin)
     Route::get('/peer-records/{peerType}', [PeerRecordController::class, 'index'])->name('peer-records.index');

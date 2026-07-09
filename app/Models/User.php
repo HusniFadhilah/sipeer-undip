@@ -16,6 +16,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'username', 'email', 'password', 'role',
         'faculty_id', 'is_active', 'last_login_at',
+        'password_changed_at', 'password_update_prompt_enabled',
+        'password_update_prompt_dismissed_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,6 +29,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'password_changed_at' => 'datetime',
+            'password_update_prompt_enabled' => 'boolean',
+            'password_update_prompt_dismissed_at' => 'datetime',
         ];
     }
 
@@ -48,6 +53,11 @@ class User extends Authenticatable
     public function isFaculty(): bool
     {
         return $this->role === 'faculty';
+    }
+
+    public function shouldShowPasswordUpdatePrompt(): bool
+    {
+        return (bool) $this->password_update_prompt_enabled;
     }
 
     public function sendPasswordResetNotification($token): void

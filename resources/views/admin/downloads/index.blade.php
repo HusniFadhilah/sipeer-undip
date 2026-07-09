@@ -39,6 +39,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-600 w-24">{{ __('admin.file_thumbnail') }}</th>
                         <th class="text-left px-4 py-3 font-semibold text-gray-600">{{ __('admin.file_title') }}</th>
                         <th class="text-left px-4 py-3 font-semibold text-gray-600">{{ __('admin.scope_label') }}</th>
                         <th class="text-center px-4 py-3 font-semibold text-gray-600 w-20">{{ __('admin.file_size') }}</th>
@@ -51,8 +52,18 @@
                     @foreach($downloads as $dl)
                     <tr class="hover:bg-gray-50 {{ !$dl->is_active ? 'opacity-50' : '' }}">
                         <td class="px-4 py-3">
+                            @if($dl->has_thumbnail)
+                                <img src="{{ route('downloads.thumbnail', $dl) }}" alt="{{ $dl->title }}" class="w-16 h-12 object-cover rounded border border-gray-200">
+                            @else
+                                <div class="w-16 h-12 rounded border border-dashed border-gray-200 bg-gray-50 text-gray-300 text-[10px] flex items-center justify-center">No image</div>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3">
                             <div class="font-medium text-gray-800">{{ $dl->title }}</div>
                             <div class="text-xs text-gray-400 mt-0.5 font-mono">{{ $dl->original_filename }}</div>
+                            @if($dl->show_as_popup)
+                                <div class="text-[10px] text-orange-600 bg-orange-50 inline-flex px-1.5 py-0.5 rounded mt-1">{{ __('admin.file_popup_badge') }}</div>
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             @if($dl->is_global)

@@ -22,6 +22,9 @@ class PasswordController extends Controller
 
         $request->user()->update([
             'password' => Hash::make($validated['password']),
+            'password_changed_at' => now(),
+            'password_update_prompt_enabled' => false,
+            'password_update_prompt_dismissed_at' => null,
         ]);
 
         return back()->with('status', 'password-updated');

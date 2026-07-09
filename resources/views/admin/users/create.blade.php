@@ -48,6 +48,13 @@
                     <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded border-gray-300">
                     <label for="is_active" class="text-sm text-gray-700">{{ __('app.active') }}</label>
                 </div>
+                <div class="flex items-start gap-2">
+                    <input type="checkbox" name="password_update_prompt_enabled" id="password_update_prompt_enabled" value="1" {{ old('password_update_prompt_enabled', '1') ? 'checked' : '' }} class="rounded border-gray-300 mt-1">
+                    <label for="password_update_prompt_enabled" class="text-sm text-gray-700">
+                        {{ __('admin.password_prompt_enabled') }}
+                        <span class="block text-xs text-gray-400">{{ __('admin.password_prompt_enabled_desc') }}</span>
+                    </label>
+                </div>
                 <div class="flex gap-3 pt-2">
                     <button type="submit" class="btn-sipeer">{{ __('app.btn_save') }}</button>
                     <a href="{{ route('users.index') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>

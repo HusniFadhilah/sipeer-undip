@@ -25,6 +25,16 @@ return [
     'user_faculty'                  => 'Fakultas',
     'user_is_active'                => 'Aktif',
     'user_password'                 => 'Password',
+    'password_prompt_enabled'       => 'Tampilkan popup ubah password saat login',
+    'password_prompt_enabled_desc'  => 'Jika dicentang, user akan mendapat pengingat untuk mengubah password. Superadmin dapat mencentang ulang kapan saja.',
+    'file_thumbnail'                => 'Sampul/Thumbnail',
+    'file_thumbnail_hint'           => 'Opsional. Gunakan JPG, PNG, atau WebP maksimal 2 MB.',
+    'remove_thumbnail'              => 'Hapus thumbnail',
+    'file_show_as_popup'            => 'Munculkan sebagai popup saat login',
+    'file_show_as_popup_hint'       => 'Jika aktif, file ini akan muncul sekali untuk user yang berhak melihatnya.',
+    'file_popup_badge'              => 'Popup aktif',
+    'download_popup_title'          => 'File dan pengumuman baru',
+    'download_popup_confirm'        => 'Saya Mengerti',
 
     // ── Country ─────────────────────────────────────────────────────
     'country_created'               => 'Negara berhasil ditambahkan.',

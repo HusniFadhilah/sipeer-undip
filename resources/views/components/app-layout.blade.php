@@ -287,6 +287,12 @@ window.SIPEER_I18N = {
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             {{ __('app.nav_reporting') }}
         </a>
+        @if(Auth::user()->isFaculty() && Auth::user()->faculty_id && \App\Models\SurveyLink::visibleToFaculty((int) Auth::user()->faculty_id)->exists())
+        <a href="{{ route('faculty-survey-links.index') }}" class="sp-link {{ request()->routeIs('faculty-survey-links.*') ? 'active' : '' }}">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 010 5.656l-2 2a4 4 0 01-5.656-5.656l1-1m8.656 2.656l1-1a4 4 0 00-5.656-5.656l-2 2a4 4 0 000 5.656"/></svg>
+            {{ __('app.nav_survey_links') }}
+        </a>
+        @endif
         @if(Auth::user()->isAdmin())
         <a href="{{ route('emails.index') }}" class="sp-link {{ request()->routeIs('emails.*') ? 'active' : '' }}">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -423,6 +429,26 @@ window.SIPEER_I18N = {
     </footer>
 </div>
 
+@auth
+    @if(Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit'))
+        <form id="password-prompt-dismiss-form" method="POST" action="{{ route('profile.password-prompt.dismiss') }}" class="hidden">
+            @csrf
+        </form>
+    @endif
+    @php
+        $downloadPopupItems = \App\Http\Controllers\DownloadController::unseenPopupDownloadsForUser(Auth::user());
+        $downloadPopupPayload = $downloadPopupItems->map(fn($download) => [
+            'id' => $download->id,
+            'title' => $download->title,
+            'description' => $download->description,
+            'file' => $download->original_filename,
+            'size' => $download->formatted_size,
+            'thumbnail' => $download->has_thumbnail ? route('downloads.thumbnail', $download) : null,
+            'download' => route('downloads.download', $download),
+        ])->values();
+    @endphp
+@endauth
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 var _i18n = window.SIPEER_I18N || {};
@@ -454,6 +480,100 @@ function swalConfirm(form, title, text, btnText, btnColor) {
         reverseButtons: true
     }).then(r => { if (r.isConfirmed) form.submit(); });
 }
+
+@auth
+@if(Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit'))
+(function () {
+    var storageKey = 'sipeer_password_prompt_seen_{{ Auth::id() }}';
+    if (sessionStorage.getItem(storageKey) === '1') return;
+
+    function showPasswordPrompt() {
+        sessionStorage.setItem(storageKey, '1');
+        Swal.fire({
+            icon: 'info',
+            title: @json(__('auth.password_prompt_title')),
+            text: @json(__('auth.password_prompt_text')),
+            showDenyButton: true,
+            showCancelButton: true,
+            confirmButtonColor: '#F37021',
+            denyButtonColor: '#64748b',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: @json(__('auth.password_prompt_update_now')),
+            denyButtonText: @json(__('auth.password_prompt_disable')),
+            cancelButtonText: @json(__('auth.password_prompt_later')),
+            reverseButtons: true
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                window.location.href = @json(route('profile.edit') . '#update_password');
+            } else if (result.isDenied) {
+                document.getElementById('password-prompt-dismiss-form')?.submit();
+            }
+        });
+    }
+
+    window.addEventListener('sipeer:ready', showPasswordPrompt, { once: true });
+    setTimeout(showPasswordPrompt, 900);
+})();
+@endif
+@endauth
+
+@auth
+@if(isset($downloadPopupPayload) && $downloadPopupPayload->isNotEmpty())
+(function () {
+    var items = @json($downloadPopupPayload);
+    var storageKey = 'sipeer_download_popup_seen_' + items.map(function (item) { return item.id; }).join('_');
+    if (sessionStorage.getItem(storageKey) === '1') return;
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (char) {
+            return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[char];
+        });
+    }
+
+    function renderItem(item) {
+        var thumb = item.thumbnail
+            ? '<img src="' + escapeHtml(item.thumbnail) + '" alt="" style="width:88px;height:66px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;flex:none;">'
+            : '<div style="width:88px;height:66px;border-radius:8px;border:1px dashed #d1d5db;background:#f9fafb;color:#9ca3af;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;">File</div>';
+        return '<div style="display:flex;gap:12px;text-align:left;padding:10px 0;border-bottom:1px solid #f1f5f9;">'
+            + thumb
+            + '<div style="min-width:0;flex:1;">'
+            + '<div style="font-weight:700;color:#111827;font-size:14px;">' + escapeHtml(item.title) + '</div>'
+            + '<div style="color:#64748b;font-size:12px;margin-top:2px;">' + escapeHtml(item.description || item.file) + '</div>'
+            + '<div style="color:#94a3b8;font-size:11px;margin-top:5px;">' + escapeHtml(item.file) + ' · ' + escapeHtml(item.size) + '</div>'
+            + '<a href="' + escapeHtml(item.download) + '" style="display:inline-flex;margin-top:8px;color:#F37021;font-size:12px;font-weight:700;">{{ __('admin.downloads') }}</a>'
+            + '</div></div>';
+    }
+
+    function markSeen() {
+        sessionStorage.setItem(storageKey, '1');
+        fetch(@json(route('downloads.popup-seen')), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': @json(csrf_token()),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ download_ids: items.map(function (item) { return item.id; }) })
+        }).catch(function () {});
+    }
+
+    function showDownloadPopup() {
+        Swal.fire({
+            icon: 'info',
+            title: @json(__('admin.download_popup_title')),
+            html: '<div style="max-height:360px;overflow:auto;">' + items.map(renderItem).join('') + '</div>',
+            confirmButtonColor: '#F37021',
+            confirmButtonText: @json(__('admin.download_popup_confirm')),
+            width: 680,
+            willClose: markSeen
+        });
+    }
+
+    window.addEventListener('sipeer:ready', showDownloadPopup, { once: true });
+    setTimeout(showDownloadPopup, {{ Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit') ? 2200 : 900 }});
+})();
+@endif
+@endauth
 
 @if(session('success') || session('error') || $errors->any())
 (function () {

@@ -189,8 +189,98 @@ const initDataTables = () => {
     });
 };
 
+const initBulkTables = () => {
+    document.querySelectorAll('table[data-bulk-table="true"]').forEach((table) => {
+        if (table.dataset.bulkBound === 'true') {
+            return;
+        }
+
+        table.dataset.bulkBound = 'true';
+
+        const wrapper = table.closest('.space-y-4') || document;
+        const bar = wrapper.querySelector('.bulk-action-bar');
+        const countNode = bar?.querySelector('[data-selected-count]');
+        const selectAll = table.querySelector('.bulk-select-all');
+        const editButton = bar?.querySelector('[data-bulk-edit]');
+        const deleteButton = bar?.querySelector('[data-bulk-delete]');
+        const clearButton = bar?.querySelector('[data-bulk-clear]');
+        const deleteForm = bar?.querySelector('[data-bulk-delete-form]');
+        const deleteIds = bar?.querySelector('[data-bulk-delete-ids]');
+
+        if (!bar || !selectAll) {
+            return;
+        }
+
+        const getChecked = () => Array.from(table.querySelectorAll('.bulk-row-checkbox:checked'));
+
+        const updateBar = () => {
+            const checked = getChecked();
+            const count = checked.length;
+            bar.classList.toggle('hidden', count === 0);
+            bar.classList.toggle('flex', count > 0);
+            if (countNode) {
+                countNode.textContent = count;
+            }
+
+            const rowCheckboxes = Array.from(table.querySelectorAll('.bulk-row-checkbox'));
+            selectAll.checked = rowCheckboxes.length > 0 && rowCheckboxes.every((checkbox) => checkbox.checked);
+            selectAll.indeterminate = count > 0 && !selectAll.checked;
+        };
+
+        const clearSelection = () => {
+            table.querySelectorAll('.bulk-row-checkbox').forEach((checkbox) => {
+                checkbox.checked = false;
+            });
+            selectAll.checked = false;
+            selectAll.indeterminate = false;
+            updateBar();
+        };
+
+        selectAll.addEventListener('change', () => {
+            table.querySelectorAll('.bulk-row-checkbox').forEach((checkbox) => {
+                checkbox.checked = selectAll.checked;
+            });
+            updateBar();
+        });
+
+        table.addEventListener('change', (event) => {
+            if (event.target.classList.contains('bulk-row-checkbox')) {
+                updateBar();
+            }
+        });
+
+        table.addEventListener('sipeer:datatable-draw', clearSelection);
+        clearButton?.addEventListener('click', clearSelection);
+
+        editButton?.addEventListener('click', () => {
+            const ids = getChecked().map((checkbox) => checkbox.value);
+            if (!ids.length) return;
+
+            const url = new URL(bar.dataset.editUrl, window.location.origin);
+            ids.forEach((id) => url.searchParams.append('ids[]', id));
+            window.location.href = url.toString();
+        });
+
+        deleteButton?.addEventListener('click', () => {
+            const ids = getChecked().map((checkbox) => checkbox.value);
+            if (!ids.length || !deleteForm || !deleteIds) return;
+
+            deleteIds.value = ids.join(',');
+            const text = `Hapus ${ids.length} data terpilih?`;
+            if (typeof window.swalConfirm === 'function') {
+                window.swalConfirm(deleteForm, window.SIPEER_I18N?.confirmBulkDeleteTitle, text, window.SIPEER_I18N?.btnYesDeleteAll, '#dc2626');
+            } else if (window.confirm(text)) {
+                deleteForm.submit();
+            }
+        });
+
+        updateBar();
+    });
+};
+
 whenReady(() => {
     initSelect2();
     initDataTables();
+    initBulkTables();
     window.dispatchEvent(new CustomEvent('sipeer:ready'));
 });

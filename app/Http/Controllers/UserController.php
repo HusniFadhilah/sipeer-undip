@@ -116,11 +116,13 @@ class UserController extends Controller
             'role' => 'required|in:super_admin,admin,faculty',
             'faculty_id' => 'required_if:role,faculty|nullable|exists:faculties,id',
             'is_active' => 'boolean',
+            'password_update_prompt_enabled' => 'boolean',
         ]);
 
         if (!isset($data['is_active'])) {
             $data['is_active'] = true;
         }
+        $data['password_update_prompt_enabled'] = $request->boolean('password_update_prompt_enabled', true);
         $data['password'] = Hash::make($data['password']);
 
         $user = User::create($data);
@@ -155,12 +157,22 @@ class UserController extends Controller
             'role' => 'required|in:super_admin,admin,faculty',
             'faculty_id' => 'required_if:role,faculty|nullable|exists:faculties,id',
             'is_active' => 'boolean',
+            'password_update_prompt_enabled' => 'boolean',
         ]);
 
         $data['is_active'] = $request->boolean('is_active');
+        if ($currentUser->isSuperAdmin()) {
+            $data['password_update_prompt_enabled'] = $request->boolean('password_update_prompt_enabled');
+            $data['password_update_prompt_dismissed_at'] = $data['password_update_prompt_enabled']
+                ? null
+                : $user->password_update_prompt_dismissed_at;
+        } else {
+            unset($data['password_update_prompt_enabled']);
+        }
 
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
+            $data['password_changed_at'] = now();
         } else {
             unset($data['password']);
         }

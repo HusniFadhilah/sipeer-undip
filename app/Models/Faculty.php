@@ -34,4 +34,9 @@ class Faculty extends Model
     {
         return $this->hasMany(FacultyDownload::class);
     }
+
+    public function surveyLinks()
+    {
+        return $this->belongsToMany(SurveyLink::class, 'survey_link_faculties')->withTimestamps();
+    }
 }

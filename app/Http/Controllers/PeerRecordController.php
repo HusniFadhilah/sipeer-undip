@@ -633,6 +633,7 @@ class PeerRecordController extends Controller
                 ->orWhere('email', 'like', $like)
                 ->orWhere('country', 'like', $like)
                 ->orWhere('phone', 'like', $like)
+                ->orWhere('year', 'like', $like)
                 ->orWhere('faculty_contact_person', 'like', $like)
                 ->orWhere('status', 'like', $like)
                 ->orWhereHas('faculty', fn($faculty) => $faculty->where('code', 'like', $like)->orWhere('name', 'like', $like));
@@ -695,14 +696,14 @@ class PeerRecordController extends Controller
     {
         if ($peerType === 'employer') {
             return [
-                'checkbox', 'faculty', 'title', 'first_name', 'last_name',
+                'checkbox', 'year', 'faculty', 'title', 'first_name', 'last_name',
                 'position', 'industry', 'company', 'country', 'email', 'phone',
                 'faculty_contact_person', 'status', 'created_at', 'updated_at', 'actions',
             ];
         }
 
         return [
-            'checkbox', 'faculty', 'title', 'first_name', 'last_name',
+            'checkbox', 'year', 'faculty', 'title', 'first_name', 'last_name',
             'job_title', 'department', 'institution', 'country', 'email',
             'broad_subject', 'specific_subject', 'phone', 'faculty_contact_person',
             'status', 'created_at', 'updated_at', 'actions',
@@ -713,6 +714,7 @@ class PeerRecordController extends Controller
     {
         $row = [
             '<input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="'.$record->id.'">',
+            '<span class="whitespace-nowrap">'.e($record->year).'</span>',
             '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">'.e($record->faculty?->code).'</span>',
             e($record->title),
             '<span class="font-medium whitespace-nowrap">'.e($record->first_name).'</span>',

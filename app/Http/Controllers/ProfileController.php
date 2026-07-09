@@ -37,6 +37,16 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
+    public function dismissPasswordPrompt(Request $request): RedirectResponse
+    {
+        $request->user()->update([
+            'password_update_prompt_enabled' => false,
+            'password_update_prompt_dismissed_at' => now(),
+        ]);
+
+        return back()->with('success', __('auth.password_prompt_dismissed'));
+    }
+
     /**
      * Delete the user's account.
      */

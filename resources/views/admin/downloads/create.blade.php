@@ -67,9 +67,22 @@
                                 <p class="text-xs text-gray-400 mt-1">{{ __('admin.max_file_size') }}</p>
                             </div>
                             <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.file_thumbnail') }}</label>
+                                <input type="file" name="files[0][thumbnail]" accept="image/png,image/jpeg,image/webp"
+                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-sipeer hover:file:bg-orange-100">
+                                <p class="text-xs text-gray-400 mt-1">{{ __('admin.file_thumbnail_hint') }}</p>
+                            </div>
+                            <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.sort_order') }}</label>
                                 <input type="number" name="files[0][sort_order]" value="{{ old('files.0.sort_order', 0) }}" min="0" max="9999"
                                     class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <input type="checkbox" name="files[0][show_as_popup]" value="1" {{ old('files.0.show_as_popup') ? 'checked' : '' }} class="rounded border-gray-300 mt-1">
+                                <label class="text-sm text-gray-700">
+                                    {{ __('admin.file_show_as_popup') }}
+                                    <span class="block text-xs text-gray-400">{{ __('admin.file_show_as_popup_hint') }}</span>
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -122,9 +135,22 @@ function rowTemplate(index) {
                 <p class="text-xs text-gray-400 mt-1">{{ __('admin.max_file_size') }}</p>
             </div>
             <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.file_thumbnail') }}</label>
+                <input type="file" name="files[${index}][thumbnail]" accept="image/png,image/jpeg,image/webp"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-sipeer hover:file:bg-orange-100">
+                <p class="text-xs text-gray-400 mt-1">{{ __('admin.file_thumbnail_hint') }}</p>
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.sort_order') }}</label>
                 <input type="number" name="files[${index}][sort_order]" value="0" min="0" max="9999"
                     class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+            </div>
+            <div class="flex items-start gap-2">
+                <input type="checkbox" name="files[${index}][show_as_popup]" value="1" class="rounded border-gray-300 mt-1">
+                <label class="text-sm text-gray-700">
+                    {{ __('admin.file_show_as_popup') }}
+                    <span class="block text-xs text-gray-400">{{ __('admin.file_show_as_popup_hint') }}</span>
+                </label>
             </div>
         </div>
     </div>`;

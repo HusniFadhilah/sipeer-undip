@@ -63,6 +63,21 @@
                     <p class="text-xs text-gray-400 mt-1">{{ __('admin.max_file_size') }}</p>
                 </div>
                 <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.file_thumbnail') }}</label>
+                    @if($download->has_thumbnail)
+                        <div class="mb-2 flex items-center gap-3">
+                            <img src="{{ route('downloads.thumbnail', $download) }}" alt="{{ $download->title }}" class="w-24 h-16 object-cover rounded border border-gray-200">
+                            <label class="inline-flex items-center gap-1.5 text-xs text-red-500">
+                                <input type="checkbox" name="remove_thumbnail" value="1" class="rounded border-gray-300">
+                                {{ __('admin.remove_thumbnail') }}
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" name="thumbnail" accept="image/png,image/jpeg,image/webp"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-sipeer hover:file:bg-orange-100">
+                    <p class="text-xs text-gray-400 mt-1">{{ __('admin.file_thumbnail_hint') }}</p>
+                </div>
+                <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.sort_order') }}</label>
                     <input type="number" name="sort_order" value="{{ old('sort_order', $download->sort_order) }}" min="0" max="9999"
                         class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
@@ -71,6 +86,15 @@
                     <label class="inline-flex items-center gap-1.5 text-sm">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $download->is_active) ? 'checked' : '' }}>
                         {{ __('app.active') }}
+                    </label>
+                </div>
+                <div class="mb-4">
+                    <label class="inline-flex items-start gap-2 text-sm">
+                        <input type="checkbox" name="show_as_popup" value="1" {{ old('show_as_popup', $download->show_as_popup) ? 'checked' : '' }} class="rounded border-gray-300 mt-1">
+                        <span>
+                            {{ __('admin.file_show_as_popup') }}
+                            <span class="block text-xs text-gray-400">{{ __('admin.file_show_as_popup_hint') }}</span>
+                        </span>
                     </label>
                 </div>
 

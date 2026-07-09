@@ -25,6 +25,16 @@ return [
     'user_faculty'                  => 'Faculty',
     'user_is_active'                => 'Active',
     'user_password'                 => 'Password',
+    'password_prompt_enabled'       => 'Show password update popup on login',
+    'password_prompt_enabled_desc'  => 'When checked, the user will see a reminder to update their password. Superadmin can enable it again anytime.',
+    'file_thumbnail'                => 'Cover/Thumbnail',
+    'file_thumbnail_hint'           => 'Optional. Use JPG, PNG, or WebP up to 2 MB.',
+    'remove_thumbnail'              => 'Remove thumbnail',
+    'file_show_as_popup'            => 'Show as login popup',
+    'file_show_as_popup_hint'       => 'When enabled, this file appears once for users who can access it.',
+    'file_popup_badge'              => 'Popup enabled',
+    'download_popup_title'          => 'New files and announcements',
+    'download_popup_confirm'        => 'Got It',
 
     // ── Country ─────────────────────────────────────────────────────
     'country_created'               => 'Country created successfully.',

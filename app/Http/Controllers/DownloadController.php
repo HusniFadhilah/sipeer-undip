@@ -7,6 +7,7 @@ use App\Models\FacultyDownload;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -49,6 +50,8 @@ class DownloadController extends Controller
             'files.*.title'       => 'required|string|max:255',
             'files.*.description' => 'nullable|string|max:1000',
             'files.*.sort_order'  => 'nullable|integer|min:0|max:9999',
+            'files.*.thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'files.*.show_as_popup' => 'nullable|boolean',
         ]);
 
         $isGlobal = $data['scope'] === 'global';
@@ -60,6 +63,9 @@ class DownloadController extends Controller
 
             $file = $request->file("files.{$i}.file");
             $stored = $this->storeFile($file, $isGlobal);
+            $thumbnail = $request->hasFile("files.{$i}.thumbnail")
+                ? $this->storeThumbnail($request->file("files.{$i}.thumbnail"))
+                : null;
 
             $download = FacultyDownload::create([
                 'faculty_id'        => null,
@@ -68,10 +74,12 @@ class DownloadController extends Controller
                 'description'       => $meta['description'] ?? null,
                 'original_filename' => $file->getClientOriginalName(),
                 'stored_filename'   => $stored,
+                'thumbnail_filename'=> $thumbnail,
                 'file_size'         => $file->getSize(),
                 'mime_type'         => $file->getMimeType(),
                 'sort_order'        => (int) ($meta['sort_order'] ?? 0),
                 'is_active'         => true,
+                'show_as_popup'     => (bool) ($meta['show_as_popup'] ?? false),
                 'uploaded_by'       => Auth::id(),
             ]);
 
@@ -109,8 +117,11 @@ class DownloadController extends Controller
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string|max:1000',
             'file'          => 'nullable|file|max:51200',
+            'thumbnail'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'remove_thumbnail' => 'nullable|boolean',
             'sort_order'    => 'nullable|integer|min:0|max:9999',
             'is_active'     => 'nullable|boolean',
+            'show_as_popup' => 'nullable|boolean',
         ]);
 
         $isGlobal = $data['scope'] === 'global';
@@ -127,12 +138,25 @@ class DownloadController extends Controller
             $download->mime_type         = $file->getMimeType();
         }
 
+        if ($request->boolean('remove_thumbnail') && $download->thumbnail_filename) {
+            Storage::disk('local')->delete('faculty-download-thumbnails/' . $download->thumbnail_filename);
+            $download->thumbnail_filename = null;
+        }
+
+        if ($request->hasFile('thumbnail')) {
+            if ($download->thumbnail_filename) {
+                Storage::disk('local')->delete('faculty-download-thumbnails/' . $download->thumbnail_filename);
+            }
+            $download->thumbnail_filename = $this->storeThumbnail($request->file('thumbnail'));
+        }
+
         $download->is_global   = $isGlobal;
         $download->faculty_id  = null;
         $download->title       = $data['title'];
         $download->description = $data['description'] ?? null;
         $download->sort_order  = $data['sort_order'] ?? 0;
         $download->is_active   = isset($data['is_active']) ? (bool) $data['is_active'] : $download->is_active;
+        $download->show_as_popup = $request->boolean('show_as_popup');
         $download->save();
 
         $download->faculties()->sync($isGlobal ? [] : $data['faculty_ids']);
@@ -156,6 +180,9 @@ class DownloadController extends Controller
     public function destroy(FacultyDownload $download)
     {
         Storage::disk('local')->delete('faculty-downloads/' . $download->stored_filename);
+        if ($download->thumbnail_filename) {
+            Storage::disk('local')->delete('faculty-download-thumbnails/' . $download->thumbnail_filename);
+        }
         AuditLogService::log('delete_download', 'FacultyDownload', $download->id, ['title' => $download->title]);
         $download->delete();
 
@@ -176,6 +203,45 @@ class DownloadController extends Controller
         AuditLogService::log('download_file', 'FacultyDownload', $download->id, ['title' => $download->title]);
 
         return Storage::disk('local')->download($path, $download->original_filename);
+    }
+
+    public function thumbnail(FacultyDownload $download)
+    {
+        $this->authorizeDownloadAccess($download);
+
+        if (!$download->thumbnail_filename) {
+            abort(404, __('admin.file_not_found'));
+        }
+
+        $path = 'faculty-download-thumbnails/' . $download->thumbnail_filename;
+
+        if (!Storage::disk('local')->exists($path)) {
+            abort(404, __('admin.file_not_found'));
+        }
+
+        return response()->file(Storage::disk('local')->path($path));
+    }
+
+    public function markPopupSeen(Request $request)
+    {
+        $data = $request->validate([
+            'download_ids' => 'required|array',
+            'download_ids.*' => 'integer|exists:faculty_downloads,id',
+        ]);
+
+        $user = Auth::user();
+        $downloads = $this->popupDownloadsForUser($user)
+            ->whereIn('id', $data['download_ids'])
+            ->pluck('id');
+
+        foreach ($downloads as $downloadId) {
+            DB::table('download_popup_views')->updateOrInsert(
+                ['download_id' => $downloadId, 'user_id' => $user->id],
+                ['updated_at' => now(), 'created_at' => now()]
+            );
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     public function facultyIndex(Faculty $faculty)
@@ -246,6 +312,39 @@ class DownloadController extends Controller
         }
     }
 
+    public static function unseenPopupDownloadsForUser($user)
+    {
+        if (!$user) {
+            return collect();
+        }
+
+        return (new self())->popupDownloadsForUser($user)
+            ->whereDoesntHave('popupViews', fn($query) => $query->where('user_id', $user->id))
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
+    }
+
+    private function popupDownloadsForUser($user)
+    {
+        return FacultyDownload::query()
+            ->active()
+            ->where('show_as_popup', true)
+            ->where(function ($query) use ($user) {
+                if ($user->isFaculty()) {
+                    $query->where('is_global', true)
+                        ->orWhereHas('faculties', fn($faculty) => $faculty->where('faculty_id', $user->faculty_id));
+                    return;
+                }
+
+                $query->where(function ($inner) {
+                    $inner->where('is_global', true)
+                        ->orWhere('is_global', false);
+                });
+            });
+    }
+
     private function storeFile($file, bool $isGlobal): string
     {
         $ext = $file->getClientOriginalExtension();
@@ -253,6 +352,16 @@ class DownloadController extends Controller
         $stored = $prefix . '/' . Str::uuid() . '.' . $ext;
 
         Storage::disk('local')->putFileAs('faculty-downloads', $file, $stored);
+
+        return $stored;
+    }
+
+    private function storeThumbnail($file): string
+    {
+        $ext = $file->getClientOriginalExtension();
+        $stored = Str::uuid() . '.' . $ext;
+
+        Storage::disk('local')->putFileAs('faculty-download-thumbnails', $file, $stored);
 
         return $stored;
     }

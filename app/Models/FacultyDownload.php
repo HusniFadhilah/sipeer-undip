@@ -8,11 +8,16 @@ class FacultyDownload extends Model
 {
     protected $fillable = [
         'faculty_id', 'is_global', 'title', 'description',
-        'original_filename', 'stored_filename',
+        'original_filename', 'stored_filename', 'thumbnail_filename',
         'file_size', 'mime_type', 'sort_order', 'is_active', 'uploaded_by',
+        'show_as_popup',
     ];
 
-    protected $casts = ['is_active' => 'boolean', 'is_global' => 'boolean'];
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_global' => 'boolean',
+        'show_as_popup' => 'boolean',
+    ];
 
     public function scopeActive($query)
     {
@@ -45,6 +50,17 @@ class FacultyDownload extends Model
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function popupViews()
+    {
+        return $this->belongsToMany(User::class, 'download_popup_views', 'download_id', 'user_id')
+            ->withTimestamps();
+    }
+
+    public function getHasThumbnailAttribute(): bool
+    {
+        return filled($this->thumbnail_filename);
     }
 
     public function getFormattedSizeAttribute(): string

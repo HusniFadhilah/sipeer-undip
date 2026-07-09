@@ -15,6 +15,7 @@ use App\Models\SurveyLink;
 use App\Rules\InstitutionalEmail;
 use App\Services\ImportSettingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class PublicSurveyController extends Controller
@@ -24,7 +25,7 @@ class PublicSurveyController extends Controller
         $link = SurveyLink::where('token', $token)->where('is_active', true)->firstOrFail();
         $this->ensureModeEnabled($link);
 
-        $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
+        $faculties        = $this->facultiesForLink($link);
         $broadSubjects    = collect();
         $specificSubjects = collect();
         $jobTitles        = collect();
@@ -128,6 +129,8 @@ class PublicSurveyController extends Controller
             'consent.required' => 'Anda harus menyetujui pernyataan persetujuan untuk melanjutkan.',
             'consent.accepted'  => 'Anda harus menyetujui pernyataan persetujuan untuk melanjutkan.',
         ]);
+
+        $this->ensureFacultyAllowedForLink($link, (int) $validated['faculty_id']);
 
         $submitterName  = $isSelf
             ? trim(($validated['first_name'] ?? '') . ' ' . ($validated['last_name'] ?? ''))
@@ -251,7 +254,7 @@ class PublicSurveyController extends Controller
     {
         $link = $this->firstEnabledLink($peerType);
 
-        $faculties        = Faculty::where('is_active', true)->orderBy('name')->get();
+        $faculties        = $this->facultiesForLink($link);
         $broadSubjects    = $specificSubjects = $jobTitles = $positions = $industries = collect();
 
         if ($peerType === 'academic') {
@@ -312,6 +315,36 @@ class PublicSurveyController extends Controller
         $modeKey = "survey_{$link->peer_type}_" . ($formType === 'self' ? 'self' : 'nomination');
 
         abort_if(!ImportSettingService::isEnabled($modeKey), 404);
+    }
+
+    private function facultiesForLink(SurveyLink $link): Collection
+    {
+        $query = Faculty::where('is_active', true)->orderBy('name');
+
+        if ($link->restrictsToSelectedFaculties()) {
+            $facultyIds = $link->faculties()->pluck('faculties.id');
+            if ($facultyIds->isNotEmpty()) {
+                $query->whereIn('id', $facultyIds);
+            }
+        }
+
+        return $query->get();
+    }
+
+    private function ensureFacultyAllowedForLink(SurveyLink $link, int $facultyId): void
+    {
+        if (!$link->restrictsToSelectedFaculties()) {
+            return;
+        }
+
+        $allowedFacultyIds = $link->faculties()->pluck('faculties.id');
+        if ($allowedFacultyIds->isEmpty() || $allowedFacultyIds->contains($facultyId)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'faculty_id' => __('survey.faculty_not_allowed'),
+        ]);
     }
 
     private function ensureUniquePeerIdentity(array $data, string $peerType): void

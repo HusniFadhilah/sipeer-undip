@@ -132,6 +132,7 @@
                             <th class="px-3 py-3 w-8" data-dt-orderable="false" data-dt-searchable="false">
                                 <input type="checkbox" id="select-all" class="rounded border-gray-300 cursor-pointer">
                             </th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.year') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('app.lbl_faculty') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.title') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.first_name') }}</th>
@@ -166,6 +167,7 @@
                             <td class="px-3 py-2">
                                 <input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="{{ $record->id }}">
                             </td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ $record->year }}</td>
                             <td class="px-3 py-2 whitespace-nowrap">
                                 <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ $record->faculty?->code }}</span>
                             </td>

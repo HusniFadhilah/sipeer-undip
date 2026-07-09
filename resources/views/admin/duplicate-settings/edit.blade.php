@@ -12,7 +12,7 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.duplicate_year_gap_label') }}</label>
-                    <input type="number" name="year_gap" min="0" value="{{ old('year_gap', $yearGap) }}"
+                    <input type="number" name="year_gap" min="1" value="{{ old('year_gap', $yearGap) }}"
                            placeholder="{{ __('admin.duplicate_year_gap_placeholder') }}"
                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                     @error('year_gap')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
