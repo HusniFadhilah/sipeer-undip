@@ -8,10 +8,7 @@
                 <a href="{{ route('broad-subjects.index', ['type' => 'employer']) }}"
                    class="px-3 py-1.5 rounded-lg text-sm font-medium {{ $type === 'employer' ? 'bg-orange-100 text-orange-700' : 'text-gray-500 hover:bg-gray-100' }}">{{ __('peer.employer_peer') }}</a>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('broad-subjects.create-multiple', ['type' => $type]) }}" class="inline-flex items-center px-3 py-2 rounded-md bg-gray-800 text-white text-sm font-semibold hover:bg-gray-900">+ Tambah Banyak</a>
-                <a href="{{ route('broad-subjects.create', ['type' => $type]) }}" class="btn-sipeer text-sm">+ {{ __('admin.add_broad_subject') }}</a>
-            </div>
+            @include('admin.partials.create-dropdown', ['singleUrl' => route('broad-subjects.create', ['type' => $type]), 'multipleUrl' => route('broad-subjects.create-multiple', ['type' => $type])])
         </div>
         @include('admin.partials.bulk-toolbar', ['editUrl' => route('broad-subjects.edit-multiple'), 'deleteUrl' => route('broad-subjects.destroy-multiple')])
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">

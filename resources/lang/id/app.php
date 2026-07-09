@@ -263,6 +263,7 @@ return [
 
     // Misc
     'year'                  => 'Tahun',
+    'date'                  => 'Tanggal',
     'status'                => 'Status',
     'actions'               => 'Aksi',
     'no_data'               => 'Belum ada data.',

@@ -230,6 +230,16 @@
                 </svg>
                 <span class="sl-txt">{{ __('app.nav_download_area') }}</span>
             </a>
+            @if(\App\Models\SurveyLink::visibleToFaculty((int) Auth::user()->faculty_id)->exists())
+            <a href="{{ route('faculty-survey-links.index') }}"
+               class="sidebar-link {{ request()->routeIs('faculty-survey-links.*') ? 'active' : '' }}"
+               data-tip="{{ __('app.nav_survey_links') }}">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 010 5.656l-2 2a4 4 0 01-5.656-5.656l1-1m8.656 2.656l1-1a4 4 0 00-5.656-5.656l-2 2a4 4 0 000 5.656"/>
+                </svg>
+                <span class="sl-txt">{{ __('app.nav_survey_links') }}</span>
+            </a>
+            @endif
             @endif
 
             <div class="pt-2 pb-1 sidebar-section-label">

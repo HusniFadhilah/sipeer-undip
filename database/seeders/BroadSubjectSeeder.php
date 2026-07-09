@@ -17,8 +17,13 @@ class BroadSubjectSeeder extends Seeder
             ['name' => 'Social Sciences & Management','sort_order' => 5],
         ];
 
-        foreach ($subjects as $subject) {
-            BroadSubject::create(array_merge($subject, ['is_active' => true]));
+        foreach (['academic', 'employer'] as $type) {
+            foreach ($subjects as $subject) {
+                BroadSubject::updateOrCreate(
+                    ['name' => $subject['name'], 'type' => $type],
+                    ['sort_order' => $subject['sort_order'], 'is_active' => true]
+                );
+            }
         }
     }
 }

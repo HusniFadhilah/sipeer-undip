@@ -2,10 +2,7 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <div></div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('employer-industries.create-multiple') }}" class="inline-flex items-center px-3 py-2 rounded-md bg-gray-800 text-white text-sm font-semibold hover:bg-gray-900">+ Tambah Banyak</a>
-                <a href="{{ route('employer-industries.create') }}" class="btn-sipeer text-sm">+ {{ __('admin.add_employer_industry') }}</a>
-            </div>
+            @include('admin.partials.create-dropdown', ['singleUrl' => route('employer-industries.create'), 'multipleUrl' => route('employer-industries.create-multiple')])
         </div>
         @include('admin.partials.bulk-toolbar', ['editUrl' => route('employer-industries.edit-multiple'), 'deleteUrl' => route('employer-industries.destroy-multiple')])
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">

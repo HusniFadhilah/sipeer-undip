@@ -15,7 +15,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $action }}" id="bulk-master-form">
+        <form method="POST" action="{{ $action }}" id="bulk-master-form" class="space-y-4">
             @csrf
             @if(($method ?? 'POST') !== 'POST')
                 @method($method)
@@ -37,7 +37,7 @@
                 @endforeach
             </div>
 
-            <div class="flex flex-wrap gap-3 items-center">
+            <div class="flex flex-wrap gap-3 items-center pt-1">
                 <button type="submit" class="btn-sipeer">{{ __('app.btn_save_data') }}</button>
                 <a href="{{ $backUrl }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
             </div>

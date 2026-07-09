@@ -2,10 +2,7 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <div></div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('countries.create-multiple') }}" class="inline-flex items-center px-3 py-2 rounded-md bg-gray-800 text-white text-sm font-semibold hover:bg-gray-900">+ Tambah Banyak</a>
-                <a href="{{ route('countries.create') }}" class="btn-sipeer text-sm">+ {{ __('admin.add_country') }}</a>
-            </div>
+            @include('admin.partials.create-dropdown', ['singleUrl' => route('countries.create'), 'multipleUrl' => route('countries.create-multiple')])
         </div>
         @include('admin.partials.bulk-toolbar', ['editUrl' => route('countries.edit-multiple'), 'deleteUrl' => route('countries.destroy-multiple')])
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">

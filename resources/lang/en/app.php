@@ -263,6 +263,7 @@ return [
 
     // Misc
     'year'                  => 'Year',
+    'date'                  => 'Date',
     'status'                => 'Status',
     'actions'               => 'Actions',
     'no_data'               => 'No data available.',

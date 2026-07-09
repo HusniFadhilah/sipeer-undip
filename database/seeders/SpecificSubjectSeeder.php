@@ -86,17 +86,17 @@ class SpecificSubjectSeeder extends Seeder
             ],
         ];
 
-        foreach ($data as $broadName => $specifics) {
-            $broad = BroadSubject::where('name', $broadName)->first();
-            if (!$broad) continue;
+        foreach (['academic', 'employer'] as $type) {
+            foreach ($data as $broadName => $specifics) {
+                $broad = BroadSubject::where('name', $broadName)->where('type', $type)->first();
+                if (!$broad) continue;
 
-            foreach ($specifics as $i => $name) {
-                SpecificSubject::create([
-                    'broad_subject_id' => $broad->id,
-                    'name' => $name,
-                    'sort_order' => $i + 1,
-                    'is_active' => true,
-                ]);
+                foreach ($specifics as $i => $name) {
+                    SpecificSubject::updateOrCreate(
+                        ['broad_subject_id' => $broad->id, 'name' => $name],
+                        ['sort_order' => $i + 1, 'is_active' => true]
+                    );
+                }
             }
         }
     }
