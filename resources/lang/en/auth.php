@@ -35,6 +35,7 @@ return [
     'profile'           => 'Profile',
     'profile_information' => 'Profile Information',
     'profile_information_desc' => "Update your account's profile information and email address.",
+    'email_locked_faculty' => 'Your login email is managed by an admin. Contact an admin to change it.',
     'email_unverified'  => 'Your email address is unverified.',
     'resend_verification_link' => 'Click here to re-send the verification email.',
     'verification_link_sent_notice' => 'A new verification link has been sent to your email address.',

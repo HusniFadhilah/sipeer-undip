@@ -35,6 +35,7 @@ return [
     'profile'           => 'Profil',
     'profile_information' => 'Informasi Profil',
     'profile_information_desc' => 'Perbarui informasi profil dan alamat email akun Anda.',
+    'email_locked_faculty' => 'Email login dikelola oleh admin. Hubungi admin untuk mengubahnya.',
     'email_unverified'  => 'Alamat email Anda belum diverifikasi.',
     'resend_verification_link' => 'Klik di sini untuk mengirim ulang email verifikasi.',
     'verification_link_sent_notice' => 'Link verifikasi baru telah dikirim ke alamat email Anda.',
