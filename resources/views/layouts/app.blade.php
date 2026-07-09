@@ -445,6 +445,15 @@
         </footer>
     </div>
 </div>
+
+@auth
+    @if(Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit'))
+        <form id="password-prompt-dismiss-form" method="POST" action="{{ route('profile.password-prompt.dismiss') }}" class="hidden">
+            @csrf
+        </form>
+    @endif
+@endauth
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 var _i18n = window.SIPEER_I18N || {};
@@ -508,6 +517,42 @@ function swalConfirm(form, title, text, btnText, btnColor) {
     setTimeout(_showFlash, 800);
 })();
 @endif
+
+@auth
+@if(Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit'))
+(function () {
+    var storageKey = 'sipeer_password_prompt_seen_{{ Auth::id() }}';
+    if (sessionStorage.getItem(storageKey) === '1') return;
+
+    function showPasswordPrompt() {
+        sessionStorage.setItem(storageKey, '1');
+        Swal.fire({
+            icon: 'info',
+            title: @json(__('auth.password_prompt_title')),
+            text: @json(__('auth.password_prompt_text')),
+            showDenyButton: true,
+            showCancelButton: true,
+            confirmButtonColor: '#F37021',
+            denyButtonColor: '#64748b',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: @json(__('auth.password_prompt_update_now')),
+            denyButtonText: @json(__('auth.password_prompt_disable')),
+            cancelButtonText: @json(__('auth.password_prompt_later')),
+            reverseButtons: true
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                window.location.href = @json(route('profile.edit') . '#update_password');
+            } else if (result.isDenied) {
+                document.getElementById('password-prompt-dismiss-form')?.submit();
+            }
+        });
+    }
+
+    window.addEventListener('sipeer:ready', showPasswordPrompt, { once: true });
+    setTimeout(showPasswordPrompt, 900);
+})();
+@endif
+@endauth
 
 // ── Nav user dropdown ──────────────────────────────────
 function navDropdownToggle() {
