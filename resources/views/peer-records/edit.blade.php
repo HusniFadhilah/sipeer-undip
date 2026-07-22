@@ -64,6 +64,7 @@
                         @foreach($positions as $pos)
                             <option value="{{ $pos->name }}" {{ $currentPosition === $pos->name ? 'selected' : '' }}>{{ $pos->name }}</option>
                         @endforeach
+                        <option value="Other" {{ $currentPosition === 'Other' ? 'selected' : '' }}>Other</option>
                     </select>
                     @error('position')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <div id="position-other-wrap" class="{{ $currentPosition === 'Other' ? '' : 'hidden' }} mt-2">
@@ -83,6 +84,7 @@
                         @foreach($industries as $ind)
                             <option value="{{ $ind->name }}" {{ $currentIndustry === $ind->name ? 'selected' : '' }}>{{ $ind->name }}</option>
                         @endforeach
+                        <option value="Other" {{ $currentIndustry === 'Other' ? 'selected' : '' }}>Other</option>
                     </select>
                     @error('industry')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <div id="industry-other-wrap" class="{{ $currentIndustry === 'Other' ? '' : 'hidden' }} mt-2">

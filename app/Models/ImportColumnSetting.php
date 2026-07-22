@@ -42,6 +42,12 @@ class ImportColumnSetting extends Model
         'faculty_contact_person' => ['label' => 'Kontak Person Fakultas', 'sort_order' => 180],
     ];
 
+    public const EMPLOYER_ONLY_COLUMNS = ['position', 'industry', 'company'];
+
+    public const ACADEMIC_ONLY_COLUMNS = ['job_title', 'department', 'institution'];
+
+    public const HIDDEN_COLUMNS = ['territory'];
+
     public const CONTEXTS = [
         'academic_excel' => 'Academic - Import Excel',
         'employer_excel' => 'Employer - Import Excel',
@@ -92,7 +98,20 @@ class ImportColumnSetting extends Model
     public static function groupedByContext(): Collection
     {
         return self::ordered()
-            ->groupBy('context');
+            ->groupBy('context')
+            ->map(fn(Collection $settings, string $context) => $settings->filter(
+                fn(self $setting) => in_array($setting->column_key, self::visibleColumnKeysFor($context), true)
+            )->values());
+    }
+
+    public static function visibleColumnKeysFor(string $context): array
+    {
+        $exclude = self::HIDDEN_COLUMNS;
+        $exclude = array_merge($exclude, str_starts_with($context, 'employer')
+            ? self::ACADEMIC_ONLY_COLUMNS
+            : self::EMPLOYER_ONLY_COLUMNS);
+
+        return array_values(array_diff(array_keys(self::COLUMNS), $exclude));
     }
 
     public static function contextFor(string $peerType, string $method): string
@@ -105,11 +124,6 @@ class ImportColumnSetting extends Model
         return !in_array($key, [
             'phone',
             'notes',
-            'title',
-            'last_name',
-            'department',
-            'country',
-            'territory',
             'faculty_contact_person',
         ], true);
     }

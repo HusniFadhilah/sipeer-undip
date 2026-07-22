@@ -46,18 +46,16 @@
                 @endforeach
             </select>
             @endif
-            @if($peerType === 'academic')
-                <select name="broad_subject_ids[]" id="filter-broad-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.broad_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                    @foreach($broadSubjects as $bs)
-                        <option value="{{ $bs->id }}" {{ in_array((string) $bs->id, array_map('strval', $selectedBroadSubjectIds), true) ? 'selected' : '' }}>{{ $bs->name }}</option>
-                    @endforeach
-                </select>
-                <select name="specific_subject_ids[]" id="filter-specific-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.specific_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
-                    @foreach($specificSubjects as $ss)
-                        <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
-                    @endforeach
-                </select>
-            @endif
+            <select name="broad_subject_ids[]" id="filter-broad-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.broad_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                @foreach($broadSubjects as $bs)
+                    <option value="{{ $bs->id }}" {{ in_array((string) $bs->id, array_map('strval', $selectedBroadSubjectIds), true) ? 'selected' : '' }}>{{ $bs->name }}</option>
+                @endforeach
+            </select>
+            <select name="specific_subject_ids[]" id="filter-specific-subjects" multiple data-filter-multiple data-placeholder="{{ __('peer.specific_subject') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                @foreach($specificSubjects as $ss)
+                    <option value="{{ $ss->id }}" {{ in_array((string) $ss->id, array_map('strval', $selectedSpecificSubjectIds), true) ? 'selected' : '' }}>{{ $ss->name }}</option>
+                @endforeach
+            </select>
             <select name="statuses[]" multiple data-filter-multiple data-placeholder="{{ __('admin.all_statuses') }}" class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
                 @foreach(['draft', 'submitted', 'need_revision', 'validated', 'locked'] as $s)
                     <option value="{{ $s }}" {{ in_array($s, $selectedStatuses, true) ? 'selected' : '' }}>{{ __('app.status_' . $s) }}</option>
@@ -143,6 +141,8 @@
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.company') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.country') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.email') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.broad_subject') }}</th>
+                                <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.specific_subject') }}</th>
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.phone') }}</th>
                             @else
                                 <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">{{ __('peer.job_title') }}</th>
@@ -180,6 +180,20 @@
                                 <td class="px-3 py-2 max-w-xs truncate">{{ $record->company }}</td>
                                 <td class="px-3 py-2">{{ $record->country }}</td>
                                 <td class="px-3 py-2 max-w-xs truncate">{{ $record->email }}</td>
+                                <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                    @if($record->broadSubject)
+                                        {{ $record->broadSubject->name }}
+                                    @elseif($record->broad_subject_other)
+                                        <span class="italic text-gray-500">{{ $record->broad_subject_other }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                    @if($record->specificSubject)
+                                        {{ $record->specificSubject->name }}
+                                    @elseif($record->specific_subject_other)
+                                        <span class="italic text-gray-500">{{ $record->specific_subject_other }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-3 py-2">{{ $record->phone }}</td>
                             @else
                                 <td class="px-3 py-2 whitespace-nowrap max-w-xs truncate">{{ $record->job_title }}</td>
