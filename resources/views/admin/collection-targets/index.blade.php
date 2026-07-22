@@ -1,6 +1,11 @@
 <x-app-layout :title="__('admin.collection_target_settings')">
 <div class="max-w-3xl space-y-6">
 
+    <div class="flex gap-2">
+        <a href="{{ route('collection-targets.index', ['type' => 'academic']) }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'academic' ? 'text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'academic' ? 'background-color: #F37021;' : '' }}">{{ __('peer.academic_peer') }}</a>
+        <a href="{{ route('collection-targets.index', ['type' => 'employer']) }}" class="px-4 py-2 rounded-lg text-sm font-semibold {{ $peerType === 'employer' ? 'text-white' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' }}" style="{{ $peerType === 'employer' ? 'background-color: #F37021;' : '' }}">{{ __('peer.employer_peer') }}</a>
+    </div>
+
     @if(session('success'))
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:10px 14px;border-radius:8px;font-size:.83rem;">
         {{ session('success') }}
@@ -36,6 +41,7 @@
             @else
             <form method="POST" action="{{ route('collection-targets.store') }}" class="flex flex-wrap items-end gap-3">
                 @csrf
+                <input type="hidden" name="peer_type" value="{{ $peerType }}">
             @endif
                 <div class="flex flex-col gap-1">
                     <label class="text-xs text-gray-500 font-medium">{{ __('admin.target_year') }}</label>
@@ -66,7 +72,7 @@
                         {{ $editTarget ? __('app.btn_save') : '+ '.__('admin.add_collection_target') }}
                     </button>
                     @if($editTarget)
-                    <a href="{{ route('collection-targets.index') }}" class="text-sm px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">
+                    <a href="{{ route('collection-targets.index', ['type' => $peerType]) }}" class="text-sm px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">
                         {{ __('app.btn_cancel') }}
                     </a>
                     @endif
@@ -104,7 +110,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
-                    <a href="{{ route('collection-targets.index', ['edit_id' => $target->id]) }}"
+                    <a href="{{ route('collection-targets.index', ['type' => $peerType, 'edit_id' => $target->id]) }}"
                         class="text-xs px-3 py-1.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50">
                         {{ __('app.btn_edit') }}
                     </a>
@@ -137,6 +143,7 @@
         <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-3">
             <h2 class="font-semibold text-gray-800">{{ __('admin.target_per_faculty_title') }}</h2>
             <form method="GET" action="{{ route('collection-targets.index') }}" class="flex items-center gap-2">
+                <input type="hidden" name="type" value="{{ $peerType }}">
                 <label class="text-xs text-gray-500 font-medium">{{ __('admin.target_faculty_select_year') }}</label>
                 <input type="number" name="faculty_year" min="2000" max="2100" value="{{ $facultyYear }}"
                     class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-24">
@@ -162,6 +169,7 @@
             <form method="POST" action="{{ route('collection-targets.faculty.store') }}">
                 @csrf
                 <input type="hidden" name="year" value="{{ $facultyYear }}">
+                <input type="hidden" name="peer_type" value="{{ $peerType }}">
                 <div class="divide-y divide-gray-100 border border-gray-100 rounded-lg">
                     @foreach($faculties as $faculty)
                     @php $facTarget = $facultyTargetMap->get($faculty->id); @endphp
@@ -189,6 +197,7 @@
                 onsubmit='return confirm(@json(__("admin.target_faculty_reset_confirm")))'>
                 @csrf
                 <input type="hidden" name="year" value="{{ $facultyYear }}">
+                <input type="hidden" name="peer_type" value="{{ $peerType }}">
                 <button type="submit" class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50">
                     {{ __('admin.target_faculty_reset_all') }}
                 </button>

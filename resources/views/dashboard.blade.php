@@ -439,6 +439,47 @@
         @endforeach
     </div>
 
+    @if($stats['academic_target_total'] || $stats['employer_target_total'])
+    {{-- ── Target Pengumpulan ── --}}
+    <div class="adb-panel" style="margin-bottom:18px;">
+        <div class="adb-panel-head">
+            <span class="adb-panel-title">{{ __('admin.collection_target') }}{{ $year ? ' - '.$year : '' }}</span>
+        </div>
+        <div class="adb-panel-body" style="display:flex; flex-direction:column; gap:14px;">
+            @if($stats['academic_target_total'])
+            @php $academicPct = min(100, round($stats['academic_total'] / $stats['academic_target_total'] * 100)); @endphp
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                    <span style="font-size:.82rem; font-weight:700; color:#1e3a8a;">{{ __('peer.academic_peer') }}</span>
+                    <span style="font-size:.78rem; color:#64748b;">
+                        {{ $stats['academic_total'] }} / {{ number_format($stats['academic_target_total']) }}{{ $stats['academic_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}
+                        <strong style="color:{{ $academicPct >= 100 ? '#16a34a' : '#3b82f6' }};">{{ $academicPct }}%</strong>
+                    </span>
+                </div>
+                <div style="background:#f1f5f9; height:8px; border-radius:99px; overflow:hidden;">
+                    <div style="height:100%; border-radius:99px; width:{{ $academicPct }}%; background:{{ $academicPct >= 100 ? '#16a34a' : '#3b82f6' }};"></div>
+                </div>
+            </div>
+            @endif
+            @if($stats['employer_target_total'])
+            @php $employerPct = min(100, round($stats['employer_total'] / $stats['employer_target_total'] * 100)); @endphp
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                    <span style="font-size:.82rem; font-weight:700; color:#7c2d12;">{{ __('peer.employer_peer') }}</span>
+                    <span style="font-size:.78rem; color:#64748b;">
+                        {{ $stats['employer_total'] }} / {{ number_format($stats['employer_target_total']) }}{{ $stats['employer_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}
+                        <strong style="color:{{ $employerPct >= 100 ? '#16a34a' : '#F37021' }};">{{ $employerPct }}%</strong>
+                    </span>
+                </div>
+                <div style="background:#f1f5f9; height:8px; border-radius:99px; overflow:hidden;">
+                    <div style="height:100%; border-radius:99px; width:{{ $employerPct }}%; background:{{ $employerPct >= 100 ? '#16a34a' : '#F37021' }};"></div>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+    @endif
+
     {{-- ── Charts Row ── --}}
     <div class="adb-chart-row">
         <div class="adb-panel">

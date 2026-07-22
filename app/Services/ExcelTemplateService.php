@@ -20,6 +20,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
@@ -884,6 +885,24 @@ class ExcelTemplateService
                 }
             }
         }
+
+        // ── Sheet protection: lock everything except the data-entry area ──
+        // Default cell lock is "inherit" (= locked once sheet protection is on),
+        // so only the input range needs explicit unlocking.
+        $unlockRange = "A{$visibleStartRow}:{$titleLastColumn}{$lastRow}";
+        $ws->getStyle($unlockRange)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+
+        $ws->getProtection()->setSheet(true);
+        $ws->getProtection()->setFormatCells(false);
+        $ws->getProtection()->setFormatColumns(false);
+        $ws->getProtection()->setFormatRows(false);
+        $ws->getProtection()->setSelectLockedCells(false);
+        $ws->getProtection()->setSelectUnlockedCells(false);
+        // insert/delete rows & columns, sorting and autofilter stay locked (defaults)
+        // so column order — which the validation formulas and import matcher rely on — can't shift.
+
+        $lk->getProtection()->setSheet(true);
+        $info->getProtection()->setSheet(true);
 
         $book->setActiveSheetIndexByName('Template');
 

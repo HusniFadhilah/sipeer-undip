@@ -65,19 +65,19 @@ class EmployerIndustryController extends Controller
             'recordsFiltered' => $filtered,
             'data' => $records->map(function ($ind) use ($active, $inactive, $edit, $delete, $confirm) {
                 return [
-                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="'.e($ind->id).'">',
-                    '<span class="font-medium">'.e($ind->name).'</span>',
-                    '<span class="font-mono text-gray-500">'.e($ind->sort_order).'</span>',
+                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="' . e($ind->id) . '">',
+                    '<span class="font-medium">' . e($ind->name) . '</span>',
+                    '<span class="font-mono text-gray-500">' . e($ind->sort_order) . '</span>',
                     $ind->is_active
-                        ? '<span class="badge-validated">'.$active.'</span>'
-                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                        ? '<span class="badge-validated">' . $active . '</span>'
+                        : '<span class="badge-need_revision">' . $inactive . '</span>',
                     '<div class="flex items-center justify-center gap-2">'
-                        .'<a href="'.route('employer-industries.edit', $ind).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
-                        .'<form method="POST" action="'.route('employer-industries.destroy', $ind).'">'.csrf_field()
-                        .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode($confirm)).')" '
-                        .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
-                        .'</form></div>',
+                        . '<a href="' . route('employer-industries.edit', $ind) . '" class="text-blue-500 hover:text-blue-700 text-xs font-medium">' . $edit . '</a>'
+                        . '<form method="POST" action="' . route('employer-industries.destroy', $ind) . '">' . csrf_field()
+                        . '<input type="hidden" name="_method" value="DELETE">'
+                        . '<button type="button" onclick="swalDelete(this.closest(\'form\'), ' . e(json_encode($confirm)) . ')" '
+                        . 'class="text-red-500 hover:text-red-700 text-xs font-medium">' . $delete . '</button>'
+                        . '</form></div>',
                 ];
             })->all(),
         ]);
@@ -147,7 +147,7 @@ class EmployerIndustryController extends Controller
         $rows = EmployerIndustry::whereIn('id', $ids)->get()->sortBy(fn($row) => array_search($row->id, $ids))->values();
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Employer Industry',
+            'title' => 'Edit Multiple Employer Industry',
             'action' => route('employer-industries.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('employer-industries.index'),
@@ -160,7 +160,7 @@ class EmployerIndustryController extends Controller
     public function update(Request $request, EmployerIndustry $employerIndustry)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:150|unique:employer_industries,name,'.$employerIndustry->id,
+            'name' => 'required|string|max:150|unique:employer_industries,name,' . $employerIndustry->id,
             'sort_order' => 'nullable|integer|min:0|max:65535',
             'is_active' => 'boolean',
         ]);
@@ -219,7 +219,7 @@ class EmployerIndustryController extends Controller
             return redirect()->route('employer-industries.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('employer-industries.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('employer-industries.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     private function bulkFields(): array

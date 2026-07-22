@@ -66,19 +66,19 @@ class CountryController extends Controller
             'recordsFiltered' => $filtered,
             'data' => $records->map(function ($c) use ($active, $inactive, $edit, $delete) {
                 return [
-                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="'.e($c->id).'">',
+                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="' . e($c->id) . '">',
                     e($c->name),
-                    $c->code ? '<span class="font-mono text-gray-500">'.e($c->code).'</span>' : '—',
+                    $c->code ? '<span class="font-mono text-gray-500">' . e($c->code) . '</span>' : '—',
                     $c->is_active
-                        ? '<span class="badge-validated">'.$active.'</span>'
-                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                        ? '<span class="badge-validated">' . $active . '</span>'
+                        : '<span class="badge-need_revision">' . $inactive . '</span>',
                     '<div class="flex items-center justify-center gap-2">'
-                        .'<a href="'.route('countries.edit', $c).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
-                        .'<form method="POST" action="'.route('countries.destroy', $c).'">'.csrf_field()
-                        .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode(__('admin.country_delete_confirm'))).')" '
-                        .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
-                        .'</form></div>',
+                        . '<a href="' . route('countries.edit', $c) . '" class="text-blue-500 hover:text-blue-700 text-xs font-medium">' . $edit . '</a>'
+                        . '<form method="POST" action="' . route('countries.destroy', $c) . '">' . csrf_field()
+                        . '<input type="hidden" name="_method" value="DELETE">'
+                        . '<button type="button" onclick="swalDelete(this.closest(\'form\'), ' . e(json_encode(__('admin.country_delete_confirm'))) . ')" '
+                        . 'class="text-red-500 hover:text-red-700 text-xs font-medium">' . $delete . '</button>'
+                        . '</form></div>',
                 ];
             })->all(),
         ]);
@@ -142,7 +142,7 @@ class CountryController extends Controller
         $rows = Country::whereIn('id', $ids)->get()->sortBy(fn($row) => array_search($row->id, $ids))->values();
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Negara',
+            'title' => 'Edit Multiple Negara',
             'action' => route('countries.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('countries.index'),
@@ -155,7 +155,7 @@ class CountryController extends Controller
     public function update(Request $request, Country $country)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:100|unique:countries,name,'.$country->id,
+            'name' => 'required|string|max:100|unique:countries,name,' . $country->id,
             'code' => 'nullable|string|size:2',
             'is_active' => 'boolean',
         ]);
@@ -209,7 +209,7 @@ class CountryController extends Controller
             return redirect()->route('countries.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('countries.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('countries.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     private function bulkFields(): array

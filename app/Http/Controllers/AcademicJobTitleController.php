@@ -65,19 +65,19 @@ class AcademicJobTitleController extends Controller
             'recordsFiltered' => $filtered,
             'data' => $records->map(function ($t) use ($active, $inactive, $edit, $delete, $confirm) {
                 return [
-                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="'.e($t->id).'">',
-                    '<span class="font-medium">'.e($t->name).'</span>',
-                    '<span class="font-mono text-gray-500">'.e($t->sort_order).'</span>',
+                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="' . e($t->id) . '">',
+                    '<span class="font-medium">' . e($t->name) . '</span>',
+                    '<span class="font-mono text-gray-500">' . e($t->sort_order) . '</span>',
                     $t->is_active
-                        ? '<span class="badge-validated">'.$active.'</span>'
-                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                        ? '<span class="badge-validated">' . $active . '</span>'
+                        : '<span class="badge-need_revision">' . $inactive . '</span>',
                     '<div class="flex items-center justify-center gap-2">'
-                        .'<a href="'.route('academic-job-titles.edit', $t).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
-                        .'<form method="POST" action="'.route('academic-job-titles.destroy', $t).'">'.csrf_field()
-                        .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode($confirm)).')" '
-                        .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
-                        .'</form></div>',
+                        . '<a href="' . route('academic-job-titles.edit', $t) . '" class="text-blue-500 hover:text-blue-700 text-xs font-medium">' . $edit . '</a>'
+                        . '<form method="POST" action="' . route('academic-job-titles.destroy', $t) . '">' . csrf_field()
+                        . '<input type="hidden" name="_method" value="DELETE">'
+                        . '<button type="button" onclick="swalDelete(this.closest(\'form\'), ' . e(json_encode($confirm)) . ')" '
+                        . 'class="text-red-500 hover:text-red-700 text-xs font-medium">' . $delete . '</button>'
+                        . '</form></div>',
                 ];
             })->all(),
         ]);
@@ -147,7 +147,7 @@ class AcademicJobTitleController extends Controller
         $rows = AcademicJobTitle::whereIn('id', $ids)->get()->sortBy(fn($row) => array_search($row->id, $ids))->values();
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Academic Job Title',
+            'title' => 'Edit Multiple Academic Job Title',
             'action' => route('academic-job-titles.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('academic-job-titles.index'),
@@ -160,7 +160,7 @@ class AcademicJobTitleController extends Controller
     public function update(Request $request, AcademicJobTitle $academicJobTitle)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:150|unique:academic_job_titles,name,'.$academicJobTitle->id,
+            'name' => 'required|string|max:150|unique:academic_job_titles,name,' . $academicJobTitle->id,
             'sort_order' => 'nullable|integer|min:0|max:65535',
             'is_active' => 'boolean',
         ]);
@@ -219,7 +219,7 @@ class AcademicJobTitleController extends Controller
             return redirect()->route('academic-job-titles.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('academic-job-titles.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('academic-job-titles.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     private function bulkFields(): array

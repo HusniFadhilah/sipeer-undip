@@ -78,7 +78,7 @@ class TerritoryController extends Controller
         $rows = Territory::whereIn('id', $ids)->get()->sortBy(fn($row) => array_search($row->id, $ids))->values();
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Territory',
+            'title' => 'Edit Multiple Territory',
             'action' => route('territories.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('territories.index'),
@@ -145,7 +145,7 @@ class TerritoryController extends Controller
             return redirect()->route('territories.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('territories.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('territories.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     private function bulkFields(): array
@@ -174,7 +174,7 @@ class TerritoryController extends Controller
                 $name = trim((string) ($row['name'] ?? ''));
                 $countryId = $row['country_id'] ?? '';
                 if ($name === '') continue;
-                $key = $countryId.'|'.mb_strtolower($name);
+                $key = $countryId . '|' . mb_strtolower($name);
                 if (isset($seen[$key])) $validator->errors()->add("rows.$index.name", 'Nama duplikat dengan baris lain.');
                 $seen[$key] = true;
                 $query = Territory::where('name', $name)->where('country_id', $countryId ?: null);

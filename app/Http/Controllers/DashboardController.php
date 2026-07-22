@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CollectionTarget;
 use App\Models\PeerRecord;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,28 @@ class DashboardController extends Controller
         $academicTotal  = (clone $base)->where('peer_type', 'academic')->count();
         $employerTotal  = (clone $base)->where('peer_type', 'employer')->count();
 
+        $academicTargetTotal = null;
+        $employerTargetTotal = null;
+        $academicTargetIsSpecific = false;
+        $employerTargetIsSpecific = false;
+
+        if ($year > 0) {
+            [$academicTarget, $academicFacultyTargetMap] = CollectionTarget::targetMapForYear($year, 'academic');
+            [$employerTarget, $employerFacultyTargetMap] = CollectionTarget::targetMapForYear($year, 'employer');
+
+            // A faculty-specific override row is active on its own terms —
+            // it doesn't depend on the global row also being active.
+            $academicFacultyTarget = $academicFacultyTargetMap->get($facultyId) ?? $academicTarget;
+            $employerFacultyTarget = $employerFacultyTargetMap->get($facultyId) ?? $employerTarget;
+
+            $academicTargetTotal = ($academicFacultyTarget && $academicFacultyTarget->is_active && ($academicFacultyTarget->target_total ?? 0) > 0)
+                ? $academicFacultyTarget->target_total : null;
+            $employerTargetTotal = ($employerFacultyTarget && $employerFacultyTarget->is_active && ($employerFacultyTarget->target_total ?? 0) > 0)
+                ? $employerFacultyTarget->target_total : null;
+            $academicTargetIsSpecific = $academicFacultyTargetMap->has($facultyId);
+            $employerTargetIsSpecific = $employerFacultyTargetMap->has($facultyId);
+        }
+
         $stats = [
             'year'           => $year,
             'academic_total' => $academicTotal,
@@ -32,6 +55,10 @@ class DashboardController extends Controller
             'need_revision'  => (clone $base)->where('status', 'need_revision')->count(),
             'validated'      => (clone $base)->where('status', 'validated')->count(),
             'locked'         => (clone $base)->where('status', 'locked')->count(),
+            'academic_target_total'       => $academicTargetTotal,
+            'employer_target_total'       => $employerTargetTotal,
+            'academic_target_is_specific' => $academicTargetIsSpecific,
+            'employer_target_is_specific' => $employerTargetIsSpecific,
         ];
 
         // Per status breakdown by peer type (for chart)

@@ -1102,7 +1102,12 @@
                 <input type="hidden" name="faculty_id" value="{{ $facultyId ?? '' }}">
                 <input type="hidden" id="chartFacInput" name="chart_fac">
                 <input type="hidden" id="chartTypeInput" name="chart_type">
-                <input type="hidden" id="chartDistInput" name="chart_dist">
+                <input type="hidden" id="chartDistDepartmentInput" name="chart_department">
+                <input type="hidden" id="chartDistInstitutionInput" name="chart_institution">
+                <input type="hidden" id="chartDistJobTitleInput" name="chart_job_title">
+                <input type="hidden" id="chartDistPositionInput" name="chart_position">
+                <input type="hidden" id="chartDistIndustryInput" name="chart_industry">
+                <input type="hidden" id="chartDistCompanyInput" name="chart_company">
                 <input type="hidden" id="chartSubjectInput" name="chart_subject">
                 <input type="hidden" id="chartSubjectBroadInput" name="chart_subject_broad">
                 <input type="hidden" id="chartSubjectSpecificInput" name="chart_subject_specific">
@@ -1658,15 +1663,23 @@
         <div class="adb-table-wrap">
             @php
             $grandFacultyTotal = max(1, collect($facultyStats)->sum('total'));
-            $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
             @endphp
-            @if($hasTarget)
-            <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
-                {{ __('admin.target_active') }}: <strong>{{ $collectionTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($collectionTarget->target_total) }}</strong>
+            @if($academicTarget && $academicTarget->is_active && $academicTarget->target_total)
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
+                {{ __('admin.target_active') }} ({{ __('peer.academic_peer') }}): <strong>{{ $academicTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($academicTarget->target_total) }}</strong>
             </div>
-            @elseif($collectionTarget && !$collectionTarget->is_active)
+            @elseif($academicTarget && !$academicTarget->is_active)
+            <div style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
+                {{ __('admin.target_disabled') }} ({{ __('peer.academic_peer') }})
+            </div>
+            @endif
+            @if($employerTarget && $employerTarget->is_active && $employerTarget->target_total)
+            <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
+                {{ __('admin.target_active') }} ({{ __('peer.employer_peer') }}): <strong>{{ $employerTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($employerTarget->target_total) }}</strong>
+            </div>
+            @elseif($employerTarget && !$employerTarget->is_active)
             <div style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
-                {{ __('admin.target_disabled') }}
+                {{ __('admin.target_disabled') }} ({{ __('peer.employer_peer') }})
             </div>
             @endif
             <table class="data-table js-data-table adb-table" data-dt-page-length="10">
@@ -1677,7 +1690,8 @@
                         <th style="text-align:center;">{{ __('admin.total_employer') }}</th>
                         <th style="text-align:center;">{{ __('admin.total_records') }}</th>
                         <th>{{ __('admin.proportion') }}</th>
-                        @if($hasTarget)<th>{{ __('admin.progress_target') }}</th>@endif
+                        @if($hasAcademicTarget)<th>{{ __('admin.progress_target') }} ({{ __('peer.academic_peer') }})</th>@endif
+                        @if($hasEmployerTarget)<th>{{ __('admin.progress_target') }} ({{ __('peer.employer_peer') }})</th>@endif
                         <th style="text-align:center;">{{ __('app.status') }}</th>
                         <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                     </tr>
@@ -1686,7 +1700,8 @@
                     @foreach($facultyStats as $fs)
                     @php
                     $proportion = min(100, round($fs['total'] / $grandFacultyTotal * 100));
-                    $progressTarget = ($hasTarget && !empty($fs['target_total'])) ? min(100, round($fs['total'] / $fs['target_total'] * 100)) : 0;
+                    $academicProgressTarget = ($hasAcademicTarget && !empty($fs['academic_target_total'])) ? min(100, round($fs['academic'] / $fs['academic_target_total'] * 100)) : 0;
+                    $employerProgressTarget = ($hasEmployerTarget && !empty($fs['employer_target_total'])) ? min(100, round($fs['employer'] / $fs['employer_target_total'] * 100)) : 0;
                     @endphp
                     <tr>
                         <td>
@@ -1710,15 +1725,30 @@
                                 <div class="progress-fill" style="width:{{ $proportion }}%;"></div>
                             </div>
                         </td>
-                        @if($hasTarget)
-                        <td class="progress-cell" data-order="{{ $progressTarget }}">
-                            @if(!empty($fs['target_total']))
+                        @if($hasAcademicTarget)
+                        <td class="progress-cell" data-order="{{ $academicProgressTarget }}">
+                            @if(!empty($fs['academic_target_total']))
                             <div class="progress-meta">
-                                <span>{{ $fs['total'] }} / {{ number_format($fs['target_total']) }}{{ $fs['target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
-                                <span style="color:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $progressTarget }}%</span>
+                                <span>{{ $fs['academic'] }} / {{ number_format($fs['academic_target_total']) }}{{ $fs['academic_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
+                                <span style="color:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $academicProgressTarget }}%</span>
                             </div>
                             <div class="progress-track">
-                                <div class="progress-fill" style="width:{{ $progressTarget }}%;background:{{ $progressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
+                                <div class="progress-fill" style="width:{{ $academicProgressTarget }}%;background:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
+                            </div>
+                            @else
+                            <span style="color:#9ca3af;">—</span>
+                            @endif
+                        </td>
+                        @endif
+                        @if($hasEmployerTarget)
+                        <td class="progress-cell" data-order="{{ $employerProgressTarget }}">
+                            @if(!empty($fs['employer_target_total']))
+                            <div class="progress-meta">
+                                <span>{{ $fs['employer'] }} / {{ number_format($fs['employer_target_total']) }}{{ $fs['employer_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
+                                <span style="color:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $employerProgressTarget }}%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:{{ $employerProgressTarget }}%;background:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
                             </div>
                             @else
                             <span style="color:#9ca3af;">—</span>
@@ -3600,8 +3630,42 @@
 
         document.getElementById('chartFacInput').value     = getChartImg('facChart');
         document.getElementById('chartTypeInput').value    = getChartImg('typeChart');
-        document.getElementById('chartDistInput').value    = getChartImg('distChart');
         document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
+
+        const savedTab = activeDistTab;
+        const savedDistTabControls = {
+            type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType').value : '',
+            sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : '',
+            label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : '',
+            series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries').value : '',
+        };
+
+        async function captureDistBarTab(tab, inputId) {
+            const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+            const input = document.getElementById(inputId);
+            if (!tabBtn || !input) return;
+
+            const typeSel = document.getElementById('distBarChartType');
+            const sortSel = document.getElementById('distBarSort');
+            const labelSel = document.getElementById('distBarLabel');
+            const seriesSel = document.getElementById('distChartSeries');
+            if (typeSel) typeSel.value = 'bar';
+            if (sortSel) sortSel.value = 'default';
+            if (labelSel) labelSel.value = 'value';
+            if (seriesSel) seriesSel.value = 'all';
+
+            tabBtn.click();
+            renderDistChart();
+            await new Promise(r => setTimeout(r, 400));
+            input.value = getChartImg('distChart');
+        }
+
+        await captureDistBarTab('department', 'chartDistDepartmentInput');
+        await captureDistBarTab('institution', 'chartDistInstitutionInput');
+        await captureDistBarTab('job_title', 'chartDistJobTitleInput');
+        await captureDistBarTab('position', 'chartDistPositionInput');
+        await captureDistBarTab('industry', 'chartDistIndustryInput');
+        await captureDistBarTab('company', 'chartDistCompanyInput');
 
         const savedSubjectTab = activeSubjectTab;
         const subjectTypeSelect = document.getElementById('subjectChartType');
@@ -3635,8 +3699,6 @@
         document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
 
         // Capture two Leaflet maps by switching tabs
-        const savedTab = activeDistTab;
-
         async function captureDistMapTab(tab) {
             const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
             if (!tabBtn) return '';
@@ -3662,7 +3724,16 @@
         // Keep single map fallback as the intl map
         document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
 
-        // Restore original tab
+        // Restore original tab + dist bar controls
+        const distBarTypeSel = document.getElementById('distBarChartType');
+        const distBarSortSel = document.getElementById('distBarSort');
+        const distBarLabelSel = document.getElementById('distBarLabel');
+        const distSeriesSel = document.getElementById('distChartSeries');
+        if (distBarTypeSel && savedDistTabControls.type) distBarTypeSel.value = savedDistTabControls.type;
+        if (distBarSortSel && savedDistTabControls.sort) distBarSortSel.value = savedDistTabControls.sort;
+        if (distBarLabelSel && savedDistTabControls.label) distBarLabelSel.value = savedDistTabControls.label;
+        if (distSeriesSel && savedDistTabControls.series) distSeriesSel.value = savedDistTabControls.series;
+
         const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
         if (restoreBtn) restoreBtn.click();
 

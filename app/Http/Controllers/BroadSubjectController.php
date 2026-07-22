@@ -67,20 +67,20 @@ class BroadSubjectController extends Controller
             'recordsFiltered' => $filtered,
             'data' => $records->map(function ($s) use ($active, $inactive, $edit, $delete) {
                 return [
-                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="'.e($s->id).'">',
-                    '<span class="text-gray-400">'.e($s->sort_order).'</span>',
-                    '<span class="font-medium">'.e($s->name).'</span>',
+                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="' . e($s->id) . '">',
+                    '<span class="text-gray-400">' . e($s->sort_order) . '</span>',
+                    '<span class="font-medium">' . e($s->name) . '</span>',
                     (string) $s->specific_subjects_count,
                     $s->is_active
-                        ? '<span class="badge-validated">'.$active.'</span>'
-                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                        ? '<span class="badge-validated">' . $active . '</span>'
+                        : '<span class="badge-need_revision">' . $inactive . '</span>',
                     '<div class="flex items-center justify-center gap-2">'
-                        .'<a href="'.route('broad-subjects.edit', $s).'" class="text-blue-500 text-xs font-medium">'.$edit.'</a>'
-                        .'<form method="POST" action="'.route('broad-subjects.destroy', $s).'">'.csrf_field()
-                        .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode(__('admin.broad_subject_delete_confirm'))).')" '
-                        .'class="text-red-500 text-xs font-medium">'.$delete.'</button>'
-                        .'</form></div>',
+                        . '<a href="' . route('broad-subjects.edit', $s) . '" class="text-blue-500 text-xs font-medium">' . $edit . '</a>'
+                        . '<form method="POST" action="' . route('broad-subjects.destroy', $s) . '">' . csrf_field()
+                        . '<input type="hidden" name="_method" value="DELETE">'
+                        . '<button type="button" onclick="swalDelete(this.closest(\'form\'), ' . e(json_encode(__('admin.broad_subject_delete_confirm'))) . ')" '
+                        . 'class="text-red-500 text-xs font-medium">' . $delete . '</button>'
+                        . '</form></div>',
                 ];
             })->all(),
         ]);
@@ -153,7 +153,7 @@ class BroadSubjectController extends Controller
         $type = $rows->first()?->type ?? 'academic';
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Broad Subject',
+            'title' => 'Edit Multiple Broad Subject',
             'action' => route('broad-subjects.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('broad-subjects.index', ['type' => $type]),
@@ -226,7 +226,7 @@ class BroadSubjectController extends Controller
             return redirect()->route('broad-subjects.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('broad-subjects.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('broad-subjects.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     public function show(BroadSubject $broadSubject)
@@ -266,7 +266,7 @@ class BroadSubjectController extends Controller
                 $name = trim((string) ($row['name'] ?? ''));
                 if (!$type || $name === '') continue;
 
-                $key = $type.'|'.mb_strtolower($name);
+                $key = $type . '|' . mb_strtolower($name);
                 if (isset($seen[$key])) {
                     $validator->errors()->add("rows.$index.name", 'Nama duplikat dengan baris lain.');
                 }
@@ -299,5 +299,4 @@ class BroadSubjectController extends Controller
 
         return collect($ids)->filter()->map(fn($id) => (int) $id)->unique()->values()->all();
     }
-
 }

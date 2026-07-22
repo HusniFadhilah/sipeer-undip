@@ -215,20 +215,22 @@ class SipeerComprehensiveTest extends TestCase
         $sa = $this->makeSuperAdmin();
 
         $this->actingAs($sa)->post(route('collection-targets.store'), [
+            'peer_type'    => 'academic',
             'year'         => 2026,
             'target_total' => 100,
             'is_active'    => '1',
-        ])->assertRedirect(route('collection-targets.index'));
+        ])->assertRedirect(route('collection-targets.index', ['type' => 'academic']));
 
-        $this->assertDatabaseHas('collection_targets', ['year' => 2026, 'target_total' => 100]);
+        $this->assertDatabaseHas('collection_targets', ['year' => 2026, 'peer_type' => 'academic', 'target_total' => 100]);
     }
 
     public function test_duplicate_year_fails_validation(): void
     {
         $sa = $this->makeSuperAdmin();
-        CollectionTarget::create(['year' => 2026, 'target_total' => 50, 'is_active' => true]);
+        CollectionTarget::create(['year' => 2026, 'peer_type' => 'academic', 'target_total' => 50, 'is_active' => true]);
 
         $response = $this->actingAs($sa)->post(route('collection-targets.store'), [
+            'peer_type'    => 'academic',
             'year'         => 2026,
             'target_total' => 100,
         ]);
@@ -239,13 +241,13 @@ class SipeerComprehensiveTest extends TestCase
     public function test_super_admin_can_update_collection_target(): void
     {
         $sa     = $this->makeSuperAdmin();
-        $target = CollectionTarget::create(['year' => 2026, 'target_total' => 50, 'is_active' => true]);
+        $target = CollectionTarget::create(['year' => 2026, 'peer_type' => 'academic', 'target_total' => 50, 'is_active' => true]);
 
         $this->actingAs($sa)->put(route('collection-targets.update', $target), [
             'year'         => 2026,
             'target_total' => 200,
             'is_active'    => '1',
-        ])->assertRedirect(route('collection-targets.index'));
+        ])->assertRedirect(route('collection-targets.index', ['type' => 'academic']));
 
         $this->assertDatabaseHas('collection_targets', ['id' => $target->id, 'target_total' => 200]);
     }

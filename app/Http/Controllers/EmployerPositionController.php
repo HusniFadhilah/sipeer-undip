@@ -68,20 +68,20 @@ class EmployerPositionController extends Controller
             'recordsFiltered' => $filtered,
             'data' => $records->map(function ($p) use ($active, $inactive, $edit, $delete) {
                 return [
-                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="'.e($p->id).'">',
-                    '<span class="font-medium">'.e($p->name).'</span>',
-                    '<span class="text-gray-500">'.e($p->category ?? '-').'</span>',
-                    '<span class="font-mono text-gray-500">'.e($p->sort_order).'</span>',
+                    '<input type="checkbox" class="bulk-row-checkbox rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="' . e($p->id) . '">',
+                    '<span class="font-medium">' . e($p->name) . '</span>',
+                    '<span class="text-gray-500">' . e($p->category ?? '-') . '</span>',
+                    '<span class="font-mono text-gray-500">' . e($p->sort_order) . '</span>',
                     $p->is_active
-                        ? '<span class="badge-validated">'.$active.'</span>'
-                        : '<span class="badge-need_revision">'.$inactive.'</span>',
+                        ? '<span class="badge-validated">' . $active . '</span>'
+                        : '<span class="badge-need_revision">' . $inactive . '</span>',
                     '<div class="flex items-center justify-center gap-2">'
-                        .'<a href="'.route('employer-positions.edit', $p).'" class="text-blue-500 hover:text-blue-700 text-xs font-medium">'.$edit.'</a>'
-                        .'<form method="POST" action="'.route('employer-positions.destroy', $p).'">'.csrf_field()
-                        .'<input type="hidden" name="_method" value="DELETE">'
-                        .'<button type="button" onclick="swalDelete(this.closest(\'form\'), '.e(json_encode(__('admin.employer_position_delete_confirm'))).')" '
-                        .'class="text-red-500 hover:text-red-700 text-xs font-medium">'.$delete.'</button>'
-                        .'</form></div>',
+                        . '<a href="' . route('employer-positions.edit', $p) . '" class="text-blue-500 hover:text-blue-700 text-xs font-medium">' . $edit . '</a>'
+                        . '<form method="POST" action="' . route('employer-positions.destroy', $p) . '">' . csrf_field()
+                        . '<input type="hidden" name="_method" value="DELETE">'
+                        . '<button type="button" onclick="swalDelete(this.closest(\'form\'), ' . e(json_encode(__('admin.employer_position_delete_confirm'))) . ')" '
+                        . 'class="text-red-500 hover:text-red-700 text-xs font-medium">' . $delete . '</button>'
+                        . '</form></div>',
                 ];
             })->all(),
         ]);
@@ -152,7 +152,7 @@ class EmployerPositionController extends Controller
         $rows = EmployerPosition::whereIn('id', $ids)->get()->sortBy(fn($row) => array_search($row->id, $ids))->values();
 
         return view('admin.bulk-form', [
-            'title' => 'Edit Banyak Employer Position',
+            'title' => 'Edit Multiple Employer Position',
             'action' => route('employer-positions.update-multiple'),
             'method' => 'PUT',
             'backUrl' => route('employer-positions.index'),
@@ -165,7 +165,7 @@ class EmployerPositionController extends Controller
     public function update(Request $request, EmployerPosition $employerPosition)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:150|unique:employer_positions,name,'.$employerPosition->id,
+            'name' => 'required|string|max:150|unique:employer_positions,name,' . $employerPosition->id,
             'category' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0|max:65535',
             'is_active' => 'boolean',
@@ -226,7 +226,7 @@ class EmployerPositionController extends Controller
             return redirect()->route('employer-positions.index')->with('error', 'Sebagian data tidak dapat dihapus karena masih digunakan.');
         }
 
-        return redirect()->route('employer-positions.index')->with('success', count($ids).' data berhasil dihapus.');
+        return redirect()->route('employer-positions.index')->with('success', count($ids) . ' data berhasil dihapus.');
     }
 
     private function bulkFields(): array

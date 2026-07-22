@@ -66,8 +66,7 @@ class AdminDashboardController extends Controller
             ? $faculties->where('id', $facultyId)
             : $faculties;
 
-        [$collectionTarget, $facultyTargetMap] = $year > 0 ? CollectionTarget::targetMapForYear($year) : [null, collect()];
-        $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
+        [$academicTarget, $academicFacultyTargetMap, $employerTarget, $employerFacultyTargetMap] = $this->resolveTargetsForYear($year);
 
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
@@ -75,17 +74,23 @@ class AdminDashboardController extends Controller
                 ->when($year, fn($q) => $q->where('year', $year))
                 ->when($peerType !== '', fn($q) => $q->where('peer_type', $peerType));
 
-            $facultyTarget = $facultyTargetMap->get($faculty->id) ?? $collectionTarget;
+            $academicFacultyTarget = $academicFacultyTargetMap->get($faculty->id) ?? $academicTarget;
+            $employerFacultyTarget = $employerFacultyTargetMap->get($faculty->id) ?? $employerTarget;
 
             $facultyStats[] = [
-                'faculty'            => $faculty,
-                'academic'           => (clone $fBase)->where('peer_type', 'academic')->count(),
-                'employer'           => (clone $fBase)->where('peer_type', 'employer')->count(),
-                'total'              => (clone $fBase)->count(),
-                'target_total'       => $hasTarget ? $facultyTarget?->target_total : null,
-                'target_is_specific' => $facultyTargetMap->has($faculty->id),
+                'faculty'                     => $faculty,
+                'academic'                    => (clone $fBase)->where('peer_type', 'academic')->count(),
+                'employer'                    => (clone $fBase)->where('peer_type', 'employer')->count(),
+                'total'                       => (clone $fBase)->count(),
+                'academic_target_total'       => $this->activeTargetTotal($academicFacultyTarget),
+                'academic_target_is_specific' => $academicFacultyTargetMap->has($faculty->id),
+                'employer_target_total'       => $this->activeTargetTotal($employerFacultyTarget),
+                'employer_target_is_specific' => $employerFacultyTargetMap->has($faculty->id),
             ];
         }
+
+        $hasAcademicTarget = collect($facultyStats)->contains(fn($fs) => $fs['academic_target_total'] !== null);
+        $hasEmployerTarget = collect($facultyStats)->contains(fn($fs) => $fs['employer_target_total'] !== null);
 
         $broadSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
@@ -148,8 +153,30 @@ class AdminDashboardController extends Controller
             'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries', 'topTerritories',
             'topPositions', 'topIndustries', 'topCompanies',
-            'collectionTarget'
+            'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
         ));
+    }
+
+    private function resolveTargetsForYear(int $year): array
+    {
+        if ($year <= 0) {
+            return [null, collect(), null, collect()];
+        }
+
+        [$academicTarget, $academicFacultyTargetMap] = CollectionTarget::targetMapForYear($year, 'academic');
+        [$employerTarget, $employerFacultyTargetMap] = CollectionTarget::targetMapForYear($year, 'employer');
+
+        return [$academicTarget, $academicFacultyTargetMap, $employerTarget, $employerFacultyTargetMap];
+    }
+
+    /**
+     * A target row (global or faculty-specific) only counts if it is itself
+     * marked active — a faculty override doesn't depend on the global row's
+     * active flag, and vice versa.
+     */
+    private function activeTargetTotal(?CollectionTarget $target): ?int
+    {
+        return ($target && $target->is_active && ($target->target_total ?? 0) > 0) ? $target->target_total : null;
     }
 
     public function exportOverviewPdf(Request $request)
@@ -157,13 +184,15 @@ class AdminDashboardController extends Controller
         ini_set('memory_limit', '256M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
          $topPositions, $topIndustries, $topCompanies,
-         $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType,
+         $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
             'topPositions', 'topIndustries', 'topCompanies',
-            'year', 'selectedFaculty', 'logoBase64', 'peerType', 'collectionTarget', 'hasTarget'
+            'year', 'selectedFaculty', 'logoBase64', 'peerType',
+            'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
@@ -176,11 +205,17 @@ class AdminDashboardController extends Controller
         ini_set('memory_limit', '512M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
          $topPositions, $topIndustries, $topCompanies,
-         $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
+         $year, $selectedFaculty, $logoBase64, $peerType,
+         $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget] = $this->buildPdfData($request);
 
         // Collect captured chart images (base64 PNG from JS canvas capture)
         $chartImages = [];
-        foreach (['fac', 'type', 'dist', 'subject', 'subject_broad', 'subject_specific', 'map', 'map_domestic', 'map_intl'] as $key) {
+        foreach ([
+            'fac', 'type',
+            'department', 'institution', 'job_title', 'position', 'industry', 'company',
+            'subject', 'subject_broad', 'subject_specific',
+            'map', 'map_domestic', 'map_intl',
+        ] as $key) {
             $val = $request->input("chart_{$key}", '');
             if ($val && str_starts_with($val, 'data:image/')) {
                 $chartImages[$key] = $val;
@@ -191,7 +226,8 @@ class AdminDashboardController extends Controller
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
             'topPositions', 'topIndustries', 'topCompanies',
-            'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType', 'collectionTarget', 'hasTarget'
+            'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType',
+            'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
 
         $facultyCode = $selectedFaculty ? $selectedFaculty->code : 'All';
@@ -246,8 +282,7 @@ class AdminDashboardController extends Controller
 
         $facultiesForStats = $facultyId ? $faculties->where('id', $facultyId) : $faculties;
 
-        [$collectionTarget, $facultyTargetMap] = $year > 0 ? CollectionTarget::targetMapForYear($year) : [null, collect()];
-        $hasTarget = $collectionTarget && $collectionTarget->is_active && ($collectionTarget->target_total ?? 0) > 0;
+        [$academicTarget, $academicFacultyTargetMap, $employerTarget, $employerFacultyTargetMap] = $this->resolveTargetsForYear($year);
 
         $facultyStats = [];
         foreach ($facultiesForStats as $faculty) {
@@ -255,17 +290,23 @@ class AdminDashboardController extends Controller
                 ->when($year, fn($q) => $q->where('year', $year))
                 ->when($peerType !== 'both', fn($q) => $q->where('peer_type', $peerType));
 
-            $facultyTarget = $facultyTargetMap->get($faculty->id) ?? $collectionTarget;
+            $academicFacultyTarget = $academicFacultyTargetMap->get($faculty->id) ?? $academicTarget;
+            $employerFacultyTarget = $employerFacultyTargetMap->get($faculty->id) ?? $employerTarget;
 
             $facultyStats[] = [
-                'faculty'            => $faculty,
-                'academic'           => (clone $fBase)->where('peer_type', 'academic')->count(),
-                'employer'           => (clone $fBase)->where('peer_type', 'employer')->count(),
-                'total'              => (clone $fBase)->count(),
-                'target_total'       => $hasTarget ? $facultyTarget?->target_total : null,
-                'target_is_specific' => $facultyTargetMap->has($faculty->id),
+                'faculty'                     => $faculty,
+                'academic'                    => (clone $fBase)->where('peer_type', 'academic')->count(),
+                'employer'                    => (clone $fBase)->where('peer_type', 'employer')->count(),
+                'total'                       => (clone $fBase)->count(),
+                'academic_target_total'       => $this->activeTargetTotal($academicFacultyTarget),
+                'academic_target_is_specific' => $academicFacultyTargetMap->has($faculty->id),
+                'employer_target_total'       => $this->activeTargetTotal($employerFacultyTarget),
+                'employer_target_is_specific' => $employerFacultyTargetMap->has($faculty->id),
             ];
         }
+
+        $hasAcademicTarget = collect($facultyStats)->contains(fn($fs) => $fs['academic_target_total'] !== null);
+        $hasEmployerTarget = collect($facultyStats)->contains(fn($fs) => $fs['employer_target_total'] !== null);
 
         $broadSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
@@ -302,6 +343,7 @@ class AdminDashboardController extends Controller
 
         return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
                 $topPositions, $topIndustries, $topCompanies,
-                $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget];
+                $year, $selectedFaculty, $logoBase64, $peerType,
+                $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget];
     }
 }

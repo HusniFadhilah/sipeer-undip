@@ -1,8 +1,10 @@
 @php
     $chartImages = $chartImages ?? [];
     $specificSubjectStats = $specificSubjectStats ?? collect();
-    $collectionTarget = $collectionTarget ?? null;
-    $hasTarget = $hasTarget ?? false;
+    $academicTarget = $academicTarget ?? null;
+    $employerTarget = $employerTarget ?? null;
+    $hasAcademicTarget = $hasAcademicTarget ?? false;
+    $hasEmployerTarget = $hasEmployerTarget ?? false;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -383,19 +385,91 @@
     </div>
     @endif
 
-    {{-- ── CHARTS (Distribution bar) ──────────────────────────────── --}}
-    @if(!empty($chartImages['dist']))
-    <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
-        <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_broad_subject_dist') }}</div>
-        <div class="chart-box chart-box-full">
-            <img src="{{ $chartImages['dist'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
+    {{-- ── CHARTS (Distribusi Peer: Departemen / Institusi / Job Title / Position / Industry / Company) ── --}}
+    @if(!empty($chartImages['department']) || !empty($chartImages['institution']))
+    <div class="chart-row">
+        @if(!empty($chartImages['department']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_departments') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['department'] }}" alt="{{ __('admin.pdf_top_departments') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                </div>
+            </div>
         </div>
-        <div class="pdf-legend">
-            <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#8b5cf6;"></span>Campuran / Total</span>
+        @endif
+        @if(!empty($chartImages['institution']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_institutions') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['institution'] }}" alt="{{ __('admin.pdf_top_institutions') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                </div>
+            </div>
         </div>
+        @endif
+    </div>
+    @endif
+
+    @if(!empty($chartImages['job_title']) || !empty($chartImages['position']))
+    <div class="chart-row">
+        @if(!empty($chartImages['job_title']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_job_titles') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['job_title'] }}" alt="{{ __('admin.pdf_top_job_titles') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
+                </div>
+            </div>
+        </div>
+        @endif
+        @if(!empty($chartImages['position']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_positions') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['position'] }}" alt="{{ __('admin.pdf_top_positions') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+                </div>
+            </div>
+        </div>
+        @endif
+    </div>
+    @endif
+
+    @if(!empty($chartImages['industry']) || !empty($chartImages['company']))
+    <div class="chart-row">
+        @if(!empty($chartImages['industry']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_industries') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['industry'] }}" alt="{{ __('admin.pdf_top_industries') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+                </div>
+            </div>
+        </div>
+        @endif
+        @if(!empty($chartImages['company']))
+        <div class="chart-cell">
+            <div class="chart-panel">
+                <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_top_companies') }}</div>
+                <div class="chart-box"><img src="{{ $chartImages['company'] }}" alt="{{ __('admin.pdf_top_companies') }}"></div>
+                <div class="pdf-legend">
+                    <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
+                    <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
     @endif
 
@@ -498,13 +572,24 @@
 
     <!-- FACULTY TABLE -->
     <div class="section-title">{{ __('admin.pdf_faculty_status_title', ['year' => $year]) }}</div>
-    @if($hasTarget)
+    @if($academicTarget && $academicTarget->is_active && $academicTarget->target_total)
     <div class="target-banner">
-        {{ __('admin.target_active') }}: <span class="fw-bold">{{ $collectionTarget->year }}</span>
-        &nbsp;—&nbsp; {{ __('admin.target_total') }}: <span class="fw-bold">{{ number_format($collectionTarget->target_total) }}</span>
+        {{ __('admin.target_active') }} ({{ __('peer.academic_peer') }}): <span class="fw-bold">{{ $academicTarget->year }}</span>
+        &nbsp;—&nbsp; {{ __('admin.target_total') }}: <span class="fw-bold">{{ number_format($academicTarget->target_total) }}</span>
     </div>
     @endif
-    @php $grandTotal = max(1, collect($facultyStats)->sum('total')); @endphp
+    @if($employerTarget && $employerTarget->is_active && $employerTarget->target_total)
+    <div class="target-banner">
+        {{ __('admin.target_active') }} ({{ __('peer.employer_peer') }}): <span class="fw-bold">{{ $employerTarget->year }}</span>
+        &nbsp;—&nbsp; {{ __('admin.target_total') }}: <span class="fw-bold">{{ number_format($employerTarget->target_total) }}</span>
+    </div>
+    @endif
+    @php
+        $grandTotal = max(1, collect($facultyStats)->sum('total'));
+        $targetColCount = ($hasAcademicTarget ? 1 : 0) + ($hasEmployerTarget ? 1 : 0);
+        $progressWidth = $targetColCount === 0 ? '22%' : ($targetColCount === 1 ? '14%' : '10%');
+        $targetColWidth = $targetColCount === 1 ? '14%' : '11%';
+    @endphp
     <table class="overview">
         <thead>
             <tr>
@@ -514,8 +599,9 @@
                 <th style="width:9%;">Academic</th>
                 <th style="width:9%;">Employer</th>
                 <th style="width:9%;">{{ __('admin.pdf_col_total') }}</th>
-                <th style="width:{{ $hasTarget ? '14%' : '22%' }};">{{ __('admin.pdf_col_progress') }}</th>
-                @if($hasTarget)<th style="width:14%;">{{ __('admin.progress_target') }}</th>@endif
+                <th style="width:{{ $progressWidth }};">{{ __('admin.pdf_col_progress') }}</th>
+                @if($hasAcademicTarget)<th style="width:{{ $targetColWidth }};">{{ __('admin.progress_target') }} ({{ __('peer.academic_peer') }})</th>@endif
+                @if($hasEmployerTarget)<th style="width:{{ $targetColWidth }};">{{ __('admin.progress_target') }} ({{ __('peer.employer_peer') }})</th>@endif
                 <th style="width:8%;">{{ __('app.status') }}</th>
             </tr>
         </thead>
@@ -523,7 +609,8 @@
             @foreach($facultyStats as $i => $fs)
             @php
                 $pct = min(100, round($fs['total'] / $grandTotal * 100));
-                $pctTarget = ($hasTarget && !empty($fs['target_total'])) ? min(100, round($fs['total'] / $fs['target_total'] * 100)) : 0;
+                $pctAcademicTarget = ($hasAcademicTarget && !empty($fs['academic_target_total'])) ? min(100, round($fs['academic'] / $fs['academic_target_total'] * 100)) : 0;
+                $pctEmployerTarget = ($hasEmployerTarget && !empty($fs['employer_target_total'])) ? min(100, round($fs['employer'] / $fs['employer_target_total'] * 100)) : 0;
             @endphp
             <tr>
                 <td class="text-center rank">{{ $i + 1 }}</td>
@@ -536,11 +623,21 @@
                     <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $pct }}%</div>
                     <div class="prog-wrap"><div class="prog-fill" style="width:{{ $pct }}%;"></div></div>
                 </td>
-                @if($hasTarget)
+                @if($hasAcademicTarget)
                 <td>
-                    @if(!empty($fs['target_total']))
-                    <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $fs['total'] }}/{{ number_format($fs['target_total']) }} ({{ $pctTarget }}%)</div>
-                    <div class="prog-wrap"><div class="prog-fill prog-fill-target{{ $pctTarget >= 100 ? ' done' : '' }}" style="width:{{ $pctTarget }}%;"></div></div>
+                    @if(!empty($fs['academic_target_total']))
+                    <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $fs['academic'] }}/{{ number_format($fs['academic_target_total']) }} ({{ $pctAcademicTarget }}%)</div>
+                    <div class="prog-wrap"><div class="prog-fill prog-fill-target{{ $pctAcademicTarget >= 100 ? ' done' : '' }}" style="width:{{ $pctAcademicTarget }}%;"></div></div>
+                    @else
+                    <span style="color:#9ca3af;">—</span>
+                    @endif
+                </td>
+                @endif
+                @if($hasEmployerTarget)
+                <td>
+                    @if(!empty($fs['employer_target_total']))
+                    <div style="font-size:6.5pt; color:#64748b; text-align:right; margin-bottom:1pt;">{{ $fs['employer'] }}/{{ number_format($fs['employer_target_total']) }} ({{ $pctEmployerTarget }}%)</div>
+                    <div class="prog-wrap"><div class="prog-fill prog-fill-target{{ $pctEmployerTarget >= 100 ? ' done' : '' }}" style="width:{{ $pctEmployerTarget }}%;"></div></div>
                     @else
                     <span style="color:#9ca3af;">—</span>
                     @endif
