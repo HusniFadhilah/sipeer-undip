@@ -12,7 +12,7 @@
     <title>{{ __('admin.pdf_page_title') }}</title>
     <style>
         @page {
-            margin: 18pt 36pt 20pt 36pt;
+            margin: 18pt 16pt 20pt 16pt;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }

@@ -17,6 +17,7 @@ use App\Services\AuditLogService;
 use App\Services\ImportSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PeerRecordController extends Controller
 {
@@ -388,13 +389,13 @@ class PeerRecordController extends Controller
             if ($peerType === 'employer') {
                 $positionVal = $row['position'] ?? null;
                 $positionOther = null;
-                if ($positionVal === '__other') {
+                if ($positionVal === 'Other') {
                     $positionOther = trim($row['position_other'] ?? '');
                     $positionVal = null;
                 }
                 $industryVal = $row['industry'] ?? null;
                 $industryOther = null;
-                if ($industryVal === '__other') {
+                if ($industryVal === 'Other') {
                     $industryOther = trim($row['industry_other'] ?? '');
                     $industryVal = null;
                 }
@@ -482,6 +483,286 @@ class PeerRecordController extends Controller
 
         return redirect()->route('peer-records.index', $peerType)
             ->with('success', __($msgKey, ['count' => $created]));
+    }
+
+    public function editMultiple(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $this->ensureFeatureEnabled("internal_{$peerType}_multiple");
+        $user = Auth::user();
+
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:peer_records,id',
+        ]);
+
+        $query = PeerRecord::whereIn('id', $request->ids)->where('peer_type', $peerType);
+        if ($user->isFaculty()) {
+            $query->where('faculty_id', $user->faculty_id);
+        }
+        $records = $query->get()->sortBy(fn($record) => array_search($record->id, $request->ids))->values();
+
+        if ($records->isEmpty()) {
+            return redirect()->route('peer-records.index', $peerType)->with('error', __('peer.select_at_least_one'));
+        }
+
+        if ($user->isFaculty() && $records->contains(fn($record) => $record->isLocked())) {
+            return redirect()->route('peer-records.index', $peerType)->with('error', __('peer.locked_cannot_edit'));
+        }
+
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $positions = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();
+        $industries = EmployerIndustry::where('is_active', true)->orderBy('sort_order')->get();
+        $jobTitles = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
+        $broadSubjects = BroadSubject::ofType($peerType)->where('is_active', true)->orderBy('sort_order')->get();
+        $specificSubjects = SpecificSubject::ofType($peerType)->where('is_active', true)
+            ->orderBy('broad_subject_id')
+            ->orderBy('sort_order')
+            ->get();
+        $countries = Country::where('is_active', true)->orderBy('name')->get();
+        $territories = Territory::where('is_active', true)
+            ->orderBy('country_id')
+            ->orderBy('name')
+            ->get();
+
+        $rows = $records->map(fn(PeerRecord $record) => [
+            'id' => $record->id,
+            'faculty_id' => $record->faculty_id,
+            'year' => $record->year,
+            'title' => $record->title,
+            'first_name' => $record->first_name,
+            'last_name' => $record->last_name,
+            'country' => $record->country,
+            'email' => $record->email,
+            'phone' => $record->phone,
+            'faculty_contact_person' => $record->faculty_contact_person,
+            'position' => $record->position ?? ($record->position_other ? 'Other' : null),
+            'position_other' => $record->position_other,
+            'industry' => $record->industry ?? ($record->industry_other ? 'Other' : null),
+            'industry_other' => $record->industry_other,
+            'company' => $record->company,
+            'job_title' => $record->job_title ?? ($record->job_title_other ? 'Other' : null),
+            'job_title_other' => $record->job_title_other,
+            'department' => $record->department,
+            'institution' => $record->institution,
+            'territory' => $record->territory,
+            'broad_subject_id' => $record->broad_subject_id ?? ($record->broad_subject_other ? '__other' : null),
+            'broad_subject_other' => $record->broad_subject_other,
+            'specific_subject_id' => $record->specific_subject_id ?? ($record->specific_subject_other ? '__other' : null),
+            'specific_subject_other' => $record->specific_subject_other,
+        ])->values();
+
+        return view('peer-records.edit-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user') + [
+            'rows' => old('rows', $rows->toArray()),
+        ]);
+    }
+
+    public function updateMultiple(Request $request, string $peerType)
+    {
+        $this->validatePeerType($peerType);
+        $this->ensureFeatureEnabled("internal_{$peerType}_multiple");
+        $user = Auth::user();
+
+        $reqMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($peerType, 'internal')
+        );
+        $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
+
+        $rules = [
+            'rows'                          => 'required|array|min:1|max:50',
+            'rows.*.id'                     => 'required|integer|exists:peer_records,id',
+            'rows.*.year'                   => 'required|integer|digits:4',
+            'rows.*.title'                  => $r('title') . '|string|max:50',
+            'rows.*.first_name'             => $r('first_name') . '|string|max:255',
+            'rows.*.last_name'              => $r('last_name') . '|string|max:255',
+            'rows.*.country'                => $r('country') . '|string|max:100',
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'rows.*.phone'                  => $r('phone') . '|string|max:50',
+            'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
+            'rows.*.broad_subject_id'       => [
+                ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
+                function ($attribute, $value, $fail) use ($peerType) {
+                    if (!$value || $value === '__other') return;
+                    if (!BroadSubject::whereKey($value)->ofType($peerType)->exists()) $fail(__('peer.broad_subject_invalid'));
+                },
+            ],
+            'rows.*.broad_subject_other'    => 'nullable|string|max:255',
+            'rows.*.specific_subject_id'    => [
+                ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
+                function ($attribute, $value, $fail) use ($peerType) {
+                    if (!$value || $value === '__other') return;
+                    if (!SpecificSubject::whereKey($value)->ofType($peerType)->exists()) $fail(__('peer.specific_subject_invalid'));
+                },
+            ],
+            'rows.*.specific_subject_other' => 'nullable|string|max:255',
+        ];
+
+        if ($peerType === 'employer') {
+            $rules = array_merge($rules, [
+                'rows.*.position'       => $r('position') . '|string|max:255',
+                'rows.*.position_other' => 'nullable|string|max:255',
+                'rows.*.industry'       => $r('industry') . '|string|max:255',
+                'rows.*.industry_other' => 'nullable|string|max:255',
+                'rows.*.company'        => $r('company') . '|string|max:255',
+            ]);
+        } else {
+            $rules = array_merge($rules, [
+                'rows.*.job_title'             => $r('job_title') . '|string|max:255',
+                'rows.*.job_title_other'       => 'nullable|string|max:255',
+                'rows.*.department'            => $r('department') . '|string|max:255',
+                'rows.*.institution'           => $r('institution') . '|string|max:255',
+                'rows.*.territory'             => $r('territory') . '|string|max:100',
+            ]);
+        }
+
+        if ($user->isAdmin()) {
+            $rules['rows.*.faculty_id'] = 'required|exists:faculties,id';
+        }
+
+        $validated = $request->validate($rules);
+
+        foreach ($validated['rows'] as $i => $row) {
+            if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "rows.$i.broad_subject_other" => [__('peer.broad_other_required')],
+                ]);
+            }
+            if (($row['specific_subject_id'] ?? null) === '__other' && empty(trim($row['specific_subject_other'] ?? ''))) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    "rows.$i.specific_subject_other" => [__('peer.specific_other_required')],
+                ]);
+            }
+        }
+
+        foreach ($validated['rows'] as &$row) {
+            if ($row['broad_subject_id'] === '__other') {
+                $row['broad_subject_other'] = trim($row['broad_subject_other'] ?? '');
+                $row['broad_subject_id'] = null;
+                $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
+                $row['specific_subject_id'] = null;
+            } elseif ($row['specific_subject_id'] === '__other') {
+                $row['specific_subject_other'] = trim($row['specific_subject_other'] ?? '');
+                $row['specific_subject_id'] = null;
+                $row['broad_subject_other'] = null;
+            } else {
+                $row['broad_subject_id'] = (int) $row['broad_subject_id'];
+                $row['broad_subject_other'] = null;
+                $row['specific_subject_other'] = null;
+            }
+        }
+        unset($row);
+
+        $updated = 0;
+        $seenEmails = [];
+        $seenIdentities = [];
+
+        DB::transaction(function () use ($validated, $peerType, $user, &$updated, &$seenEmails, &$seenIdentities) {
+            foreach ($validated['rows'] as $index => $row) {
+                $record = PeerRecord::where('id', $row['id'])->where('peer_type', $peerType)->first();
+                if (!$record) continue;
+                if ($user->isFaculty() && $record->faculty_id !== $user->faculty_id) continue;
+                if ($user->isFaculty() && $record->isLocked()) continue;
+
+                $recordData = [
+                    'peer_type' => $peerType,
+                    'year' => $row['year'],
+                    'title' => $row['title'] ?? null,
+                    'first_name' => $row['first_name'],
+                    'last_name' => $row['last_name'] ?? null,
+                    'country' => $row['country'] ?? null,
+                    'email' => $row['email'] ?? null,
+                    'phone' => $row['phone'] ?? null,
+                    'faculty_contact_person' => $row['faculty_contact_person'] ?? null,
+                    'updated_by' => $user->id,
+                ];
+
+                if ($user->isAdmin()) {
+                    $recordData['faculty_id'] = $row['faculty_id'];
+                    $recordData['source_faculty_id'] = $row['faculty_id'];
+                }
+
+                if ($peerType === 'employer') {
+                    $positionVal = $row['position'] ?? null;
+                    $positionOther = null;
+                    if ($positionVal === 'Other') {
+                        $positionOther = trim($row['position_other'] ?? '');
+                        $positionVal = null;
+                    }
+                    $industryVal = $row['industry'] ?? null;
+                    $industryOther = null;
+                    if ($industryVal === 'Other') {
+                        $industryOther = trim($row['industry_other'] ?? '');
+                        $industryVal = null;
+                    }
+                    $recordData = array_merge($recordData, [
+                        'position'               => $positionVal,
+                        'position_other'         => $positionOther,
+                        'industry'               => $industryVal,
+                        'industry_other'         => $industryOther,
+                        'company'                => $row['company'],
+                        'broad_subject_id'       => $row['broad_subject_id'],
+                        'broad_subject_other'    => $row['broad_subject_other'] ?? null,
+                        'specific_subject_id'    => $row['specific_subject_id'],
+                        'specific_subject_other' => $row['specific_subject_other'] ?? null,
+                    ]);
+                } else {
+                    $jobTitleVal = $row['job_title'] ?? null;
+                    $jobTitleOther = null;
+                    if ($jobTitleVal === 'Other') {
+                        $jobTitleOther = trim($row['job_title_other'] ?? '');
+                        $jobTitleVal = null;
+                    }
+                    $recordData = array_merge($recordData, [
+                        'job_title'              => $jobTitleVal,
+                        'job_title_other'        => $jobTitleOther,
+                        'department'             => $row['department'] ?? null,
+                        'institution'            => $row['institution'],
+                        'territory'              => $row['territory'] ?? null,
+                        'broad_subject_id'       => $row['broad_subject_id'],
+                        'broad_subject_other'    => $row['broad_subject_other'] ?? null,
+                        'specific_subject_id'    => $row['specific_subject_id'],
+                        'specific_subject_other' => $row['specific_subject_other'] ?? null,
+                    ]);
+                }
+
+                $identityKey = $this->peerIdentityKey($recordData);
+                if ($identityKey !== null) {
+                    if (isset($seenIdentities[$identityKey])) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            "rows.$index.email" => [__('peer.duplicate_identity_row', [
+                                'type' => __('peer.' . $peerType . '_peer'),
+                                'name' => $this->peerIdentityName($recordData),
+                                'email' => $recordData['email'],
+                                'row' => $seenIdentities[$identityKey] + 1,
+                            ])],
+                        ]);
+                    }
+                    $seenIdentities[$identityKey] = $index;
+                }
+
+                $emailKey = $this->peerEmailKey($recordData, $peerType);
+                if ($emailKey !== null) {
+                    if (isset($seenEmails[$emailKey])) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            "rows.$index.email" => [__('peer.duplicate_email_row', [
+                                'email' => $recordData['email'],
+                            ])],
+                        ]);
+                    }
+                    $seenEmails[$emailKey] = $index;
+                }
+
+                $this->ensureUniquePeerEmail($recordData, $peerType, $record, "rows.$index.email");
+                $this->ensureUniquePeerIdentity($recordData, $peerType, $record, "rows.$index.email");
+
+                $record->update($recordData);
+                AuditLogService::log('update_peer', 'PeerRecord', $record->id, ['bulk' => true]);
+                $updated++;
+            }
+        });
+
+        return redirect()->route('peer-records.index', $peerType)
+            ->with('success', __('peer.bulk_updated', ['count' => $updated]));
     }
 
     public function bulkDelete(Request $request, string $peerType)

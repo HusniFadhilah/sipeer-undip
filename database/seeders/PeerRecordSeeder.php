@@ -11,22 +11,77 @@ use Illuminate\Database\Seeder;
 
 class PeerRecordSeeder extends Seeder
 {
+    /**
+     * Informal subject labels used in the demo dataset below, mapped to the
+     * official SpecificSubject name seeded by SpecificSubjectSeeder. Names not
+     * listed here (or with no match for the record's peer_type) fall back to
+     * the "Other" free-text path so the FK never points at the wrong subject.
+     */
+    private const SPECIFIC_SUBJECT_MAP = [
+        'Civil Engineering' => 'Engineering - Civil & Structural',
+        'Electrical & Electronic Engineering' => 'Engineering - Electrical & Electronic',
+        'Computer Science & IT' => 'Computer Science',
+        'Mechanical Engineering' => 'Engineering - Mechanical & Manufacturing',
+        'Environmental Engineering' => 'Engineering - Other',
+        'Chemical Engineering' => 'Engineering - Chemical',
+        'Software Engineering' => 'Computer Science',
+        'Industrial Engineering' => 'Engineering - Mechanical & Manufacturing',
+        'Materials Science' => 'Materials Science',
+        'Chemistry' => 'Chemistry',
+        'Marine Sciences' => 'Marine Sciences',
+        'Environmental Sciences' => 'Environmental Sciences',
+        'Mathematics' => 'Mathematics',
+        'Physics' => 'Physics',
+        'Meteorology' => 'Earth Sciences',
+        'Law' => 'Law',
+        'Political Science' => 'Politics & International Studies',
+        'International Relations' => 'Politics & International Studies',
+        'Economics' => 'Economics & Econometrics',
+        'Business Administration' => 'Business & Management Studies',
+        'Management' => 'Business & Management Studies',
+        'Sociology' => 'Sociology',
+        'Education' => 'Education',
+        'Public Administration' => 'Social Policy & Administration',
+        'Communication Studies' => 'Communication & Media Studies',
+        'Accounting & Finance' => 'Accounting & Finance',
+        'Psychology' => 'Psychology',
+        'Biochemistry' => 'Biological Sciences',
+        'Genetics' => 'Biological Sciences',
+        'Biology' => 'Biological Sciences',
+        'Pharmacology' => 'Pharmacology',
+        'Agriculture & Food Sciences' => 'Agriculture & Forestry',
+        'History' => 'History',
+        'Philosophy' => 'Philosophy',
+        'Religious Studies' => 'Theology; Divinity & Religious Studies',
+        'Languages & Literature' => 'English Language & Literature',
+        'Archaeology' => 'Archaeology',
+    ];
+
     public function run(): void
     {
-        $faculties     = Faculty::all()->keyBy('code');
-        $adminUser     = User::where('role', 'admin')->first();
-        $broadSubjects = BroadSubject::all()->keyBy('name');
+        $faculties = Faculty::all()->keyBy('code');
+        $adminUser = User::where('role', 'admin')->first();
 
-        $specificMap = [];
-        foreach (SpecificSubject::with('broadSubject')->get() as $ss) {
-            $specificMap[$ss->broadSubject->name][$ss->name] = $ss;
-        }
+        // Type-aware lookups: BroadSubject/SpecificSubject names are duplicated
+        // per peer_type (academic vs employer), so a plain name-only keyBy()
+        // would silently collide and resolve to the wrong type's row.
+        $specificByType = SpecificSubject::with('broadSubject')->get()
+            ->groupBy(fn($s) => $s->broadSubject->type)
+            ->map(fn($group) => $group->keyBy('name'));
 
-        $bs = fn(string $name) => $broadSubjects[$name] ?? $broadSubjects->first();
-        $ss = function (string $bName, string $sName) use ($specificMap) {
-            return $specificMap[$bName][$sName]
-                ?? collect($specificMap[$bName] ?? [])->first()
-                ?? SpecificSubject::first();
+        // Resolves a (peerType, broad label, specific label) triple to real
+        // subject IDs. Falls back to the "Other" free-text columns whenever
+        // the informal label has no confident official match, rather than
+        // guessing and creating a wrong/mismatched-type link.
+        $resolveSubject = function (string $peerType, string $broadLabel, string $specificLabel) use ($specificByType) {
+            $officialName = self::SPECIFIC_SUBJECT_MAP[$specificLabel] ?? null;
+            $specific = $officialName ? ($specificByType[$peerType][$officialName] ?? null) : null;
+
+            if ($specific) {
+                return [$specific->broad_subject_id, $specific->id, null, null];
+            }
+
+            return [null, null, $broadLabel, $specificLabel];
         };
 
         // -----------------------------------------------------------------------
@@ -196,11 +251,11 @@ class PeerRecordSeeder extends Seeder
         $createdBy = $adminUser?->id ?? 1;
 
         $broadToIndustry = [
-            'Engineering & Technology'    => 'Technology & Engineering',
-            'Life Sciences & Medicine'    => 'Healthcare & Pharmaceutical',
-            'Natural Sciences'            => 'Science & Research',
-            'Social Sciences & Management'=> 'Finance & Management',
-            'Arts & Humanities'           => 'Culture & Media',
+            'Engineering & Technology'     => 'Engineering',
+            'Life Sciences & Medicine'     => 'Health/Medical',
+            'Natural Sciences'             => 'R&D/Science',
+            'Social Sciences & Management' => 'Consulting/Professional Service',
+            'Arts & Humanities'            => 'Media/Advertising',
         ];
 
         foreach (['academic' => $academic, 'employer' => $employer] as $typeStr => $dataset) {
@@ -208,42 +263,48 @@ class PeerRecordSeeder extends Seeder
                 $faculty = $faculties[$row['faculty']] ?? null;
                 if (!$faculty) continue;
 
+                [$broadId, $specificId, $broadOther, $specificOther] = $resolveSubject($typeStr, $row['broad'], $row['specific']);
+
                 $baseRecord = [
-                    'faculty_id'        => $faculty->id,
-                    'source_faculty_id' => $faculty->id,
-                    'year'              => $row['year'],
-                    'peer_type'         => $typeStr,
-                    'title'             => $row['title'],
-                    'first_name'        => $row['first_name'],
-                    'last_name'         => $row['last_name'],
-                    'full_name'         => trim("{$row['title']} {$row['first_name']} {$row['last_name']}"),
-                    'country'           => $row['country'],
-                    'email'             => $row['email'] ?? null,
-                    'phone'             => $row['phone'] ?? null,
-                    'notes'             => $row['notes'] ?? null,
-                    'status'            => $row['status'],
-                    'created_by'        => $createdBy,
-                    'updated_by'        => $createdBy,
+                    'faculty_id'            => $faculty->id,
+                    'source_faculty_id'     => $faculty->id,
+                    'year'                  => $row['year'],
+                    'peer_type'             => $typeStr,
+                    'title'                 => $row['title'],
+                    'first_name'            => $row['first_name'],
+                    'last_name'             => $row['last_name'],
+                    'full_name'             => trim("{$row['title']} {$row['first_name']} {$row['last_name']}"),
+                    'country'               => $row['country'],
+                    'email'                 => $row['email'] ?? null,
+                    'phone'                 => $row['phone'] ?? null,
+                    'notes'                 => $row['notes'] ?? null,
+                    'status'                => $row['status'],
+                    'broad_subject_id'      => $broadId,
+                    'broad_subject_other'   => $broadOther,
+                    'specific_subject_id'   => $specificId,
+                    'specific_subject_other'=> $specificOther,
+                    'created_by'            => $createdBy,
+                    'updated_by'            => $createdBy,
                 ];
 
                 if ($typeStr === 'employer') {
-                    PeerRecord::create(array_merge($baseRecord, [
-                        'position' => $row['job_title'],
-                        'company'  => $row['institution'],
-                        'industry' => $broadToIndustry[$row['broad']] ?? 'General Industry',
-                    ]));
-                } else {
-                    $broad    = $bs($row['broad']);
-                    $specific = $ss($row['broad'], $row['specific']);
-                    if (!$broad || !$specific) continue;
+                    $position = self::classifyPosition($row['job_title']);
 
                     PeerRecord::create(array_merge($baseRecord, [
-                        'job_title'          => $row['job_title'],
-                        'department'         => $row['department'] ?? null,
-                        'institution'        => $row['institution'],
-                        'territory'          => $row['territory'] ?? null,
-                        'broad_subject_id'   => $broad->id,
-                        'specific_subject_id'=> $specific->id,
+                        'position'       => $position === 'Other' ? null : $position,
+                        'position_other' => $position === 'Other' ? $row['job_title'] : null,
+                        'company'        => $row['institution'],
+                        'industry'       => $broadToIndustry[$row['broad']] ?? 'Other',
+                    ]));
+                } else {
+                    $jobTitle = self::classifyJobTitle($row['job_title']);
+
+                    PeerRecord::create(array_merge($baseRecord, [
+                        'job_title'       => $jobTitle === 'Other' ? null : $jobTitle,
+                        'job_title_other' => $jobTitle === 'Other' ? $row['job_title'] : null,
+                        'department'      => $row['department'] ?? null,
+                        'institution'     => $row['institution'],
+                        'territory'       => $row['territory'] ?? null,
                     ]));
                 }
             }
@@ -582,5 +643,54 @@ class PeerRecordSeeder extends Seeder
             }
         }
         return $pool;
+    }
+
+    /**
+     * The "position" column is a coarse seniority tier (see
+     * EmployerPositionSeeder), not a literal job title. Classify the demo
+     * dataset's literal titles into that tier; anything unrecognized falls
+     * back to "Other" so the literal text survives in position_other.
+     */
+    private static function classifyPosition(string $title): string
+    {
+        $t = mb_strtolower($title);
+
+        return match (true) {
+            str_contains($t, 'ceo') || str_contains($t, 'managing director') || (str_contains($t, 'president') && !str_contains($t, 'vice')) => 'CEO/President/Managing Director',
+            str_contains($t, 'chief ') || preg_match('/\b(coo|cfo|cto|cio|cmo)\b/', $t) => 'COO/CFO/CTO/CIO/CMO',
+            str_contains($t, 'director') || str_contains($t, 'partner') || str_contains($t, 'vice president') || preg_match('/\bvp\b/', $t) => 'Director/Partner/Vice President',
+            str_contains($t, 'human resources') || str_contains($t, 'talent') || str_contains($t, 'people officer') || str_contains($t, 'hr business partner') => 'Senior Human Resources/Recruitment',
+            str_contains($t, 'manager') || str_contains($t, 'head of') || str_contains($t, 'lead') => 'Manager/Executive',
+            str_contains($t, 'consultant') || str_contains($t, 'advisor') => 'Consultant/Advisor',
+            str_contains($t, 'coordinator') || str_contains($t, 'officer') => 'Coordinator/Officer',
+            str_contains($t, 'analyst') || str_contains($t, 'specialist') || str_contains($t, 'scientist') || str_contains($t, 'engineer') => 'Analyst/Specialist',
+            str_contains($t, 'assistant') || str_contains($t, 'administrator') => 'Assistant/Administrator',
+            default => 'Other',
+        };
+    }
+
+    /**
+     * Same idea as classifyPosition() but against AcademicJobTitleSeeder's
+     * tiers.
+     */
+    private static function classifyJobTitle(string $title): string
+    {
+        $t = mb_strtolower($title);
+
+        return match (true) {
+            str_contains($t, 'deputy vice-chancellor') => 'Vice-President/Deputy Vice-Chancellor',
+            str_contains($t, 'vice-chancellor') => 'President/Vice-Chancellor',
+            str_contains($t, 'chair professor') || str_contains($t, 'distinguished professor') || str_contains($t, 'head of department') => 'Head of Department',
+            str_contains($t, 'assistant professor') => 'Assistant Professor',
+            str_contains($t, 'senior lecturer') => 'Senior Lecturer',
+            str_contains($t, 'lecturer') => 'Lecturer',
+            str_contains($t, 'professor') => 'Professor/Associate Professor',
+            str_contains($t, 'research assistant') => 'Research Assistant',
+            str_contains($t, 'teaching assistant') => 'Teaching Assistant',
+            str_contains($t, 'research') => 'Research Specialist',
+            str_contains($t, 'librarian') => 'Librarian/Library Assistant',
+            str_contains($t, 'admissions') => 'Admissions Officer',
+            default => 'Other',
+        };
     }
 }

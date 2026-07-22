@@ -160,6 +160,10 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/admin/survey-links/{surveyLink}/toggle', [SurveyLinkController::class, 'toggle'])->name('survey-links.toggle');
         Route::delete('/admin/survey-links/{surveyLink}', [SurveyLinkController::class, 'destroy'])->name('survey-links.destroy');
 
+        // Audit log purge (super admin only)
+        Route::delete('/audit-logs/{auditLog}', [AuditLogController::class, 'destroy'])->name('audit-logs.destroy');
+        Route::post('/audit-logs/bulk-delete', [AuditLogController::class, 'bulkDestroy'])->name('audit-logs.bulk-delete');
+
     });
 
     // Unified downloads — download (all authenticated roles)
@@ -182,6 +186,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/peer-records/{peerType}/create-multiple', [PeerRecordController::class, 'storeMultiple'])->name('peer-records.store-multiple');
     Route::post('/peer-records/{peerType}/bulk-delete', [PeerRecordController::class, 'bulkDelete'])->name('peer-records.bulk-delete');
     Route::post('/peer-records/{peerType}/bulk-status', [PeerRecordController::class, 'bulkUpdateStatus'])->name('peer-records.bulk-status');
+    Route::get('/peer-records/{peerType}/edit-multiple', [PeerRecordController::class, 'editMultiple'])->name('peer-records.edit-multiple');
+    Route::put('/peer-records/{peerType}/update-multiple', [PeerRecordController::class, 'updateMultiple'])->name('peer-records.update-multiple');
     Route::post('/peer-records/{peerType}', [PeerRecordController::class, 'store'])->name('peer-records.store');
     Route::get('/peer-records/{peerType}/{peerRecord}', [PeerRecordController::class, 'show'])->name('peer-records.show');
     Route::get('/peer-records/{peerType}/{peerRecord}/edit', [PeerRecordController::class, 'edit'])->name('peer-records.edit');

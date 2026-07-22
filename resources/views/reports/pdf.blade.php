@@ -5,6 +5,10 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>{{ __('admin.export_pdf_title') }}</title>
     <style>
+        @page {
+            margin: 16pt 16pt 18pt 16pt;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
