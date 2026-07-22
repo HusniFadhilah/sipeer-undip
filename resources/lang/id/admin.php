@@ -201,7 +201,7 @@ return [
     'duplicate_settings_title'      => 'Pengaturan Duplikat Email',
     'duplicate_settings_desc'       => 'Atur setelah berapa tahun email peer yang sama boleh diinput ulang. Kosongkan untuk tetap strict (email tidak pernah boleh dipakai ulang).',
     'duplicate_year_gap_label'      => 'Jarak Tahun Minimum',
-    'duplicate_year_gap_placeholder'=> 'Kosongkan = strict, tidak boleh diulang',
+    'duplicate_year_gap_placeholder' => 'Kosongkan = strict, tidak boleh diulang',
     'duplicate_year_gap_hint'       => 'Contoh: diisi 2, email yang diinput tahun 2021 baru boleh diinput ulang mulai tahun 2023.',
     'duplicate_settings_updated'    => 'Pengaturan duplikat email berhasil disimpan.',
     'import_required_columns'       => 'Kolom Wajib per Metode Input',

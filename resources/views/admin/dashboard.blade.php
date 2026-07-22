@@ -571,7 +571,8 @@
             overflow-x: auto;
         }
 
-        .dist-tab, .subj-tab {
+        .dist-tab,
+        .subj-tab {
             padding: 11px 18px;
             font-size: .8rem;
             font-weight: 700;
@@ -586,12 +587,14 @@
             flex-shrink: 0;
         }
 
-        .dist-tab.active, .subj-tab.active {
+        .dist-tab.active,
+        .subj-tab.active {
             color: #F37021;
             border-bottom-color: #F37021;
         }
 
-        .dist-tab:hover:not(.active), .subj-tab:hover:not(.active) {
+        .dist-tab:hover:not(.active),
+        .subj-tab:hover:not(.active) {
             color: #1e293b;
         }
 
@@ -919,7 +922,7 @@
 
         .subj-card:hover {
             border-color: #F37021;
-            box-shadow: 0 4px 12px rgba(243,112,33,.12);
+            box-shadow: 0 4px 12px rgba(243, 112, 33, .12);
         }
 
         .subj-card-name {
@@ -945,8 +948,13 @@
             margin-top: 4px;
         }
 
-        .subj-card-acad { color: #3b82f6; }
-        .subj-card-empl { color: #F37021; }
+        .subj-card-acad {
+            color: #3b82f6;
+        }
+
+        .subj-card-empl {
+            color: #F37021;
+        }
 
         .subj-card-bar {
             height: 4px;
@@ -981,7 +989,9 @@
         }
 
         @keyframes adb-spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         .adb-loader-spin {
@@ -995,8 +1005,15 @@
 
         /* ── Entrance animations ── */
         @keyframes adb-rise {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .adb-header {
@@ -1007,47 +1024,79 @@
             animation: adb-rise .42s cubic-bezier(.22, .68, 0, 1.2) both;
         }
 
-        .adb-kpi-main > :nth-child(1) { animation-delay: .05s; }
-        .adb-kpi-main > :nth-child(2) { animation-delay: .11s; }
-        .adb-kpi-main > :nth-child(3) { animation-delay: .17s; }
-        .adb-kpi-main > :nth-child(4) { animation-delay: .23s; }
+        .adb-kpi-main> :nth-child(1) {
+            animation-delay: .05s;
+        }
+
+        .adb-kpi-main> :nth-child(2) {
+            animation-delay: .11s;
+        }
+
+        .adb-kpi-main> :nth-child(3) {
+            animation-delay: .17s;
+        }
+
+        .adb-kpi-main> :nth-child(4) {
+            animation-delay: .23s;
+        }
 
         .adb-mini-card {
             animation: adb-rise .42s cubic-bezier(.22, .68, 0, 1.2) both;
         }
 
-        .adb-kpi-mini > :nth-child(1) { animation-delay: .14s; }
-        .adb-kpi-mini > :nth-child(2) { animation-delay: .18s; }
-        .adb-kpi-mini > :nth-child(3) { animation-delay: .22s; }
-        .adb-kpi-mini > :nth-child(4) { animation-delay: .26s; }
-        .adb-kpi-mini > :nth-child(5) { animation-delay: .30s; }
+        .adb-kpi-mini> :nth-child(1) {
+            animation-delay: .14s;
+        }
 
-        .adb-chart-row > .adb-panel:nth-child(1) {
+        .adb-kpi-mini> :nth-child(2) {
+            animation-delay: .18s;
+        }
+
+        .adb-kpi-mini> :nth-child(3) {
+            animation-delay: .22s;
+        }
+
+        .adb-kpi-mini> :nth-child(4) {
+            animation-delay: .26s;
+        }
+
+        .adb-kpi-mini> :nth-child(5) {
+            animation-delay: .30s;
+        }
+
+        .adb-chart-row>.adb-panel:nth-child(1) {
             animation: adb-rise .4s ease .28s both;
         }
 
-        .adb-chart-row > .adb-panel:nth-child(2) {
+        .adb-chart-row>.adb-panel:nth-child(2) {
             animation: adb-rise .4s ease .34s both;
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .adb-header, .adb-kpi-card, .adb-mini-card,
-            .adb-chart-row > .adb-panel { animation: none; }
+
+            .adb-header,
+            .adb-kpi-card,
+            .adb-mini-card,
+            .adb-chart-row>.adb-panel {
+                animation: none;
+            }
         }
 
     </style>
 
-    <div id="adb-page-loader"><div class="adb-loader-spin"></div></div>
+    <div id="adb-page-loader">
+        <div class="adb-loader-spin"></div>
+    </div>
 
     <div class="adb-header">
         <div class="adb-title">
             <h2>{{ __('admin.admin_dashboard') }}</h2>
             @php
-                $peerTypeLabel = match($peerType) {
-                    'academic' => ' · Academic',
-                    'employer' => ' · Employer',
-                    default    => '',
-                };
+            $peerTypeLabel = match($peerType) {
+            'academic' => ' · Academic',
+            'employer' => ' · Employer',
+            default => '',
+            };
             @endphp
             @if($selectedFaculty)
             <p>
@@ -1079,9 +1128,9 @@
                 </select>
                 <label for="dashboard-peer-type" class="adb-year-label" style="margin-left:4px;">Tipe</label>
                 <select id="dashboard-peer-type" name="peer_type" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:110px;">
-                    <option value="" @selected($peerType==='')>Semua Tipe</option>
-                    <option value="academic" @selected($peerType==='academic')>Academic</option>
-                    <option value="employer" @selected($peerType==='employer')>Employer</option>
+                    <option value="" @selected($peerType==='' )>Semua Tipe</option>
+                    <option value="academic" @selected($peerType==='academic' )>Academic</option>
+                    <option value="employer" @selected($peerType==='employer' )>Employer</option>
                 </select>
             </form>
             <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
@@ -1354,13 +1403,18 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarChartType">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
-                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
-                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
                         </div>
                     </div>
                 </div>
@@ -1380,12 +1434,16 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarSort">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1399,7 +1457,8 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarLabel">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
                             <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
@@ -1418,11 +1477,14 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahChartType">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
                         </div>
                     </div>
                 </div>
@@ -1435,12 +1497,16 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahSort">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1454,7 +1520,8 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahLabel">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
                             <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
@@ -1580,13 +1647,18 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartType">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
-                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
-                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
                         </div>
                     </div>
                 </div>
@@ -1606,12 +1678,16 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartSort">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1625,7 +1701,8 @@
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartLabel">
                         <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
                         </button>
                         <div class="adb-icon-menu">
                             <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
@@ -1904,8 +1981,8 @@
 
         // ── Wordcloud value/percent overlay ──────────────────
         const wcValuePlugin = {
-            id: 'wcValuePlugin',
-            afterDraw(chart) {
+            id: 'wcValuePlugin'
+            , afterDraw(chart) {
                 if (chart.config.type !== 'wordCloud') return;
                 // Read from raw config to avoid Chart.js option resolution stripping objects
                 const rawPlugins = (chart.config.options || {}).plugins || {};
@@ -1914,26 +1991,32 @@
                 const mode = opts.mode || 'value';
                 if (mode === 'none') return;
 
-                const { ctx } = chart;
+                const {
+                    ctx
+                } = chart;
                 const meta = chart.getDatasetMeta(0);
-                const { rows, vals, total } = opts;
+                const {
+                    rows
+                    , vals
+                    , total
+                } = opts;
 
                 ctx.save();
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'top';
 
-                meta.data.forEach(function (el, i) {
+                meta.data.forEach(function(el, i) {
                     const val = vals[i];
                     if (!val) return;
-                    const pct  = total > 0 ? Math.round(val / total * 100) + '%' : '0%';
-                    const text = mode === 'percent' ? pct
-                               : mode === 'both'    ? val + ' (' + pct + ')'
-                               :                     String(val);
+                    const pct = total > 0 ? Math.round(val / total * 100) + '%' : '0%';
+                    const text = mode === 'percent' ? pct :
+                        mode === 'both' ? val + ' (' + pct + ')' :
+                        String(val);
 
                     const size = (el.options && el.options.size) ? el.options.size : 14;
-                    const fs   = Math.max(9, Math.round(size * 0.3));
+                    const fs = Math.max(9, Math.round(size * 0.3));
 
-                    ctx.font      = '700 ' + fs + 'px Montserrat, sans-serif';
+                    ctx.font = '700 ' + fs + 'px Montserrat, sans-serif';
                     ctx.fillStyle = 'rgba(30,41,59,0.68)';
                     ctx.fillText(text, el.x, el.y + size * 0.5 + 2);
                 });
@@ -2057,9 +2140,9 @@
                 facultyChart.destroy();
             }
 
-            const labels = allYears
-                ? rows.map((row) => row.year)
-                : rows.map((row) => row.code);
+            const labels = allYears ?
+                rows.map((row) => row.year) :
+                rows.map((row) => row.code);
 
             facultyChart = new Chart(document.getElementById('facChart'), {
                 type: chartType
@@ -2241,24 +2324,55 @@
                         responsive: true
                         , maintainAspectRatio: true
                         , plugins: {
-                            percentLabelPlugin: { mode: labelMode }
+                            percentLabelPlugin: {
+                                mode: labelMode
+                            }
                             , legend: {
                                 position: 'top'
-                                , labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 }
+                                , labels: {
+                                    font: {
+                                        family: 'Montserrat'
+                                        , size: 11
+                                        , weight: 600
+                                    }
+                                    , boxWidth: 10
+                                }
                             }
                             , tooltip: {
                                 callbacks: {
                                     afterLabel(context) {
-                                        const total = yearlyStats[context.dataIndex]
-                                            ? yearlyStats[context.dataIndex].total : 0;
+                                        const total = yearlyStats[context.dataIndex] ?
+                                            yearlyStats[context.dataIndex].total : 0;
                                         return `Persentase: ${formatPercent(context.parsed.y, total)}`;
                                     }
                                 }
                             }
                         }
                         , scales: {
-                            x: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
-                            , y: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } }
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                                , ticks: {
+                                    font: {
+                                        family: 'Montserrat'
+                                        , size: 10
+                                    }
+                                }
+                            }
+                            , y: {
+                                beginAtZero: true
+                                , grid: {
+                                    color: '#eef2f7'
+                                }
+                                , ticks: {
+                                    font: {
+                                        family: 'Montserrat'
+                                        , size: 10
+                                    }
+                                    , precision: 0
+                                }
+                            }
                         }
                     }
                 });
@@ -2925,29 +3039,51 @@
                 style: function(feature) {
                     const isoStr = String(feature.id);
                     const row = isoMap[isoStr];
-                    if (!row) return { fillColor: '#f1f5f9', color: '#e2e8f0', weight: 0.5, fillOpacity: 0.5 };
+                    if (!row) return {
+                        fillColor: '#f1f5f9'
+                        , color: '#e2e8f0'
+                        , weight: 0.5
+                        , fillOpacity: 0.5
+                    };
                     const val = getVal(row);
-                    if (!val) return { fillColor: '#f1f5f9', color: '#e2e8f0', weight: 0.5, fillOpacity: 0.5 };
+                    if (!val) return {
+                        fillColor: '#f1f5f9'
+                        , color: '#e2e8f0'
+                        , weight: 0.5
+                        , fillOpacity: 0.5
+                    };
                     const clr = isoStr === INDONESIA_ISO ? COLOR_DOMESTIC : COLOR_INTL;
-                    return { fillColor: clr, color: '#fff', weight: 0.8, fillOpacity: densityOpacity };
-                },
-                onEachFeature: function(feature, layer) {
+                    return {
+                        fillColor: clr
+                        , color: '#fff'
+                        , weight: 0.8
+                        , fillOpacity: densityOpacity
+                    };
+                }
+                , onEachFeature: function(feature, layer) {
                     const row = isoMap[String(feature.id)];
                     if (!row) return;
                     layer.bindPopup(popupHtml(row));
                     layer.on('mouseover', function() {
-                        this.setStyle({ weight: 2.5, color: '#F37021', fillOpacity: 1 });
+                        this.setStyle({
+                            weight: 2.5
+                            , color: '#F37021'
+                            , fillOpacity: 1
+                        });
                         this.bringToFront();
                     });
-                    layer.on('mouseout', function() { worldGeoLayer.resetStyle(this); });
+                    layer.on('mouseout', function() {
+                        worldGeoLayer.resetStyle(this);
+                    });
                 }
             }).addTo(distLeafletMap);
 
             const densityLegend = document.getElementById('distDensityLegend');
-            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('admin.region_category') }}</div>'
-                + '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>'
-                + '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>'
-                + '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
+            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('
+            admin.region_category ') }}</div>' +
+                '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>' +
+                '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>' +
+                '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
             densityLegend.classList.add('visible');
             document.getElementById('distMapLegend').style.display = 'none';
             document.getElementById('distMapUnknown').style.display = 'none';
@@ -2962,27 +3098,51 @@
             const chartType = document.getElementById('distWilayahChartType').value;
             const chartArea = document.getElementById('wilayahChartArea');
 
-            if (!rows.length) { chartArea.style.display = 'none'; return; }
+            if (!rows.length) {
+                chartArea.style.display = 'none';
+                return;
+            }
 
             const INDONESIA_ISO = '360';
 
             // Aggregate into Domestik (Indonesia) vs Internasional
-            let domAc = 0, domEmp = 0, domTot = 0;
-            let intlAc = 0, intlEmp = 0, intlTot = 0;
+            let domAc = 0
+                , domEmp = 0
+                , domTot = 0;
+            let intlAc = 0
+                , intlEmp = 0
+                , intlTot = 0;
             rows.forEach(r => {
                 const iso = countryNameToISO[r.label];
                 if (String(iso) === INDONESIA_ISO) {
-                    domAc += Number(r.academic); domEmp += Number(r.employer); domTot += Number(r.total);
+                    domAc += Number(r.academic);
+                    domEmp += Number(r.employer);
+                    domTot += Number(r.total);
                 } else {
-                    intlAc += Number(r.academic); intlEmp += Number(r.employer); intlTot += Number(r.total);
+                    intlAc += Number(r.academic);
+                    intlEmp += Number(r.employer);
+                    intlTot += Number(r.total);
                 }
             });
 
             const pickVal = (ac, emp, tot) => series === 'academic' ? ac : series === 'employer' ? emp : tot;
 
-            let items = [
-                { label: 'Domestik (Indonesia)', value: pickVal(domAc, domEmp, domTot), color: '#10b981', ac: domAc, emp: domEmp, tot: domTot },
-                { label: 'Internasional',        value: pickVal(intlAc, intlEmp, intlTot), color: '#3b82f6', ac: intlAc, emp: intlEmp, tot: intlTot }
+            let items = [{
+                    label: 'Domestik (Indonesia)'
+                    , value: pickVal(domAc, domEmp, domTot)
+                    , color: '#10b981'
+                    , ac: domAc
+                    , emp: domEmp
+                    , tot: domTot
+                }
+                , {
+                    label: 'Internasional'
+                    , value: pickVal(intlAc, intlEmp, intlTot)
+                    , color: '#3b82f6'
+                    , ac: intlAc
+                    , emp: intlEmp
+                    , tot: intlTot
+                }
             ];
 
             if (sortMode === 'desc') items.sort((a, b) => b.value - a.value);
@@ -2995,46 +3155,86 @@
             canvas.style.height = isLine ? '180px' : '110px';
             chartArea.style.display = 'block';
 
-            if (wilayahChart) { wilayahChart.destroy(); wilayahChart = null; }
+            if (wilayahChart) {
+                wilayahChart.destroy();
+                wilayahChart = null;
+            }
 
             wilayahChart = new Chart(canvas, {
-                type: isLine ? 'line' : 'bar',
-                data: {
-                    labels: items.map(it => it.label),
-                    datasets: [{
-                        label: series === 'employer' ? 'Employer' : series === 'academic' ? 'Academic' : 'Total',
-                        data: items.map(it => it.value),
-                        backgroundColor: isLine ? items.map(it => it.color + '33') : items.map(it => it.color),
-                        borderColor: items.map(it => it.color),
-                        borderWidth: isLine ? 2 : 0,
-                        borderRadius: isLine ? 0 : 6,
-                        borderSkipped: false,
-                        ...(isLine ? { fill: false, tension: 0.32, pointRadius: 6, pointBackgroundColor: items.map(it => it.color) } : {})
+                type: isLine ? 'line' : 'bar'
+                , data: {
+                    labels: items.map(it => it.label)
+                    , datasets: [{
+                        label: series === 'employer' ? 'Employer' : series === 'academic' ? 'Academic' : 'Total'
+                        , data: items.map(it => it.value)
+                        , backgroundColor: isLine ? items.map(it => it.color + '33') : items.map(it => it.color)
+                        , borderColor: items.map(it => it.color)
+                        , borderWidth: isLine ? 2 : 0
+                        , borderRadius: isLine ? 0 : 6
+                        , borderSkipped: false
+                        , ...(isLine ? {
+                            fill: false
+                            , tension: 0.32
+                            , pointRadius: 6
+                            , pointBackgroundColor: items.map(it => it.color)
+                        } : {})
                     }]
-                },
-                options: {
-                    indexAxis: isLine ? 'x' : 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    layout: { padding: { right: 24 } },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
+                }
+                , options: {
+                    indexAxis: isLine ? 'x' : 'y'
+                    , responsive: true
+                    , maintainAspectRatio: false
+                    , layout: {
+                        padding: {
+                            right: 24
+                        }
+                    }
+                    , plugins: {
+                        legend: {
+                            display: false
+                        }
+                        , tooltip: {
                             callbacks: {
-                                title: (ti) => ti[0] ? items[ti[0].dataIndex].label : '',
-                                afterBody: (ti) => {
+                                title: (ti) => ti[0] ? items[ti[0].dataIndex].label : ''
+                                , afterBody: (ti) => {
                                     const it = items[ti[0].dataIndex];
                                     if (!it) return [];
                                     const pct = grandTotal > 0 ? ((it.value / grandTotal) * 100).toFixed(1) : '0.0';
                                     return [`Academic: ${it.ac}`, `Employer: ${it.emp}`, `Total: ${it.tot}`, `${pct}% dari total`];
                                 }
                             }
-                        },
-                        percentLabelPlugin: { mode: labelMode, grandTotal }
-                    },
-                    scales: {
-                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 11 }, precision: 0 } },
-                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 11, weight: 600 } } }
+                        }
+                        , percentLabelPlugin: {
+                            mode: labelMode
+                            , grandTotal
+                        }
+                    }
+                    , scales: {
+                        x: {
+                            beginAtZero: true
+                            , grid: {
+                                color: '#eef2f7'
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 11
+                                }
+                                , precision: 0
+                            }
+                        }
+                        , y: {
+                            grid: {
+                                display: false
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 11
+                                    , weight: 600
+                                }
+                            }
+                        }
                     }
                 }
             });
@@ -3113,7 +3313,10 @@
         };
 
         const destroyDistChart = () => {
-            if (distChart) { distChart.destroy(); distChart = null; }
+            if (distChart) {
+                distChart.destroy();
+                distChart = null;
+            }
         };
 
         const getDistRows = (limitBar) => {
@@ -3133,16 +3336,26 @@
             document.getElementById('distChartWrap').style.display = 'block';
             document.getElementById('distCardGrid').style.display = 'none';
 
-            const lineOpts = chartType === 'line'
-                ? { fill: false, tension: .32, pointRadius: 3, pointHoverRadius: 5 }
-                : { borderRadius: 4, borderSkipped: false };
+            const lineOpts = chartType === 'line' ?
+                {
+                    fill: false
+                    , tension: .32
+                    , pointRadius: 3
+                    , pointHoverRadius: 5
+                } :
+                {
+                    borderRadius: 4
+                    , borderSkipped: false
+                };
 
             const ds = (key, label, color) => ({
-                label, data: rows.map(r => Number(r[key])),
-                backgroundColor: chartType === 'line' ? color + '33' : color,
-                borderColor: color, borderWidth: chartType === 'line' ? 2 : 0,
-                ...lineOpts,
-            });
+                label
+                , data: rows.map(r => Number(r[key]))
+                , backgroundColor: chartType === 'line' ? color + '33' : color
+                , borderColor: color
+                , borderWidth: chartType === 'line' ? 2 : 0
+                , ...lineOpts
+            , });
 
             let datasets;
             if (series === 'academic') datasets = [ds('academic', 'Academic', '#3b82f6')];
@@ -3151,25 +3364,73 @@
 
             destroyDistChart();
             distChart = new Chart(document.getElementById('distChart'), {
-                type: chartType === 'line' ? 'line' : 'bar',
-                data: { labels: rows.map(r => truncate(r.label)), datasets },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true, maintainAspectRatio: false,
-                    layout: { padding: { right: 16 } },
-                    plugins: {
-                        percentLabelPlugin: { mode: labelMode },
-                        legend: { position: 'top', labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 } },
-                        tooltip: {
-                            callbacks: {
-                                title: (items) => { const r = rows[items[0].dataIndex]; return r ? (r.label || '') : ''; },
-                                afterBody: (items) => { const r = rows[items[0].dataIndex]; return r ? [`Total: ${r.total}`] : []; }
+                type: chartType === 'line' ? 'line' : 'bar'
+                , data: {
+                    labels: rows.map(r => truncate(r.label))
+                    , datasets
+                }
+                , options: {
+                    indexAxis: 'y'
+                    , responsive: true
+                    , maintainAspectRatio: false
+                    , layout: {
+                        padding: {
+                            right: 16
+                        }
+                    }
+                    , plugins: {
+                        percentLabelPlugin: {
+                            mode: labelMode
+                        }
+                        , legend: {
+                            position: 'top'
+                            , labels: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 11
+                                    , weight: 600
+                                }
+                                , boxWidth: 10
                             }
                         }
-                    },
-                    scales: {
-                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } },
-                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
+                        , tooltip: {
+                            callbacks: {
+                                title: (items) => {
+                                    const r = rows[items[0].dataIndex];
+                                    return r ? (r.label || '') : '';
+                                }
+                                , afterBody: (items) => {
+                                    const r = rows[items[0].dataIndex];
+                                    return r ? [`Total: ${r.total}`] : [];
+                                }
+                            }
+                        }
+                    }
+                    , scales: {
+                        x: {
+                            beginAtZero: true
+                            , grid: {
+                                color: '#eef2f7'
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 10
+                                }
+                                , precision: 0
+                            }
+                        }
+                        , y: {
+                            grid: {
+                                display: false
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 10
+                                }
+                            }
+                        }
                     }
                 }
             });
@@ -3190,26 +3451,55 @@
 
             destroyDistChart();
             distChart = new Chart(document.getElementById('distChart'), {
-                type: 'wordCloud',
-                data: { labels: rows.map(r => r.label), datasets: [{ label: 'Data', data: vals, color: colors, hoverColor: '#F37021' }] },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        wcValuePlugin: { mode: labelMode, rows, vals, total: totalVal },
-                        legend: { display: false },
-                        tooltip: {
+                type: 'wordCloud'
+                , data: {
+                    labels: rows.map(r => r.label)
+                    , datasets: [{
+                        label: 'Data'
+                        , data: vals
+                        , color: colors
+                        , hoverColor: '#F37021'
+                    }]
+                }
+                , options: {
+                    responsive: true
+                    , maintainAspectRatio: false
+                    , plugins: {
+                        wcValuePlugin: {
+                            mode: labelMode
+                            , rows
+                            , vals
+                            , total: totalVal
+                        }
+                        , legend: {
+                            display: false
+                        }
+                        , tooltip: {
                             callbacks: {
-                                title: (ctx) => { const r = rows[ctx.dataIndex]; return r ? r.label : ''; },
-                                label: (ctx) => { const r = rows[ctx.dataIndex]; return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : []; }
+                                title: (ctx) => {
+                                    const r = rows[ctx.dataIndex];
+                                    return r ? r.label : '';
+                                }
+                                , label: (ctx) => {
+                                    const r = rows[ctx.dataIndex];
+                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : [];
+                                }
                             }
                         }
-                    },
-                    elements: {
+                    }
+                    , elements: {
                         word: {
-                            minFontSize: 12, maxFontSize: 44,
-                            fontFamily: 'Montserrat, sans-serif', fontStyle: 'normal', fontWeight: '700',
-                            padding: 4, rotate: 0, rotationSteps: 1, shrinkToFit: true, fit: true,
-                        }
+                            minFontSize: 12
+                            , maxFontSize: 44
+                            , fontFamily: 'Montserrat, sans-serif'
+                            , fontStyle: 'normal'
+                            , fontWeight: '700'
+                            , padding: 4
+                            , rotate: 0
+                            , rotationSteps: 1
+                            , shrinkToFit: true
+                            , fit: true
+                        , }
                     }
                 }
             });
@@ -3224,11 +3514,13 @@
 
             grid.innerHTML = rows.map((r) => {
                 const mainVal = series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
-                const acad = Number(r.academic), empl = Number(r.employer), tot = Number(r.total);
+                const acad = Number(r.academic)
+                    , empl = Number(r.employer)
+                    , tot = Number(r.total);
                 const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
-                const metaHtml = series === 'all'
-                    ? `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>`
-                    : `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
+                const metaHtml = series === 'all' ?
+                    `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>` :
+                    `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
 
                 return `<div class="subj-card">
                     <div class="subj-card-name">${r.label}</div>
@@ -3337,7 +3629,10 @@
             if (!mapMode) {
                 settingsPanel.classList.remove('open');
                 settingsBtn.classList.remove('active');
-                if (wilayahChart) { wilayahChart.destroy(); wilayahChart = null; }
+                if (wilayahChart) {
+                    wilayahChart.destroy();
+                    wilayahChart = null;
+                }
                 document.getElementById('wilayahChartArea').style.display = 'none';
                 renderDistChart();
             } else {
@@ -3363,12 +3658,16 @@
 
         ['distWilayahChartType', 'distWilayahSort', 'distWilayahLabel'].forEach(function(id) {
             var el = document.getElementById(id);
-            if (el) el.addEventListener('change', function() { if (activeDistTab === 'territory') renderWilayahChart(); });
+            if (el) el.addEventListener('change', function() {
+                if (activeDistTab === 'territory') renderWilayahChart();
+            });
         });
 
         ['distBarChartType', 'distBarSort', 'distBarLabel'].forEach(function(id) {
             var el = document.getElementById(id);
-            if (el) el.addEventListener('change', function() { if (isDistBarLikeTab(activeDistTab)) renderDistChart(); });
+            if (el) el.addEventListener('change', function() {
+                if (isDistBarLikeTab(activeDistTab)) renderDistChart();
+            });
         });
 
         document.getElementById('distMapSearch').addEventListener('input', function() {
@@ -3387,21 +3686,24 @@
         let subjectChart;
         let activeSubjectTab = 'broad';
 
-        const SUBJECT_BAR_HEIGHTS = { broad: 240, specific: 520 };
+        const SUBJECT_BAR_HEIGHTS = {
+            broad: 240
+            , specific: 520
+        };
         const SUBJECT_WC_HEIGHT = 400;
 
         const getSubjectVal = (r, series) =>
             series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
 
         const getSubjectRows = (limitBar) => {
-            const sort   = document.getElementById('subjectChartSort').value;
+            const sort = document.getElementById('subjectChartSort').value;
             const series = document.getElementById('subjectChartSeries').value;
             let raw = activeSubjectTab === 'broad' ? [...broadSubjectData] : [...specificSubjectData];
 
             if (sort !== 'default') {
-                raw.sort((a, b) => sort === 'desc'
-                    ? getSubjectVal(b, series) - getSubjectVal(a, series)
-                    : getSubjectVal(a, series) - getSubjectVal(b, series));
+                raw.sort((a, b) => sort === 'desc' ?
+                    getSubjectVal(b, series) - getSubjectVal(a, series) :
+                    getSubjectVal(a, series) - getSubjectVal(b, series));
             }
             // Bar/Line: cap at 15 for specific; Card/Wordcloud: show all
             if (limitBar && activeSubjectTab === 'specific') raw = raw.slice(0, 15);
@@ -3409,7 +3711,10 @@
         };
 
         const destroySubjectChart = () => {
-            if (subjectChart) { subjectChart.destroy(); subjectChart = null; }
+            if (subjectChart) {
+                subjectChart.destroy();
+                subjectChart = null;
+            }
         };
 
 
@@ -3419,43 +3724,101 @@
             wrap.style.display = 'block';
             document.getElementById('subjectCardGrid').style.display = 'none';
 
-            const lineOpts = chartType === 'line'
-                ? { fill: false, tension: .32, pointRadius: 3, pointHoverRadius: 5 }
-                : { borderRadius: 4, borderSkipped: false };
+            const lineOpts = chartType === 'line' ?
+                {
+                    fill: false
+                    , tension: .32
+                    , pointRadius: 3
+                    , pointHoverRadius: 5
+                } :
+                {
+                    borderRadius: 4
+                    , borderSkipped: false
+                };
 
             const ds = (key, label, color) => ({
-                label, data: rows.map(r => Number(r[key])),
-                backgroundColor: chartType === 'line' ? color + '33' : color,
-                borderColor: color, borderWidth: chartType === 'line' ? 2 : 0,
-                ...lineOpts,
-            });
+                label
+                , data: rows.map(r => Number(r[key]))
+                , backgroundColor: chartType === 'line' ? color + '33' : color
+                , borderColor: color
+                , borderWidth: chartType === 'line' ? 2 : 0
+                , ...lineOpts
+            , });
 
             let datasets;
-            if (series === 'academic')      datasets = [ds('academic', 'Academic', '#3b82f6')];
+            if (series === 'academic') datasets = [ds('academic', 'Academic', '#3b82f6')];
             else if (series === 'employer') datasets = [ds('employer', 'Employer', '#F37021')];
-            else                            datasets = [ds('academic', 'Academic', '#3b82f6'), ds('employer', 'Employer', '#F37021')];
+            else datasets = [ds('academic', 'Academic', '#3b82f6'), ds('employer', 'Employer', '#F37021')];
 
             destroySubjectChart();
             subjectChart = new Chart(document.getElementById('subjectChart'), {
-                type: chartType === 'line' ? 'line' : 'bar',
-                data: { labels: rows.map(r => truncate(r.label, 40)), datasets },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true, maintainAspectRatio: false,
-                    layout: { padding: { right: 20 } },
-                    plugins: {
-                        percentLabelPlugin: { mode: labelMode },
-                        legend: { position: 'top', labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 } },
-                        tooltip: {
-                            callbacks: {
-                                title: (items) => { const r = rows[items[0].dataIndex]; return r ? r.label : ''; },
-                                afterBody: (items) => { const r = rows[items[0].dataIndex]; return r ? [`Total: ${r.total}`] : []; }
+                type: chartType === 'line' ? 'line' : 'bar'
+                , data: {
+                    labels: rows.map(r => truncate(r.label, 40))
+                    , datasets
+                }
+                , options: {
+                    indexAxis: 'y'
+                    , responsive: true
+                    , maintainAspectRatio: false
+                    , layout: {
+                        padding: {
+                            right: 20
+                        }
+                    }
+                    , plugins: {
+                        percentLabelPlugin: {
+                            mode: labelMode
+                        }
+                        , legend: {
+                            position: 'top'
+                            , labels: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 11
+                                    , weight: 600
+                                }
+                                , boxWidth: 10
                             }
                         }
-                    },
-                    scales: {
-                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } },
-                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
+                        , tooltip: {
+                            callbacks: {
+                                title: (items) => {
+                                    const r = rows[items[0].dataIndex];
+                                    return r ? r.label : '';
+                                }
+                                , afterBody: (items) => {
+                                    const r = rows[items[0].dataIndex];
+                                    return r ? [`Total: ${r.total}`] : [];
+                                }
+                            }
+                        }
+                    }
+                    , scales: {
+                        x: {
+                            beginAtZero: true
+                            , grid: {
+                                color: '#eef2f7'
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 10
+                                }
+                                , precision: 0
+                            }
+                        }
+                        , y: {
+                            grid: {
+                                display: false
+                            }
+                            , ticks: {
+                                font: {
+                                    family: 'Montserrat'
+                                    , size: 10
+                                }
+                            }
+                        }
                     }
                 }
             });
@@ -3467,12 +3830,12 @@
             wrap.style.display = 'block';
             document.getElementById('subjectCardGrid').style.display = 'none';
 
-            const vals     = rows.map(r => getSubjectVal(r, series));
+            const vals = rows.map(r => getSubjectVal(r, series));
             const totalVal = vals.reduce((s, v) => s + v, 0);
 
-            const colors = activeSubjectTab === 'broad'
-                ? rows.map((_, i) => BROAD_COLORS[i % BROAD_COLORS.length])
-                : rows.map(r => {
+            const colors = activeSubjectTab === 'broad' ?
+                rows.map((_, i) => BROAD_COLORS[i % BROAD_COLORS.length]) :
+                rows.map(r => {
                     if (series === 'academic') return '#3b82f6';
                     if (series === 'employer') return '#F37021';
                     const ratio = Number(r.total) > 0 ? Number(r.academic) / Number(r.total) : 0.5;
@@ -3481,44 +3844,55 @@
 
             destroySubjectChart();
             subjectChart = new Chart(document.getElementById('subjectChart'), {
-                type: 'wordCloud',
-                data: {
-                    labels: rows.map(r => r.label),
-                    datasets: [{
-                        label: 'Subjects',
-                        data: vals,
-                        color: colors,
-                        hoverColor: '#F37021',
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        wcValuePlugin: { mode: labelMode, rows, vals, total: totalVal },
-                        legend: { display: false },
-                        tooltip: {
+                type: 'wordCloud'
+                , data: {
+                    labels: rows.map(r => r.label)
+                    , datasets: [{
+                        label: 'Subjects'
+                        , data: vals
+                        , color: colors
+                        , hoverColor: '#F37021'
+                    , }]
+                }
+                , options: {
+                    responsive: true
+                    , maintainAspectRatio: false
+                    , plugins: {
+                        wcValuePlugin: {
+                            mode: labelMode
+                            , rows
+                            , vals
+                            , total: totalVal
+                        }
+                        , legend: {
+                            display: false
+                        }
+                        , tooltip: {
                             callbacks: {
-                                title: (ctx) => { const r = rows[ctx.dataIndex]; return r ? r.label : ''; },
-                                label: (ctx) => {
+                                title: (ctx) => {
+                                    const r = rows[ctx.dataIndex];
+                                    return r ? r.label : '';
+                                }
+                                , label: (ctx) => {
                                     const r = rows[ctx.dataIndex];
                                     return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : [];
                                 }
                             }
                         }
-                    },
-                    elements: {
+                    }
+                    , elements: {
                         word: {
-                            minFontSize: activeSubjectTab === 'broad' ? 18 : 10,
-                            maxFontSize: activeSubjectTab === 'broad' ? 52 : 40,
-                            fontFamily: 'Montserrat, sans-serif',
-                            fontStyle: 'normal',
-                            fontWeight: '700',
-                            padding: 4,
-                            rotate: 0,
-                            rotationSteps: 1,
-                            shrinkToFit: true,
-                            fit: true,
-                        }
+                            minFontSize: activeSubjectTab === 'broad' ? 18 : 10
+                            , maxFontSize: activeSubjectTab === 'broad' ? 52 : 40
+                            , fontFamily: 'Montserrat, sans-serif'
+                            , fontStyle: 'normal'
+                            , fontWeight: '700'
+                            , padding: 4
+                            , rotate: 0
+                            , rotationSteps: 1
+                            , shrinkToFit: true
+                            , fit: true
+                        , }
                     }
                 }
             });
@@ -3534,13 +3908,15 @@
 
             grid.innerHTML = rows.map((r, i) => {
                 const mainVal = getSubjectVal(r, series);
-                const acad = Number(r.academic), empl = Number(r.employer), tot = Number(r.total);
+                const acad = Number(r.academic)
+                    , empl = Number(r.employer)
+                    , tot = Number(r.total);
                 const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
                 const color = isBroad ? BROAD_COLORS[i % BROAD_COLORS.length] : mainColor;
 
-                const metaHtml = series === 'all'
-                    ? `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>`
-                    : `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
+                const metaHtml = series === 'all' ?
+                    `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>` :
+                    `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
 
                 return `<div class="subj-card">
                     <div class="subj-card-name">${r.label}</div>
@@ -3554,15 +3930,15 @@
         };
 
         const renderSubjectChart = () => {
-            const chartType  = document.getElementById('subjectChartType').value;
-            const series     = document.getElementById('subjectChartSeries').value;
-            const labelMode  = document.getElementById('subjectChartLabel').value;
-            const empty      = document.getElementById('subjectEmpty');
-            const isBarLine  = chartType === 'bar' || chartType === 'line';
-            const isCard     = chartType === 'card';
+            const chartType = document.getElementById('subjectChartType').value;
+            const series = document.getElementById('subjectChartSeries').value;
+            const labelMode = document.getElementById('subjectChartLabel').value;
+            const empty = document.getElementById('subjectEmpty');
+            const isBarLine = chartType === 'bar' || chartType === 'line';
+            const isCard = chartType === 'card';
 
-            document.getElementById('subjectSortControl').style.visibility  = isBarLine ? 'visible' : 'hidden';
-            document.getElementById('subjectLabelControl').style.visibility = isCard    ? 'hidden'  : 'visible';
+            document.getElementById('subjectSortControl').style.visibility = isBarLine ? 'visible' : 'hidden';
+            document.getElementById('subjectLabelControl').style.visibility = isCard ? 'hidden' : 'visible';
 
             const rows = getSubjectRows(isBarLine);
 
@@ -3587,7 +3963,9 @@
 
         document.querySelectorAll('.subj-tab').forEach(function(btn) {
             btn.addEventListener('click', function() {
-                document.querySelectorAll('.subj-tab').forEach(function(b) { b.classList.remove('active'); });
+                document.querySelectorAll('.subj-tab').forEach(function(b) {
+                    b.classList.remove('active');
+                });
                 btn.classList.add('active');
                 activeSubjectTab = btn.dataset.stab;
                 renderSubjectChart();
@@ -3601,168 +3979,176 @@
         renderSubjectChart();
 
         // Dismiss page loader after charts are ready
-        (function () {
+        (function() {
             const l = document.getElementById('adb-page-loader');
             if (!l) return;
             l.classList.add('adb-loader-done');
-            setTimeout(function () { l.remove(); }, 400);
+            setTimeout(function() {
+                l.remove();
+            }, 400);
         })();
 
     </script>
 
     <script>
-    async function exportDashboardPdf() {
-        const btn   = document.getElementById('pdfExportBtn');
-        const label = document.getElementById('pdfBtnLabel');
-        const icon  = document.getElementById('pdfBtnIcon');
-        const orig  = label.textContent;
-        btn.disabled = true;
-        label.textContent = '...';
-        icon.style.opacity = '.4';
+        async function exportDashboardPdf() {
+            const btn = document.getElementById('pdfExportBtn');
+            const label = document.getElementById('pdfBtnLabel');
+            const icon = document.getElementById('pdfBtnIcon');
+            const orig = label.textContent;
+            btn.disabled = true;
+            label.textContent = '...';
+            icon.style.opacity = '.4';
 
-        // Open the target tab synchronously (within the click's user-gesture window),
-        // so the browser doesn't block it once the chart captures below finish several seconds later.
-        const exportWindow = window.open('', 'sipeerPdfExportWindow');
-        if (exportWindow) {
-            exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('app.pdf_preparing') }}</p>');
-        }
+            // Open the target tab synchronously (within the click's user-gesture window),
+            // so the browser doesn't block it once the chart captures below finish several seconds later.
+            const exportWindow = window.open('', 'sipeerPdfExportWindow');
+            if (exportWindow) {
+                exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('
+                    app.pdf_preparing ') }}</p>');
+            }
 
-        try {
-            await prepareAndSubmitPdfExport();
-        } finally {
-            btn.disabled = false;
-            label.textContent = orig;
-            icon.style.opacity = '';
-        }
-    }
-
-    async function prepareAndSubmitPdfExport() {
-        function getChartImg(canvasId) {
-            const el = document.getElementById(canvasId);
-            if (!el) return '';
-            const chart = (typeof Chart !== 'undefined') ? Chart.getChart(el) : null;
-            if (!chart) return '';
-            try { return chart.toBase64Image('image/png', 1.0); } catch(e) { return ''; }
-        }
-
-        document.getElementById('chartFacInput').value     = getChartImg('facChart');
-        document.getElementById('chartTypeInput').value    = getChartImg('typeChart');
-        document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
-
-        const savedTab = activeDistTab;
-        const savedDistTabControls = {
-            type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType').value : '',
-            sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : '',
-            label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : '',
-            series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries').value : '',
-        };
-
-        async function captureDistBarTab(tab, inputId) {
-            const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
-            const input = document.getElementById(inputId);
-            if (!tabBtn || !input) return;
-
-            const typeSel = document.getElementById('distBarChartType');
-            const sortSel = document.getElementById('distBarSort');
-            const labelSel = document.getElementById('distBarLabel');
-            const seriesSel = document.getElementById('distChartSeries');
-            if (typeSel) typeSel.value = 'bar';
-            if (sortSel) sortSel.value = 'default';
-            if (labelSel) labelSel.value = 'value';
-            if (seriesSel) seriesSel.value = 'all';
-
-            tabBtn.click();
-            renderDistChart();
-            await new Promise(r => setTimeout(r, 400));
-            input.value = getChartImg('distChart');
-        }
-
-        await captureDistBarTab('department', 'chartDistDepartmentInput');
-        await captureDistBarTab('institution', 'chartDistInstitutionInput');
-        await captureDistBarTab('job_title', 'chartDistJobTitleInput');
-        await captureDistBarTab('position', 'chartDistPositionInput');
-        await captureDistBarTab('industry', 'chartDistIndustryInput');
-        await captureDistBarTab('company', 'chartDistCompanyInput');
-
-        const savedSubjectTab = activeSubjectTab;
-        const subjectTypeSelect = document.getElementById('subjectChartType');
-        const subjectSeriesSelect = document.getElementById('subjectChartSeries');
-        const subjectSortSelect = document.getElementById('subjectChartSort');
-        const subjectLabelSelect = document.getElementById('subjectChartLabel');
-        const savedSubjectControls = {
-            type: subjectTypeSelect ? subjectTypeSelect.value : '',
-            series: subjectSeriesSelect ? subjectSeriesSelect.value : '',
-            sort: subjectSortSelect ? subjectSortSelect.value : '',
-            label: subjectLabelSelect ? subjectLabelSelect.value : '',
-        };
-
-        async function captureSubjectTab(tab) {
-            const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
-            if (!tabBtn) return '';
-
-            if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
-            if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
-            if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
-            if (subjectLabelSelect) subjectLabelSelect.value = 'value';
-
-            tabBtn.click();
-            renderSubjectChart();
-            await new Promise(r => setTimeout(r, 450));
-
-            return getChartImg('subjectChart');
-        }
-
-        document.getElementById('chartSubjectBroadInput').value = await captureSubjectTab('broad');
-        document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
-
-        // Capture two Leaflet maps by switching tabs
-        async function captureDistMapTab(tab) {
-            const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
-            if (!tabBtn) return '';
-            tabBtn.click();
-            await new Promise(r => setTimeout(r, 2500));
             try {
-                const mapEl = document.getElementById('distMap');
-                if (mapEl && typeof html2canvas !== 'undefined') {
-                    const c = await html2canvas(mapEl, {
-                        useCORS: true,
-                        allowTaint: true,
-                        scale: 1.5,
-                        backgroundColor: '#f8fafc',
-                    });
-                    return c.toDataURL('image/png');
-                }
-            } catch(e) {}
-            return '';
+                await prepareAndSubmitPdfExport();
+            } finally {
+                btn.disabled = false;
+                label.textContent = orig;
+                icon.style.opacity = '';
+            }
         }
 
-        document.getElementById('chartMapIntlInput').value      = await captureDistMapTab('country');
-        document.getElementById('chartMapDomesticInput').value  = await captureDistMapTab('territory');
-        // Keep single map fallback as the intl map
-        document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
+        async function prepareAndSubmitPdfExport() {
+            function getChartImg(canvasId) {
+                const el = document.getElementById(canvasId);
+                if (!el) return '';
+                const chart = (typeof Chart !== 'undefined') ? Chart.getChart(el) : null;
+                if (!chart) return '';
+                try {
+                    return chart.toBase64Image('image/png', 1.0);
+                } catch (e) {
+                    return '';
+                }
+            }
 
-        // Restore original tab + dist bar controls
-        const distBarTypeSel = document.getElementById('distBarChartType');
-        const distBarSortSel = document.getElementById('distBarSort');
-        const distBarLabelSel = document.getElementById('distBarLabel');
-        const distSeriesSel = document.getElementById('distChartSeries');
-        if (distBarTypeSel && savedDistTabControls.type) distBarTypeSel.value = savedDistTabControls.type;
-        if (distBarSortSel && savedDistTabControls.sort) distBarSortSel.value = savedDistTabControls.sort;
-        if (distBarLabelSel && savedDistTabControls.label) distBarLabelSel.value = savedDistTabControls.label;
-        if (distSeriesSel && savedDistTabControls.series) distSeriesSel.value = savedDistTabControls.series;
+            document.getElementById('chartFacInput').value = getChartImg('facChart');
+            document.getElementById('chartTypeInput').value = getChartImg('typeChart');
+            document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
 
-        const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
-        if (restoreBtn) restoreBtn.click();
+            const savedTab = activeDistTab;
+            const savedDistTabControls = {
+                type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType').value : ''
+                , sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : ''
+                , label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : ''
+                , series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries').value : ''
+            , };
 
-        if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
-        if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls.series;
-        if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
-        if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls.label;
-        const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
-        if (restoreSubjectBtn) restoreSubjectBtn.click();
-        renderSubjectChart();
+            async function captureDistBarTab(tab, inputId) {
+                const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+                const input = document.getElementById(inputId);
+                if (!tabBtn || !input) return;
 
-        document.getElementById('pdfExportForm').submit();
-    }
+                const typeSel = document.getElementById('distBarChartType');
+                const sortSel = document.getElementById('distBarSort');
+                const labelSel = document.getElementById('distBarLabel');
+                const seriesSel = document.getElementById('distChartSeries');
+                if (typeSel) typeSel.value = 'bar';
+                if (sortSel) sortSel.value = 'default';
+                if (labelSel) labelSel.value = 'value';
+                if (seriesSel) seriesSel.value = 'all';
+
+                tabBtn.click();
+                renderDistChart();
+                await new Promise(r => setTimeout(r, 400));
+                input.value = getChartImg('distChart');
+            }
+
+            await captureDistBarTab('department', 'chartDistDepartmentInput');
+            await captureDistBarTab('institution', 'chartDistInstitutionInput');
+            await captureDistBarTab('job_title', 'chartDistJobTitleInput');
+            await captureDistBarTab('position', 'chartDistPositionInput');
+            await captureDistBarTab('industry', 'chartDistIndustryInput');
+            await captureDistBarTab('company', 'chartDistCompanyInput');
+
+            const savedSubjectTab = activeSubjectTab;
+            const subjectTypeSelect = document.getElementById('subjectChartType');
+            const subjectSeriesSelect = document.getElementById('subjectChartSeries');
+            const subjectSortSelect = document.getElementById('subjectChartSort');
+            const subjectLabelSelect = document.getElementById('subjectChartLabel');
+            const savedSubjectControls = {
+                type: subjectTypeSelect ? subjectTypeSelect.value : ''
+                , series: subjectSeriesSelect ? subjectSeriesSelect.value : ''
+                , sort: subjectSortSelect ? subjectSortSelect.value : ''
+                , label: subjectLabelSelect ? subjectLabelSelect.value : ''
+            , };
+
+            async function captureSubjectTab(tab) {
+                const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
+                if (!tabBtn) return '';
+
+                if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
+                if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
+                if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
+                if (subjectLabelSelect) subjectLabelSelect.value = 'value';
+
+                tabBtn.click();
+                renderSubjectChart();
+                await new Promise(r => setTimeout(r, 450));
+
+                return getChartImg('subjectChart');
+            }
+
+            document.getElementById('chartSubjectBroadInput').value = await captureSubjectTab('broad');
+            document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
+
+            // Capture two Leaflet maps by switching tabs
+            async function captureDistMapTab(tab) {
+                const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+                if (!tabBtn) return '';
+                tabBtn.click();
+                await new Promise(r => setTimeout(r, 2500));
+                try {
+                    const mapEl = document.getElementById('distMap');
+                    if (mapEl && typeof html2canvas !== 'undefined') {
+                        const c = await html2canvas(mapEl, {
+                            useCORS: true
+                            , allowTaint: true
+                            , scale: 1.5
+                            , backgroundColor: '#f8fafc'
+                        , });
+                        return c.toDataURL('image/png');
+                    }
+                } catch (e) {}
+                return '';
+            }
+
+            document.getElementById('chartMapIntlInput').value = await captureDistMapTab('country');
+            document.getElementById('chartMapDomesticInput').value = await captureDistMapTab('territory');
+            // Keep single map fallback as the intl map
+            document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
+
+            // Restore original tab + dist bar controls
+            const distBarTypeSel = document.getElementById('distBarChartType');
+            const distBarSortSel = document.getElementById('distBarSort');
+            const distBarLabelSel = document.getElementById('distBarLabel');
+            const distSeriesSel = document.getElementById('distChartSeries');
+            if (distBarTypeSel && savedDistTabControls.type) distBarTypeSel.value = savedDistTabControls.type;
+            if (distBarSortSel && savedDistTabControls.sort) distBarSortSel.value = savedDistTabControls.sort;
+            if (distBarLabelSel && savedDistTabControls.label) distBarLabelSel.value = savedDistTabControls.label;
+            if (distSeriesSel && savedDistTabControls.series) distSeriesSel.value = savedDistTabControls.series;
+
+            const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
+            if (restoreBtn) restoreBtn.click();
+
+            if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
+            if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls.series;
+            if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
+            if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls.label;
+            const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
+            if (restoreSubjectBtn) restoreSubjectBtn.click();
+            renderSubjectChart();
+
+            document.getElementById('pdfExportForm').submit();
+        }
+
     </script>
 </x-app-layout>

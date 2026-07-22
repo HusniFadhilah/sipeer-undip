@@ -29,7 +29,7 @@ return [
     'nav_country'           => 'Negara',
     'nav_territory'         => 'Teritori',
     'nav_peer_reference'    => 'Referensi Peer',
-    'nav_academic_job_title'=> 'Academic Job Title',
+    'nav_academic_job_title' => 'Academic Job Title',
     'nav_employer_industry' => 'Employer Industry',
     'nav_employer_position' => 'Employer Position',
     'nav_settings'          => 'Pengaturan',

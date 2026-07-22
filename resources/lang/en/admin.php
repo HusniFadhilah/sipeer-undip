@@ -201,7 +201,7 @@ return [
     'duplicate_settings_title'      => 'Duplicate Email Settings',
     'duplicate_settings_desc'       => 'Set how many years must pass before the same peer email can be entered again. Leave blank to stay strict (an email can never be reused).',
     'duplicate_year_gap_label'      => 'Minimum Year Gap',
-    'duplicate_year_gap_placeholder'=> 'Leave blank = strict, never reusable',
+    'duplicate_year_gap_placeholder' => 'Leave blank = strict, never reusable',
     'duplicate_year_gap_hint'       => 'Example: set to 2, an email entered in 2021 can only be entered again starting 2023.',
     'duplicate_settings_updated'    => 'Duplicate email settings saved successfully.',
     'import_required_columns'       => 'Required Columns by Input Method',
