@@ -1096,7 +1096,7 @@
                 <span id="pdfBtnLabel">{{ __('app.btn_export_pdf') }}</span>
             </button>
             {{-- Hidden form for PDF with captured chart images --}}
-            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;" target="_blank">
+            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;" target="sipeerPdfExportWindow">
                 @csrf
                 <input type="hidden" name="year" value="{{ $year }}">
                 <input type="hidden" name="faculty_id" value="{{ $facultyId ?? '' }}">
@@ -3620,6 +3620,23 @@
         label.textContent = '...';
         icon.style.opacity = '.4';
 
+        // Open the target tab synchronously (within the click's user-gesture window),
+        // so the browser doesn't block it once the chart captures below finish several seconds later.
+        const exportWindow = window.open('', 'sipeerPdfExportWindow');
+        if (exportWindow) {
+            exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('app.pdf_preparing') }}</p>');
+        }
+
+        try {
+            await prepareAndSubmitPdfExport();
+        } finally {
+            btn.disabled = false;
+            label.textContent = orig;
+            icon.style.opacity = '';
+        }
+    }
+
+    async function prepareAndSubmitPdfExport() {
         function getChartImg(canvasId) {
             const el = document.getElementById(canvasId);
             if (!el) return '';
@@ -3746,11 +3763,6 @@
         renderSubjectChart();
 
         document.getElementById('pdfExportForm').submit();
-        setTimeout(function() {
-            btn.disabled = false;
-            label.textContent = orig;
-            icon.style.opacity = '';
-        }, 10000);
     }
     </script>
 </x-app-layout>

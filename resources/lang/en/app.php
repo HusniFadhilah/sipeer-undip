@@ -62,6 +62,7 @@ return [
     'btn_export'            => 'Export',
     'btn_export_excel'      => 'Export Excel',
     'btn_export_pdf'        => 'Export PDF',
+    'pdf_preparing'         => 'Preparing PDF, please wait…',
     'btn_upload'            => 'Upload',
     'btn_import'            => 'Import',
     'btn_download_template' => 'Download Template',

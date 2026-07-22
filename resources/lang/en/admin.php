@@ -310,6 +310,7 @@ return [
     'pdf_map_intl_title'            => 'Country Distribution Map (International)',
     'pdf_map_domestic_alt'          => 'Domestic Distribution Map',
     'pdf_map_intl_alt'              => 'Country Distribution Map',
+    'pdf_map_unavailable'           => 'Map could not be captured during export. Try exporting again.',
     'pdf_legend_domestic'           => 'Domestic (Indonesia)',
     'pdf_legend_intl'               => 'International',
     'pdf_domestic_intl_title'       => 'Domestic vs International Summary',

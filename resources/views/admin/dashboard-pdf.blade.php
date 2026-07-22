@@ -368,6 +368,15 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
             max-height: 230pt;
         }
 
+        .chart-box-subject-broad {
+            height: 140pt;
+        }
+
+        .chart-box-subject-broad img {
+            width: 100%;
+            max-height: 140pt;
+        }
+
         .pdf-legend {
             margin-top: 5pt;
             font-size: 6.7pt;
@@ -624,15 +633,19 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
     @endif
 
     {{-- ── CHARTS (Dual Distribution Maps) — below Statistik per Fakultas, still page 1 ── --}}
-    @if(!empty($chartImages['map_domestic']) || !empty($chartImages['map_intl']))
     <div class="chart-row">
-        @if(!empty($chartImages['map_domestic']))
         <div class="chart-cell">
             <div class="chart-panel">
                 <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_map_domestic_title') }}</div>
+                @if(!empty($chartImages['map_domestic']))
                 <div class="chart-box chart-box-map">
                     <img src="{{ $chartImages['map_domestic'] }}" alt="{{ __('admin.pdf_map_domestic_alt') }}">
                 </div>
+                @else
+                <div class="chart-box chart-box-map" style="display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:7.5pt;">
+                    {{ __('admin.pdf_map_unavailable') }}
+                </div>
+                @endif
                 <div class="pdf-legend">
                     <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
                     <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#10b981;"></span>{{ __('admin.pdf_legend_domestic') }}</span>
@@ -641,14 +654,22 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
                 </div>
             </div>
         </div>
-        @endif
-        @if(!empty($chartImages['map_intl']))
         <div class="chart-cell">
             <div class="chart-panel">
                 <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_map_intl_title') }}</div>
+                @if(!empty($chartImages['map_intl']))
                 <div class="chart-box chart-box-map">
                     <img src="{{ $chartImages['map_intl'] }}" alt="{{ __('admin.pdf_map_intl_alt') }}">
                 </div>
+                @elseif(!empty($chartImages['map']))
+                <div class="chart-box chart-box-map">
+                    <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_map_intl_alt') }}">
+                </div>
+                @else
+                <div class="chart-box chart-box-map" style="display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:7.5pt;">
+                    {{ __('admin.pdf_map_unavailable') }}
+                </div>
+                @endif
                 <div class="pdf-legend">
                     <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
                     <span class="pdf-legend-item"><span class="pdf-legend-box" style="background:#3b82f6;"></span>Academic</span>
@@ -658,23 +679,7 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
                 </div>
             </div>
         </div>
-        @endif
     </div>
-    @elseif(!empty($chartImages['map']))
-    {{-- Fallback: single map --}}
-    <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
-        <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_distribution_map') }}</div>
-        <div class="chart-box chart-box-map">
-            <img src="{{ $chartImages['map'] }}" alt="{{ __('admin.pdf_distribution_map') }}">
-        </div>
-        <div class="pdf-legend">
-            <span class="pdf-legend-title">{{ __('admin.pdf_legend') }}</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#3b82f6;"></span>Academic</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#F37021;"></span>Employer</span>
-            <span class="pdf-legend-item"><span class="pdf-legend-dot" style="background:#8b5cf6;"></span>{{ __('admin.pdf_legend_mixed') }}</span>
-        </div>
-    </div>
-    @endif
 
     {{-- Domestic vs International summary table — before Top Countries, still page 1 --}}
     <div class="section-title">{{ __('admin.pdf_domestic_intl_title') }}</div>
@@ -1003,7 +1008,7 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
         @if(!empty($chartImages['subject_broad']))
         <div class="chart-panel" style="margin-top:8pt;margin-bottom:8pt;">
             <div class="section-title" style="margin-top:0;">{{ __('admin.pdf_subject_broad_title') }}</div>
-            <div class="chart-box chart-box-subject">
+            <div class="chart-box chart-box-subject-broad">
                 <img src="{{ $chartImages['subject_broad'] }}" alt="{{ __('admin.pdf_broad_subject_dist') }}">
             </div>
             <div class="pdf-legend">

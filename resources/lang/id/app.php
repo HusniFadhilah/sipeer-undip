@@ -62,6 +62,7 @@ return [
     'btn_export'            => 'Ekspor',
     'btn_export_excel'      => 'Ekspor Excel',
     'btn_export_pdf'        => 'Ekspor PDF',
+    'pdf_preparing'         => 'Menyiapkan PDF, mohon tunggu…',
     'btn_upload'            => 'Unggah',
     'btn_import'            => 'Impor',
     'btn_download_template' => 'Unduh Templat',

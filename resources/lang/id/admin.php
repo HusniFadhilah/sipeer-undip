@@ -310,6 +310,7 @@ return [
     'pdf_map_intl_title'            => 'Peta Distribusi Negara (Internasional)',
     'pdf_map_domestic_alt'          => 'Peta Distribusi Domestik',
     'pdf_map_intl_alt'              => 'Peta Distribusi Negara',
+    'pdf_map_unavailable'           => 'Peta tidak dapat dimuat saat export. Coba export ulang.',
     'pdf_legend_domestic'           => 'Domestik (Indonesia)',
     'pdf_legend_intl'               => 'Internasional',
     'pdf_domestic_intl_title'       => 'Ringkasan Domestik vs Internasional',
