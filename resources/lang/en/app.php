@@ -257,6 +257,7 @@ return [
     'row_count_label'       => 'Number of rows:',
     'max_50'                => 'Max. 50',
     'row_label'             => 'Row',
+    'row_column_attribute'  => 'row :row, column :column',
     'copy_hint'             => 'Click copy↓ next to a label to copy that value to all rows',
     'copy_to_all_title'     => 'Copy to all rows',
     'copy_text'             => 'copy↓',

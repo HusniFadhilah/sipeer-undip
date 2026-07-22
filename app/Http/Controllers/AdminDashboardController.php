@@ -183,14 +183,14 @@ class AdminDashboardController extends Controller
     {
         ini_set('memory_limit', '256M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
-         $topPositions, $topIndustries, $topCompanies,
+         $topPositions, $topIndustries, $topCompanies, $domesticStats, $internationalStats,
          $year, $selectedFaculty, $logoBase64, $peerType,
          $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
-            'topPositions', 'topIndustries', 'topCompanies',
+            'topPositions', 'topIndustries', 'topCompanies', 'domesticStats', 'internationalStats',
             'year', 'selectedFaculty', 'logoBase64', 'peerType',
             'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
@@ -204,7 +204,7 @@ class AdminDashboardController extends Controller
     {
         ini_set('memory_limit', '512M');
         [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
-         $topPositions, $topIndustries, $topCompanies,
+         $topPositions, $topIndustries, $topCompanies, $domesticStats, $internationalStats,
          $year, $selectedFaculty, $logoBase64, $peerType,
          $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget] = $this->buildPdfData($request);
 
@@ -225,7 +225,7 @@ class AdminDashboardController extends Controller
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
-            'topPositions', 'topIndustries', 'topCompanies',
+            'topPositions', 'topIndustries', 'topCompanies', 'domesticStats', 'internationalStats',
             'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType',
             'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
@@ -336,13 +336,27 @@ class AdminDashboardController extends Controller
         $topIndustries   = $topN('industry');
         $topCompanies    = $topN('company');
 
+        $domesticBase = (clone $base)->whereNotNull('country')->where('country', '!=', '')->whereRaw('LOWER(country) = ?', ['indonesia']);
+        $domesticStats = [
+            'academic' => (clone $domesticBase)->where('peer_type', 'academic')->count(),
+            'employer' => (clone $domesticBase)->where('peer_type', 'employer')->count(),
+        ];
+        $domesticStats['total'] = $domesticStats['academic'] + $domesticStats['employer'];
+
+        $internationalBase = (clone $base)->whereNotNull('country')->where('country', '!=', '')->whereRaw('LOWER(country) != ?', ['indonesia']);
+        $internationalStats = [
+            'academic' => (clone $internationalBase)->where('peer_type', 'academic')->count(),
+            'employer' => (clone $internationalBase)->where('peer_type', 'employer')->count(),
+        ];
+        $internationalStats['total'] = $internationalStats['academic'] + $internationalStats['employer'];
+
         $logoPath   = public_path('images/logo-undip.png');
         $logoBase64 = is_file($logoPath)
             ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
             : '';
 
         return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
-                $topPositions, $topIndustries, $topCompanies,
+                $topPositions, $topIndustries, $topCompanies, $domesticStats, $internationalStats,
                 $year, $selectedFaculty, $logoBase64, $peerType,
                 $academicTarget, $employerTarget, $hasAcademicTarget, $hasEmployerTarget];
     }

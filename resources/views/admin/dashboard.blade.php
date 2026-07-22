@@ -3703,7 +3703,7 @@
             const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
             if (!tabBtn) return '';
             tabBtn.click();
-            await new Promise(r => setTimeout(r, 1500));
+            await new Promise(r => setTimeout(r, 2500));
             try {
                 const mapEl = document.getElementById('distMap');
                 if (mapEl && typeof html2canvas !== 'undefined') {

@@ -122,6 +122,7 @@ class ImportColumnSetting extends Model
     public static function defaultRequired(string $key): bool
     {
         return !in_array($key, [
+            'territory',
             'phone',
             'notes',
             'faculty_contact_person',

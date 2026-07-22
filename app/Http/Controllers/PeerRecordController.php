@@ -325,7 +325,7 @@ class PeerRecordController extends Controller
             $rules['rows.*.faculty_id'] = 'required|exists:faculties,id';
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [], $this->rowAttributes($rules, $request));
 
         foreach ($validated['rows'] as $i => $row) {
             if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
@@ -619,7 +619,7 @@ class PeerRecordController extends Controller
             $rules['rows.*.faculty_id'] = 'required|exists:faculties,id';
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [], $this->rowAttributes($rules, $request));
 
         foreach ($validated['rows'] as $i => $row) {
             if (($row['broad_subject_id'] ?? null) === '__other' && empty(trim($row['broad_subject_other'] ?? ''))) {
@@ -1156,6 +1156,20 @@ class PeerRecordController extends Controller
         if (!in_array($type, ['academic', 'employer'])) {
             abort(404);
         }
+    }
+
+    private function rowAttributes(array $rules, Request $request): array
+    {
+        $rowCount = count($request->input('rows', []));
+        $attributes = [];
+        foreach (array_keys($rules) as $field) {
+            if (!str_starts_with($field, 'rows.*.')) continue;
+            $column = substr($field, strlen('rows.*.'));
+            for ($i = 0; $i < $rowCount; $i++) {
+                $attributes["rows.$i.$column"] = __('app.row_column_attribute', ['row' => $i + 1, 'column' => $column]);
+            }
+        }
+        return $attributes;
     }
 
     private function ensureFeatureEnabled(string $key): void

@@ -257,6 +257,7 @@ return [
     'row_count_label'       => 'Jumlah baris:',
     'max_50'                => 'Maks. 50',
     'row_label'             => 'Baris',
+    'row_column_attribute'  => 'baris ke :row pada kolom :column',
     'copy_hint'             => 'Klik salin↓ di samping label untuk menyalin nilai ke semua baris',
     'copy_to_all_title'     => 'Salin ke semua baris',
     'copy_text'             => 'salin↓',

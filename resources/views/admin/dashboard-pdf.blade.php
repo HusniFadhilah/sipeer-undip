@@ -28,7 +28,7 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
             font-size: 8pt;
             color: #111;
             background: #fff;
-            margin: 0;
+            margin: 5px 30px;
         }
 
         /* ── Kop Surat ── */
@@ -360,12 +360,12 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
         }
 
         .chart-box-subject {
-            height: 168pt;
+            height: 230pt;
         }
 
         .chart-box-subject img {
             width: 100%;
-            max-height: 168pt;
+            max-height: 230pt;
         }
 
         .pdf-legend {
@@ -675,6 +675,33 @@ $hasEmployerTarget = $hasEmployerTarget ?? false;
         </div>
     </div>
     @endif
+
+    {{-- Domestic vs International summary table — before Top Countries, still page 1 --}}
+    <div class="section-title">{{ __('admin.pdf_domestic_intl_title') }}</div>
+    <table class="overview">
+        <thead>
+            <tr>
+                <th style="text-align:left;">{{ __('admin.country_label') }}</th>
+                <th style="width:20%;">Academic</th>
+                <th style="width:20%;">Employer</th>
+                <th style="width:20%;">{{ __('admin.pdf_col_total') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="fw-bold" style="color:#10b981;">{{ __('admin.pdf_domestic_label') }}</td>
+                <td class="text-center color-blue">{{ $domesticStats['academic'] }}</td>
+                <td class="text-center color-orange">{{ $domesticStats['employer'] }}</td>
+                <td class="text-center color-dark">{{ $domesticStats['total'] }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold" style="color:#3b82f6;">{{ __('admin.pdf_international_label') }}</td>
+                <td class="text-center color-blue">{{ $internationalStats['academic'] }}</td>
+                <td class="text-center color-orange">{{ $internationalStats['employer'] }}</td>
+                <td class="text-center color-dark">{{ $internationalStats['total'] }}</td>
+            </tr>
+        </tbody>
+    </table>
 
     {{-- Top Countries table — paired with the maps above, still page 1 --}}
     <div class="section-title">{{ __('admin.pdf_top_countries') }}</div>
