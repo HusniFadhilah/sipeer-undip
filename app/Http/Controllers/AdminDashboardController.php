@@ -90,15 +90,15 @@ class AdminDashboardController extends Controller
         $broadSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
             ->join('broad_subjects', 'specific_subjects.broad_subject_id', '=', 'broad_subjects.id')
-            ->selectRaw("broad_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
-            ->groupBy('broad_subjects.id', 'broad_subjects.name')
-            ->orderBy('broad_subjects.sort_order')
+            ->selectRaw("broad_subjects.name as label, MIN(broad_subjects.sort_order) as sort_order, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('broad_subjects.name')
+            ->orderBy('sort_order')
             ->get();
 
         $specificSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
             ->selectRaw("specific_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
-            ->groupBy('specific_subjects.id', 'specific_subjects.name')
+            ->groupBy('specific_subjects.name')
             ->orderByDesc('total')
             ->get();
 
@@ -113,8 +113,12 @@ class AdminDashboardController extends Controller
 
         $topDepartments  = $topN('department');
         $topInstitutions = $topN('institution');
+        $topJobTitles    = $topN('job_title');
         $topCountries    = $topN('country');
         $topTerritories  = $topN('territory');
+        $topPositions    = $topN('position');
+        $topIndustries   = $topN('industry');
+        $topCompanies    = $topN('company');
 
         $years = PeerRecord::distinct()
             ->pluck('year')
@@ -142,7 +146,8 @@ class AdminDashboardController extends Controller
             'faculties', 'facultyId', 'selectedFaculty', 'peerType',
             'chartFacultyRows', 'yearlyStats',
             'broadSubjectStats', 'specificSubjectStats',
-            'topDepartments', 'topInstitutions', 'topCountries', 'topTerritories',
+            'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries', 'topTerritories',
+            'topPositions', 'topIndustries', 'topCompanies',
             'collectionTarget'
         ));
     }
@@ -150,12 +155,14 @@ class AdminDashboardController extends Controller
     public function exportOverviewPdf(Request $request)
     {
         ini_set('memory_limit', '256M');
-        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
+         $topPositions, $topIndustries, $topCompanies,
          $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
-            'topDepartments', 'topInstitutions', 'topCountries',
+            'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
+            'topPositions', 'topIndustries', 'topCompanies',
             'year', 'selectedFaculty', 'logoBase64', 'peerType', 'collectionTarget', 'hasTarget'
         ) + ['chartImages' => []])->setPaper('A4', 'portrait');
 
@@ -167,7 +174,8 @@ class AdminDashboardController extends Controller
     public function exportOverviewPdfPost(Request $request)
     {
         ini_set('memory_limit', '512M');
-        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
+         $topPositions, $topIndustries, $topCompanies,
          $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget] = $this->buildPdfData($request);
 
         // Collect captured chart images (base64 PNG from JS canvas capture)
@@ -181,7 +189,8 @@ class AdminDashboardController extends Controller
 
         $pdf = Pdf::loadView('admin.dashboard-pdf', compact(
             'stats', 'facultyStats', 'broadSubjectStats', 'specificSubjectStats',
-            'topDepartments', 'topInstitutions', 'topCountries',
+            'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries',
+            'topPositions', 'topIndustries', 'topCompanies',
             'year', 'selectedFaculty', 'logoBase64', 'chartImages', 'peerType', 'collectionTarget', 'hasTarget'
         ))->setPaper('A4', empty($chartImages) ? 'portrait' : 'landscape');
 
@@ -261,15 +270,15 @@ class AdminDashboardController extends Controller
         $broadSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
             ->join('broad_subjects', 'specific_subjects.broad_subject_id', '=', 'broad_subjects.id')
-            ->selectRaw("broad_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
-            ->groupBy('broad_subjects.id', 'broad_subjects.name')
-            ->orderBy('broad_subjects.sort_order')
+            ->selectRaw("broad_subjects.name as label, MIN(broad_subjects.sort_order) as sort_order, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('broad_subjects.name')
+            ->orderBy('sort_order')
             ->get();
 
         $specificSubjectStats = (clone $base)
             ->join('specific_subjects', 'peer_records.specific_subject_id', '=', 'specific_subjects.id')
             ->selectRaw("specific_subjects.name as label, COUNT(*) as total, SUM(CASE WHEN peer_records.peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_records.peer_type='employer' THEN 1 ELSE 0 END) as employer")
-            ->groupBy('specific_subjects.id', 'specific_subjects.name')
+            ->groupBy('specific_subjects.name')
             ->orderByDesc('total')
             ->get();
 
@@ -280,14 +289,19 @@ class AdminDashboardController extends Controller
 
         $topDepartments  = $topN('department');
         $topInstitutions = $topN('institution');
+        $topJobTitles    = $topN('job_title');
         $topCountries    = $topN('country');
+        $topPositions    = $topN('position');
+        $topIndustries   = $topN('industry');
+        $topCompanies    = $topN('company');
 
         $logoPath   = public_path('images/logo-undip.png');
         $logoBase64 = is_file($logoPath)
             ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
             : '';
 
-        return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topCountries,
+        return [$stats, $facultyStats, $broadSubjectStats, $specificSubjectStats, $topDepartments, $topInstitutions, $topJobTitles, $topCountries,
+                $topPositions, $topIndustries, $topCompanies,
                 $year, $selectedFaculty, $logoBase64, $peerType, $collectionTarget, $hasTarget];
     }
 }

@@ -700,6 +700,106 @@
         </div>
     </div>
 
+    <!-- JOB TITLE (ACADEMIC) + POSITION (EMPLOYER) -->
+    <div class="two-col">
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_job_titles') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('peer.job_title') }}</th>
+                        <th style="width:20%;">{{ __('admin.pdf_col_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topJobTitles as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-blue">{{ $row->academic }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="3" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_positions') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('peer.position') }}</th>
+                        <th style="width:20%;">{{ __('admin.pdf_col_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topPositions as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="3" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- INDUSTRY (EMPLOYER) + COMPANY (EMPLOYER) -->
+    <div class="two-col">
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_industries') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('peer.industry') }}</th>
+                        <th style="width:20%;">{{ __('admin.pdf_col_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topIndustries as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="3" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="col-half">
+            <div class="section-title">{{ __('admin.pdf_top_companies') }}</div>
+            <table class="overview">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="text-align:left;">{{ __('peer.company') }}</th>
+                        <th style="width:20%;">{{ __('admin.pdf_col_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($topCompanies as $i => $row)
+                    <tr>
+                        <td class="text-center rank">{{ $i + 1 }}</td>
+                        <td>{{ $row->label }}</td>
+                        <td class="text-center color-orange">{{ $row->employer }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="3" class="text-center" style="color:#999; padding:6pt;">{{ __('app.no_data') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <div class="footer">
         <div class="footer-left">

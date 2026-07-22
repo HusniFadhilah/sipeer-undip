@@ -1338,12 +1338,71 @@
         <div class="adb-panel-head adb-chart-head">
             <span class="adb-panel-title">Distribusi Peer{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;">
+                {{-- Bar-tab chart controls (department/institution/job_title/position/industry/company) --}}
+                <div class="adb-chart-control dist-bar-ctrl" style="display:none;">
+                    <label class="sr-only">Tipe</label>
+                    <select id="distBarChartType" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="bar">Bar</option>
+                        <option value="line">Line</option>
+                        <option value="wordcloud">Wordcloud</option>
+                        <option value="card">Card</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distBarChartType">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="adb-chart-control">
                     <select id="distChartSeries" class="adb-chart-select" data-select2="false">
                         <option value="all">{{ __('admin.all_data') }}</option>
                         <option value="academic">Academic</option>
                         <option value="employer">Employer</option>
                     </select>
+                </div>
+                <div class="adb-chart-control dist-bar-ctrl" id="distBarSortControl" style="display:none;">
+                    <label class="sr-only">Urut</label>
+                    <select id="distBarSort" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="default">Default</option>
+                        <option value="desc">{{ __('admin.sort_desc') }}</option>
+                        <option value="asc">{{ __('admin.sort_asc') }}</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distBarSort">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adb-chart-control dist-bar-ctrl" id="distBarLabelControl" style="display:none;">
+                    <label class="sr-only">Label</label>
+                    <select id="distBarLabel" class="adb-chart-select adb-native-select" data-select2="false">
+                        <option value="value">{{ __('admin.label_number') }}</option>
+                        <option value="percent">{{ __('admin.label_percent') }}</option>
+                        <option value="both">{{ __('admin.label_both') }}</option>
+                        <option value="none">{{ __('admin.label_hide') }}</option>
+                    </select>
+                    <div class="adb-icon-select" data-select-target="distBarLabel">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                        </button>
+                        <div class="adb-icon-menu">
+                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                        </div>
+                    </div>
                 </div>
                 {{-- Wilayah chart controls (shown only when Wilayah tab active) --}}
                 <div class="adb-chart-control dist-wilayah-ctrl" style="display:none;">
@@ -1411,6 +1470,10 @@
         <div class="dist-tabs">
             <button class="dist-tab" data-tab="department">Departemen</button>
             <button class="dist-tab" data-tab="institution">Institusi</button>
+            <button class="dist-tab" data-tab="job_title">Job Title</button>
+            <button class="dist-tab" data-tab="position">Position</button>
+            <button class="dist-tab" data-tab="industry">Industry</button>
+            <button class="dist-tab" data-tab="company">Company</button>
             <button class="dist-tab active" data-tab="country">Negara</button>
             <button class="dist-tab" data-tab="territory">Wilayah</button>
         </div>
@@ -1424,6 +1487,7 @@
             <div class="dist-chart-wrap" id="distChartWrap">
                 <canvas id="distChart"></canvas>
             </div>
+            <div id="distCardGrid" class="subj-card-grid" style="display:none;"></div>
             <div id="distMapWrap" style="display:none; position:relative;">
                 <div class="dist-map-wrap" id="distMap"></div>
 
@@ -1700,6 +1764,10 @@
         const distData = {
             department: @json($topDepartments)
             , institution: @json($topInstitutions)
+            , job_title: @json($topJobTitles)
+            , position: @json($topPositions)
+            , industry: @json($topIndustries)
+            , company: @json($topCompanies)
             , country: @json($topCountries)
             , territory: @json($topTerritories)
         };
@@ -3008,131 +3076,171 @@
             } else unknownEl.style.display = 'none';
         };
 
-        // ── Render chart (department / institution) ─────────
-        const renderDistChart = () => {
-            document.getElementById('distChartWrap').style.display = 'block';
-            document.getElementById('distMapWrap').style.display = 'none';
+        // ── Render chart (department / institution / job_title / position / industry / company) ─────────
+        var distBarLikeTabs = ['department', 'institution', 'job_title', 'position', 'industry', 'company'];
+        var isDistBarLikeTab = function(tab) {
+            return distBarLikeTabs.indexOf(tab) !== -1;
+        };
 
-            const rows = distData[activeDistTab] || [];
+        const destroyDistChart = () => {
+            if (distChart) { distChart.destroy(); distChart = null; }
+        };
+
+        const getDistRows = (limitBar) => {
+            const sort = document.getElementById('distBarSort').value;
             const series = document.getElementById('distChartSeries').value;
-            const empty = document.getElementById('distEmpty');
+            let raw = [...(distData[activeDistTab] || [])];
 
-            if (!rows.length) {
-                empty.style.display = 'block';
-                document.getElementById('distChartWrap').style.display = 'none';
-                if (distChart) {
-                    distChart.destroy();
-                    distChart = null;
-                }
-                return;
+            if (sort !== 'default') {
+                const val = (r) => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
+                raw.sort((a, b) => sort === 'desc' ? val(b) - val(a) : val(a) - val(b));
             }
-            empty.style.display = 'none';
+            if (limitBar) raw = raw.slice(0, 15);
+            return raw;
+        };
 
-            const labels = rows.map(r => truncate(r.label));
+        const renderDistBar = (rows, series, chartType, labelMode) => {
+            document.getElementById('distChartWrap').style.display = 'block';
+            document.getElementById('distCardGrid').style.display = 'none';
+
+            const lineOpts = chartType === 'line'
+                ? { fill: false, tension: .32, pointRadius: 3, pointHoverRadius: 5 }
+                : { borderRadius: 4, borderSkipped: false };
+
+            const ds = (key, label, color) => ({
+                label, data: rows.map(r => Number(r[key])),
+                backgroundColor: chartType === 'line' ? color + '33' : color,
+                borderColor: color, borderWidth: chartType === 'line' ? 2 : 0,
+                ...lineOpts,
+            });
+
             let datasets;
-            if (series === 'academic') {
-                datasets = [{
-                    label: 'Academic'
-                    , data: rows.map(r => Number(r.academic))
-                    , backgroundColor: '#3b82f6'
-                    , borderRadius: 4
-                    , borderSkipped: false
-                }];
-            } else if (series === 'employer') {
-                datasets = [{
-                    label: 'Employer'
-                    , data: rows.map(r => Number(r.employer))
-                    , backgroundColor: '#F37021'
-                    , borderRadius: 4
-                    , borderSkipped: false
-                }];
-            } else {
-                datasets = [{
-                        label: 'Academic'
-                        , data: rows.map(r => Number(r.academic))
-                        , backgroundColor: '#3b82f6'
-                        , borderRadius: 4
-                        , borderSkipped: false
-                    }
-                    , {
-                        label: 'Employer'
-                        , data: rows.map(r => Number(r.employer))
-                        , backgroundColor: '#F37021'
-                        , borderRadius: 4
-                        , borderSkipped: false
-                    }
-                , ];
-            }
+            if (series === 'academic') datasets = [ds('academic', 'Academic', '#3b82f6')];
+            else if (series === 'employer') datasets = [ds('employer', 'Employer', '#F37021')];
+            else datasets = [ds('academic', 'Academic', '#3b82f6'), ds('employer', 'Employer', '#F37021')];
 
-            if (distChart) distChart.destroy();
+            destroyDistChart();
             distChart = new Chart(document.getElementById('distChart'), {
-                type: 'bar'
-                , data: {
-                    labels
-                    , datasets
-                }
-                , options: {
-                    indexAxis: 'y'
-                    , responsive: true
-                    , maintainAspectRatio: false
-                    , layout: {
-                        padding: {
-                            right: 16
-                        }
-                    }
-                    , plugins: {
-                        legend: {
-                            position: 'top'
-                            , labels: {
-                                font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                    , weight: 600
-                                }
-                                , boxWidth: 10
-                            }
-                        }
-                        , tooltip: {
+                type: chartType === 'line' ? 'line' : 'bar',
+                data: { labels: rows.map(r => truncate(r.label)), datasets },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { right: 16 } },
+                    plugins: {
+                        percentLabelPlugin: { mode: labelMode },
+                        legend: { position: 'top', labels: { font: { family: 'Montserrat', size: 11, weight: 600 }, boxWidth: 10 } },
+                        tooltip: {
                             callbacks: {
-                                title: (items) => {
-                                    var r = rows[items[0].dataIndex];
-                                    return r ? (r.label || '') : '';
-                                }
-                                , afterBody: (items) => {
-                                    const r = rows[items[0].dataIndex];
-                                    return r ? [`Total: ${r.total}`] : [];
-                                }
+                                title: (items) => { const r = rows[items[0].dataIndex]; return r ? (r.label || '') : ''; },
+                                afterBody: (items) => { const r = rows[items[0].dataIndex]; return r ? [`Total: ${r.total}`] : []; }
                             }
                         }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { font: { family: 'Montserrat', size: 10 }, precision: 0 } },
+                        y: { grid: { display: false }, ticks: { font: { family: 'Montserrat', size: 10 } } }
                     }
-                    , scales: {
-                        x: {
-                            beginAtZero: true
-                            , grid: {
-                                color: '#eef2f7'
-                            }
-                            , ticks: {
-                                font: {
-                                    family: 'Montserrat'
-                                    , size: 10
-                                }
-                                , precision: 0
+                }
+            });
+        };
+
+        const renderDistWordcloud = (rows, series, labelMode) => {
+            document.getElementById('distChartWrap').style.display = 'block';
+            document.getElementById('distCardGrid').style.display = 'none';
+
+            const vals = rows.map(r => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total));
+            const totalVal = vals.reduce((s, v) => s + v, 0);
+            const colors = rows.map(r => {
+                if (series === 'academic') return '#3b82f6';
+                if (series === 'employer') return '#F37021';
+                const ratio = Number(r.total) > 0 ? Number(r.academic) / Number(r.total) : 0.5;
+                return ratio > 0.65 ? '#3b82f6' : ratio < 0.35 ? '#F37021' : '#8b5cf6';
+            });
+
+            destroyDistChart();
+            distChart = new Chart(document.getElementById('distChart'), {
+                type: 'wordCloud',
+                data: { labels: rows.map(r => r.label), datasets: [{ label: 'Data', data: vals, color: colors, hoverColor: '#F37021' }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        wcValuePlugin: { mode: labelMode, rows, vals, total: totalVal },
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (ctx) => { const r = rows[ctx.dataIndex]; return r ? r.label : ''; },
+                                label: (ctx) => { const r = rows[ctx.dataIndex]; return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : []; }
                             }
                         }
-                        , y: {
-                            grid: {
-                                display: false
-                            }
-                            , ticks: {
-                                font: {
-                                    family: 'Montserrat'
-                                    , size: 10
-                                }
-                            }
+                    },
+                    elements: {
+                        word: {
+                            minFontSize: 12, maxFontSize: 44,
+                            fontFamily: 'Montserrat, sans-serif', fontStyle: 'normal', fontWeight: '700',
+                            padding: 4, rotate: 0, rotationSteps: 1, shrinkToFit: true, fit: true,
                         }
                     }
                 }
             });
+        };
+
+        const renderDistCards = (rows, series) => {
+            document.getElementById('distChartWrap').style.display = 'none';
+            const grid = document.getElementById('distCardGrid');
+            grid.style.display = 'flex';
+
+            const mainColor = series === 'academic' ? '#3b82f6' : '#F37021';
+
+            grid.innerHTML = rows.map((r) => {
+                const mainVal = series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
+                const acad = Number(r.academic), empl = Number(r.employer), tot = Number(r.total);
+                const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
+                const metaHtml = series === 'all'
+                    ? `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>`
+                    : `<span style="color:#64748b;font-size:.66rem;">dari total ${tot}</span>`;
+
+                return `<div class="subj-card">
+                    <div class="subj-card-name">${r.label}</div>
+                    <div class="subj-card-total" style="color:${mainColor};">${mainVal}</div>
+                    <div class="subj-card-meta">${metaHtml}</div>
+                    <div class="subj-card-bar">
+                        <div class="subj-card-bar-fill" style="width:${acadPct}%;background:linear-gradient(90deg,#3b82f6,#F37021);"></div>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        const renderDistChart = () => {
+            document.getElementById('distMapWrap').style.display = 'none';
+
+            const barLike = isDistBarLikeTab(activeDistTab);
+            const chartType = barLike ? document.getElementById('distBarChartType').value : 'bar';
+            const labelMode = barLike ? document.getElementById('distBarLabel').value : 'value';
+            const series = document.getElementById('distChartSeries').value;
+            const empty = document.getElementById('distEmpty');
+            const isBarLine = chartType === 'bar' || chartType === 'line';
+            const isCard = chartType === 'card';
+
+            const rows = barLike ? getDistRows(isBarLine) : (distData[activeDistTab] || []);
+
+            if (!rows.length) {
+                empty.style.display = 'block';
+                document.getElementById('distChartWrap').style.display = 'none';
+                document.getElementById('distCardGrid').style.display = 'none';
+                destroyDistChart();
+                return;
+            }
+            empty.style.display = 'none';
+
+            if (isCard) {
+                destroyDistChart();
+                renderDistCards(rows, series);
+            } else if (chartType === 'wordcloud') {
+                renderDistWordcloud(rows, series, labelMode);
+            } else {
+                renderDistBar(rows, series, chartType, labelMode);
+            }
         };
 
         // ── Helpers ─────────────────────────────────────────
@@ -3193,6 +3301,9 @@
             document.querySelectorAll('.dist-wilayah-ctrl').forEach(function(el) {
                 el.style.display = activeDistTab === 'territory' ? '' : 'none';
             });
+            document.querySelectorAll('.dist-bar-ctrl').forEach(function(el) {
+                el.style.display = isDistBarLikeTab(activeDistTab) ? '' : 'none';
+            });
             if (!mapMode) {
                 settingsPanel.classList.remove('open');
                 settingsBtn.classList.remove('active');
@@ -3223,6 +3334,11 @@
         ['distWilayahChartType', 'distWilayahSort', 'distWilayahLabel'].forEach(function(id) {
             var el = document.getElementById(id);
             if (el) el.addEventListener('change', function() { if (activeDistTab === 'territory') renderWilayahChart(); });
+        });
+
+        ['distBarChartType', 'distBarSort', 'distBarLabel'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('change', function() { if (isDistBarLikeTab(activeDistTab)) renderDistChart(); });
         });
 
         document.getElementById('distMapSearch').addEventListener('input', function() {
