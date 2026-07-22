@@ -12,6 +12,9 @@ return [
     'template_subtitle'          => 'Use the official header row and dropdowns provided in this template',
     'sample_row_note'            => '<- This is just a sample row. Please delete it',
     'logo_description'           => 'Universitas Diponegoro Logo',
+    'sheet_name_template'        => 'Template',
+    'sheet_name_instructions'    => 'Instructions',
+    'other_col_comment'          => 'Fill in this column only if you chose "Other" in the :column column.',
 
     // ── Petunjuk sheet ───────────────────────────────────────────────
     'info_title'                 => 'FILLING INSTRUCTIONS – SIPEER UNDIP TEMPLATE',
@@ -32,6 +35,10 @@ return [
     'rule_subject_match_val'     => 'Specific Subject MUST match the selected Broad Subject. The system validates this during import.',
     'rule_other_cols_label'      => 'Other Columns (P & Q)',
     'rule_other_cols_val'        => "If the field of study is not in the dropdown:\n• Leave column L (Broad Subject) blank and fill in column P (Broad Subject Other)\n• Leave column M (Specific Subject) blank and fill in column Q (Specific Subject Other)",
+    'rule_position_industry_other_label' => 'Position / Industry "Other"',
+    'rule_position_industry_other_val'   => "If Position or Industry is not in the dropdown:\n• Select/type \"Other\" in column G (Position) or H (Industry)\n• Fill in the detail in column S (Position Other) / T (Industry Other)",
+    'rule_job_title_other_label' => 'Job Title "Other"',
+    'rule_job_title_other_val'   => "If Job Title is not in the dropdown:\n• Select/type \"Other\" in column G (Job Title)\n• Fill in the detail in column S (Job Title Other)",
     'rule_file_format_label'     => 'File format',
     'rule_file_format_val'       => 'Save as .xlsx before uploading to SIPEER.',
     'rule_row_limit_label'       => 'Row limit',
@@ -49,6 +56,10 @@ return [
     'val_industry_empty_desc'             => 'The Industry column is required.',
     'val_company_empty'                   => 'Company is empty',
     'val_company_empty_desc'              => 'The Company column is required.',
+    'val_position_other_empty'            => 'Position Other is empty',
+    'val_position_other_empty_desc'       => 'Column S (Position Other) is required when Position (column G) is "Other".',
+    'val_industry_other_empty'            => 'Industry Other is empty',
+    'val_industry_other_empty_desc'       => 'Column T (Industry Other) is required when Industry (column H) is "Other".',
     'val_faculty_not_found'               => 'Faculty not found',
     'val_faculty_not_found_desc'          => "The Faculty name does not match SIPEER master data.\nCopy the name exactly from the dropdown.",
     'val_duplicate'                       => 'Duplicate',
@@ -57,6 +68,8 @@ return [
     'val_job_title_empty_desc'            => 'The Job Title column is required.',
     'val_institution_empty'               => 'Institution is empty',
     'val_institution_empty_desc'          => 'The Institution column is required.',
+    'val_job_title_other_empty'           => 'Job Title Other is empty',
+    'val_job_title_other_empty_desc'      => 'Column S (Job Title Other) is required when Job Title (column G) is "Other".',
     'val_broad_subject_not_found'         => 'Broad Subject not found',
     'val_broad_subject_not_found_desc'    => "The Broad Subject name does not match.\nUse the dropdown, or leave L blank and fill in column P.",
     'val_specific_subject_mismatch'       => 'Specific Subject mismatch',
@@ -95,10 +108,16 @@ return [
     'dv_position_error_title'     => 'Position',
     'dv_position_error'           => 'Position is not in the master list yet, but the data will still be saved.',
 
+    'dv_position_other_title'     => '📝 Position Other (Required if Position = "Other")',
+    'dv_position_other_prompt'    => "Fill in ONLY if you selected/typed \"Other\" in column G (Position).\nExample: Chief Innovation Officer",
+
     'dv_industry_title'           => '🏭 Industry (Required)',
     'dv_industry_prompt'          => "The company's industry sector.\nSelect from the Employer Industry master list or type manually if not yet available.",
     'dv_industry_error_title'     => 'Industry',
     'dv_industry_error'           => 'Industry is not in the master list yet, but the data will still be saved.',
+
+    'dv_industry_other_title'     => '📝 Industry Other (Required if Industry = "Other")',
+    'dv_industry_other_prompt'    => "Fill in ONLY if you selected/typed \"Other\" in column H (Industry).\nExample: Renewable Energy",
 
     'dv_company_title'            => '🏢 Company (Required)',
     'dv_company_prompt'           => "Company name.\nRequired.\nExample: PT Pertamina, Shell International, Google Inc.",
@@ -117,6 +136,9 @@ return [
     'dv_job_title_prompt'         => "Academic position/title.\nSelect from the Academic Job Title master list or type manually if not yet available.",
     'dv_job_title_error_title'    => 'Job Title',
     'dv_job_title_error'          => 'Job Title is not in the master list yet, but the data will still be saved.',
+
+    'dv_job_title_other_title'    => '📝 Job Title Other (Required if Job Title = "Other")',
+    'dv_job_title_other_prompt'   => "Fill in ONLY if you selected/typed \"Other\" in column G (Job Title).\nExample: Postdoctoral Researcher",
 
     'dv_institution_title'        => '🏢 Institution (Required)',
     'dv_institution_prompt'       => "Name of the institution/university/company.\nRequired.\nExample: MIT, Shell International, PT Pertamina",

@@ -141,7 +141,33 @@ class PeerImportPreviewService
                     $this->requireValue($errors, 'company', 'Company', $data['company']);
                 }
 
+                // "Other" sentinel mirrors the manual-entry form: main column holds
+                // the literal "Other", detail moves to the *_other column, main column
+                // is nulled so display (position ?? position_other) matches everywhere else.
+                $positionOtherRaw = trim($mapped['position other'] ?? $mapped['position_other'] ?? '');
+                if (strcasecmp(trim($data['position']), 'other') === 0) {
+                    if ($positionOtherRaw === '') {
+                        $errors[] = "Kolom Position Other: wajib diisi karena Position diisi 'Other'.";
+                    }
+                    $data['position_other'] = $positionOtherRaw;
+                    $data['position'] = null;
+                } else {
+                    $data['position_other'] = null;
+                }
+
+                $industryOtherRaw = trim($mapped['industry other'] ?? $mapped['industry_other'] ?? '');
+                if (strcasecmp(trim($data['industry']), 'other') === 0) {
+                    if ($industryOtherRaw === '') {
+                        $errors[] = "Kolom Industry Other: wajib diisi karena Industry diisi 'Other'.";
+                    }
+                    $data['industry_other'] = $industryOtherRaw;
+                    $data['industry'] = null;
+                } else {
+                    $data['industry_other'] = null;
+                }
+
                 $data['job_title']              = null;
+                $data['job_title_other']        = null;
                 $data['department']             = null;
                 $data['institution']            = null;
                 $data['territory']              = null;
@@ -159,9 +185,22 @@ class PeerImportPreviewService
                     $this->requireValue($errors, 'institution', 'Institution', $data['institution']);
                 }
 
-                $data['position'] = null;
-                $data['industry'] = null;
-                $data['company']  = null;
+                $jobTitleOtherRaw = trim($mapped['job title other'] ?? $mapped['job_title_other'] ?? '');
+                if (strcasecmp(trim($data['job_title']), 'other') === 0) {
+                    if ($jobTitleOtherRaw === '') {
+                        $errors[] = "Kolom Job Title Other: wajib diisi karena Job Title diisi 'Other'.";
+                    }
+                    $data['job_title_other'] = $jobTitleOtherRaw;
+                    $data['job_title'] = null;
+                } else {
+                    $data['job_title_other'] = null;
+                }
+
+                $data['position']       = null;
+                $data['position_other'] = null;
+                $data['industry']       = null;
+                $data['industry_other'] = null;
+                $data['company']        = null;
             }
 
             // ── Contact fields ───────────────────────────────
@@ -435,9 +474,39 @@ class PeerImportPreviewService
         return null;
     }
 
+    // Excel template headers follow the app locale (see ExcelTemplateService), so an
+    // uploaded file's headers may be in English or Indonesian regardless of which
+    // locale generated the download. This aliases the Indonesian labels back to the
+    // canonical English keys the rest of this class matches against.
+    private const HEADER_ALIASES = [
+        'tahun'                   => 'year',
+        'jenis peer'              => 'peer type',
+        'gelar'                   => 'title',
+        'nama depan'              => 'first name',
+        'nama belakang'           => 'last name',
+        'jabatan'                 => 'job title',
+        'departemen'              => 'department',
+        'institusi'               => 'institution',
+        'posisi'                  => 'position',
+        'industri'                => 'industry',
+        'perusahaan'              => 'company',
+        'negara'                  => 'country',
+        'nomor telepon'           => 'phone',
+        'bidang umum'             => 'broad subject',
+        'bidang spesifik'         => 'specific subject',
+        'catatan'                 => 'notes',
+        'bidang umum lainnya'     => 'broad subject other',
+        'bidang spesifik lainnya' => 'specific subject other',
+        'posisi lainnya'          => 'position other',
+        'industri lainnya'        => 'industry other',
+        'jabatan lainnya'         => 'job title other',
+    ];
+
     private function normalizeHeader(string $header): string
     {
-        return strtolower(trim(str_replace(['*', '(optional)', '(opsional)'], '', $header)));
+        $normalized = strtolower(trim(str_replace(['*', '(optional)', '(opsional)'], '', $header)));
+
+        return self::HEADER_ALIASES[$normalized] ?? $normalized;
     }
 
     private function isRequired(string $key): bool

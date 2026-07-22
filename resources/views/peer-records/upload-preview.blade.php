@@ -219,15 +219,23 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
 
                     @if($peerType === 'employer')
                     {{-- Position --}}
-                    <td style="color:#374151; font-size:.78rem; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-                        title="{{ $row['data']['position'] ?? '' }}">
-                        {{ $row['data']['position'] ?: '–' }}
+                    <td style="font-size:.78rem; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['position'] ?? $row['data']['position_other'] ?? '' }}">
+                        @if($row['data']['position_other'] ?? null)
+                            <span style="font-weight:600; color:#9333ea;">{{ __('peer.other_prefix') }} {{ $row['data']['position_other'] }}</span>
+                        @else
+                            <span style="color:#374151;">{{ $row['data']['position'] ?: '–' }}</span>
+                        @endif
                     </td>
 
                     {{-- Industry --}}
-                    <td style="color:#374151; font-size:.78rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-                        title="{{ $row['data']['industry'] ?? '' }}">
-                        {{ $row['data']['industry'] ?: '–' }}
+                    <td style="font-size:.78rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['industry'] ?? $row['data']['industry_other'] ?? '' }}">
+                        @if($row['data']['industry_other'] ?? null)
+                            <span style="font-weight:600; color:#9333ea;">{{ __('peer.other_prefix') }} {{ $row['data']['industry_other'] }}</span>
+                        @else
+                            <span style="color:#374151;">{{ $row['data']['industry'] ?: '–' }}</span>
+                        @endif
                     </td>
 
                     {{-- Company --}}
@@ -248,9 +256,13 @@ table.dataTable tbody tr.row-warn:hover td    { background-color:#fef9c3 !import
                     </td>
                     @else
                     {{-- Job Title --}}
-                    <td style="color:#374151; font-size:.78rem; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-                        title="{{ $row['data']['job_title'] ?? '' }}">
-                        {{ $row['data']['job_title'] ?: '–' }}
+                    <td style="font-size:.78rem; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                        title="{{ $row['data']['job_title'] ?? $row['data']['job_title_other'] ?? '' }}">
+                        @if($row['data']['job_title_other'] ?? null)
+                            <span style="font-weight:600; color:#9333ea;">{{ __('peer.other_prefix') }} {{ $row['data']['job_title_other'] }}</span>
+                        @else
+                            <span style="color:#374151;">{{ $row['data']['job_title'] ?: '–' }}</span>
+                        @endif
                     </td>
 
                     {{-- Institution --}}

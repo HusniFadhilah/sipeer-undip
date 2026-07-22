@@ -25,8 +25,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExcelTemplateService
 {
-    private const ACADEMIC_LAST_COLUMN = 'R';
-    private const EMPLOYER_LAST_COLUMN = 'R';
+    private const ACADEMIC_LAST_COLUMN = 'S';
+    private const EMPLOYER_LAST_COLUMN = 'T';
     private const HEADER_ROW = 5;
     private const SAMPLE_ROW = 6;
     private const DATA_START_ROW = 7;
@@ -162,32 +162,39 @@ class ExcelTemplateService
             }
         }
 
+        // "Other" is appended as a template-only sentinel (not persisted to the master
+        // table) so users can pick it from the dropdown, matching the manual-entry form's
+        // Position/Industry/Job Title "Other" convention (see PeerRecordController).
         $positionCol = Coordinate::stringFromColumnIndex(8 + $broadCount + 3 + $countryCount);
         $positionCount = $positions->count();
         foreach ($positions as $i => $position) {
             $lk->setCellValue($positionCol . ($i + 1), $position->name);
         }
-        $positionListLastRow = max(1, $positionCount);
+        $lk->setCellValue($positionCol . ($positionCount + 1), 'Other');
+        $positionListLastRow = $positionCount + 1;
 
         $industryCol = Coordinate::stringFromColumnIndex(9 + $broadCount + 3 + $countryCount);
         $industryCount = $industries->count();
         foreach ($industries as $i => $industry) {
             $lk->setCellValue($industryCol . ($i + 1), $industry->name);
         }
-        $industryListLastRow = max(1, $industryCount);
+        $lk->setCellValue($industryCol . ($industryCount + 1), 'Other');
+        $industryListLastRow = $industryCount + 1;
 
         $jobTitleCol = Coordinate::stringFromColumnIndex(10 + $broadCount + 3 + $countryCount);
         $jobTitleCount = $jobTitles->count();
         foreach ($jobTitles as $i => $jobTitle) {
             $lk->setCellValue($jobTitleCol . ($i + 1), $jobTitle->name);
         }
-        $jobTitleListLastRow = max(1, $jobTitleCount);
+        $lk->setCellValue($jobTitleCol . ($jobTitleCount + 1), 'Other');
+        $jobTitleListLastRow = $jobTitleCount + 1;
 
         /* ─────────────────────────────────────────────────────
          |  SHEET 2: Template (main data entry)
          ───────────────────────────────────────────────────── */
-        $ws = $book->createSheet()->setTitle('Template');
-        $book->setActiveSheetIndexByName('Template');
+        $templateSheetName = __('excel_template.sheet_name_template');
+        $ws = $book->createSheet()->setTitle($templateSheetName);
+        $book->setActiveSheetIndexByName($templateSheetName);
         $ws->getTabColor()->setRGB('F37021');
         $ws->getDefaultRowDimension()->setRowHeight(20);
 
@@ -234,51 +241,56 @@ class ExcelTemplateService
         }
 
         // ── Column definitions ─────────────────────────────
-        // NOTE: header text is hardcoded English on purpose — PeerImportPreviewService
-        // matches uploaded columns by this literal header text (mostly English-only,
-        // no Indonesian fallback for most fields), so localizing these would break import.
+        // Header labels follow the app locale (reusing peer.* labels), matching
+        // whatever the user sees on-screen elsewhere. PeerImportPreviewService's
+        // normalizeHeader() carries an EN/ID alias table so uploads parse correctly
+        // regardless of which locale generated the downloaded template.
+        $otherSuffix = ' ' . __('peer.other');
         if ($peerType === 'employer') {
             $columns = [
-                'A' => ['Year',        $isRequired('year'),       10],
-                'B' => ['Peer Type',   $isRequired('peer_type'),  13],
-                'C' => ['Fakultas',    $isRequired('faculty'),    30],
-                'D' => ['Title',       $isRequired('title'),      12],
-                'E' => ['First Name',  $isRequired('first_name'), 18],
-                'F' => ['Last Name',   $isRequired('last_name'),  18],
-                'G' => ['Position',    $isRequired('position'),   28],
-                'H' => ['Industry',    $isRequired('industry'),   22],
-                'I' => ['Company',     $isRequired('company'),    32],
-                'J' => ['Country',     $isRequired('country'),    16],
-                'K' => ['Email',       $isRequired('email'),      26],
-                'L' => ['Broad Subject',     $isRequired('broad_subject'),    26],
-                'M' => ['Specific Subject',  $isRequired('specific_subject'), 28],
-                'N' => ['Phone',       $isRequired('phone'),      15],
-                'O' => ['Notes',       $isRequired('notes'),      28],
-                'P' => ['Broad Subject Other',    false, 26],
-                'Q' => ['Specific Subject Other', false, 28],
-                'R' => ['Kontak Person Fakultas', false,           22],
+                'A' => [__('peer.year'),        $isRequired('year'),       10],
+                'B' => [__('peer.peer_type'),   $isRequired('peer_type'),  13],
+                'C' => [__('peer.faculty'),     $isRequired('faculty'),    30],
+                'D' => [__('peer.title'),       $isRequired('title'),      12],
+                'E' => [__('peer.first_name'),  $isRequired('first_name'), 18],
+                'F' => [__('peer.last_name'),   $isRequired('last_name'),  18],
+                'G' => [__('peer.position'),    $isRequired('position'),   28],
+                'H' => [__('peer.industry'),    $isRequired('industry'),   22],
+                'I' => [__('peer.company'),     $isRequired('company'),    32],
+                'J' => [__('peer.country'),     $isRequired('country'),    16],
+                'K' => [__('peer.email'),       $isRequired('email'),      26],
+                'L' => [__('peer.broad_subject'),     $isRequired('broad_subject'),    26],
+                'M' => [__('peer.specific_subject'),  $isRequired('specific_subject'), 28],
+                'N' => [__('peer.phone'),       $isRequired('phone'),      15],
+                'O' => [__('peer.notes'),       $isRequired('notes'),      28],
+                'P' => [__('peer.broad_subject') . $otherSuffix,    false, 26],
+                'Q' => [__('peer.specific_subject') . $otherSuffix, false, 28],
+                'R' => [__('peer.faculty_contact_person'), false,   22],
+                'S' => [__('peer.position') . $otherSuffix,  false, 26],
+                'T' => [__('peer.industry') . $otherSuffix,  false, 26],
             ];
             $titleLastColumn = self::EMPLOYER_LAST_COLUMN;
         } else {
             $columns = [
-                'A' => ['Year',              $isRequired('year'),             10],
-                'B' => ['Peer Type',         $isRequired('peer_type'),        13],
-                'C' => ['Fakultas',          $isRequired('faculty'),          30],
-                'D' => ['Title',             $isRequired('title'),            12],
-                'E' => ['First Name',        $isRequired('first_name'),       18],
-                'F' => ['Last Name',         $isRequired('last_name'),        18],
-                'G' => ['Job Title',         $isRequired('job_title'),        28],
-                'H' => ['Department',        $isRequired('department'),       22],
-                'I' => ['Institution',       $isRequired('institution'),      32],
-                'J' => ['Country',           $isRequired('country'),          20],
-                'K' => ['Email',             $isRequired('email'),            26],
-                'L' => ['Broad Subject',     $isRequired('broad_subject'),    26],
-                'M' => ['Specific Subject',  $isRequired('specific_subject'), 28],
-                'N' => ['Phone',             $isRequired('phone'),            15],
-                'O' => ['Notes',             $isRequired('notes'),            28],
-                'P' => ['Broad Subject Other',    false, 26],
-                'Q' => ['Specific Subject Other', false, 28],
-                'R' => ['Kontak Person Fakultas', false, 22],
+                'A' => [__('peer.year'),              $isRequired('year'),             10],
+                'B' => [__('peer.peer_type'),         $isRequired('peer_type'),        13],
+                'C' => [__('peer.faculty'),           $isRequired('faculty'),          30],
+                'D' => [__('peer.title'),             $isRequired('title'),            12],
+                'E' => [__('peer.first_name'),        $isRequired('first_name'),       18],
+                'F' => [__('peer.last_name'),         $isRequired('last_name'),        18],
+                'G' => [__('peer.job_title'),         $isRequired('job_title'),        28],
+                'H' => [__('peer.department'),        $isRequired('department'),       22],
+                'I' => [__('peer.institution'),       $isRequired('institution'),      32],
+                'J' => [__('peer.country'),           $isRequired('country'),          20],
+                'K' => [__('peer.email'),             $isRequired('email'),            26],
+                'L' => [__('peer.broad_subject'),     $isRequired('broad_subject'),    26],
+                'M' => [__('peer.specific_subject'),  $isRequired('specific_subject'), 28],
+                'N' => [__('peer.phone'),             $isRequired('phone'),            15],
+                'O' => [__('peer.notes'),             $isRequired('notes'),            28],
+                'P' => [__('peer.broad_subject') . $otherSuffix,    false, 26],
+                'Q' => [__('peer.specific_subject') . $otherSuffix, false, 28],
+                'R' => [__('peer.faculty_contact_person'), false,   22],
+                'S' => [__('peer.job_title') . $otherSuffix, false, 26],
             ];
             $titleLastColumn = self::ACADEMIC_LAST_COLUMN;
         }
@@ -299,6 +311,26 @@ class ExcelTemplateService
                 ->setHorizontal(Alignment::HORIZONTAL_CENTER)
                 ->setVertical(Alignment::VERTICAL_CENTER)
                 ->setWrapText(true);
+        }
+
+        // ── Comments on "Other" columns – hover hint on the header cell ──
+        $otherColumnMainLabels = [
+            'P' => __('peer.broad_subject'),
+            'Q' => __('peer.specific_subject'),
+        ];
+        if ($peerType === 'employer') {
+            $otherColumnMainLabels['S'] = __('peer.position');
+            $otherColumnMainLabels['T'] = __('peer.industry');
+        } else {
+            $otherColumnMainLabels['S'] = __('peer.job_title');
+        }
+        foreach ($otherColumnMainLabels as $col => $mainLabel) {
+            $comment = $ws->getComment($col . self::HEADER_ROW);
+            $comment->getText()->createTextRun(
+                __('excel_template.other_col_comment', ['column' => $mainLabel])
+            );
+            $comment->setWidth('220pt');
+            $comment->setHeight('60pt');
         }
 
         // Header borders – inner white thin, outer orange medium
@@ -354,6 +386,8 @@ class ExcelTemplateService
                 $ws->setCellValue("P{$sampleRow}", '');
                 $ws->setCellValue("Q{$sampleRow}", '');
                 $ws->setCellValue("R{$sampleRow}", '');
+                $ws->setCellValue("S{$sampleRow}", '');
+                $ws->setCellValue("T{$sampleRow}", '');
             } else {
                 $ws->setCellValue("G{$sampleRow}", $firstJobTitle);
                 $ws->setCellValue("H{$sampleRow}", 'Engineering Department');
@@ -367,6 +401,7 @@ class ExcelTemplateService
                 $ws->setCellValue("P{$sampleRow}", '');
                 $ws->setCellValue("Q{$sampleRow}", '');
                 $ws->setCellValue("R{$sampleRow}", '');
+                $ws->setCellValue("S{$sampleRow}", '');
             }
 
             $ws->getStyle($sampleRange)->getFill()
@@ -398,6 +433,8 @@ class ExcelTemplateService
                         $record->broad_subject_other,
                         $record->specific_subject_other,
                         $record->faculty_contact_person,
+                        $record->position_other,
+                        $record->industry_other,
                     ];
                 } else {
                     $rowData = [
@@ -419,6 +456,7 @@ class ExcelTemplateService
                         $record->broad_subject_other,
                         $record->specific_subject_other,
                         $record->faculty_contact_person,
+                        $record->job_title_other,
                     ];
                 }
                 $ws->fromArray($rowData, null, "A{$row}");
@@ -623,6 +661,22 @@ class ExcelTemplateService
                 ->setShowInputMessage(true)->setShowErrorMessage(false)
                 ->setPromptTitle(__('excel_template.dv_specific_subject_other_title'))
                 ->setPrompt(__('excel_template.dv_specific_subject_other_prompt'));
+
+            // S: Position Other (fill only when Position = "Other")
+            $ws->getDataValidation("S{$validationStartRow}:S{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle(__('excel_template.dv_position_other_title'))
+                ->setPrompt(__('excel_template.dv_position_other_prompt'));
+
+            // T: Industry Other (fill only when Industry = "Other")
+            $ws->getDataValidation("T{$validationStartRow}:T{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle(__('excel_template.dv_industry_other_title'))
+                ->setPrompt(__('excel_template.dv_industry_other_prompt'));
         } else {
             // G: Job Title (required)
             $ws->getDataValidation("G{$validationStartRow}:G{$lastRow}")
@@ -714,6 +768,14 @@ class ExcelTemplateService
                 ->setShowInputMessage(true)->setShowErrorMessage(false)
                 ->setPromptTitle(__('excel_template.dv_specific_subject_other_title'))
                 ->setPrompt(__('excel_template.dv_specific_subject_other_prompt'));
+
+            // S: Job Title Other (fill only when Job Title = "Other")
+            $ws->getDataValidation("S{$validationStartRow}:S{$lastRow}")
+                ->setType(DataValidation::TYPE_NONE)
+                ->setAllowBlank(true)
+                ->setShowInputMessage(true)->setShowErrorMessage(false)
+                ->setPromptTitle(__('excel_template.dv_job_title_other_title'))
+                ->setPrompt(__('excel_template.dv_job_title_other_prompt'));
         } // end peerType branch
 
         // Text hint columns
@@ -757,7 +819,7 @@ class ExcelTemplateService
         /* ─────────────────────────────────────────────────────
          |  SHEET 3: Petunjuk (instructions)
          ───────────────────────────────────────────────────── */
-        $info = $book->createSheet()->setTitle('Petunjuk');
+        $info = $book->createSheet()->setTitle(__('excel_template.sheet_name_instructions'));
         $info->getTabColor()->setRGB('002060');
         $info->getColumnDimension('A')->setWidth(5);
         $info->getColumnDimension('B')->setWidth(32);
@@ -789,6 +851,7 @@ class ExcelTemplateService
                 [__('excel_template.rule_dropdown_label'), __('excel_template.rule_dropdown_val_employer')],
                 [__('excel_template.rule_subject_match_label'), __('excel_template.rule_subject_match_val')],
                 [__('excel_template.rule_other_cols_label'), __('excel_template.rule_other_cols_val')],
+                [__('excel_template.rule_position_industry_other_label'), __('excel_template.rule_position_industry_other_val')],
                 [__('excel_template.rule_file_format_label'), __('excel_template.rule_file_format_val')],
                 [__('excel_template.rule_row_limit_label'), __('excel_template.rule_row_limit_val')],
             ];
@@ -800,6 +863,7 @@ class ExcelTemplateService
                 [__('excel_template.rule_dropdown_label'), __('excel_template.rule_dropdown_val_academic')],
                 [__('excel_template.rule_subject_match_label'), __('excel_template.rule_subject_match_val')],
                 [__('excel_template.rule_other_cols_label'), __('excel_template.rule_other_cols_val')],
+                [__('excel_template.rule_job_title_other_label'), __('excel_template.rule_job_title_other_val')],
                 [__('excel_template.rule_file_format_label'), __('excel_template.rule_file_format_val')],
                 [__('excel_template.rule_row_limit_label'), __('excel_template.rule_row_limit_val')],
             ];
@@ -831,6 +895,8 @@ class ExcelTemplateService
                 [__('excel_template.val_position_empty'), __('excel_template.val_position_empty_desc')],
                 [__('excel_template.val_industry_empty'), __('excel_template.val_industry_empty_desc')],
                 [__('excel_template.val_company_empty'), __('excel_template.val_company_empty_desc')],
+                [__('excel_template.val_position_other_empty'), __('excel_template.val_position_other_empty_desc')],
+                [__('excel_template.val_industry_other_empty'), __('excel_template.val_industry_other_empty_desc')],
                 [__('excel_template.val_faculty_not_found'), __('excel_template.val_faculty_not_found_desc')],
                 [__('excel_template.val_broad_subject_not_found'), __('excel_template.val_broad_subject_not_found_desc')],
                 [__('excel_template.val_specific_subject_mismatch'), __('excel_template.val_specific_subject_mismatch_desc')],
@@ -842,6 +908,7 @@ class ExcelTemplateService
                 [__('excel_template.val_year_invalid'), __('excel_template.val_year_invalid_desc')],
                 [__('excel_template.val_first_name_empty'), __('excel_template.val_first_name_empty_desc')],
                 [__('excel_template.val_job_title_empty'), __('excel_template.val_job_title_empty_desc')],
+                [__('excel_template.val_job_title_other_empty'), __('excel_template.val_job_title_other_empty_desc')],
                 [__('excel_template.val_institution_empty'), __('excel_template.val_institution_empty_desc')],
                 [__('excel_template.val_faculty_not_found'), __('excel_template.val_faculty_not_found_desc')],
                 [__('excel_template.val_broad_subject_not_found'), __('excel_template.val_broad_subject_not_found_desc')],
@@ -904,7 +971,7 @@ class ExcelTemplateService
         $lk->getProtection()->setSheet(true);
         $info->getProtection()->setSheet(true);
 
-        $book->setActiveSheetIndexByName('Template');
+        $book->setActiveSheetIndexByName($templateSheetName);
 
         return $book;
     }

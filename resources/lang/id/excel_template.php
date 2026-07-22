@@ -12,6 +12,9 @@ return [
     'template_subtitle'          => 'Gunakan baris header dan dropdown resmi pada template ini',
     'sample_row_note'            => '<- Ini hanyalah baris contoh saja. Silahkan dihapus',
     'logo_description'           => 'Logo Universitas Diponegoro',
+    'sheet_name_template'        => 'Template',
+    'sheet_name_instructions'    => 'Petunjuk',
+    'other_col_comment'          => 'Isi kolom ini hanya jika Anda memilih "Other/Lainnya" di kolom :column.',
 
     // ── Petunjuk sheet ───────────────────────────────────────────────
     'info_title'                 => 'PETUNJUK PENGISIAN – TEMPLATE SIPEER UNDIP',
@@ -32,6 +35,10 @@ return [
     'rule_subject_match_val'     => 'Specific Subject WAJIB sesuai Broad Subject. Sistem akan validasi saat import.',
     'rule_other_cols_label'      => 'Kolom Other (P & Q)',
     'rule_other_cols_val'        => "Jika bidang ilmu tidak ada di dropdown:\n• Kosongkan kolom L (Broad Subject) dan isi kolom P (Broad Subject Other)\n• Kosongkan kolom M (Specific Subject) dan isi kolom Q (Specific Subject Other)",
+    'rule_position_industry_other_label' => 'Position / Industry "Other"',
+    'rule_position_industry_other_val'   => "Jika Position atau Industry tidak ada di dropdown:\n• Pilih/ketik \"Other\" di kolom G (Position) atau H (Industry)\n• Isi detailnya di kolom S (Position Other) / T (Industry Other)",
+    'rule_job_title_other_label' => 'Job Title "Other"',
+    'rule_job_title_other_val'   => "Jika Job Title tidak ada di dropdown:\n• Pilih/ketik \"Other\" di kolom G (Job Title)\n• Isi detailnya di kolom S (Job Title Other)",
     'rule_file_format_label'     => 'Format file',
     'rule_file_format_val'       => 'Simpan sebagai .xlsx sebelum upload ke SIPEER.',
     'rule_row_limit_label'       => 'Batas baris',
@@ -49,6 +56,10 @@ return [
     'val_industry_empty_desc'             => 'Kolom Industry wajib diisi.',
     'val_company_empty'                   => 'Company kosong',
     'val_company_empty_desc'              => 'Kolom Company wajib diisi.',
+    'val_position_other_empty'            => 'Position Other kosong',
+    'val_position_other_empty_desc'       => 'Kolom S (Position Other) wajib diisi jika Position (kolom G) adalah "Other".',
+    'val_industry_other_empty'            => 'Industry Other kosong',
+    'val_industry_other_empty_desc'       => 'Kolom T (Industry Other) wajib diisi jika Industry (kolom H) adalah "Other".',
     'val_faculty_not_found'               => 'Fakultas tidak ditemukan',
     'val_faculty_not_found_desc'          => "Nama Fakultas tidak cocok dengan master SIPEER.\nSalin persis nama dari dropdown.",
     'val_duplicate'                       => 'Duplikat',
@@ -57,6 +68,8 @@ return [
     'val_job_title_empty_desc'            => 'Kolom Job Title wajib diisi.',
     'val_institution_empty'               => 'Institution kosong',
     'val_institution_empty_desc'          => 'Kolom Institution wajib diisi.',
+    'val_job_title_other_empty'           => 'Job Title Other kosong',
+    'val_job_title_other_empty_desc'      => 'Kolom S (Job Title Other) wajib diisi jika Job Title (kolom G) adalah "Other".',
     'val_broad_subject_not_found'         => 'Broad Subject tidak ditemukan',
     'val_broad_subject_not_found_desc'    => "Nama Broad Subject tidak cocok.\nGunakan dropdown, atau kosongkan L dan isi kolom P.",
     'val_specific_subject_mismatch'       => 'Specific Subject tdk sesuai',
@@ -95,10 +108,16 @@ return [
     'dv_position_error_title'     => 'Position',
     'dv_position_error'           => 'Position belum ada di daftar master, namun data tetap tersimpan.',
 
+    'dv_position_other_title'     => '📝 Position Other (Wajib jika Position = "Other")',
+    'dv_position_other_prompt'    => "Isi HANYA jika Anda memilih/mengetik \"Other\" di kolom G (Position).\nContoh: Chief Innovation Officer",
+
     'dv_industry_title'           => '🏭 Industry (Wajib)',
     'dv_industry_prompt'          => "Sektor industri perusahaan.\nPilih dari master Employer Industry atau ketik manual jika belum tersedia.",
     'dv_industry_error_title'     => 'Industry',
     'dv_industry_error'           => 'Industry belum ada di daftar master, namun data tetap tersimpan.',
+
+    'dv_industry_other_title'     => '📝 Industry Other (Wajib jika Industry = "Other")',
+    'dv_industry_other_prompt'    => "Isi HANYA jika Anda memilih/mengetik \"Other\" di kolom H (Industry).\nContoh: Renewable Energy",
 
     'dv_company_title'            => '🏢 Company (Wajib)',
     'dv_company_prompt'           => "Nama perusahaan.\nWajib diisi.\nContoh: PT Pertamina, Shell International, Google Inc.",
@@ -117,6 +136,9 @@ return [
     'dv_job_title_prompt'         => "Jabatan akademik.\nPilih dari master Academic Job Title atau ketik manual jika belum tersedia.",
     'dv_job_title_error_title'    => 'Job Title',
     'dv_job_title_error'          => 'Job Title belum ada di daftar master, namun data tetap tersimpan.',
+
+    'dv_job_title_other_title'    => '📝 Job Title Other (Wajib jika Job Title = "Other")',
+    'dv_job_title_other_prompt'   => "Isi HANYA jika Anda memilih/mengetik \"Other\" di kolom G (Job Title).\nContoh: Postdoctoral Researcher",
 
     'dv_institution_title'        => '🏢 Institution (Wajib)',
     'dv_institution_prompt'       => "Nama institusi/universitas/perusahaan.\nWajib diisi.\nContoh: MIT, Shell International, PT Pertamina",
