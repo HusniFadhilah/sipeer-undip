@@ -4281,52 +4281,51 @@
             label.textContent = '...';
             icon.style.opacity = '.4';
 
-            // Open the target tab synchronously (within the click's user-gesture window),
-            // so the browser doesn't block it once the chart captures below finish several seconds later.
+            // Open (or reuse) the target tab synchronously (within the click's user-gesture
+            // window) so the browser doesn't block the later form submit as a new popup.
+            // NOTE: in some environments (sandboxed webviews, strict popup policies) this
+            // call falls back to returning the CURRENT window instead of a real new one — so
+            // its document must never be written to here, or it wipes out this very page.
             const exportWindow = window.open('', 'sipeerPdfExportWindow');
-            writeExportProgressPage(exportWindow);
+
+            showExportOverlay();
 
             try {
                 await prepareAndSubmitPdfExport(exportWindow);
             } finally {
                 isExportCapture = false;
+                hideExportOverlay();
                 btn.disabled = false;
                 label.textContent = orig;
                 icon.style.opacity = '';
             }
         }
 
-        // Renders a small progress UI (illustration + bar) into the popup window so the
-        // user sees something other than a blank "please wait" line while charts are captured.
-        function writeExportProgressPage(win) {
-            if (!win) return;
-            win.document.open();
-            win.document.write(`<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><title>{{ __('app.pdf_preparing') }}</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: #f8fafc; font-family: Arial, Helvetica, sans-serif;
-  }
-  .sp-card {
-    background: #fff; border-radius: 12px; padding: 32px 40px; text-align: center;
-    box-shadow: 0 4px 24px rgba(15,23,42,.08); width: 320px;
-  }
-  .sp-bars rect { animation: sp-grow 1.1s ease-in-out infinite; transform-origin: bottom; }
-  .sp-bars rect:nth-child(1) { animation-delay: 0s; }
-  .sp-bars rect:nth-child(2) { animation-delay: .15s; }
-  .sp-bars rect:nth-child(3) { animation-delay: .3s; }
-  .sp-bars rect:nth-child(4) { animation-delay: .45s; }
-  @keyframes sp-grow { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
-  .sp-title { margin: 18px 0 4px; font-size: 14.5px; font-weight: 700; color: #1e293b; }
-  .sp-status { font-size: 12px; color: #64748b; min-height: 16px; margin-bottom: 14px; }
-  .sp-track { background: #eef2f7; border-radius: 99px; height: 8px; overflow: hidden; }
-  .sp-fill { background: linear-gradient(90deg, #F37021, #fb923c); height: 100%; width: 0%; border-radius: 99px; transition: width .35s ease; }
-  .sp-pct { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #F37021; }
-  .sp-note { margin-top: 14px; font-size: 10.5px; color: #94a3b8; }
-</style></head>
-<body>
+        // Renders a small progress UI (illustration + bar) as an overlay on top of the
+        // CURRENT dashboard page — safe regardless of whether the popup above is a real
+        // separate window or a self-fallback, since it never touches the popup's document.
+        function showExportOverlay() {
+            if (document.getElementById('sp-overlay')) return;
+            const overlay = document.createElement('div');
+            overlay.id = 'sp-overlay';
+            overlay.style.cssText =
+                'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.45);font-family:Arial,Helvetica,sans-serif;';
+            overlay.innerHTML = `
+  <style>
+    #sp-overlay .sp-card { background:#fff; border-radius:12px; padding:32px 40px; text-align:center; box-shadow:0 4px 24px rgba(15,23,42,.2); width:320px; }
+    #sp-overlay .sp-bars rect { animation: sp-grow 1.1s ease-in-out infinite; transform-origin: bottom; }
+    #sp-overlay .sp-bars rect:nth-child(1) { animation-delay: 0s; }
+    #sp-overlay .sp-bars rect:nth-child(2) { animation-delay: .15s; }
+    #sp-overlay .sp-bars rect:nth-child(3) { animation-delay: .3s; }
+    #sp-overlay .sp-bars rect:nth-child(4) { animation-delay: .45s; }
+    @keyframes sp-grow { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    #sp-overlay .sp-title { margin:18px 0 4px; font-size:14.5px; font-weight:700; color:#1e293b; }
+    #sp-overlay .sp-status { font-size:12px; color:#64748b; min-height:16px; margin-bottom:14px; }
+    #sp-overlay .sp-track { background:#eef2f7; border-radius:99px; height:8px; overflow:hidden; }
+    #sp-overlay .sp-fill { background:linear-gradient(90deg,#F37021,#fb923c); height:100%; width:0%; border-radius:99px; transition:width .35s ease; }
+    #sp-overlay .sp-pct { margin-top:8px; font-size:11.5px; font-weight:700; color:#F37021; }
+    #sp-overlay .sp-note { margin-top:14px; font-size:10.5px; color:#94a3b8; }
+  </style>
   <div class="sp-card">
     <svg width="88" height="72" viewBox="0 0 88 72" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="6" y="4" width="60" height="64" rx="6" fill="#fff7f0" stroke="#F37021" stroke-width="2"/>
@@ -4344,18 +4343,21 @@
     <div class="sp-status" id="sp-status">Memuat data ringkasan...</div>
     <div class="sp-track"><div class="sp-fill" id="sp-fill"></div></div>
     <div class="sp-pct" id="sp-pct">0%</div>
-    <div class="sp-note">Mohon jangan tutup jendela ini</div>
-  </div>
-</body></html>`);
-            win.document.close();
+    <div class="sp-note">Mohon jangan tutup halaman ini</div>
+  </div>`;
+            document.body.appendChild(overlay);
+        }
+
+        function hideExportOverlay() {
+            const overlay = document.getElementById('sp-overlay');
+            if (overlay) overlay.remove();
         }
 
         function setExportProgress(win, percent, status) {
-            if (!win || win.closed) return;
             try {
-                const fill = win.document.getElementById('sp-fill');
-                const pct = win.document.getElementById('sp-pct');
-                const statusEl = win.document.getElementById('sp-status');
+                const fill = document.getElementById('sp-fill');
+                const pct = document.getElementById('sp-pct');
+                const statusEl = document.getElementById('sp-status');
                 if (fill) fill.style.width = percent + '%';
                 if (pct) pct.textContent = percent + '%';
                 if (statusEl && status) statusEl.textContent = status;
@@ -4375,143 +4377,165 @@
                 }
             }
 
+            // A missing hidden-input must never abort the whole capture chain — one bad
+            // element would otherwise throw, reject the async function, and silently drop
+            // every chart captured after it (this is what caused charts to randomly go missing).
+            function setInputValue(id, val) {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            }
+
             // Disable Chart.js animation for every re-render triggered below, otherwise
             // toBase64Image() can grab a mid-animation frame (short/empty bars) —
             // worse when the export window steals focus and the browser throttles rAF.
             isExportCapture = true;
-            setExportProgress(exportWindow, 5, 'Menyiapkan data ringkasan...');
 
-            document.getElementById('chartFacInput').value = getChartImg('facChart');
-            document.getElementById('chartTypeInput').value = getChartImg('typeChart');
-            document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
+            // If any capture step below throws unexpectedly, still submit with whatever was
+            // captured so far instead of leaving the popup stuck on "please wait" forever.
+            try {
+                setExportProgress(exportWindow, 5, 'Menyiapkan data ringkasan...');
 
-            const savedTab = activeDistTab;
-            const savedDistTabControls = {
-                type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType')
-                    .value : '',
-                sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : '',
-                label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : '',
-                series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries')
-                    .value : '',
-            };
+                setInputValue('chartFacInput', getChartImg('facChart'));
+                setInputValue('chartTypeInput', getChartImg('typeChart'));
+                setInputValue('chartSubjectInput', getChartImg('subjectChart'));
 
-            async function captureDistBarTab(tab, inputId) {
-                const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
-                const input = document.getElementById(inputId);
-                if (!tabBtn || !input) return;
+                const savedTab = activeDistTab;
+                const savedDistTabControls = {
+                    type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType')
+                        .value : '',
+                    sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value :
+                        '',
+                    label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value :
+                        '',
+                    series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries')
+                        .value : '',
+                };
 
-                const typeSel = document.getElementById('distBarChartType');
-                const sortSel = document.getElementById('distBarSort');
-                const labelSel = document.getElementById('distBarLabel');
-                const seriesSel = document.getElementById('distChartSeries');
-                if (typeSel) typeSel.value = 'bar';
-                if (sortSel) sortSel.value = 'default';
-                if (labelSel) labelSel.value = 'value';
-                if (seriesSel) seriesSel.value = 'all';
+                async function captureDistBarTab(tab, inputId) {
+                    const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+                    const input = document.getElementById(inputId);
+                    if (!tabBtn || !input) return;
 
-                tabBtn.click();
-                renderDistChart();
-                await new Promise(r => setTimeout(r, 400));
-                input.value = getChartImg('distChart');
-            }
+                    const typeSel = document.getElementById('distBarChartType');
+                    const sortSel = document.getElementById('distBarSort');
+                    const labelSel = document.getElementById('distBarLabel');
+                    const seriesSel = document.getElementById('distChartSeries');
+                    if (typeSel) typeSel.value = 'bar';
+                    if (sortSel) sortSel.value = 'default';
+                    if (labelSel) labelSel.value = 'value';
+                    if (seriesSel) seriesSel.value = 'all';
 
-            await captureDistBarTab('department', 'chartDistDepartmentInput');
-            setExportProgress(exportWindow, 10, 'Mengambil grafik Departemen...');
-            await captureDistBarTab('institution', 'chartDistInstitutionInput');
-            setExportProgress(exportWindow, 15, 'Mengambil grafik Institusi...');
-            await captureDistBarTab('job_title', 'chartDistJobTitleInput');
-            setExportProgress(exportWindow, 20, 'Mengambil grafik Job Title...');
-            await captureDistBarTab('position', 'chartDistPositionInput');
-            setExportProgress(exportWindow, 25, 'Mengambil grafik Posisi...');
-            await captureDistBarTab('industry', 'chartDistIndustryInput');
-            setExportProgress(exportWindow, 30, 'Mengambil grafik Industri...');
-            await captureDistBarTab('company', 'chartDistCompanyInput');
-            setExportProgress(exportWindow, 35, 'Mengambil grafik Perusahaan...');
+                    tabBtn.click();
+                    renderDistChart();
+                    await new Promise(r => setTimeout(r, 400));
+                    input.value = getChartImg('distChart');
+                }
 
-            const savedSubjectTab = activeSubjectTab;
-            const subjectTypeSelect = document.getElementById('subjectChartType');
-            const subjectSeriesSelect = document.getElementById('subjectChartSeries');
-            const subjectSortSelect = document.getElementById('subjectChartSort');
-            const subjectLabelSelect = document.getElementById('subjectChartLabel');
-            const savedSubjectControls = {
-                type: subjectTypeSelect ? subjectTypeSelect.value : '',
-                series: subjectSeriesSelect ? subjectSeriesSelect.value : '',
-                sort: subjectSortSelect ? subjectSortSelect.value : '',
-                label: subjectLabelSelect ? subjectLabelSelect.value : '',
-            };
+                await captureDistBarTab('department', 'chartDistDepartmentInput');
+                setExportProgress(exportWindow, 10, 'Mengambil grafik Departemen...');
+                await captureDistBarTab('institution', 'chartDistInstitutionInput');
+                setExportProgress(exportWindow, 15, 'Mengambil grafik Institusi...');
+                await captureDistBarTab('job_title', 'chartDistJobTitleInput');
+                setExportProgress(exportWindow, 20, 'Mengambil grafik Job Title...');
+                await captureDistBarTab('position', 'chartDistPositionInput');
+                setExportProgress(exportWindow, 25, 'Mengambil grafik Posisi...');
+                await captureDistBarTab('industry', 'chartDistIndustryInput');
+                setExportProgress(exportWindow, 30, 'Mengambil grafik Industri...');
+                await captureDistBarTab('company', 'chartDistCompanyInput');
+                setExportProgress(exportWindow, 35, 'Mengambil grafik Perusahaan...');
 
-            async function captureSubjectTab(tab) {
-                const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
-                if (!tabBtn) return '';
+                const savedSubjectTab = activeSubjectTab;
+                const subjectTypeSelect = document.getElementById('subjectChartType');
+                const subjectSeriesSelect = document.getElementById('subjectChartSeries');
+                const subjectSortSelect = document.getElementById('subjectChartSort');
+                const subjectLabelSelect = document.getElementById('subjectChartLabel');
+                const savedSubjectControls = {
+                    type: subjectTypeSelect ? subjectTypeSelect.value : '',
+                    series: subjectSeriesSelect ? subjectSeriesSelect.value : '',
+                    sort: subjectSortSelect ? subjectSortSelect.value : '',
+                    label: subjectLabelSelect ? subjectLabelSelect.value : '',
+                };
 
-                if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
-                if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
-                if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
-                if (subjectLabelSelect) subjectLabelSelect.value = 'value';
+                async function captureSubjectTab(tab) {
+                    const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
+                    if (!tabBtn) return '';
 
-                tabBtn.click();
+                    if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
+                    if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
+                    if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
+                    if (subjectLabelSelect) subjectLabelSelect.value = 'value';
+
+                    tabBtn.click();
+                    renderSubjectChart();
+                    await new Promise(r => setTimeout(r, 450));
+
+                    return getChartImg('subjectChart');
+                }
+
+                setInputValue('chartSubjectBroadInput', await captureSubjectTab('broad'));
+                setExportProgress(exportWindow, 45, 'Mengambil grafik Bidang Studi (Umum)...');
+                setInputValue('chartSubjectSpecificInput', await captureSubjectTab('specific'));
+                setExportProgress(exportWindow, 55, 'Mengambil grafik Bidang Studi (Spesifik)...');
+
+                // Capture two Leaflet maps by switching tabs
+                async function captureDistMapTab(tab) {
+                    const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
+                    if (!tabBtn) return '';
+                    tabBtn.click();
+                    await new Promise(r => setTimeout(r, 2500));
+                    try {
+                        const mapEl = document.getElementById('distMap');
+                        if (mapEl && typeof html2canvas !== 'undefined') {
+                            const c = await html2canvas(mapEl, {
+                                useCORS: true,
+                                allowTaint: true,
+                                scale: 1.5,
+                                backgroundColor: '#f8fafc',
+                            });
+                            return c.toDataURL('image/png');
+                        }
+                    } catch (e) {}
+                    return '';
+                }
+
+                setExportProgress(exportWindow, 60, 'Mengambil peta sebaran internasional...');
+                const mapIntlImg = await captureDistMapTab('country');
+                setInputValue('chartMapIntlInput', mapIntlImg);
+                setExportProgress(exportWindow, 80, 'Mengambil peta sebaran domestik...');
+                setInputValue('chartMapDomesticInput', await captureDistMapTab('territory'));
+                setExportProgress(exportWindow, 96, 'Menyelesaikan laporan...');
+                // Keep single map fallback as the intl map
+                setInputValue('chartMapInput', mapIntlImg);
+
+                // Restore original tab + dist bar controls
+                const distBarTypeSel = document.getElementById('distBarChartType');
+                const distBarSortSel = document.getElementById('distBarSort');
+                const distBarLabelSel = document.getElementById('distBarLabel');
+                const distSeriesSel = document.getElementById('distChartSeries');
+                if (distBarTypeSel && savedDistTabControls.type) distBarTypeSel.value = savedDistTabControls.type;
+                if (distBarSortSel && savedDistTabControls.sort) distBarSortSel.value = savedDistTabControls.sort;
+                if (distBarLabelSel && savedDistTabControls.label) distBarLabelSel.value = savedDistTabControls.label;
+                if (distSeriesSel && savedDistTabControls.series) distSeriesSel.value = savedDistTabControls.series;
+
+                const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
+                if (restoreBtn) restoreBtn.click();
+
+                if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
+                if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls
+                    .series;
+                if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
+                if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls
+                    .label;
+                const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
+                if (restoreSubjectBtn) restoreSubjectBtn.click();
                 renderSubjectChart();
-                await new Promise(r => setTimeout(r, 450));
-
-                return getChartImg('subjectChart');
+            } catch (err) {
+                console.error('PDF export capture failed, submitting with whatever was captured so far', err);
+                setExportProgress(exportWindow, 100,
+                    'Terjadi kendala saat mengambil sebagian grafik, tetap mengirim...');
+            } finally {
+                isExportCapture = false;
             }
-
-            document.getElementById('chartSubjectBroadInput').value = await captureSubjectTab('broad');
-            setExportProgress(exportWindow, 45, 'Mengambil grafik Bidang Studi (Umum)...');
-            document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
-            setExportProgress(exportWindow, 55, 'Mengambil grafik Bidang Studi (Spesifik)...');
-
-            // Capture two Leaflet maps by switching tabs
-            async function captureDistMapTab(tab) {
-                const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
-                if (!tabBtn) return '';
-                tabBtn.click();
-                await new Promise(r => setTimeout(r, 2500));
-                try {
-                    const mapEl = document.getElementById('distMap');
-                    if (mapEl && typeof html2canvas !== 'undefined') {
-                        const c = await html2canvas(mapEl, {
-                            useCORS: true,
-                            allowTaint: true,
-                            scale: 1.5,
-                            backgroundColor: '#f8fafc',
-                        });
-                        return c.toDataURL('image/png');
-                    }
-                } catch (e) {}
-                return '';
-            }
-
-            setExportProgress(exportWindow, 60, 'Mengambil peta sebaran internasional...');
-            document.getElementById('chartMapIntlInput').value = await captureDistMapTab('country');
-            setExportProgress(exportWindow, 80, 'Mengambil peta sebaran domestik...');
-            document.getElementById('chartMapDomesticInput').value = await captureDistMapTab('territory');
-            setExportProgress(exportWindow, 96, 'Menyelesaikan laporan...');
-            // Keep single map fallback as the intl map
-            document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
-
-            // Restore original tab + dist bar controls
-            const distBarTypeSel = document.getElementById('distBarChartType');
-            const distBarSortSel = document.getElementById('distBarSort');
-            const distBarLabelSel = document.getElementById('distBarLabel');
-            const distSeriesSel = document.getElementById('distChartSeries');
-            if (distBarTypeSel && savedDistTabControls.type) distBarTypeSel.value = savedDistTabControls.type;
-            if (distBarSortSel && savedDistTabControls.sort) distBarSortSel.value = savedDistTabControls.sort;
-            if (distBarLabelSel && savedDistTabControls.label) distBarLabelSel.value = savedDistTabControls.label;
-            if (distSeriesSel && savedDistTabControls.series) distSeriesSel.value = savedDistTabControls.series;
-
-            const restoreBtn = document.querySelector('.dist-tab[data-tab="' + savedTab + '"]');
-            if (restoreBtn) restoreBtn.click();
-
-            if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
-            if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls
-                .series;
-            if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
-            if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls.label;
-            const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
-            if (restoreSubjectBtn) restoreSubjectBtn.click();
-            isExportCapture = false;
-            renderSubjectChart();
 
             setExportProgress(exportWindow, 100, 'Mengirim ke server...');
             document.getElementById('pdfExportForm').submit();
