@@ -61,14 +61,22 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
 </style>
 </head>
 <body>
+@php
+    $logoPath = public_path('images/logo-undip.png');
+    $logoSrc = asset('images/logo-undip.png');
+
+    if (isset($message) && is_file($logoPath)) {
+        $logoSrc = $message->embed($logoPath) ?: $logoSrc;
+    }
+@endphp
 <div class="wrapper">
     <div class="header">
         <div class="header-logo">
-            <img src="https://sipeer.siraga-undip.id/images/logo-undip.png" width="46" height="46" alt="Logo Universitas Diponegoro">
+            <img src="{{ $logoSrc }}" width="46" height="46" alt="Logo Universitas Diponegoro">
         </div>
         <div class="header-copy">
             <div class="header-title">SIPEER UNDIP</div>
-            <div class="header-sub">Sistem Informasi Academic &amp; Employer Peer — Universitas Diponegoro</div>
+            <div class="header-sub">Sistem Informasi Academic &amp; Employer Peer - Universitas Diponegoro</div>
         </div>
     </div>
     <div class="accent-bar"></div>
@@ -85,7 +93,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
         </p>
     </div>
     <div class="footer">
-        &copy; {{ date('Y') }} SIPEER — Sistem Informasi Academic &amp; Employer Peer<br>
+        &copy; {{ date('Y') }} SIPEER - Sistem Informasi Academic &amp; Employer Peer<br>
         Universitas Diponegoro &bull; <a href="mailto:{{ config('mail.from.address') }}">{{ config('mail.from.address') }}</a>
     </div>
 </div>

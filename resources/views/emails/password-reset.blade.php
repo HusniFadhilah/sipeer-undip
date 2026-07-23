@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reset Password — SIPEER UNDIP</title>
+<title>Reset Password - SIPEER UNDIP</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #334155; }
@@ -87,12 +87,20 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
 </style>
 </head>
 <body>
+@php
+    $logoPath = public_path('images/logo-undip.png');
+    $logoSrc = asset('images/logo-undip.png');
+
+    if (isset($message) && is_file($logoPath)) {
+        $logoSrc = $message->embed($logoPath) ?: $logoSrc;
+    }
+@endphp
 <div class="wrapper">
 
     {{-- HEADER --}}
     <div class="header">
         <div class="header-logo">
-            <img src="https://sipeer.siraga-undip.id/images/logo-undip.png" width="46" height="46" alt="Logo Universitas Diponegoro">
+            <img src="{{ $logoSrc }}" width="46" height="46" alt="Logo Universitas Diponegoro">
         </div>
         <div class="header-copy">
             <div class="header-title">SIPEER UNDIP</div>
@@ -123,7 +131,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
         </div>
 
         <div class="expiry-note">
-            ⏱ Link reset password ini akan kedaluwarsa dalam <strong>60 menit</strong>.
+            Link reset password ini akan kedaluwarsa dalam <strong>60 menit</strong>.
         </div>
 
         <div class="body-text" style="margin-bottom:0;">
@@ -144,7 +152,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
         Email ini dikirim secara otomatis oleh sistem SIPEER UNDIP.<br>
         Mohon tidak membalas email ini.<br><br>
         Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)<br>
-        &copy; {{ date('Y') }} SIPEER — Sistem Informasi Academic &amp; Employer Peer<br>
+        &copy; {{ date('Y') }} SIPEER - Sistem Informasi Academic &amp; Employer Peer<br>
         Universitas Diponegoro &bull; <a href="mailto:{{ config('mail.from.address') }}">{{ config('mail.from.address') }}</a>
     </div>
 
