@@ -18,12 +18,28 @@ class SurveyLink extends Model
         'is_active',
         'show_in_faculty_menu',
         'created_by',
+        'consent_heading',
+        'consent_intro',
+        'consent_items',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'show_in_faculty_menu' => 'boolean',
     ];
+
+    public function consentItemsArray(): array
+    {
+        if (!$this->consent_items) {
+            return [];
+        }
+
+        return collect(preg_split('/\r\n|\r|\n/', $this->consent_items))
+            ->map(fn($line) => trim($line))
+            ->filter(fn($line) => $line !== '')
+            ->values()
+            ->all();
+    }
 
     public static function generateToken(): string
     {

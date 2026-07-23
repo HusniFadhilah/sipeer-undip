@@ -58,6 +58,9 @@ class PublicSurveyController extends Controller
             'positions'       => $positions,
             'industries'      => $industries,
             'countries'       => $countries,
+            'consentHeading'  => $link->consent_heading,
+            'consentIntro'    => $link->consent_intro,
+            'consentItems'    => $link->consentItemsArray(),
         ]);
     }
 
@@ -281,6 +284,9 @@ class PublicSurveyController extends Controller
             'positions'        => $positions,
             'industries'       => $industries,
             'countries'        => $countries,
+            'consentHeading'   => $link->consent_heading,
+            'consentIntro'     => $link->consent_intro,
+            'consentItems'     => $link->consentItemsArray(),
         ]);
     }
 

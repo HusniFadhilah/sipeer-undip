@@ -89,6 +89,16 @@
                         @endforeach
                     </div>
                 </div>
+
+                <details class="rounded-lg border border-gray-100 bg-gray-50 p-3">
+                    <summary class="cursor-pointer text-xs font-semibold text-gray-700">{{ __('survey.links_consent_customize') }}</summary>
+                    <p class="text-xs text-gray-400 mt-2 mb-2">{{ __('survey.links_consent_customize_hint') }}</p>
+                    <div class="grid gap-2">
+                        <input type="text" name="consent_heading" value="{{ old('peer_type') === $peerType ? old('consent_heading') : '' }}" placeholder="{{ __('survey.consent_heading') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+                        <textarea name="consent_intro" rows="2" placeholder="{{ __('survey.consent_intro') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">{{ old('peer_type') === $peerType ? old('consent_intro') : '' }}</textarea>
+                        <textarea name="consent_items" rows="4" placeholder="{{ __('survey.links_consent_items_placeholder') }}" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">{{ old('peer_type') === $peerType ? old('consent_items') : '' }}</textarea>
+                    </div>
+                </details>
             </form>
             @else
             <span class="mt-3 inline-block text-xs text-red-400 italic">{{ __('survey.mode_disabled') }}</span>

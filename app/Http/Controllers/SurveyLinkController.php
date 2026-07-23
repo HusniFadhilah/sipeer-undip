@@ -41,6 +41,9 @@ class SurveyLinkController extends Controller
                 Rule::notIn(['academic-peer-form', 'employer-peer-form']),
                 Rule::unique('survey_links', 'token'),
             ],
+            'consent_heading'      => ['nullable', 'string', 'max:255'],
+            'consent_intro'        => ['nullable', 'string', 'max:1000'],
+            'consent_items'        => ['nullable', 'string', 'max:4000'],
         ]);
 
         $formType = $validated['form_type'] ?? 'nominate';
@@ -60,6 +63,9 @@ class SurveyLinkController extends Controller
             'is_active'            => true,
             'show_in_faculty_menu' => $request->boolean('show_in_faculty_menu'),
             'created_by'           => Auth::id(),
+            'consent_heading'      => ($validated['consent_heading'] ?? null) ?: null,
+            'consent_intro'        => ($validated['consent_intro'] ?? null) ?: null,
+            'consent_items'        => ($validated['consent_items'] ?? null) ?: null,
         ]);
 
         $this->syncFacultyVisibility($link, $validated);
