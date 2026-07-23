@@ -1081,7 +1081,6 @@
                 animation: none;
             }
         }
-
     </style>
 
     <div id="adb-page-loader">
@@ -1092,60 +1091,82 @@
         <div class="adb-title">
             <h2>{{ __('admin.admin_dashboard') }}</h2>
             @php
-            $peerTypeLabel = match($peerType) {
-            'academic' => ' · Academic',
-            'employer' => ' · Employer',
-            default => '',
-            };
+                $peerTypeLabel = match ($peerType) {
+                    'academic' => ' · Academic',
+                    'employer' => ' · Employer',
+                    default => '',
+                };
             @endphp
-            @if($selectedFaculty)
-            <p>
-                {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong>
-                @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else – <strong>{{ __('admin.all_years') }}</strong> @endif
-                {{ $peerTypeLabel }}
-                <a href="{{ route('admin.dashboard', array_filter(['year' => $year, 'peer_type' => $peerType])) }}" style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times; {{ __('app.btn_reset') }}</a>
-            </p>
+            @if ($selectedFaculty)
+                <p>
+                    {{ __('admin.overview') }} <strong>{{ $selectedFaculty->name }}</strong>
+                    @if ($year)
+                        {{ __('peer.year') }} <strong>{{ $year }}</strong>
+                    @else
+                        – <strong>{{ __('admin.all_years') }}</strong>
+                    @endif
+                    {{ $peerTypeLabel }}
+                    <a href="{{ route('admin.dashboard', array_filter(['year' => $year, 'peer_type' => $peerType])) }}"
+                        style="margin-left:8px;font-size:.72rem;color:#F37021;font-weight:700;text-decoration:none;">&times;
+                        {{ __('app.btn_reset') }}</a>
+                </p>
             @else
-            <p>{{ __('admin.overview') }} @if($year) {{ __('peer.year') }} <strong>{{ $year }}</strong> @else <strong>{{ __('admin.all_years') }}</strong> @endif{{ $peerTypeLabel }}</p>
+                <p>{{ __('admin.overview') }} @if ($year)
+                        {{ __('peer.year') }} <strong>{{ $year }}</strong>
+                    @else
+                        <strong>{{ __('admin.all_years') }}</strong>
+                    @endif{{ $peerTypeLabel }}</p>
             @endif
         </div>
 
         <div class="adb-actions">
             <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form" id="dashFilterForm">
                 <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
-                <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()" data-select2="false">
-                    <option value="0" @selected($year===0)>{{ __('admin.all_years') }}</option>
-                    @foreach(range(now()->year, 2020) as $y)
-                    <option value="{{ $y }}" @selected((int) $y===(int) $year)>{{ $y }}</option>
+                <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()"
+                    data-select2="false">
+                    <option value="0" @selected($year === 0)>{{ __('admin.all_years') }}</option>
+                    @foreach (range(now()->year, 2020) as $y)
+                        <option value="{{ $y }}" @selected((int) $y === (int) $year)>{{ $y }}</option>
                     @endforeach
                 </select>
-                <label for="dashboard-faculty" class="adb-year-label" style="margin-left:4px;">{{ __('app.nav_faculty') }}</label>
-                <select id="dashboard-faculty" name="faculty_id" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:140px;max-width:220px;">
+                <label for="dashboard-faculty" class="adb-year-label"
+                    style="margin-left:4px;">{{ __('app.nav_faculty') }}</label>
+                <select id="dashboard-faculty" name="faculty_id" class="adb-year-select" onchange="this.form.submit()"
+                    data-select2="false" style="min-width:140px;max-width:220px;">
                     <option value="">{{ __('app.nav_faculty') }}</option>
-                    @foreach($faculties as $fac)
-                    <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} – {{ $fac->name }}</option>
+                    @foreach ($faculties as $fac)
+                        <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} –
+                            {{ $fac->name }}</option>
                     @endforeach
                 </select>
                 <label for="dashboard-peer-type" class="adb-year-label" style="margin-left:4px;">Tipe</label>
-                <select id="dashboard-peer-type" name="peer_type" class="adb-year-select" onchange="this.form.submit()" data-select2="false" style="min-width:110px;">
-                    <option value="" @selected($peerType==='' )>Semua Tipe</option>
-                    <option value="academic" @selected($peerType==='academic' )>Academic</option>
-                    <option value="employer" @selected($peerType==='employer' )>Employer</option>
+                <select id="dashboard-peer-type" name="peer_type" class="adb-year-select" onchange="this.form.submit()"
+                    data-select2="false" style="min-width:110px;">
+                    <option value="" @selected($peerType === '')>Semua Tipe</option>
+                    <option value="academic" @selected($peerType === 'academic')>Academic</option>
+                    <option value="employer" @selected($peerType === 'employer')>Employer</option>
                 </select>
             </form>
             <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg>
                 {{ __('app.btn_export_excel') }}
             </a>
-            <button type="button" id="pdfExportBtn" onclick="exportDashboardPdf()" class="adb-export" style="background:#dc2626; box-shadow:0 2px 8px rgba(220,38,38,.25);">
-                <svg id="pdfBtnIcon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6" /></svg>
+            <button type="button" id="pdfExportBtn" onclick="exportDashboardPdf()" class="adb-export"
+                style="background:#dc2626; box-shadow:0 2px 8px rgba(220,38,38,.25);">
+                <svg id="pdfBtnIcon" width="16" height="16" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6" />
+                </svg>
                 <span id="pdfBtnLabel">{{ __('app.btn_export_pdf') }}</span>
             </button>
             {{-- Hidden form for PDF with captured chart images --}}
-            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}" style="display:none;" target="sipeerPdfExportWindow">
+            <form id="pdfExportForm" method="POST" action="{{ route('admin.dashboard.export-pdf-post') }}"
+                style="display:none;" target="sipeerPdfExportWindow">
                 @csrf
                 <input type="hidden" name="year" value="{{ $year }}">
                 <input type="hidden" name="faculty_id" value="{{ $facultyId ?? '' }}">
@@ -1171,79 +1192,138 @@
     <div class="adb-kpi-main">
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#001848,#002878);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg></div>
-            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+                </svg></div>
+            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+            </svg>
             <div class="adb-kpi-value">{{ $stats['total_faculties'] }}</div>
             <div class="adb-kpi-label">{{ __('admin.total_faculties') }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#14532d,#16a34a);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
-            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg></div>
+            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             <div class="adb-kpi-value">{{ $stats['faculties_with_data'] }}</div>
-            <div class="adb-kpi-label">{{ __('admin.faculties_with_data') }}{{ $year ? ' '.$year : '' }}</div>
+            <div class="adb-kpi-label">{{ __('admin.faculties_with_data') }}{{ $year ? ' ' . $year : '' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg></div>
-            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg></div>
+            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
             <div class="adb-kpi-value">{{ $stats['faculties_without_data'] }}</div>
-            <div class="adb-kpi-label">{{ __('admin.faculties_without_data') }}{{ $year ? ' '.$year : '' }}</div>
+            <div class="adb-kpi-label">{{ __('admin.faculties_without_data') }}{{ $year ? ' ' . $year : '' }}</div>
         </div>
         <div class="adb-kpi-card" style="background:linear-gradient(135deg,#7c2d12,#F37021);">
             <div class="adb-kpi-icon"><svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" /></svg></div>
-            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" /></svg>
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" />
+                </svg></div>
+            <svg class="adb-kpi-bg-icon" fill="none" stroke="currentColor" stroke-width="1.6"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" />
+            </svg>
             <div class="adb-kpi-value">{{ $stats['total'] }}</div>
-            <div class="adb-kpi-label">{{ __('admin.total_records') }}{{ $year ? ' '.$year : '' }}</div>
+            <div class="adb-kpi-label">{{ __('admin.total_records') }}{{ $year ? ' ' . $year : '' }}</div>
         </div>
     </div>
 
     <div class="adb-kpi-mini">
         @php
-        $miniCards = [
-        ['value' => $stats['academic_total'], 'label' => __('admin.total_academic'), 'color' => '#1d4ed8', 'border' => '#3b82f6'],
-        ['value' => $stats['employer_total'], 'label' => __('admin.total_employer'), 'color' => '#c2410c', 'border' => '#F37021'],
-        ['value' => $stats['validated'], 'label' => __('app.status_validated'), 'color' => '#15803d', 'border' => '#16a34a'],
-        ['value' => $stats['locked'], 'label' => __('app.status_locked'), 'color' => '#6d28d9', 'border' => '#7c3aed'],
-        ['value' => $stats['need_revision'], 'label' => __('app.status_need_revision'), 'color' => '#92400e', 'border' => '#f59e0b'],
-        ];
+            $miniCards = [
+                [
+                    'value' => $stats['academic_total'],
+                    'label' => __('admin.total_academic'),
+                    'color' => '#1d4ed8',
+                    'border' => '#3b82f6',
+                ],
+                [
+                    'value' => $stats['employer_total'],
+                    'label' => __('admin.total_employer'),
+                    'color' => '#c2410c',
+                    'border' => '#F37021',
+                ],
+                [
+                    'value' => $stats['validated'],
+                    'label' => __('app.status_validated'),
+                    'color' => '#15803d',
+                    'border' => '#16a34a',
+                ],
+                [
+                    'value' => $stats['locked'],
+                    'label' => __('app.status_locked'),
+                    'color' => '#6d28d9',
+                    'border' => '#7c3aed',
+                ],
+                [
+                    'value' => $stats['need_revision'],
+                    'label' => __('app.status_need_revision'),
+                    'color' => '#92400e',
+                    'border' => '#f59e0b',
+                ],
+            ];
         @endphp
-        @foreach($miniCards as $card)
-        <div class="adb-mini-card" style="border-top-color:{{ $card['border'] }};">
-            <svg class="adb-mini-icon" style="color:{{ $card['border'] }};" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-            <div class="adb-mini-value" style="color:{{ $card['color'] }};">{{ $card['value'] }}</div>
-            <div class="adb-mini-label">{{ $card['label'] }}</div>
-        </div>
+        @foreach ($miniCards as $card)
+            <div class="adb-mini-card" style="border-top-color:{{ $card['border'] }};">
+                <svg class="adb-mini-icon" style="color:{{ $card['border'] }};" fill="none"
+                    stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <div class="adb-mini-value" style="color:{{ $card['color'] }};">{{ $card['value'] }}</div>
+                <div class="adb-mini-label">{{ $card['label'] }}</div>
+            </div>
         @endforeach
     </div>
 
     <div class="adb-chart-row">
         <div class="adb-panel">
             <div class="adb-panel-head adb-chart-head">
-                <span class="adb-panel-title">{{ $selectedFaculty ? 'Data '.$selectedFaculty->code : 'Data Per Fakultas' }}{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
+                <span
+                    class="adb-panel-title">{{ $selectedFaculty ? 'Data ' . $selectedFaculty->code : 'Data Per Fakultas' }}{{ $year ? ' - ' . $year : ' - ' . __('admin.all_years') }}</span>
                 <div class="adb-chart-controls">
                     <div class="adb-chart-control">
                         <label class="sr-only">Tipe</label>
-                        <select id="facultyChartType" class="adb-chart-select adb-native-select" data-select2="false">
+                        <select id="facultyChartType" class="adb-chart-select adb-native-select"
+                            data-select2="false">
                             <option value="bar">Bar</option>
                             <option value="line">Line</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartType">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}"
+                                aria-label="{{ __('admin.chart_type') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                                <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                                <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                                    </svg>Bar</button>
+                                <button type="button" class="adb-icon-option" data-value="line"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 17l5-5 4 3 7-8" />
+                                    </svg>Line</button>
                             </div>
                         </div>
                     </div>
@@ -1256,44 +1336,65 @@
                     </div>
                     <div class="adb-chart-control">
                         <label class="sr-only">Urut</label>
-                        <select id="facultyChartSort" class="adb-chart-select adb-native-select" data-select2="false">
+                        <select id="facultyChartSort" class="adb-chart-select adb-native-select"
+                            data-select2="false">
                             <option value="alpha">Default</option>
                             <option value="desc">{{ __('admin.sort_desc') }}</option>
                             <option value="asc">{{ __('admin.sort_asc') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartSort">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}"
+                                aria-label="{{ __('admin.data_order') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="alpha"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                                <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="alpha"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 6h16M4 12h10M4 18h7" />
+                                    </svg>Default</button>
+                                <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>{{ __('admin.sort_desc') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" />
+                                    </svg>{{ __('admin.sort_asc') }}</button>
                             </div>
                         </div>
                     </div>
                     <div class="adb-chart-control">
                         <label class="sr-only">Label</label>
-                        <select id="facultyChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
+                        <select id="facultyChartLabel" class="adb-chart-select adb-native-select"
+                            data-select2="false">
                             <option value="value">{{ __('admin.label_number') }}</option>
                             <option value="percent">{{ __('admin.label_percent') }}</option>
                             <option value="both">{{ __('admin.label_both') }}</option>
                             <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="facultyChartLabel">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}"
+                                aria-label="{{ __('admin.chart_label') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="value">{{ __('admin.label_number') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="percent">{{ __('admin.label_percentage') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="both">{{ __('admin.label_both') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="none">{{ __('admin.label_hide_long') }}</button>
                             </div>
                         </div>
                     </div>
@@ -1316,20 +1417,31 @@
                             <option value="polarArea">Polar</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartType">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}"
+                                aria-label="{{ __('admin.chart_type') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <circle cx="12" cy="12" r="8" stroke-width="2" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v8h8" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v8h8" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="doughnut"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <button type="button" class="adb-icon-option" data-value="doughnut"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="8" stroke-width="2" />
-                                        <circle cx="12" cy="12" r="3" stroke-width="2" /></svg>Doughnut</button>
-                                <button type="button" class="adb-icon-option" data-value="pie"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="3" stroke-width="2" />
+                                    </svg>Doughnut</button>
+                                <button type="button" class="adb-icon-option" data-value="pie"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
                                         <circle cx="12" cy="12" r="8" stroke-width="2" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v8h8" /></svg>Pie</button>
-                                <button type="button" class="adb-icon-option" data-value="polarArea"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" /></svg>Polar</button>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v8h8" />
+                                    </svg>Pie</button>
+                                <button type="button" class="adb-icon-option" data-value="polarArea"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" />
+                                    </svg>Polar</button>
                             </div>
                         </div>
                     </div>
@@ -1341,17 +1453,29 @@
                             <option value="employer">Employer</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartSeries">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_data') }}" aria-label="{{ __('admin.chart_data') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_data') }}"
+                                aria-label="{{ __('admin.chart_data') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h6" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 7h16M4 12h10M4 17h6" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="all"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" /></svg>{{ __('admin.label_all') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="academic"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13M7.5 5C5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253" /></svg>Academic</button>
-                                <button type="button" class="adb-icon-option" data-value="employer"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m4-14h1m4 0h1m-6 4h1m4 0h1" /></svg>Employer</button>
+                                <button type="button" class="adb-icon-option" data-value="all"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 7h16M4 12h16M4 17h16" />
+                                    </svg>{{ __('admin.label_all') }}</button>
+                                <button type="button" class="adb-icon-option" data-value="academic"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 6.253v13M7.5 5C5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253" />
+                                    </svg>Academic</button>
+                                <button type="button" class="adb-icon-option" data-value="employer"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m4-14h1m4 0h1m-6 4h1m4 0h1" />
+                                    </svg>Employer</button>
                             </div>
                         </div>
                     </div>
@@ -1364,15 +1488,22 @@
                             <option value="none">{{ __('admin.label_hide') }}</option>
                         </select>
                         <div class="adb-icon-select" data-select-target="typeChartLabel">
-                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                            <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}"
+                                aria-label="{{ __('admin.chart_label') }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                                </svg>
                             </button>
                             <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
-                                <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="value">{{ __('admin.label_number') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="percent">{{ __('admin.label_percentage') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="both">{{ __('admin.label_both') }}</button>
+                                <button type="button" class="adb-icon-option"
+                                    data-value="none">{{ __('admin.label_hide_long') }}</button>
                             </div>
                         </div>
                     </div>
@@ -1390,7 +1521,8 @@
 
     <div class="adb-panel" style="margin-bottom:18px;">
         <div class="adb-panel-head adb-chart-head">
-            <span class="adb-panel-title">Distribusi Peer{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
+            <span class="adb-panel-title">Distribusi
+                Peer{{ $year ? ' - ' . $year : ' - ' . __('admin.all_years') }}</span>
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;">
                 {{-- Bar-tab chart controls (department/institution/job_title/position/industry/company) --}}
                 <div class="adb-chart-control dist-bar-ctrl" style="display:none;">
@@ -1402,19 +1534,34 @@
                         <option value="card">Card</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarChartType">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}"
+                            aria-label="{{ __('admin.chart_type') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
-                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
-                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                                </svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 17l5-5 4 3 7-8" />
+                                </svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" />
+                                </svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+                                </svg>Card</button>
                         </div>
                     </div>
                 </div>
@@ -1433,17 +1580,29 @@
                         <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarSort">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}"
+                            aria-label="{{ __('admin.data_order') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h10M4 18h7" />
+                                </svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" />
+                                </svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1456,35 +1615,52 @@
                         <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distBarLabel">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}"
+                            aria-label="{{ __('admin.chart_label') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="none">{{ __('admin.label_hide_long') }}</button>
                         </div>
                     </div>
                 </div>
                 {{-- Wilayah chart controls (shown only when Wilayah tab active) --}}
                 <div class="adb-chart-control dist-wilayah-ctrl" style="display:none;">
                     <label class="sr-only">Tipe</label>
-                    <select id="distWilayahChartType" class="adb-chart-select adb-native-select" data-select2="false">
+                    <select id="distWilayahChartType" class="adb-chart-select adb-native-select"
+                        data-select2="false">
                         <option value="bar">Bar</option>
                         <option value="line">Line</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahChartType">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}"
+                            aria-label="{{ __('admin.chart_type') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                                </svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 17l5-5 4 3 7-8" />
+                                </svg>Line</button>
                         </div>
                     </div>
                 </div>
@@ -1496,17 +1672,29 @@
                         <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahSort">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}"
+                            aria-label="{{ __('admin.data_order') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h10M4 18h7" />
+                                </svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" />
+                                </svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1519,23 +1707,34 @@
                         <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="distWilayahLabel">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}"
+                            aria-label="{{ __('admin.chart_label') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="none">{{ __('admin.label_hide_long') }}</button>
                         </div>
                     </div>
                 </div>
                 {{-- Gear icon: tampil hanya saat tab peta --}}
-                <button type="button" id="distSettingsBtn" class="dist-settings-btn" title="{{ __('admin.map_settings') }}">
+                <button type="button" id="distSettingsBtn" class="dist-settings-btn"
+                    title="{{ __('admin.map_settings') }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.607 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.607 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
                 </button>
             </div>
         </div>
@@ -1550,9 +1749,12 @@
             <button class="dist-tab" data-tab="territory">Wilayah</button>
         </div>
         <div class="adb-panel-body">
-            <div id="distEmpty" style="display:none; text-align:center; padding:48px 0; color:#94a3b8; font-size:.85rem; font-weight:600;">
-                <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <div id="distEmpty"
+                style="display:none; text-align:center; padding:48px 0; color:#94a3b8; font-size:.85rem; font-weight:600;">
+                <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5"
+                    viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 {{ __('admin.no_category_data') }}
             </div>
@@ -1567,9 +1769,12 @@
                 <div class="dist-settings-panel" id="distSettingsPanel">
                     <div class="dist-sp-head">
                         <span>{{ __('admin.map_settings') }}</span>
-                        <button type="button" class="dist-sp-close" id="distSettingsClose" aria-label="{{ __('admin.close') }}">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        <button type="button" class="dist-sp-close" id="distSettingsClose"
+                            aria-label="{{ __('admin.close') }}">
+                            <svg width="14" height="14" fill="none" stroke="currentColor"
+                                stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
                         </button>
                     </div>
                     <div class="dist-sp-section">
@@ -1584,14 +1789,16 @@
                     <div class="dist-sp-section">
                         <div class="dist-sp-label">Opacity Peta Dasar</div>
                         <div class="dist-sp-slider-row">
-                            <input type="range" id="distBasemapOpacity" class="dist-sp-slider" min="0" max="100" value="100">
+                            <input type="range" id="distBasemapOpacity" class="dist-sp-slider" min="0"
+                                max="100" value="100">
                             <span class="dist-sp-slider-val" id="distBasemapOpacityVal">100%</span>
                         </div>
                     </div>
                     <div class="dist-sp-section">
                         <div class="dist-sp-label">Data</div>
                         <div class="dist-sp-btns">
-                            <button type="button" class="dist-sp-btn active" data-series="all">{{ __('admin.label_all') }}</button>
+                            <button type="button" class="dist-sp-btn active"
+                                data-series="all">{{ __('admin.label_all') }}</button>
                             <button type="button" class="dist-sp-btn" data-series="academic">Academic</button>
                             <button type="button" class="dist-sp-btn" data-series="employer">Employer</button>
                         </div>
@@ -1599,24 +1806,28 @@
                     <div class="dist-sp-section" id="distDensitySection">
                         <div class="dist-sp-label">Tampilan</div>
                         <div class="dist-sp-btns" style="margin-bottom:8px;">
-                            <button type="button" class="dist-sp-btn active" data-displaymode="density">Densitas</button>
+                            <button type="button" class="dist-sp-btn active"
+                                data-displaymode="density">Densitas</button>
                             <button type="button" class="dist-sp-btn" data-displaymode="presence">Ada Data</button>
                         </div>
                         <div class="dist-sp-label" style="margin-top:4px;">Opacity</div>
                         <div class="dist-sp-slider-row">
-                            <input type="range" id="distDensityOpacity" class="dist-sp-slider" min="20" max="100" value="90">
+                            <input type="range" id="distDensityOpacity" class="dist-sp-slider" min="20"
+                                max="100" value="90">
                             <span class="dist-sp-slider-val" id="distDensityOpacityVal">90%</span>
                         </div>
                     </div>
                     <div class="dist-sp-section">
                         <div class="dist-sp-label">{{ __('admin.map_search_label') }}</div>
-                        <input type="search" id="distMapSearch" class="dist-map-search" placeholder="{{ __('admin.map_search_placeholder') }}">
+                        <input type="search" id="distMapSearch" class="dist-map-search"
+                            placeholder="{{ __('admin.map_search_placeholder') }}">
                     </div>
                 </div>
 
                 {{-- Density legend (choropleth) --}}
                 <div class="dist-density-legend" id="distDensityLegend">
-                    <div class="dist-density-legend-title" id="distDensityTitle">{{ __('admin.map_density_label') }}</div>
+                    <div class="dist-density-legend-title" id="distDensityTitle">{{ __('admin.map_density_label') }}
+                    </div>
                 </div>
                 {{-- Peer type legend (territory bubbles) --}}
                 <div class="dist-map-legend" id="distMapLegend">
@@ -1635,7 +1846,8 @@
 
     <div class="adb-panel" style="margin-bottom:18px;">
         <div class="adb-panel-head adb-chart-head">
-            <span class="adb-panel-title">Distribusi Bidang Studi{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
+            <span class="adb-panel-title">Distribusi Bidang
+                Studi{{ $year ? ' - ' . $year : ' - ' . __('admin.all_years') }}</span>
             <div class="adb-chart-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="adb-chart-control">
                     <label class="sr-only">Tipe</label>
@@ -1646,19 +1858,34 @@
                         <option value="card">Card</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartType">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}" aria-label="{{ __('admin.chart_type') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_type') }}"
+                            aria-label="{{ __('admin.chart_type') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" /></svg>Bar</button>
-                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l5-5 4 3 7-8" /></svg>Line</button>
-                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>Wordcloud</button>
-                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>Card</button>
+                            <button type="button" class="adb-icon-option" data-value="bar"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 19V5m0 14h16M8 16V9m4 7V7m4 9v-5" />
+                                </svg>Bar</button>
+                            <button type="button" class="adb-icon-option" data-value="line"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 17l5-5 4 3 7-8" />
+                                </svg>Line</button>
+                            <button type="button" class="adb-icon-option" data-value="wordcloud"><svg
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 8h10M7 12h6m-8 4h12M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z" />
+                                </svg>Wordcloud</button>
+                            <button type="button" class="adb-icon-option" data-value="card"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+                                </svg>Card</button>
                         </div>
                     </div>
                 </div>
@@ -1677,38 +1904,58 @@
                         <option value="asc">{{ __('admin.sort_asc') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartSort">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}" aria-label="{{ __('admin.data_order') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.data_order') }}"
+                            aria-label="{{ __('admin.data_order') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 7h12M3 12h8M3 17h4m14-5l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="default"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h7" /></svg>Default</button>
-                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" /></svg>{{ __('admin.sort_desc') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" /></svg>{{ __('admin.sort_asc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="default"><svg
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h10M4 18h7" />
+                                </svg>Default</button>
+                            <button type="button" class="adb-icon-option" data-value="desc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h10M7 12h7M7 17h4m10-5l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>{{ __('admin.sort_desc') }}</button>
+                            <button type="button" class="adb-icon-option" data-value="asc"><svg fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 7h4M7 12h7M7 17h10m4-5l-4-4m0 0l-4 4m4-4v12" />
+                                </svg>{{ __('admin.sort_asc') }}</button>
                         </div>
                     </div>
                 </div>
                 <div class="adb-chart-control" id="subjectLabelControl">
                     <label class="sr-only">Label</label>
-                    <select id="subjectChartLabel" class="adb-chart-select adb-native-select" data-select2="false">
+                    <select id="subjectChartLabel" class="adb-chart-select adb-native-select"
+                        data-select2="false">
                         <option value="value">{{ __('admin.label_number') }}</option>
                         <option value="percent">{{ __('admin.label_percent') }}</option>
                         <option value="both">{{ __('admin.label_both') }}</option>
                         <option value="none">{{ __('admin.label_hide') }}</option>
                     </select>
                     <div class="adb-icon-select" data-select-target="subjectChartLabel">
-                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}" aria-label="{{ __('admin.chart_label') }}">
+                        <button type="button" class="adb-icon-btn" title="{{ __('admin.chart_label') }}"
+                            aria-label="{{ __('admin.chart_label') }}">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" /></svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 7h10M7 12h6m-6 5h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                            </svg>
                         </button>
                         <div class="adb-icon-menu">
-                            <button type="button" class="adb-icon-option" data-value="value">{{ __('admin.label_number') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="percent">{{ __('admin.label_percentage') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="both">{{ __('admin.label_both') }}</button>
-                            <button type="button" class="adb-icon-option" data-value="none">{{ __('admin.label_hide_long') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="value">{{ __('admin.label_number') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="percent">{{ __('admin.label_percentage') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="both">{{ __('admin.label_both') }}</button>
+                            <button type="button" class="adb-icon-option"
+                                data-value="none">{{ __('admin.label_hide_long') }}</button>
                         </div>
                     </div>
                 </div>
@@ -1719,9 +1966,12 @@
             <button class="subj-tab" data-stab="specific">Specific Subject</button>
         </div>
         <div class="adb-panel-body">
-            <div id="subjectEmpty" style="display:none; text-align:center; padding:48px 0; color:#94a3b8; font-size:.85rem; font-weight:600;">
-                <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <div id="subjectEmpty"
+                style="display:none; text-align:center; padding:48px 0; color:#94a3b8; font-size:.85rem; font-weight:600;">
+                <svg width="40" height="40" fill="none" stroke="#cbd5e1" stroke-width="1.5"
+                    viewBox="0 0 24 24" style="margin:0 auto 10px; display:block;">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 {{ __('admin.no_category_data') }}
             </div>
@@ -1734,30 +1984,40 @@
 
     <div class="adb-panel">
         <div class="adb-panel-head">
-            <span class="adb-panel-title">{{ __('admin.stats_by_faculty') }}{{ $year ? ' - '.$year : ' - '.__('admin.all_years') }}</span>
-            <a href="{{ route('faculties.index') }}" class="btn btn-secondary btn-sm">{{ __('app.nav_faculty') }}</a>
+            <span
+                class="adb-panel-title">{{ __('admin.stats_by_faculty') }}{{ $year ? ' - ' . $year : ' - ' . __('admin.all_years') }}</span>
+            <a href="{{ route('faculties.index') }}"
+                class="btn btn-secondary btn-sm">{{ __('app.nav_faculty') }}</a>
         </div>
         <div class="adb-table-wrap">
             @php
-            $grandFacultyTotal = max(1, collect($facultyStats)->sum('total'));
+                $grandFacultyTotal = max(1, collect($facultyStats)->sum('total'));
             @endphp
-            @if($academicTarget && $academicTarget->is_active && $academicTarget->target_total)
-            <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
-                {{ __('admin.target_active') }} ({{ __('peer.academic_peer') }}): <strong>{{ $academicTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($academicTarget->target_total) }}</strong>
-            </div>
+            @if ($academicTarget && $academicTarget->is_active && $academicTarget->target_total)
+                <div
+                    style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
+                    {{ __('admin.target_active') }} ({{ __('peer.academic_peer') }}):
+                    <strong>{{ $academicTarget->year }}</strong> — {{ __('admin.target_total') }}:
+                    <strong>{{ number_format($academicTarget->target_total) }}</strong>
+                </div>
             @elseif($academicTarget && !$academicTarget->is_active)
-            <div style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
-                {{ __('admin.target_disabled') }} ({{ __('peer.academic_peer') }})
-            </div>
+                <div
+                    style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:6px;">
+                    {{ __('admin.target_disabled') }} ({{ __('peer.academic_peer') }})
+                </div>
             @endif
-            @if($employerTarget && $employerTarget->is_active && $employerTarget->target_total)
-            <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
-                {{ __('admin.target_active') }} ({{ __('peer.employer_peer') }}): <strong>{{ $employerTarget->year }}</strong> — {{ __('admin.target_total') }}: <strong>{{ number_format($employerTarget->target_total) }}</strong>
-            </div>
+            @if ($employerTarget && $employerTarget->is_active && $employerTarget->target_total)
+                <div
+                    style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
+                    {{ __('admin.target_active') }} ({{ __('peer.employer_peer') }}):
+                    <strong>{{ $employerTarget->year }}</strong> — {{ __('admin.target_total') }}:
+                    <strong>{{ number_format($employerTarget->target_total) }}</strong>
+                </div>
             @elseif($employerTarget && !$employerTarget->is_active)
-            <div style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
-                {{ __('admin.target_disabled') }} ({{ __('peer.employer_peer') }})
-            </div>
+                <div
+                    style="background:#f9fafb;border:1px solid #e5e7eb;color:#6b7280;padding:8px 14px;border-radius:8px;font-size:.8rem;margin-bottom:10px;">
+                    {{ __('admin.target_disabled') }} ({{ __('peer.employer_peer') }})
+                </div>
             @endif
             <table class="data-table js-data-table adb-table" data-dt-page-length="10">
                 <thead>
@@ -1767,82 +2027,102 @@
                         <th style="text-align:center;">{{ __('admin.total_employer') }}</th>
                         <th style="text-align:center;">{{ __('admin.total_records') }}</th>
                         <th>{{ __('admin.proportion') }}</th>
-                        @if($hasAcademicTarget)<th>{{ __('admin.progress_target') }} ({{ __('peer.academic_peer') }})</th>@endif
-                        @if($hasEmployerTarget)<th>{{ __('admin.progress_target') }} ({{ __('peer.employer_peer') }})</th>@endif
+                        @if ($hasAcademicTarget)
+                            <th>{{ __('admin.progress_target') }} ({{ __('peer.academic_peer') }})</th>
+                        @endif
+                        @if ($hasEmployerTarget)
+                            <th>{{ __('admin.progress_target') }} ({{ __('peer.employer_peer') }})</th>
+                        @endif
                         <th style="text-align:center;">{{ __('app.status') }}</th>
-                        <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
+                        <th style="text-align:center;" data-dt-orderable="false" data-dt-searchable="false">
+                            {{ __('app.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($facultyStats as $fs)
-                    @php
-                    $proportion = min(100, round($fs['total'] / $grandFacultyTotal * 100));
-                    $academicProgressTarget = ($hasAcademicTarget && !empty($fs['academic_target_total'])) ? min(100, round($fs['academic'] / $fs['academic_target_total'] * 100)) : 0;
-                    $employerProgressTarget = ($hasEmployerTarget && !empty($fs['employer_target_total'])) ? min(100, round($fs['employer'] / $fs['employer_target_total'] * 100)) : 0;
-                    @endphp
-                    <tr>
-                        <td>
-                            <div class="fac-name">
-                                <div class="fac-chip">{{ $fs['faculty']->code }}</div>
-                                <div class="fac-text">
-                                    <span class="fac-title">{{ $fs['faculty']->name }}</span>
-                                    <span class="fac-code">{{ $fs['faculty']->code }}</span>
+                    @foreach ($facultyStats as $fs)
+                        @php
+                            $proportion = min(100, round(($fs['total'] / $grandFacultyTotal) * 100));
+                            $academicProgressTarget =
+                                $hasAcademicTarget && !empty($fs['academic_target_total'])
+                                    ? min(100, round(($fs['academic'] / $fs['academic_target_total']) * 100))
+                                    : 0;
+                            $employerProgressTarget =
+                                $hasEmployerTarget && !empty($fs['employer_target_total'])
+                                    ? min(100, round(($fs['employer'] / $fs['employer_target_total']) * 100))
+                                    : 0;
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="fac-name">
+                                    <div class="fac-chip">{{ $fs['faculty']->code }}</div>
+                                    <div class="fac-text">
+                                        <span class="fac-title">{{ $fs['faculty']->name }}</span>
+                                        <span class="fac-code">{{ $fs['faculty']->code }}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td class="metric-cell" style="color:#1d4ed8;">{{ $fs['academic'] }}</td>
-                        <td class="metric-cell" style="color:#c2410c;">{{ $fs['employer'] }}</td>
-                        <td class="metric-cell" style="color:#1e293b;">{{ $fs['total'] }}</td>
-                        <td class="progress-cell" data-order="{{ $proportion }}">
-                            <div class="progress-meta">
-                                <span>{{ $fs['total'] }} data</span>
-                                <span>{{ $proportion }}%</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width:{{ $proportion }}%;"></div>
-                            </div>
-                        </td>
-                        @if($hasAcademicTarget)
-                        <td class="progress-cell" data-order="{{ $academicProgressTarget }}">
-                            @if(!empty($fs['academic_target_total']))
-                            <div class="progress-meta">
-                                <span>{{ $fs['academic'] }} / {{ number_format($fs['academic_target_total']) }}{{ $fs['academic_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
-                                <span style="color:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $academicProgressTarget }}%</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width:{{ $academicProgressTarget }}%;background:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
-                            </div>
-                            @else
-                            <span style="color:#9ca3af;">—</span>
+                            </td>
+                            <td class="metric-cell" style="color:#1d4ed8;">{{ $fs['academic'] }}</td>
+                            <td class="metric-cell" style="color:#c2410c;">{{ $fs['employer'] }}</td>
+                            <td class="metric-cell" style="color:#1e293b;">{{ $fs['total'] }}</td>
+                            <td class="progress-cell" data-order="{{ $proportion }}">
+                                <div class="progress-meta">
+                                    <span>{{ $fs['total'] }} data</span>
+                                    <span>{{ $proportion }}%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width:{{ $proportion }}%;"></div>
+                                </div>
+                            </td>
+                            @if ($hasAcademicTarget)
+                                <td class="progress-cell" data-order="{{ $academicProgressTarget }}">
+                                    @if (!empty($fs['academic_target_total']))
+                                        <div class="progress-meta">
+                                            <span>{{ $fs['academic'] }} /
+                                                {{ number_format($fs['academic_target_total']) }}{{ $fs['academic_target_is_specific'] ? '' : ' (' . __('admin.target_global_fallback') . ')' }}</span>
+                                            <span
+                                                style="color:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $academicProgressTarget }}%</span>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill"
+                                                style="width:{{ $academicProgressTarget }}%;background:{{ $academicProgressTarget >= 100 ? '#16a34a' : '#f37021' }};">
+                                            </div>
+                                        </div>
+                                    @else
+                                        <span style="color:#9ca3af;">—</span>
+                                    @endif
+                                </td>
                             @endif
-                        </td>
-                        @endif
-                        @if($hasEmployerTarget)
-                        <td class="progress-cell" data-order="{{ $employerProgressTarget }}">
-                            @if(!empty($fs['employer_target_total']))
-                            <div class="progress-meta">
-                                <span>{{ $fs['employer'] }} / {{ number_format($fs['employer_target_total']) }}{{ $fs['employer_target_is_specific'] ? '' : ' ('.__('admin.target_global_fallback').')' }}</span>
-                                <span style="color:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $employerProgressTarget }}%</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width:{{ $employerProgressTarget }}%;background:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};"></div>
-                            </div>
-                            @else
-                            <span style="color:#9ca3af;">—</span>
+                            @if ($hasEmployerTarget)
+                                <td class="progress-cell" data-order="{{ $employerProgressTarget }}">
+                                    @if (!empty($fs['employer_target_total']))
+                                        <div class="progress-meta">
+                                            <span>{{ $fs['employer'] }} /
+                                                {{ number_format($fs['employer_target_total']) }}{{ $fs['employer_target_is_specific'] ? '' : ' (' . __('admin.target_global_fallback') . ')' }}</span>
+                                            <span
+                                                style="color:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};font-weight:700;">{{ $employerProgressTarget }}%</span>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill"
+                                                style="width:{{ $employerProgressTarget }}%;background:{{ $employerProgressTarget >= 100 ? '#16a34a' : '#f37021' }};">
+                                            </div>
+                                        </div>
+                                    @else
+                                        <span style="color:#9ca3af;">—</span>
+                                    @endif
+                                </td>
                             @endif
-                        </td>
-                        @endif
-                        <td style="text-align:center;">
-                            @if($fs['total'] > 0)
-                            <span class="badge badge-validated">{{ __('app.active') }}</span>
-                            @else
-                            <span class="badge badge-need_revision">{{ __('app.inactive') }}</span>
-                            @endif
-                        </td>
-                        <td style="text-align:center;">
-                            <a href="{{ route('peer-records.index', 'academic') }}?faculty_id={{ $fs['faculty']->id }}" class="btn btn-secondary btn-sm">{{ __('admin.recent_records') }}</a>
-                        </td>
-                    </tr>
+                            <td style="text-align:center;">
+                                @if ($fs['total'] > 0)
+                                    <span class="badge badge-validated">{{ __('app.active') }}</span>
+                                @else
+                                    <span class="badge badge-need_revision">{{ __('app.inactive') }}</span>
+                                @endif
+                            </td>
+                            <td style="text-align:center;">
+                                <a href="{{ route('peer-records.index', 'academic') }}?faculty_id={{ $fs['faculty']->id }}"
+                                    class="btn btn-secondary btn-sm">{{ __('admin.recent_records') }}</a>
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
@@ -1860,29 +2140,29 @@
         const allYears = @json($year === 0);
 
         const phpStats = {
-            academicTotal: @json($stats['academic_total'])
-            , employerTotal: @json($stats['employer_total'])
-            , validated: @json($stats['validated'])
-            , locked: @json($stats['locked'])
-            , needRevision: @json($stats['need_revision'])
-            , total: @json($stats['total'])
+            academicTotal: @json($stats['academic_total']),
+            employerTotal: @json($stats['employer_total']),
+            validated: @json($stats['validated']),
+            locked: @json($stats['locked']),
+            needRevision: @json($stats['need_revision']),
+            total: @json($stats['total'])
         };
 
         const distData = {
-            department: @json($topDepartments)
-            , institution: @json($topInstitutions)
-            , job_title: @json($topJobTitles)
-            , position: @json($topPositions)
-            , industry: @json($topIndustries)
-            , company: @json($topCompanies)
-            , country: @json($topCountries)
-            , territory: @json($topTerritories)
+            department: @json($topDepartments),
+            institution: @json($topInstitutions),
+            job_title: @json($topJobTitles),
+            position: @json($topPositions),
+            industry: @json($topIndustries),
+            company: @json($topCompanies),
+            country: @json($topCountries),
+            territory: @json($topTerritories)
         };
 
         const chartColors = {
-            academic: '#3b82f6'
-            , employer: '#F37021'
-        , };
+            academic: '#3b82f6',
+            employer: '#F37021',
+        };
 
         const formatPercent = (value, total) => total > 0 ? `${Math.round((value / total) * 100)}%` : '0%';
 
@@ -1903,11 +2183,11 @@
         };
 
         const percentLabelPlugin = {
-            id: 'percentLabelPlugin'
-            , afterDatasetsDraw(chart) {
+            id: 'percentLabelPlugin',
+            afterDatasetsDraw(chart) {
                 const {
-                    ctx
-                    , chartArea
+                    ctx,
+                    chartArea
                 } = chart;
                 const chartType = chart.config.type;
                 const pluginOpts = chart.options.plugins.percentLabelPlugin;
@@ -1981,8 +2261,8 @@
 
         // ── Wordcloud value/percent overlay ──────────────────
         const wcValuePlugin = {
-            id: 'wcValuePlugin'
-            , afterDraw(chart) {
+            id: 'wcValuePlugin',
+            afterDraw(chart) {
                 if (chart.config.type !== 'wordCloud') return;
                 // Read from raw config to avoid Chart.js option resolution stripping objects
                 const rawPlugins = (chart.config.options || {}).plugins || {};
@@ -1996,9 +2276,9 @@
                 } = chart;
                 const meta = chart.getDatasetMeta(0);
                 const {
-                    rows
-                    , vals
-                    , total
+                    rows,
+                    vals,
+                    total
                 } = opts;
 
                 ctx.save();
@@ -2102,23 +2382,23 @@
             const chartType = document.getElementById('facultyChartType').value;
             const seriesMode = document.getElementById('facultyChartSeries').value;
             const lineOptions = chartType === 'line' ? {
-                fill: false
-                , tension: .32
-                , pointRadius: 4
-                , pointHoverRadius: 5
+                fill: false,
+                tension: .32,
+                pointRadius: 4,
+                pointHoverRadius: 5
             } : {
-                borderRadius: 5
-                , borderSkipped: false
+                borderRadius: 5,
+                borderSkipped: false
             };
 
             const datasetFor = (key, label) => ({
-                label
-                , data: rows.map((row) => row[key])
-                , backgroundColor: chartType === 'line' ? `${chartColors[key]}22` : chartColors[key]
-                , borderColor: chartColors[key]
-                , borderWidth: chartType === 'line' ? 2 : 0
-                , ...lineOptions
-            , });
+                label,
+                data: rows.map((row) => row[key]),
+                backgroundColor: chartType === 'line' ? `${chartColors[key]}22` : chartColors[key],
+                borderColor: chartColors[key],
+                borderWidth: chartType === 'line' ? 2 : 0,
+                ...lineOptions,
+            });
 
             if (seriesMode === 'academic') {
                 return [datasetFor('academic', 'Academic')];
@@ -2145,73 +2425,75 @@
                 rows.map((row) => row.code);
 
             facultyChart = new Chart(document.getElementById('facChart'), {
-                type: chartType
-                , data: {
-                    labels
-                    , datasets: buildFacultyDatasets(rows)
-                , }
-                , options: {
-                    responsive: true
-                    , maintainAspectRatio: true
-                    , layout: {
+                type: chartType,
+                data: {
+                    labels,
+                    datasets: buildFacultyDatasets(rows),
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    layout: {
                         padding: {
                             top: 20
                         }
-                    }
-                    , plugins: {
+                    },
+                    plugins: {
                         percentLabelPlugin: {
                             mode: labelMode
-                        }
-                        , legend: {
-                            position: 'top'
-                            , labels: {
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                    , weight: 600
-                                }
-                                , boxWidth: 10
+                                    family: 'Montserrat',
+                                    size: 11,
+                                    weight: 600
+                                },
+                                boxWidth: 10
                             }
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 afterLabel(context) {
-                                    const total = context.chart.data.datasets.reduce((sum, dataset, datasetIndex) => {
+                                    const total = context.chart.data.datasets.reduce((sum, dataset,
+                                        datasetIndex) => {
                                         if (!context.chart.isDatasetVisible(datasetIndex)) {
                                             return sum;
                                         }
 
-                                        return sum + dataset.data.reduce((dataSum, value) => dataSum + Number(value || 0), 0);
+                                        return sum + dataset.data.reduce((dataSum, value) => dataSum +
+                                            Number(value || 0), 0);
                                     }, 0);
 
                                     return `Persentase: ${formatPercent(context.parsed.y, total)}`;
                                 }
                             }
                         }
-                    }
-                    , scales: {
+                    },
+                    scales: {
                         x: {
                             grid: {
                                 display: false
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
+                                    family: 'Montserrat',
+                                    size: 10
                                 }
                             }
-                        }
-                        , y: {
-                            beginAtZero: true
-                            , grid: {
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
                                 color: '#eef2f7'
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
-                                }
-                                , precision: 0
+                                    family: 'Montserrat',
+                                    size: 10
+                                },
+                                precision: 0
                             }
                         }
                     }
@@ -2227,75 +2509,75 @@
 
                 if (seriesMode === 'academic') {
                     return {
-                        isBar: true
-                        , labels: years
-                        , datasets: [{
-                            label: 'Academic'
-                            , data: yearlyStats.map((r) => r.academic)
-                            , backgroundColor: chartColors.academic
-                            , borderWidth: 0
-                            , borderRadius: 5
+                        isBar: true,
+                        labels: years,
+                        datasets: [{
+                            label: 'Academic',
+                            data: yearlyStats.map((r) => r.academic),
+                            backgroundColor: chartColors.academic,
+                            borderWidth: 0,
+                            borderRadius: 5
                         }]
                     };
                 }
 
                 if (seriesMode === 'employer') {
                     return {
-                        isBar: true
-                        , labels: years
-                        , datasets: [{
-                            label: 'Employer'
-                            , data: yearlyStats.map((r) => r.employer)
-                            , backgroundColor: chartColors.employer
-                            , borderWidth: 0
-                            , borderRadius: 5
+                        isBar: true,
+                        labels: years,
+                        datasets: [{
+                            label: 'Employer',
+                            data: yearlyStats.map((r) => r.employer),
+                            backgroundColor: chartColors.employer,
+                            borderWidth: 0,
+                            borderRadius: 5
                         }]
                     };
                 }
 
                 return {
-                    isBar: true
-                    , labels: years
-                    , datasets: [{
-                        label: 'Academic'
-                        , data: yearlyStats.map((r) => r.academic)
-                        , backgroundColor: chartColors.academic
-                        , borderWidth: 0
-                        , borderRadius: 5
+                    isBar: true,
+                    labels: years,
+                    datasets: [{
+                        label: 'Academic',
+                        data: yearlyStats.map((r) => r.academic),
+                        backgroundColor: chartColors.academic,
+                        borderWidth: 0,
+                        borderRadius: 5
                     }, {
-                        label: 'Employer'
-                        , data: yearlyStats.map((r) => r.employer)
-                        , backgroundColor: chartColors.employer
-                        , borderWidth: 0
-                        , borderRadius: 5
+                        label: 'Employer',
+                        data: yearlyStats.map((r) => r.employer),
+                        backgroundColor: chartColors.employer,
+                        borderWidth: 0,
+                        borderRadius: 5
                     }]
                 };
             }
 
             if (seriesMode === 'academic') {
                 return {
-                    isBar: false
-                    , labels: ['Academic']
-                    , data: [phpStats.academicTotal]
-                    , colors: [chartColors.academic]
-                , };
+                    isBar: false,
+                    labels: ['Academic'],
+                    data: [phpStats.academicTotal],
+                    colors: [chartColors.academic],
+                };
             }
 
             if (seriesMode === 'employer') {
                 return {
-                    isBar: false
-                    , labels: ['Employer']
-                    , data: [phpStats.employerTotal]
-                    , colors: [chartColors.employer]
-                , };
+                    isBar: false,
+                    labels: ['Employer'],
+                    data: [phpStats.employerTotal],
+                    colors: [chartColors.employer],
+                };
             }
 
             return {
-                isBar: false
-                , labels: ['Academic', 'Employer']
-                , data: [phpStats.academicTotal, phpStats.employerTotal]
-                , colors: [chartColors.academic, chartColors.employer]
-            , };
+                isBar: false,
+                labels: ['Academic', 'Employer'],
+                data: [phpStats.academicTotal, phpStats.employerTotal],
+                colors: [chartColors.academic, chartColors.employer],
+            };
         };
 
         const renderTypeChart = () => {
@@ -2315,30 +2597,30 @@
                 canvas.style.height = '';
 
                 typeChart = new Chart(canvas, {
-                    type: 'bar'
-                    , data: {
-                        labels: chartData.labels
-                        , datasets: chartData.datasets
-                    }
-                    , options: {
-                        responsive: true
-                        , maintainAspectRatio: true
-                        , plugins: {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: chartData.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
                             percentLabelPlugin: {
                                 mode: labelMode
-                            }
-                            , legend: {
-                                position: 'top'
-                                , labels: {
+                            },
+                            legend: {
+                                position: 'top',
+                                labels: {
                                     font: {
-                                        family: 'Montserrat'
-                                        , size: 11
-                                        , weight: 600
-                                    }
-                                    , boxWidth: 10
+                                        family: 'Montserrat',
+                                        size: 11,
+                                        weight: 600
+                                    },
+                                    boxWidth: 10
                                 }
-                            }
-                            , tooltip: {
+                            },
+                            tooltip: {
                                 callbacks: {
                                     afterLabel(context) {
                                         const total = yearlyStats[context.dataIndex] ?
@@ -2347,30 +2629,30 @@
                                     }
                                 }
                             }
-                        }
-                        , scales: {
+                        },
+                        scales: {
                             x: {
                                 grid: {
                                     display: false
-                                }
-                                , ticks: {
+                                },
+                                ticks: {
                                     font: {
-                                        family: 'Montserrat'
-                                        , size: 10
+                                        family: 'Montserrat',
+                                        size: 10
                                     }
                                 }
-                            }
-                            , y: {
-                                beginAtZero: true
-                                , grid: {
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
                                     color: '#eef2f7'
-                                }
-                                , ticks: {
+                                },
+                                ticks: {
                                     font: {
-                                        family: 'Montserrat'
-                                        , size: 10
-                                    }
-                                    , precision: 0
+                                        family: 'Montserrat',
+                                        size: 10
+                                    },
+                                    precision: 0
                                 }
                             }
                         }
@@ -2383,29 +2665,30 @@
             canvas.setAttribute('height', '170');
 
             typeChart = new Chart(canvas, {
-                type: chartType
-                , data: {
-                    labels: chartData.labels
-                    , datasets: [{
-                        data: chartData.data
-                        , backgroundColor: chartData.colors
-                        , borderWidth: 0
+                type: chartType,
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        data: chartData.data,
+                        backgroundColor: chartData.colors,
+                        borderWidth: 0
                     }]
-                }
-                , options: {
-                    responsive: false
-                    , cutout: chartType === 'doughnut' ? '66%' : 0
-                    , plugins: {
+                },
+                options: {
+                    responsive: false,
+                    cutout: chartType === 'doughnut' ? '66%' : 0,
+                    plugins: {
                         percentLabelPlugin: {
                             mode: labelMode
-                        }
-                        , legend: {
+                        },
+                        legend: {
                             display: false
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 label(context) {
-                                    const total = context.dataset.data.reduce((sum, value) => sum + Number(value || 0), 0);
+                                    const total = context.dataset.data.reduce((sum, value) => sum + Number(
+                                        value || 0), 0);
                                     return `${context.label}: ${context.parsed} (${formatPercent(context.parsed, total)})`;
                                 }
                             }
@@ -2441,223 +2724,223 @@
 
         // Country name → ISO 3166-1 numeric (for choropleth matching world-atlas)
         const countryNameToISO = {
-            'Afghanistan': 4
-            , 'Albania': 8
-            , 'Algeria': 12
-            , 'Angola': 24
-            , 'Argentina': 32
-            , 'Armenia': 51
-            , 'Australia': 36
-            , 'Austria': 40
-            , 'Azerbaijan': 31
-            , 'Bahrain': 48
-            , 'Bangladesh': 50
-            , 'Belgium': 56
-            , 'Bolivia': 68
-            , 'Bosnia and Herzegovina': 70
-            , 'Brazil': 76
-            , 'Bulgaria': 100
-            , 'Cambodia': 116
-            , 'Canada': 124
-            , 'Chile': 152
-            , 'China': 156
-            , 'Colombia': 170
-            , 'Croatia': 191
-            , 'Cuba': 192
-            , 'Czech Republic': 203
-            , 'Denmark': 208
-            , 'Ecuador': 218
-            , 'Egypt': 818
-            , 'Ethiopia': 231
-            , 'Finland': 246
-            , 'France': 250
-            , 'Germany': 276
-            , 'Ghana': 288
-            , 'Greece': 300
-            , 'Hong Kong': 344
-            , 'Hungary': 348
-            , 'India': 356
-            , 'Indonesia': 360
-            , 'Iran': 364
-            , 'Iraq': 368
-            , 'Ireland': 372
-            , 'Israel': 376
-            , 'Italy': 380
-            , 'Japan': 392
-            , 'Jordan': 400
-            , 'Kazakhstan': 398
-            , 'Kenya': 404
-            , 'Kuwait': 414
-            , 'Lebanon': 422
-            , 'Libya': 434
-            , 'Malaysia': 458
-            , 'Mexico': 484
-            , 'Morocco': 504
-            , 'Myanmar': 104
-            , 'Nepal': 524
-            , 'Netherlands': 528
-            , 'New Zealand': 554
-            , 'Nigeria': 566
-            , 'North Korea': 408
-            , 'Norway': 578
-            , 'Oman': 512
-            , 'Pakistan': 586
-            , 'Peru': 604
-            , 'Philippines': 608
-            , 'Poland': 616
-            , 'Portugal': 620
-            , 'Qatar': 634
-            , 'Romania': 642
-            , 'Russia': 643
-            , 'Saudi Arabia': 682
-            , 'Serbia': 688
-            , 'Singapore': 702
-            , 'South Africa': 710
-            , 'South Korea': 410
-            , 'Spain': 724
-            , 'Sri Lanka': 144
-            , 'Sudan': 736
-            , 'Sweden': 752
-            , 'Switzerland': 756
-            , 'Syria': 760
-            , 'Taiwan': 158
-            , 'Thailand': 764
-            , 'Tunisia': 788
-            , 'Turkey': 792
-            , 'Ukraine': 804
-            , 'United Arab Emirates': 784
-            , 'United Kingdom': 826
-            , 'United States': 840
-            , 'Vietnam': 704
-            , 'Yemen': 887
-            , 'Zimbabwe': 716
-        , };
+            'Afghanistan': 4,
+            'Albania': 8,
+            'Algeria': 12,
+            'Angola': 24,
+            'Argentina': 32,
+            'Armenia': 51,
+            'Australia': 36,
+            'Austria': 40,
+            'Azerbaijan': 31,
+            'Bahrain': 48,
+            'Bangladesh': 50,
+            'Belgium': 56,
+            'Bolivia': 68,
+            'Bosnia and Herzegovina': 70,
+            'Brazil': 76,
+            'Bulgaria': 100,
+            'Cambodia': 116,
+            'Canada': 124,
+            'Chile': 152,
+            'China': 156,
+            'Colombia': 170,
+            'Croatia': 191,
+            'Cuba': 192,
+            'Czech Republic': 203,
+            'Denmark': 208,
+            'Ecuador': 218,
+            'Egypt': 818,
+            'Ethiopia': 231,
+            'Finland': 246,
+            'France': 250,
+            'Germany': 276,
+            'Ghana': 288,
+            'Greece': 300,
+            'Hong Kong': 344,
+            'Hungary': 348,
+            'India': 356,
+            'Indonesia': 360,
+            'Iran': 364,
+            'Iraq': 368,
+            'Ireland': 372,
+            'Israel': 376,
+            'Italy': 380,
+            'Japan': 392,
+            'Jordan': 400,
+            'Kazakhstan': 398,
+            'Kenya': 404,
+            'Kuwait': 414,
+            'Lebanon': 422,
+            'Libya': 434,
+            'Malaysia': 458,
+            'Mexico': 484,
+            'Morocco': 504,
+            'Myanmar': 104,
+            'Nepal': 524,
+            'Netherlands': 528,
+            'New Zealand': 554,
+            'Nigeria': 566,
+            'North Korea': 408,
+            'Norway': 578,
+            'Oman': 512,
+            'Pakistan': 586,
+            'Peru': 604,
+            'Philippines': 608,
+            'Poland': 616,
+            'Portugal': 620,
+            'Qatar': 634,
+            'Romania': 642,
+            'Russia': 643,
+            'Saudi Arabia': 682,
+            'Serbia': 688,
+            'Singapore': 702,
+            'South Africa': 710,
+            'South Korea': 410,
+            'Spain': 724,
+            'Sri Lanka': 144,
+            'Sudan': 736,
+            'Sweden': 752,
+            'Switzerland': 756,
+            'Syria': 760,
+            'Taiwan': 158,
+            'Thailand': 764,
+            'Tunisia': 788,
+            'Turkey': 792,
+            'Ukraine': 804,
+            'United Arab Emirates': 784,
+            'United Kingdom': 826,
+            'United States': 840,
+            'Vietnam': 704,
+            'Yemen': 887,
+            'Zimbabwe': 716,
+        };
 
         // City / territory coordinates (lat, lng)
         const territoryCoords = {
             // Indonesia
-            'Jakarta': [-6.2088, 106.8456]
-            , 'Bandung': [-6.9175, 107.6191]
-            , 'Semarang': [-6.9932, 110.4203]
-            , 'Surabaya': [-7.2575, 112.7521]
-            , 'Yogyakarta': [-7.7972, 110.3688]
-            , 'Medan': [3.5952, 98.6722]
-            , 'Makassar': [-5.1477, 119.4327]
-            , 'Bali': [-8.3405, 115.0920]
-            , 'Cilegon': [-6.0174, 106.0580]
-            , 'Malang': [-7.9666, 112.6326]
-            , 'Batam': [1.1301, 104.0529]
-            , 'Padang': [-0.9471, 100.4172],
+            'Jakarta': [-6.2088, 106.8456],
+            'Bandung': [-6.9175, 107.6191],
+            'Semarang': [-6.9932, 110.4203],
+            'Surabaya': [-7.2575, 112.7521],
+            'Yogyakarta': [-7.7972, 110.3688],
+            'Medan': [3.5952, 98.6722],
+            'Makassar': [-5.1477, 119.4327],
+            'Bali': [-8.3405, 115.0920],
+            'Cilegon': [-6.0174, 106.0580],
+            'Malang': [-7.9666, 112.6326],
+            'Batam': [1.1301, 104.0529],
+            'Padang': [-0.9471, 100.4172],
             // USA
-            'Massachusetts': [42.4072, -71.3824]
-            , 'California': [36.7783, -119.4179]
-            , 'New York': [40.7128, -74.0060]
-            , 'Texas': [31.9686, -99.9018]
-            , 'Washington D.C.': [38.9072, -77.0369]
-            , 'Illinois': [40.6331, -89.3985]
-            , 'Florida': [27.6648, -81.5158]
-            , 'Ohio': [40.4173, -82.9071],
+            'Massachusetts': [42.4072, -71.3824],
+            'California': [36.7783, -119.4179],
+            'New York': [40.7128, -74.0060],
+            'Texas': [31.9686, -99.9018],
+            'Washington D.C.': [38.9072, -77.0369],
+            'Illinois': [40.6331, -89.3985],
+            'Florida': [27.6648, -81.5158],
+            'Ohio': [40.4173, -82.9071],
             // Japan
-            'Tokyo': [35.6762, 139.6503]
-            , 'Osaka': [34.6937, 135.5023]
-            , 'Kyoto': [35.0116, 135.7681]
-            , 'Yokohama': [35.4437, 139.6380]
-            , 'Sapporo': [43.0618, 141.3545],
+            'Tokyo': [35.6762, 139.6503],
+            'Osaka': [34.6937, 135.5023],
+            'Kyoto': [35.0116, 135.7681],
+            'Yokohama': [35.4437, 139.6380],
+            'Sapporo': [43.0618, 141.3545],
             // UK
-            'London': [51.5074, -0.1278]
-            , 'Oxford': [51.7520, -1.2577]
-            , 'Cambridge': [52.2053, 0.1218]
-            , 'Edinburgh': [55.9533, -3.1883]
-            , 'Manchester': [53.4808, -2.2426],
+            'London': [51.5074, -0.1278],
+            'Oxford': [51.7520, -1.2577],
+            'Cambridge': [52.2053, 0.1218],
+            'Edinburgh': [55.9533, -3.1883],
+            'Manchester': [53.4808, -2.2426],
             // China
-            'Beijing': [39.9042, 116.4074]
-            , 'Shanghai': [31.2304, 121.4737]
-            , 'Hangzhou': [30.2741, 120.1551]
-            , 'Guangzhou': [23.1291, 113.2644]
-            , 'Shenzhen': [22.5431, 114.0579]
-            , 'Wuhan': [30.5928, 114.3055],
+            'Beijing': [39.9042, 116.4074],
+            'Shanghai': [31.2304, 121.4737],
+            'Hangzhou': [30.2741, 120.1551],
+            'Guangzhou': [23.1291, 113.2644],
+            'Shenzhen': [22.5431, 114.0579],
+            'Wuhan': [30.5928, 114.3055],
             // Malaysia
-            'Kuala Lumpur': [3.1390, 101.6869]
-            , 'Penang': [5.4141, 100.3288]
-            , 'Johor': [1.4927, 103.7414]
-            , 'Bangi': [2.9617, 101.7765]
-            , 'Cyberjaya': [2.9213, 101.6559],
+            'Kuala Lumpur': [3.1390, 101.6869],
+            'Penang': [5.4141, 100.3288],
+            'Johor': [1.4927, 103.7414],
+            'Bangi': [2.9617, 101.7765],
+            'Cyberjaya': [2.9213, 101.6559],
             // Singapore
             'Singapore': [1.3521, 103.8198],
             // India
-            'Delhi': [28.6139, 77.2090]
-            , 'Mumbai': [19.0760, 72.8777]
-            , 'Bangalore': [12.9716, 77.5946]
-            , 'Chennai': [13.0827, 80.2707]
-            , 'Hyderabad': [17.3850, 78.4867]
-            , 'Pune': [18.5204, 73.8567],
+            'Delhi': [28.6139, 77.2090],
+            'Mumbai': [19.0760, 72.8777],
+            'Bangalore': [12.9716, 77.5946],
+            'Chennai': [13.0827, 80.2707],
+            'Hyderabad': [17.3850, 78.4867],
+            'Pune': [18.5204, 73.8567],
             // Europe
-            'Paris': [48.8566, 2.3522]
-            , 'Berlin': [52.5200, 13.4050]
-            , 'Munich': [48.1351, 11.5820]
-            , 'Aachen': [50.7753, 6.0839]
-            , 'Stuttgart': [48.7758, 9.1829]
-            , 'Frankfurt': [50.1109, 8.6821]
-            , 'Amsterdam': [52.3676, 4.9041]
-            , 'The Hague': [52.0705, 4.3007]
-            , 'Wageningen': [51.9692, 5.6636]
-            , 'Warsaw': [52.2297, 21.0122]
-            , 'Lyngby': [55.7704, 12.5237]
-            , 'Copenhagen': [55.6761, 12.5683]
-            , 'Brussels': [50.8503, 4.3517]
-            , 'Vienna': [48.2082, 16.3738]
-            , 'Zurich': [47.3769, 8.5417]
-            , 'Stockholm': [59.3293, 18.0686]
-            , 'Oslo': [59.9139, 10.7522]
-            , 'Helsinki': [60.1699, 24.9384]
-            , 'Rome': [41.9028, 12.4964]
-            , 'Milan': [45.4654, 9.1859]
-            , 'Madrid': [40.4168, -3.7038]
-            , 'Lisbon': [38.7223, -9.1393]
-            , 'Prague': [50.0755, 14.4378]
-            , 'Budapest': [47.4979, 19.0402]
-            , 'Bucharest': [44.4268, 26.1025]
-            , 'Athens': [37.9838, 23.7275],
+            'Paris': [48.8566, 2.3522],
+            'Berlin': [52.5200, 13.4050],
+            'Munich': [48.1351, 11.5820],
+            'Aachen': [50.7753, 6.0839],
+            'Stuttgart': [48.7758, 9.1829],
+            'Frankfurt': [50.1109, 8.6821],
+            'Amsterdam': [52.3676, 4.9041],
+            'The Hague': [52.0705, 4.3007],
+            'Wageningen': [51.9692, 5.6636],
+            'Warsaw': [52.2297, 21.0122],
+            'Lyngby': [55.7704, 12.5237],
+            'Copenhagen': [55.6761, 12.5683],
+            'Brussels': [50.8503, 4.3517],
+            'Vienna': [48.2082, 16.3738],
+            'Zurich': [47.3769, 8.5417],
+            'Stockholm': [59.3293, 18.0686],
+            'Oslo': [59.9139, 10.7522],
+            'Helsinki': [60.1699, 24.9384],
+            'Rome': [41.9028, 12.4964],
+            'Milan': [45.4654, 9.1859],
+            'Madrid': [40.4168, -3.7038],
+            'Lisbon': [38.7223, -9.1393],
+            'Prague': [50.0755, 14.4378],
+            'Budapest': [47.4979, 19.0402],
+            'Bucharest': [44.4268, 26.1025],
+            'Athens': [37.9838, 23.7275],
             // South Korea
-            'Seoul': [37.5665, 126.9780]
-            , 'Busan': [35.1796, 129.0756]
-            , 'Suwon': [37.2636, 127.0286],
+            'Seoul': [37.5665, 126.9780],
+            'Busan': [35.1796, 129.0756],
+            'Suwon': [37.2636, 127.0286],
             // Australia
-            'Sydney': [-33.8688, 151.2093]
-            , 'Melbourne': [-37.8136, 144.9631]
-            , 'Brisbane': [-27.4698, 153.0251]
-            , 'Victoria': [-37.8136, 144.9631]
-            , 'Queensland': [-27.4698, 153.0251]
-            , 'Perth': [-31.9505, 115.8605],
+            'Sydney': [-33.8688, 151.2093],
+            'Melbourne': [-37.8136, 144.9631],
+            'Brisbane': [-27.4698, 153.0251],
+            'Victoria': [-37.8136, 144.9631],
+            'Queensland': [-27.4698, 153.0251],
+            'Perth': [-31.9505, 115.8605],
             // Middle East
-            'Dubai': [25.2048, 55.2708]
-            , 'Abu Dhabi': [24.4539, 54.3773]
-            , 'Riyadh': [24.7136, 46.6753]
-            , 'Dhahran': [26.2172, 50.1971]
-            , 'Doha': [25.2854, 51.5310]
-            , 'Beirut': [33.8938, 35.5018]
-            , 'Amman': [31.9539, 35.9106]
-            , 'Tel Aviv': [32.0853, 34.7818],
+            'Dubai': [25.2048, 55.2708],
+            'Abu Dhabi': [24.4539, 54.3773],
+            'Riyadh': [24.7136, 46.6753],
+            'Dhahran': [26.2172, 50.1971],
+            'Doha': [25.2854, 51.5310],
+            'Beirut': [33.8938, 35.5018],
+            'Amman': [31.9539, 35.9106],
+            'Tel Aviv': [32.0853, 34.7818],
             // East Asia
-            'Taipei': [25.0330, 121.5654]
-            , 'Keelung': [25.1276, 121.7392]
-            , 'Hong Kong': [22.3193, 114.1694]
-            , 'Hanoi': [21.0285, 105.8542]
-            , 'Ho Chi Minh City': [10.8231, 106.6297]
-            , 'Can Tho': [10.0341, 105.7878]
-            , 'Bangkok': [13.7563, 100.5018]
-            , 'Manila': [14.5995, 120.9842],
+            'Taipei': [25.0330, 121.5654],
+            'Keelung': [25.1276, 121.7392],
+            'Hong Kong': [22.3193, 114.1694],
+            'Hanoi': [21.0285, 105.8542],
+            'Ho Chi Minh City': [10.8231, 106.6297],
+            'Can Tho': [10.0341, 105.7878],
+            'Bangkok': [13.7563, 100.5018],
+            'Manila': [14.5995, 120.9842],
             // South Asia / Africa / Americas
-            'Dhaka': [23.8103, 90.4125]
-            , 'Karachi': [24.8607, 67.0011]
-            , 'São Paulo': [-23.5505, -46.6333]
-            , 'Buenos Aires': [-34.6037, -58.3816]
-            , 'Lagos': [6.5244, 3.3792]
-            , 'Nairobi': [-1.2921, 36.8219]
-            , 'Cairo': [30.0444, 31.2357]
-            , 'Johannesburg': [-26.2041, 28.0473]
-            , 'Cape Town': [-33.9249, 18.4241]
-        , };
+            'Dhaka': [23.8103, 90.4125],
+            'Karachi': [24.8607, 67.0011],
+            'São Paulo': [-23.5505, -46.6333],
+            'Buenos Aires': [-34.6037, -58.3816],
+            'Lagos': [6.5244, 3.3792],
+            'Nairobi': [-1.2921, 36.8219],
+            'Cairo': [30.0444, 31.2357],
+            'Johannesburg': [-26.2041, 28.0473],
+            'Cape Town': [-33.9249, 18.4241],
+        };
 
         // ── Map popup helper ────────────────────────────────
         const popupHtml = (r) => {
@@ -2673,35 +2956,35 @@
         // ── Basemap definitions ─────────────────────────────
         const BASEMAPS = {
             carto: {
-                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-                , opts: {
-                    attribution: '&copy; OSM &copy; CARTO'
-                    , subdomains: 'abcd'
-                    , maxZoom: 19
-                }
-            , }
-            , osm: {
-                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                , opts: {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    , maxZoom: 19
-                }
-            , }
-            , satellite: {
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-                , opts: {
-                    attribution: 'Tiles &copy; Esri'
-                    , maxZoom: 19
-                }
-            , }
-            , topo: {
-                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
-                , opts: {
-                    attribution: '&copy; OpenTopoMap'
-                    , maxZoom: 17
-                }
-            , }
-        , };
+                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+                opts: {
+                    attribution: '&copy; OSM &copy; CARTO',
+                    subdomains: 'abcd',
+                    maxZoom: 19
+                },
+            },
+            osm: {
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                opts: {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                    maxZoom: 19
+                },
+            },
+            satellite: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                opts: {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 19
+                },
+            },
+            topo: {
+                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+                opts: {
+                    attribution: '&copy; OpenTopoMap',
+                    maxZoom: 17
+                },
+            },
+        };
         let activeTileLayer = null;
         let activeBasemapKey = 'carto';
 
@@ -2709,8 +2992,8 @@
         const ensureMap = () => {
             if (distLeafletMap) return;
             distLeafletMap = L.map('distMap', {
-                scrollWheelZoom: false
-                , zoomControl: true
+                scrollWheelZoom: false,
+                zoomControl: true
             }).setView([20, 10], 2);
             const bm = BASEMAPS[activeBasemapKey];
             activeTileLayer = L.tileLayer(bm.url, bm.opts).addTo(distLeafletMap);
@@ -2836,7 +3119,8 @@
                 if (iso != null) isoMap[String(iso)] = r;
             });
 
-            const getVal = (row) => series === 'academic' ? Number(row.academic) : series === 'employer' ? Number(row.employer) : Number(row.total);
+            const getVal = (row) => series === 'academic' ? Number(row.academic) : series === 'employer' ? Number(
+                row.employer) : Number(row.total);
             const vals = rows.map(getVal).filter(function(v) {
                 return v > 0;
             });
@@ -2845,21 +3129,17 @@
 
             // Color ramps per series
             const densityRamps = {
-                academic: ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a']
-                , employer: ['#ffedd5', '#fdba74', '#F37021', '#c2410c', '#7c2d12']
-                , mixed: ['#ede9fe', '#c4b5fd', '#8b5cf6', '#6d28d9', '#4c1d95']
-            , };
+                academic: ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
+                employer: ['#ffedd5', '#fdba74', '#F37021', '#c2410c', '#7c2d12'],
+                mixed: ['#ede9fe', '#c4b5fd', '#8b5cf6', '#6d28d9', '#4c1d95'],
+            };
             const rampKey = series === 'academic' ? 'academic' : series === 'employer' ? 'employer' : 'mixed';
             const ramp = densityRamps[rampKey];
 
             // Compute 5 equal-width breakpoints from actual values
             const step = maxVal / 5;
             const breaks = [
-                Math.ceil(step)
-                , Math.ceil(step * 2)
-                , Math.ceil(step * 3)
-                , Math.ceil(step * 4)
-                , maxVal
+                Math.ceil(step), Math.ceil(step * 2), Math.ceil(step * 3), Math.ceil(step * 4), maxVal
             ];
 
             // Presence mode: color by which type exists
@@ -2897,27 +3177,27 @@
                 style: function(feature) {
                     const row = isoMap[String(feature.id)];
                     if (!row) return {
-                        fillColor: '#f1f5f9'
-                        , color: '#e2e8f0'
-                        , weight: 0.5
-                        , fillOpacity: 0.5
+                        fillColor: '#f1f5f9',
+                        color: '#e2e8f0',
+                        weight: 0.5,
+                        fillOpacity: 0.5
                     };
                     return {
-                        fillColor: getColor(row)
-                        , color: '#fff'
-                        , weight: 0.8
-                        , fillOpacity: densityOpacity
+                        fillColor: getColor(row),
+                        color: '#fff',
+                        weight: 0.8,
+                        fillOpacity: densityOpacity
                     };
-                }
-                , onEachFeature: function(feature, layer) {
+                },
+                onEachFeature: function(feature, layer) {
                     const row = isoMap[String(feature.id)];
                     if (!row) return;
                     layer.bindPopup(popupHtml(row));
                     layer.on('mouseover', function() {
                         this.setStyle({
-                            weight: 2.5
-                            , color: '#F37021'
-                            , fillOpacity: 1
+                            weight: 2.5,
+                            color: '#F37021',
+                            fillOpacity: 1
                         });
                         this.bringToFront();
                     });
@@ -2936,74 +3216,61 @@
                 titleText = 'Kehadiran Data';
                 if (series === 'academic') {
                     levels = [{
-                            color: '#f1f5f9'
-                            , label: 'Tidak ada data'
-                        }
-                        , {
-                            color: '#3b82f6'
-                            , label: 'Academic'
-                        }
-                    , ];
+                        color: '#f1f5f9',
+                        label: 'Tidak ada data'
+                    }, {
+                        color: '#3b82f6',
+                        label: 'Academic'
+                    }, ];
                 } else if (series === 'employer') {
                     levels = [{
-                            color: '#f1f5f9'
-                            , label: 'Tidak ada data'
-                        }
-                        , {
-                            color: '#F37021'
-                            , label: 'Employer'
-                        }
-                    , ];
+                        color: '#f1f5f9',
+                        label: 'Tidak ada data'
+                    }, {
+                        color: '#F37021',
+                        label: 'Employer'
+                    }, ];
                 } else {
                     levels = [{
-                            color: '#f1f5f9'
-                            , label: 'Tidak ada data'
-                        }
-                        , {
-                            color: '#3b82f6'
-                            , label: 'Academic'
-                        }
-                        , {
-                            color: '#F37021'
-                            , label: 'Employer'
-                        }
-                        , {
-                            color: '#8b5cf6'
-                            , label: 'Keduanya'
-                        }
-                    , ];
+                        color: '#f1f5f9',
+                        label: 'Tidak ada data'
+                    }, {
+                        color: '#3b82f6',
+                        label: 'Academic'
+                    }, {
+                        color: '#F37021',
+                        label: 'Employer'
+                    }, {
+                        color: '#8b5cf6',
+                        label: 'Keduanya'
+                    }, ];
                 }
             } else {
                 titleText = 'Densitas: ' + seriesLabel;
                 levels = [{
-                        color: '#f1f5f9'
-                        , label: 'Tidak ada data'
-                    }
-                    , {
-                        color: ramp[0]
-                        , label: '1 – ' + breaks[0]
-                    }
-                    , {
-                        color: ramp[1]
-                        , label: (breaks[0] + 1) + ' – ' + breaks[1]
-                    }
-                    , {
-                        color: ramp[2]
-                        , label: (breaks[1] + 1) + ' – ' + breaks[2]
-                    }
-                    , {
-                        color: ramp[3]
-                        , label: (breaks[2] + 1) + ' – ' + breaks[3]
-                    }
-                    , {
-                        color: ramp[4]
-                        , label: (breaks[3] + 1) + ' – ' + breaks[4]
-                    }
-                , ];
+                    color: '#f1f5f9',
+                    label: 'Tidak ada data'
+                }, {
+                    color: ramp[0],
+                    label: '1 – ' + breaks[0]
+                }, {
+                    color: ramp[1],
+                    label: (breaks[0] + 1) + ' – ' + breaks[1]
+                }, {
+                    color: ramp[2],
+                    label: (breaks[1] + 1) + ' – ' + breaks[2]
+                }, {
+                    color: ramp[3],
+                    label: (breaks[2] + 1) + ' – ' + breaks[3]
+                }, {
+                    color: ramp[4],
+                    label: (breaks[3] + 1) + ' – ' + breaks[4]
+                }, ];
             }
 
             const levelHtml = levels.map(function(l) {
-                return '<span><i style="background:' + l.color + ';border:1px solid rgba(0,0,0,.08);"></i>' + l.label + '</span>';
+                return '<span><i style="background:' + l.color +
+                    ';border:1px solid rgba(0,0,0,.08);"></i>' + l.label + '</span>';
             }).join('');
             densityLegend.innerHTML = '<div class="dist-density-legend-title">' + titleText + '</div>' + levelHtml;
             densityLegend.classList.add('visible');
@@ -3026,7 +3293,8 @@
                 if (iso != null) isoMap[String(iso)] = r;
             });
 
-            const getVal = (row) => series === 'academic' ? Number(row.academic) : series === 'employer' ? Number(row.employer) : Number(row.total);
+            const getVal = (row) => series === 'academic' ? Number(row.academic) : series === 'employer' ? Number(
+                row.employer) : Number(row.total);
 
             const INDONESIA_ISO = '360';
             const COLOR_DOMESTIC = '#10b981';
@@ -3043,35 +3311,35 @@
                     const isoStr = String(feature.id);
                     const row = isoMap[isoStr];
                     if (!row) return {
-                        fillColor: '#f1f5f9'
-                        , color: '#e2e8f0'
-                        , weight: 0.5
-                        , fillOpacity: 0.5
+                        fillColor: '#f1f5f9',
+                        color: '#e2e8f0',
+                        weight: 0.5,
+                        fillOpacity: 0.5
                     };
                     const val = getVal(row);
                     if (!val) return {
-                        fillColor: '#f1f5f9'
-                        , color: '#e2e8f0'
-                        , weight: 0.5
-                        , fillOpacity: 0.5
+                        fillColor: '#f1f5f9',
+                        color: '#e2e8f0',
+                        weight: 0.5,
+                        fillOpacity: 0.5
                     };
                     const clr = isoStr === INDONESIA_ISO ? COLOR_DOMESTIC : COLOR_INTL;
                     return {
-                        fillColor: clr
-                        , color: '#fff'
-                        , weight: 0.8
-                        , fillOpacity: densityOpacity
+                        fillColor: clr,
+                        color: '#fff',
+                        weight: 0.8,
+                        fillOpacity: densityOpacity
                     };
-                }
-                , onEachFeature: function(feature, layer) {
+                },
+                onEachFeature: function(feature, layer) {
                     const row = isoMap[String(feature.id)];
                     if (!row) return;
                     layer.bindPopup(popupHtml(row));
                     layer.on('mouseover', function() {
                         this.setStyle({
-                            weight: 2.5
-                            , color: '#F37021'
-                            , fillOpacity: 1
+                            weight: 2.5,
+                            color: '#F37021',
+                            fillOpacity: 1
                         });
                         this.bringToFront();
                     });
@@ -3082,7 +3350,8 @@
             }).addTo(distLeafletMap);
 
             const densityLegend = document.getElementById('distDensityLegend');
-            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('admin.region_category') }}</div>' +
+            densityLegend.innerHTML =
+                '<div class="dist-density-legend-title">{{ __('admin.region_category') }}</div>' +
                 '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>' +
                 '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>' +
                 '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
@@ -3108,12 +3377,12 @@
             const INDONESIA_ISO = '360';
 
             // Aggregate into Domestik (Indonesia) vs Internasional
-            let domAc = 0
-                , domEmp = 0
-                , domTot = 0;
-            let intlAc = 0
-                , intlEmp = 0
-                , intlTot = 0;
+            let domAc = 0,
+                domEmp = 0,
+                domTot = 0;
+            let intlAc = 0,
+                intlEmp = 0,
+                intlTot = 0;
             rows.forEach(r => {
                 const iso = countryNameToISO[r.label];
                 if (String(iso) === INDONESIA_ISO) {
@@ -3130,22 +3399,20 @@
             const pickVal = (ac, emp, tot) => series === 'academic' ? ac : series === 'employer' ? emp : tot;
 
             let items = [{
-                    label: 'Domestik (Indonesia)'
-                    , value: pickVal(domAc, domEmp, domTot)
-                    , color: '#10b981'
-                    , ac: domAc
-                    , emp: domEmp
-                    , tot: domTot
-                }
-                , {
-                    label: 'Internasional'
-                    , value: pickVal(intlAc, intlEmp, intlTot)
-                    , color: '#3b82f6'
-                    , ac: intlAc
-                    , emp: intlEmp
-                    , tot: intlTot
-                }
-            ];
+                label: 'Domestik (Indonesia)',
+                value: pickVal(domAc, domEmp, domTot),
+                color: '#10b981',
+                ac: domAc,
+                emp: domEmp,
+                tot: domTot
+            }, {
+                label: 'Internasional',
+                value: pickVal(intlAc, intlEmp, intlTot),
+                color: '#3b82f6',
+                ac: intlAc,
+                emp: intlEmp,
+                tot: intlTot
+            }];
 
             if (sortMode === 'desc') items.sort((a, b) => b.value - a.value);
             else if (sortMode === 'asc') items.sort((a, b) => a.value - b.value);
@@ -3163,77 +3430,82 @@
             }
 
             wilayahChart = new Chart(canvas, {
-                type: isLine ? 'line' : 'bar'
-                , data: {
-                    labels: items.map(it => it.label)
-                    , datasets: [{
-                        label: series === 'employer' ? 'Employer' : series === 'academic' ? 'Academic' : 'Total'
-                        , data: items.map(it => it.value)
-                        , backgroundColor: isLine ? items.map(it => it.color + '33') : items.map(it => it.color)
-                        , borderColor: items.map(it => it.color)
-                        , borderWidth: isLine ? 2 : 0
-                        , borderRadius: isLine ? 0 : 6
-                        , borderSkipped: false
-                        , ...(isLine ? {
-                            fill: false
-                            , tension: 0.32
-                            , pointRadius: 6
-                            , pointBackgroundColor: items.map(it => it.color)
+                type: isLine ? 'line' : 'bar',
+                data: {
+                    labels: items.map(it => it.label),
+                    datasets: [{
+                        label: series === 'employer' ? 'Employer' : series === 'academic' ? 'Academic' :
+                            'Total',
+                        data: items.map(it => it.value),
+                        backgroundColor: isLine ? items.map(it => it.color + '33') : items.map(it => it
+                            .color),
+                        borderColor: items.map(it => it.color),
+                        borderWidth: isLine ? 2 : 0,
+                        borderRadius: isLine ? 0 : 6,
+                        borderSkipped: false,
+                        ...(isLine ? {
+                            fill: false,
+                            tension: 0.32,
+                            pointRadius: 6,
+                            pointBackgroundColor: items.map(it => it.color)
                         } : {})
                     }]
-                }
-                , options: {
-                    indexAxis: isLine ? 'x' : 'y'
-                    , responsive: true
-                    , maintainAspectRatio: false
-                    , layout: {
+                },
+                options: {
+                    indexAxis: isLine ? 'x' : 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
                         padding: {
                             right: 24
                         }
-                    }
-                    , plugins: {
+                    },
+                    plugins: {
                         legend: {
                             display: false
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
-                                title: (ti) => ti[0] ? items[ti[0].dataIndex].label : ''
-                                , afterBody: (ti) => {
+                                title: (ti) => ti[0] ? items[ti[0].dataIndex].label : '',
+                                afterBody: (ti) => {
                                     const it = items[ti[0].dataIndex];
                                     if (!it) return [];
-                                    const pct = grandTotal > 0 ? ((it.value / grandTotal) * 100).toFixed(1) : '0.0';
-                                    return [`Academic: ${it.ac}`, `Employer: ${it.emp}`, `Total: ${it.tot}`, `${pct}% dari total`];
+                                    const pct = grandTotal > 0 ? ((it.value / grandTotal) * 100).toFixed(
+                                        1) : '0.0';
+                                    return [`Academic: ${it.ac}`, `Employer: ${it.emp}`, `Total: ${it.tot}`,
+                                        `${pct}% dari total`
+                                    ];
                                 }
                             }
+                        },
+                        percentLabelPlugin: {
+                            mode: labelMode,
+                            grandTotal
                         }
-                        , percentLabelPlugin: {
-                            mode: labelMode
-                            , grandTotal
-                        }
-                    }
-                    , scales: {
+                    },
+                    scales: {
                         x: {
-                            beginAtZero: true
-                            , grid: {
+                            beginAtZero: true,
+                            grid: {
                                 color: '#eef2f7'
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                }
-                                , precision: 0
+                                    family: 'Montserrat',
+                                    size: 11
+                                },
+                                precision: 0
                             }
-                        }
-                        , y: {
+                        },
+                        y: {
                             grid: {
                                 display: false
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                    , weight: 600
+                                    family: 'Montserrat',
+                                    size: 11,
+                                    weight: 600
                                 }
                             }
                         }
@@ -3278,16 +3550,16 @@
                 const radius = Math.max(5, Math.min(13, 5 + Math.sqrt(val / maxVal) * 8));
 
                 L.circleMarker(latlng, {
-                        radius
-                        , fillColor: clr
-                        , color: '#fff'
-                        , weight: 1.5
-                        , opacity: 1
-                        , fillOpacity: 0.82
-                    , }).bindTooltip(r.label, {
-                        permanent: false
-                        , direction: 'top'
-                        , className: 'dist-map-tooltip'
+                        radius,
+                        fillColor: clr,
+                        color: '#fff',
+                        weight: 1.5,
+                        opacity: 1,
+                        fillOpacity: 0.82,
+                    }).bindTooltip(r.label, {
+                        permanent: false,
+                        direction: 'top',
+                        className: 'dist-map-tooltip'
                     })
                     .bindPopup(popupHtml(r))
                     .addTo(mapMarkerLayer);
@@ -3296,9 +3568,12 @@
             // Show peer legend, hide density legend
             const legend = document.getElementById('distMapLegend');
             legend.style.display = 'flex';
-            if (series === 'academic') legend.innerHTML = '<span><i style="background:#3b82f6;border-radius:50%;"></i>Academic</span>';
-            else if (series === 'employer') legend.innerHTML = '<span><i style="background:#F37021;border-radius:50%;"></i>Employer</span>';
-            else legend.innerHTML = '<span><i style="background:#3b82f6;border-radius:50%;"></i>Academic</span><span><i style="background:#F37021;border-radius:50%;"></i>Employer</span><span><i style="background:#8b5cf6;border-radius:50%;"></i>Campuran</span>';
+            if (series === 'academic') legend.innerHTML =
+                '<span><i style="background:#3b82f6;border-radius:50%;"></i>Academic</span>';
+            else if (series === 'employer') legend.innerHTML =
+                '<span><i style="background:#F37021;border-radius:50%;"></i>Employer</span>';
+            else legend.innerHTML =
+                '<span><i style="background:#3b82f6;border-radius:50%;"></i>Academic</span><span><i style="background:#F37021;border-radius:50%;"></i>Employer</span><span><i style="background:#8b5cf6;border-radius:50%;"></i>Campuran</span>';
             document.getElementById('distDensityLegend').classList.remove('visible');
 
             const unknownEl = document.getElementById('distMapUnknown');
@@ -3327,7 +3602,8 @@
             let raw = [...(distData[activeDistTab] || [])];
 
             if (sort !== 'default') {
-                const val = (r) => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
+                const val = (r) => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r
+                    .employer) : Number(r.total);
                 raw.sort((a, b) => sort === 'desc' ? val(b) - val(a) : val(a) - val(b));
             }
             if (limitBar) raw = raw.slice(0, 15);
@@ -3338,26 +3614,24 @@
             document.getElementById('distChartWrap').style.display = 'block';
             document.getElementById('distCardGrid').style.display = 'none';
 
-            const lineOpts = chartType === 'line' ?
-                {
-                    fill: false
-                    , tension: .32
-                    , pointRadius: 3
-                    , pointHoverRadius: 5
-                } :
-                {
-                    borderRadius: 4
-                    , borderSkipped: false
-                };
+            const lineOpts = chartType === 'line' ? {
+                fill: false,
+                tension: .32,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            } : {
+                borderRadius: 4,
+                borderSkipped: false
+            };
 
             const ds = (key, label, color) => ({
-                label
-                , data: rows.map(r => Number(r[key]))
-                , backgroundColor: chartType === 'line' ? color + '33' : color
-                , borderColor: color
-                , borderWidth: chartType === 'line' ? 2 : 0
-                , ...lineOpts
-            , });
+                label,
+                data: rows.map(r => Number(r[key])),
+                backgroundColor: chartType === 'line' ? color + '33' : color,
+                borderColor: color,
+                borderWidth: chartType === 'line' ? 2 : 0,
+                ...lineOpts,
+            });
 
             let datasets;
             if (series === 'academic') datasets = [ds('academic', 'Academic', '#3b82f6')];
@@ -3366,71 +3640,71 @@
 
             destroyDistChart();
             distChart = new Chart(document.getElementById('distChart'), {
-                type: chartType === 'line' ? 'line' : 'bar'
-                , data: {
-                    labels: rows.map(r => truncate(r.label))
-                    , datasets
-                }
-                , options: {
-                    indexAxis: 'y'
-                    , responsive: true
-                    , maintainAspectRatio: false
-                    , animation: isExportCapture ? false : undefined
-                    , layout: {
+                type: chartType === 'line' ? 'line' : 'bar',
+                data: {
+                    labels: rows.map(r => truncate(r.label)),
+                    datasets
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: isExportCapture ? false : undefined,
+                    layout: {
                         padding: {
                             right: 16
                         }
-                    }
-                    , plugins: {
+                    },
+                    plugins: {
                         percentLabelPlugin: {
                             mode: labelMode
-                        }
-                        , legend: {
-                            position: 'top'
-                            , labels: {
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                    , weight: 600
-                                }
-                                , boxWidth: 10
+                                    family: 'Montserrat',
+                                    size: 11,
+                                    weight: 600
+                                },
+                                boxWidth: 10
                             }
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 title: (items) => {
                                     const r = rows[items[0].dataIndex];
                                     return r ? (r.label || '') : '';
-                                }
-                                , afterBody: (items) => {
+                                },
+                                afterBody: (items) => {
                                     const r = rows[items[0].dataIndex];
                                     return r ? [`Total: ${r.total}`] : [];
                                 }
                             }
                         }
-                    }
-                    , scales: {
+                    },
+                    scales: {
                         x: {
-                            beginAtZero: true
-                            , grid: {
+                            beginAtZero: true,
+                            grid: {
                                 color: '#eef2f7'
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
-                                }
-                                , precision: 0
+                                    family: 'Montserrat',
+                                    size: 10
+                                },
+                                precision: 0
                             }
-                        }
-                        , y: {
+                        },
+                        y: {
                             grid: {
                                 display: false
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
+                                    family: 'Montserrat',
+                                    size: 10
                                 }
                             }
                         }
@@ -3443,7 +3717,8 @@
             document.getElementById('distChartWrap').style.display = 'block';
             document.getElementById('distCardGrid').style.display = 'none';
 
-            const vals = rows.map(r => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total));
+            const vals = rows.map(r => series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r
+                .employer) : Number(r.total));
             const totalVal = vals.reduce((s, v) => s + v, 0);
             const colors = rows.map(r => {
                 if (series === 'academic') return '#3b82f6';
@@ -3454,55 +3729,57 @@
 
             destroyDistChart();
             distChart = new Chart(document.getElementById('distChart'), {
-                type: 'wordCloud'
-                , data: {
-                    labels: rows.map(r => r.label)
-                    , datasets: [{
-                        label: 'Data'
-                        , data: vals
-                        , color: colors
-                        , hoverColor: '#F37021'
+                type: 'wordCloud',
+                data: {
+                    labels: rows.map(r => r.label),
+                    datasets: [{
+                        label: 'Data',
+                        data: vals,
+                        color: colors,
+                        hoverColor: '#F37021'
                     }]
-                }
-                , options: {
-                    responsive: true
-                    , maintainAspectRatio: false
-                    , plugins: {
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
                         wcValuePlugin: {
-                            mode: labelMode
-                            , rows
-                            , vals
-                            , total: totalVal
-                        }
-                        , legend: {
+                            mode: labelMode,
+                            rows,
+                            vals,
+                            total: totalVal
+                        },
+                        legend: {
                             display: false
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 title: (ctx) => {
                                     const r = rows[ctx.dataIndex];
                                     return r ? r.label : '';
-                                }
-                                , label: (ctx) => {
+                                },
+                                label: (ctx) => {
                                     const r = rows[ctx.dataIndex];
-                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : [];
+                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`,
+                                        `Total: ${r.total}`
+                                    ] : [];
                                 }
                             }
                         }
-                    }
-                    , elements: {
+                    },
+                    elements: {
                         word: {
-                            minFontSize: 12
-                            , maxFontSize: 44
-                            , fontFamily: 'Montserrat, sans-serif'
-                            , fontStyle: 'normal'
-                            , fontWeight: '700'
-                            , padding: 4
-                            , rotate: 0
-                            , rotationSteps: 1
-                            , shrinkToFit: true
-                            , fit: true
-                        , }
+                            minFontSize: 12,
+                            maxFontSize: 44,
+                            fontFamily: 'Montserrat, sans-serif',
+                            fontStyle: 'normal',
+                            fontWeight: '700',
+                            padding: 4,
+                            rotate: 0,
+                            rotationSteps: 1,
+                            shrinkToFit: true,
+                            fit: true,
+                        }
                     }
                 }
             });
@@ -3516,10 +3793,11 @@
             const mainColor = series === 'academic' ? '#3b82f6' : '#F37021';
 
             grid.innerHTML = rows.map((r) => {
-                const mainVal = series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r.employer) : Number(r.total);
-                const acad = Number(r.academic)
-                    , empl = Number(r.employer)
-                    , tot = Number(r.total);
+                const mainVal = series === 'academic' ? Number(r.academic) : series === 'employer' ? Number(r
+                    .employer) : Number(r.total);
+                const acad = Number(r.academic),
+                    empl = Number(r.employer),
+                    tot = Number(r.total);
                 const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
                 const metaHtml = series === 'all' ?
                     `<span class="subj-card-acad">A: ${acad}</span><span class="subj-card-empl">E: ${empl}</span>` :
@@ -3690,8 +3968,8 @@
         let activeSubjectTab = 'broad';
 
         const SUBJECT_BAR_HEIGHTS = {
-            broad: 240
-            , specific: 520
+            broad: 240,
+            specific: 520
         };
         const SUBJECT_WC_HEIGHT = 400;
 
@@ -3727,26 +4005,24 @@
             wrap.style.display = 'block';
             document.getElementById('subjectCardGrid').style.display = 'none';
 
-            const lineOpts = chartType === 'line' ?
-                {
-                    fill: false
-                    , tension: .32
-                    , pointRadius: 3
-                    , pointHoverRadius: 5
-                } :
-                {
-                    borderRadius: 4
-                    , borderSkipped: false
-                };
+            const lineOpts = chartType === 'line' ? {
+                fill: false,
+                tension: .32,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            } : {
+                borderRadius: 4,
+                borderSkipped: false
+            };
 
             const ds = (key, label, color) => ({
-                label
-                , data: rows.map(r => Number(r[key]))
-                , backgroundColor: chartType === 'line' ? color + '33' : color
-                , borderColor: color
-                , borderWidth: chartType === 'line' ? 2 : 0
-                , ...lineOpts
-            , });
+                label,
+                data: rows.map(r => Number(r[key])),
+                backgroundColor: chartType === 'line' ? color + '33' : color,
+                borderColor: color,
+                borderWidth: chartType === 'line' ? 2 : 0,
+                ...lineOpts,
+            });
 
             let datasets;
             if (series === 'academic') datasets = [ds('academic', 'Academic', '#3b82f6')];
@@ -3755,71 +4031,71 @@
 
             destroySubjectChart();
             subjectChart = new Chart(document.getElementById('subjectChart'), {
-                type: chartType === 'line' ? 'line' : 'bar'
-                , data: {
-                    labels: rows.map(r => truncate(r.label, 40))
-                    , datasets
-                }
-                , options: {
-                    indexAxis: 'y'
-                    , responsive: true
-                    , maintainAspectRatio: false
-                    , animation: isExportCapture ? false : undefined
-                    , layout: {
+                type: chartType === 'line' ? 'line' : 'bar',
+                data: {
+                    labels: rows.map(r => truncate(r.label, 40)),
+                    datasets
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: isExportCapture ? false : undefined,
+                    layout: {
                         padding: {
                             right: 20
                         }
-                    }
-                    , plugins: {
+                    },
+                    plugins: {
                         percentLabelPlugin: {
                             mode: labelMode
-                        }
-                        , legend: {
-                            position: 'top'
-                            , labels: {
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 11
-                                    , weight: 600
-                                }
-                                , boxWidth: 10
+                                    family: 'Montserrat',
+                                    size: 11,
+                                    weight: 600
+                                },
+                                boxWidth: 10
                             }
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 title: (items) => {
                                     const r = rows[items[0].dataIndex];
                                     return r ? r.label : '';
-                                }
-                                , afterBody: (items) => {
+                                },
+                                afterBody: (items) => {
                                     const r = rows[items[0].dataIndex];
                                     return r ? [`Total: ${r.total}`] : [];
                                 }
                             }
                         }
-                    }
-                    , scales: {
+                    },
+                    scales: {
                         x: {
-                            beginAtZero: true
-                            , grid: {
+                            beginAtZero: true,
+                            grid: {
                                 color: '#eef2f7'
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
-                                }
-                                , precision: 0
+                                    family: 'Montserrat',
+                                    size: 10
+                                },
+                                precision: 0
                             }
-                        }
-                        , y: {
+                        },
+                        y: {
                             grid: {
                                 display: false
-                            }
-                            , ticks: {
+                            },
+                            ticks: {
                                 font: {
-                                    family: 'Montserrat'
-                                    , size: 10
+                                    family: 'Montserrat',
+                                    size: 10
                                 }
                             }
                         }
@@ -3848,55 +4124,57 @@
 
             destroySubjectChart();
             subjectChart = new Chart(document.getElementById('subjectChart'), {
-                type: 'wordCloud'
-                , data: {
-                    labels: rows.map(r => r.label)
-                    , datasets: [{
-                        label: 'Subjects'
-                        , data: vals
-                        , color: colors
-                        , hoverColor: '#F37021'
-                    , }]
-                }
-                , options: {
-                    responsive: true
-                    , maintainAspectRatio: false
-                    , plugins: {
+                type: 'wordCloud',
+                data: {
+                    labels: rows.map(r => r.label),
+                    datasets: [{
+                        label: 'Subjects',
+                        data: vals,
+                        color: colors,
+                        hoverColor: '#F37021',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
                         wcValuePlugin: {
-                            mode: labelMode
-                            , rows
-                            , vals
-                            , total: totalVal
-                        }
-                        , legend: {
+                            mode: labelMode,
+                            rows,
+                            vals,
+                            total: totalVal
+                        },
+                        legend: {
                             display: false
-                        }
-                        , tooltip: {
+                        },
+                        tooltip: {
                             callbacks: {
                                 title: (ctx) => {
                                     const r = rows[ctx.dataIndex];
                                     return r ? r.label : '';
-                                }
-                                , label: (ctx) => {
+                                },
+                                label: (ctx) => {
                                     const r = rows[ctx.dataIndex];
-                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`, `Total: ${r.total}`] : [];
+                                    return r ? [`Academic: ${r.academic}`, `Employer: ${r.employer}`,
+                                        `Total: ${r.total}`
+                                    ] : [];
                                 }
                             }
                         }
-                    }
-                    , elements: {
+                    },
+                    elements: {
                         word: {
-                            minFontSize: activeSubjectTab === 'broad' ? 18 : 10
-                            , maxFontSize: activeSubjectTab === 'broad' ? 52 : 40
-                            , fontFamily: 'Montserrat, sans-serif'
-                            , fontStyle: 'normal'
-                            , fontWeight: '700'
-                            , padding: 4
-                            , rotate: 0
-                            , rotationSteps: 1
-                            , shrinkToFit: true
-                            , fit: true
-                        , }
+                            minFontSize: activeSubjectTab === 'broad' ? 18 : 10,
+                            maxFontSize: activeSubjectTab === 'broad' ? 52 : 40,
+                            fontFamily: 'Montserrat, sans-serif',
+                            fontStyle: 'normal',
+                            fontWeight: '700',
+                            padding: 4,
+                            rotate: 0,
+                            rotationSteps: 1,
+                            shrinkToFit: true,
+                            fit: true,
+                        }
                     }
                 }
             });
@@ -3912,9 +4190,9 @@
 
             grid.innerHTML = rows.map((r, i) => {
                 const mainVal = getSubjectVal(r, series);
-                const acad = Number(r.academic)
-                    , empl = Number(r.employer)
-                    , tot = Number(r.total);
+                const acad = Number(r.academic),
+                    empl = Number(r.employer),
+                    tot = Number(r.total);
                 const acadPct = tot > 0 ? Math.round(acad / tot * 100) : 0;
                 const color = isBroad ? BROAD_COLORS[i % BROAD_COLORS.length] : mainColor;
 
@@ -3991,7 +4269,6 @@
                 l.remove();
             }, 400);
         })();
-
     </script>
 
     <script>
@@ -4007,20 +4284,85 @@
             // Open the target tab synchronously (within the click's user-gesture window),
             // so the browser doesn't block it once the chart captures below finish several seconds later.
             const exportWindow = window.open('', 'sipeerPdfExportWindow');
-            if (exportWindow) {
-                exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('app.pdf_preparing') }}</p>');
-            }
+            writeExportProgressPage(exportWindow);
 
             try {
-                await prepareAndSubmitPdfExport();
+                await prepareAndSubmitPdfExport(exportWindow);
             } finally {
+                isExportCapture = false;
                 btn.disabled = false;
                 label.textContent = orig;
                 icon.style.opacity = '';
             }
         }
 
-        async function prepareAndSubmitPdfExport() {
+        // Renders a small progress UI (illustration + bar) into the popup window so the
+        // user sees something other than a blank "please wait" line while charts are captured.
+        function writeExportProgressPage(win) {
+            if (!win) return;
+            win.document.open();
+            win.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>{{ __('app.pdf_preparing') }}</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #f8fafc; font-family: Arial, Helvetica, sans-serif;
+  }
+  .sp-card {
+    background: #fff; border-radius: 12px; padding: 32px 40px; text-align: center;
+    box-shadow: 0 4px 24px rgba(15,23,42,.08); width: 320px;
+  }
+  .sp-bars rect { animation: sp-grow 1.1s ease-in-out infinite; transform-origin: bottom; }
+  .sp-bars rect:nth-child(1) { animation-delay: 0s; }
+  .sp-bars rect:nth-child(2) { animation-delay: .15s; }
+  .sp-bars rect:nth-child(3) { animation-delay: .3s; }
+  .sp-bars rect:nth-child(4) { animation-delay: .45s; }
+  @keyframes sp-grow { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+  .sp-title { margin: 18px 0 4px; font-size: 14.5px; font-weight: 700; color: #1e293b; }
+  .sp-status { font-size: 12px; color: #64748b; min-height: 16px; margin-bottom: 14px; }
+  .sp-track { background: #eef2f7; border-radius: 99px; height: 8px; overflow: hidden; }
+  .sp-fill { background: linear-gradient(90deg, #F37021, #fb923c); height: 100%; width: 0%; border-radius: 99px; transition: width .35s ease; }
+  .sp-pct { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #F37021; }
+  .sp-note { margin-top: 14px; font-size: 10.5px; color: #94a3b8; }
+</style></head>
+<body>
+  <div class="sp-card">
+    <svg width="88" height="72" viewBox="0 0 88 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="4" width="60" height="64" rx="6" fill="#fff7f0" stroke="#F37021" stroke-width="2"/>
+      <rect x="16" y="14" width="40" height="4" rx="2" fill="#fdba8c"/>
+      <g class="sp-bars">
+        <rect x="16" y="46" width="7" height="14" rx="1.5" fill="#3b82f6"/>
+        <rect x="27" y="38" width="7" height="22" rx="1.5" fill="#F37021"/>
+        <rect x="38" y="30" width="7" height="30" rx="1.5" fill="#3b82f6"/>
+        <rect x="49" y="42" width="7" height="18" rx="1.5" fill="#F37021"/>
+      </g>
+      <circle cx="70" cy="54" r="16" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+      <path d="M70 44v10l7 5" stroke="#F37021" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="sp-title">{{ __('app.pdf_preparing') }}</div>
+    <div class="sp-status" id="sp-status">Memuat data ringkasan...</div>
+    <div class="sp-track"><div class="sp-fill" id="sp-fill"></div></div>
+    <div class="sp-pct" id="sp-pct">0%</div>
+    <div class="sp-note">Mohon jangan tutup jendela ini</div>
+  </div>
+</body></html>`);
+            win.document.close();
+        }
+
+        function setExportProgress(win, percent, status) {
+            if (!win || win.closed) return;
+            try {
+                const fill = win.document.getElementById('sp-fill');
+                const pct = win.document.getElementById('sp-pct');
+                const statusEl = win.document.getElementById('sp-status');
+                if (fill) fill.style.width = percent + '%';
+                if (pct) pct.textContent = percent + '%';
+                if (statusEl && status) statusEl.textContent = status;
+            } catch (e) {}
+        }
+
+        async function prepareAndSubmitPdfExport(exportWindow) {
             function getChartImg(canvasId) {
                 const el = document.getElementById(canvasId);
                 if (!el) return '';
@@ -4033,17 +4375,25 @@
                 }
             }
 
+            // Disable Chart.js animation for every re-render triggered below, otherwise
+            // toBase64Image() can grab a mid-animation frame (short/empty bars) —
+            // worse when the export window steals focus and the browser throttles rAF.
+            isExportCapture = true;
+            setExportProgress(exportWindow, 5, 'Menyiapkan data ringkasan...');
+
             document.getElementById('chartFacInput').value = getChartImg('facChart');
             document.getElementById('chartTypeInput').value = getChartImg('typeChart');
             document.getElementById('chartSubjectInput').value = getChartImg('subjectChart');
 
             const savedTab = activeDistTab;
             const savedDistTabControls = {
-                type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType').value : ''
-                , sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : ''
-                , label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : ''
-                , series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries').value : ''
-            , };
+                type: document.getElementById('distBarChartType') ? document.getElementById('distBarChartType')
+                    .value : '',
+                sort: document.getElementById('distBarSort') ? document.getElementById('distBarSort').value : '',
+                label: document.getElementById('distBarLabel') ? document.getElementById('distBarLabel').value : '',
+                series: document.getElementById('distChartSeries') ? document.getElementById('distChartSeries')
+                    .value : '',
+            };
 
             async function captureDistBarTab(tab, inputId) {
                 const tabBtn = document.querySelector('.dist-tab[data-tab="' + tab + '"]');
@@ -4066,11 +4416,17 @@
             }
 
             await captureDistBarTab('department', 'chartDistDepartmentInput');
+            setExportProgress(exportWindow, 10, 'Mengambil grafik Departemen...');
             await captureDistBarTab('institution', 'chartDistInstitutionInput');
+            setExportProgress(exportWindow, 15, 'Mengambil grafik Institusi...');
             await captureDistBarTab('job_title', 'chartDistJobTitleInput');
+            setExportProgress(exportWindow, 20, 'Mengambil grafik Job Title...');
             await captureDistBarTab('position', 'chartDistPositionInput');
+            setExportProgress(exportWindow, 25, 'Mengambil grafik Posisi...');
             await captureDistBarTab('industry', 'chartDistIndustryInput');
+            setExportProgress(exportWindow, 30, 'Mengambil grafik Industri...');
             await captureDistBarTab('company', 'chartDistCompanyInput');
+            setExportProgress(exportWindow, 35, 'Mengambil grafik Perusahaan...');
 
             const savedSubjectTab = activeSubjectTab;
             const subjectTypeSelect = document.getElementById('subjectChartType');
@@ -4078,11 +4434,11 @@
             const subjectSortSelect = document.getElementById('subjectChartSort');
             const subjectLabelSelect = document.getElementById('subjectChartLabel');
             const savedSubjectControls = {
-                type: subjectTypeSelect ? subjectTypeSelect.value : ''
-                , series: subjectSeriesSelect ? subjectSeriesSelect.value : ''
-                , sort: subjectSortSelect ? subjectSortSelect.value : ''
-                , label: subjectLabelSelect ? subjectLabelSelect.value : ''
-            , };
+                type: subjectTypeSelect ? subjectTypeSelect.value : '',
+                series: subjectSeriesSelect ? subjectSeriesSelect.value : '',
+                sort: subjectSortSelect ? subjectSortSelect.value : '',
+                label: subjectLabelSelect ? subjectLabelSelect.value : '',
+            };
 
             async function captureSubjectTab(tab) {
                 const tabBtn = document.querySelector('.subj-tab[data-stab="' + tab + '"]');
@@ -4101,7 +4457,9 @@
             }
 
             document.getElementById('chartSubjectBroadInput').value = await captureSubjectTab('broad');
+            setExportProgress(exportWindow, 45, 'Mengambil grafik Bidang Studi (Umum)...');
             document.getElementById('chartSubjectSpecificInput').value = await captureSubjectTab('specific');
+            setExportProgress(exportWindow, 55, 'Mengambil grafik Bidang Studi (Spesifik)...');
 
             // Capture two Leaflet maps by switching tabs
             async function captureDistMapTab(tab) {
@@ -4113,19 +4471,22 @@
                     const mapEl = document.getElementById('distMap');
                     if (mapEl && typeof html2canvas !== 'undefined') {
                         const c = await html2canvas(mapEl, {
-                            useCORS: true
-                            , allowTaint: true
-                            , scale: 1.5
-                            , backgroundColor: '#f8fafc'
-                        , });
+                            useCORS: true,
+                            allowTaint: true,
+                            scale: 1.5,
+                            backgroundColor: '#f8fafc',
+                        });
                         return c.toDataURL('image/png');
                     }
                 } catch (e) {}
                 return '';
             }
 
+            setExportProgress(exportWindow, 60, 'Mengambil peta sebaran internasional...');
             document.getElementById('chartMapIntlInput').value = await captureDistMapTab('country');
+            setExportProgress(exportWindow, 80, 'Mengambil peta sebaran domestik...');
             document.getElementById('chartMapDomesticInput').value = await captureDistMapTab('territory');
+            setExportProgress(exportWindow, 96, 'Menyelesaikan laporan...');
             // Keep single map fallback as the intl map
             document.getElementById('chartMapInput').value = document.getElementById('chartMapIntlInput').value;
 
@@ -4143,15 +4504,17 @@
             if (restoreBtn) restoreBtn.click();
 
             if (subjectTypeSelect && savedSubjectControls.type) subjectTypeSelect.value = savedSubjectControls.type;
-            if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls.series;
+            if (subjectSeriesSelect && savedSubjectControls.series) subjectSeriesSelect.value = savedSubjectControls
+                .series;
             if (subjectSortSelect && savedSubjectControls.sort) subjectSortSelect.value = savedSubjectControls.sort;
             if (subjectLabelSelect && savedSubjectControls.label) subjectLabelSelect.value = savedSubjectControls.label;
             const restoreSubjectBtn = document.querySelector('.subj-tab[data-stab="' + savedSubjectTab + '"]');
             if (restoreSubjectBtn) restoreSubjectBtn.click();
+            isExportCapture = false;
             renderSubjectChart();
 
+            setExportProgress(exportWindow, 100, 'Mengirim ke server...');
             document.getElementById('pdfExportForm').submit();
         }
-
     </script>
 </x-app-layout>
