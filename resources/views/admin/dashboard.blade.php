@@ -2427,6 +2427,9 @@
         renderTypeChart();
 
         // ── Distribution chart / map ──────────────────────────
+        // When true, newly-created Chart.js instances skip their grow-in animation so
+        // PDF export captures don't race a still-animating chart (causes blank/half bars).
+        let isExportCapture = false;
         let distChart;
         let wilayahChart = null;
         let activeDistTab = 'country';
@@ -3079,8 +3082,7 @@
             }).addTo(distLeafletMap);
 
             const densityLegend = document.getElementById('distDensityLegend');
-            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('
-            admin.region_category ') }}</div>' +
+            densityLegend.innerHTML = '<div class="dist-density-legend-title">{{ __('admin.region_category') }}</div>' +
                 '<span><i style="background:#10b981;border:1px solid rgba(0,0,0,.08);"></i>Domestik (Indonesia)</span>' +
                 '<span><i style="background:#3b82f6;border:1px solid rgba(0,0,0,.08);"></i>Internasional</span>' +
                 '<span><i style="background:#f1f5f9;border:1px solid rgba(0,0,0,.08);"></i>Tidak ada data</span>';
@@ -3373,6 +3375,7 @@
                     indexAxis: 'y'
                     , responsive: true
                     , maintainAspectRatio: false
+                    , animation: isExportCapture ? false : undefined
                     , layout: {
                         padding: {
                             right: 16
@@ -3761,6 +3764,7 @@
                     indexAxis: 'y'
                     , responsive: true
                     , maintainAspectRatio: false
+                    , animation: isExportCapture ? false : undefined
                     , layout: {
                         padding: {
                             right: 20
@@ -4004,8 +4008,7 @@
             // so the browser doesn't block it once the chart captures below finish several seconds later.
             const exportWindow = window.open('', 'sipeerPdfExportWindow');
             if (exportWindow) {
-                exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('
-                    app.pdf_preparing ') }}</p>');
+                exportWindow.document.write('<p style="font-family:Arial,Helvetica,sans-serif;padding:24px;color:#555;">{{ __('app.pdf_preparing') }}</p>');
             }
 
             try {
