@@ -447,14 +447,6 @@
     </div>
 </div>
 
-@auth
-    @if(Auth::user()->shouldShowPasswordUpdatePrompt() && !request()->routeIs('profile.edit'))
-        <form id="password-prompt-dismiss-form" method="POST" action="{{ route('profile.password-prompt.dismiss') }}" class="hidden">
-            @csrf
-        </form>
-    @endif
-@endauth
-
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 var _i18n = window.SIPEER_I18N || {};
@@ -525,26 +517,46 @@ function swalConfirm(form, title, text, btnText, btnColor) {
     var storageKey = 'sipeer_password_prompt_seen_{{ Auth::id() }}';
     if (sessionStorage.getItem(storageKey) === '1') return;
 
+    var dontShowPromptAgain = false;
+
     function showPasswordPrompt() {
         sessionStorage.setItem(storageKey, '1');
+        dontShowPromptAgain = false;
         Swal.fire({
             icon: 'info',
             title: @json(__('auth.password_prompt_title')),
-            text: @json(__('auth.password_prompt_text')),
-            showDenyButton: true,
+            html: @json('<p>' . e(__('auth.password_prompt_text')) . '</p>') +
+                '<label class="pw-prompt-checkbox-row">' +
+                    '<input type="checkbox" id="pw-prompt-dontshow">' +
+                    '<span>' + @json(__('auth.password_prompt_disable')) + '</span>' +
+                '</label>',
             showCancelButton: true,
             confirmButtonColor: '#F37021',
-            denyButtonColor: '#64748b',
-            cancelButtonColor: '#94a3b8',
+            cancelButtonColor: 'transparent',
             confirmButtonText: @json(__('auth.password_prompt_update_now')),
-            denyButtonText: @json(__('auth.password_prompt_disable')),
             cancelButtonText: @json(__('auth.password_prompt_later')),
-            reverseButtons: true
+            reverseButtons: true,
+            customClass: {
+                confirmButton: 'pw-prompt-confirm-btn',
+                cancelButton: 'pw-prompt-cancel-btn'
+            },
+            didOpen: function (popup) {
+                popup.querySelector('#pw-prompt-dontshow')?.addEventListener('change', function (e) {
+                    dontShowPromptAgain = e.target.checked;
+                });
+            }
         }).then(function (result) {
+            if (dontShowPromptAgain) {
+                fetch(@json(route('profile.password-prompt.dismiss')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                        'Accept': 'application/json'
+                    }
+                });
+            }
             if (result.isConfirmed) {
                 window.location.href = @json(route('profile.edit') . '#update_password');
-            } else if (result.isDenied) {
-                document.getElementById('password-prompt-dismiss-form')?.submit();
             }
         });
     }

@@ -41,20 +41,20 @@ class PeerUploadController extends Controller
 
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
-            'year' => 'required|integer|digits:4',
         ]);
 
         $file = $request->file('file');
         $stored = $file->store('uploads/peer', 'local');
+        $fallbackYear = now()->year;
 
         $service = new PeerImportPreviewService();
-        $preview = $service->preview($stored, $peerType, $user, $request->year);
+        $preview = $service->preview($stored, $peerType, $user, $fallbackYear);
 
         $batch = UploadBatch::create([
             'faculty_id' => $user->isFaculty() ? $user->faculty_id : 0,
             'uploaded_by' => $user->id,
             'peer_type' => $peerType,
-            'year' => $request->year,
+            'year' => $fallbackYear,
             'original_filename' => $file->getClientOriginalName(),
             'stored_filename' => $stored,
             'total_rows' => $preview['total'],
@@ -73,7 +73,7 @@ class PeerUploadController extends Controller
             'peerType'             => $peerType,
             'batch'                => $batch,
             'rows'                 => $preview['rows'],
-            'year'                 => $request->year,
+            'year'                 => $fallbackYear,
             'facultyNames'         => Faculty::pluck('name', 'id')->all(),
             'broadSubjectNames'    => BroadSubject::pluck('name', 'id')->all(),
             'specificSubjectNames' => SpecificSubject::pluck('name', 'id')->all(),

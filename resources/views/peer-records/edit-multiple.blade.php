@@ -229,9 +229,19 @@
                 return match || '+62';
             }
 
+            // Strips a detected dial code (and any separator right after it) from a stored
+            // phone value, so the row's text input only ever displays the local number —
+            // the code itself lives in the adjacent select, it shouldn't be duplicated.
+            function stripPhoneCode(phone, code) {
+                const value = String(phone || '').trim();
+                if (!code || !value.startsWith(code)) return value;
+                return value.slice(code.length).replace(/^[\s-]+/, '');
+            }
+
             function phoneInputGroup(idx, initialData = {}) {
                 const phoneValue = fieldValue(initialData, 'phone');
                 const selectedCode = detectPhoneCode(phoneValue);
+                const localNumber = stripPhoneCode(phoneValue, selectedCode);
 
                 return `
                     <div>
@@ -241,49 +251,20 @@
                                 ${phoneCodeOpts(selectedCode)}
                             </select>
                             <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
-                                   value="${escapeHtml(phoneValue)}" placeholder="${escapeHtml(cm.phPhone)}" class="${ic}">
+                                   value="${escapeHtml(localNumber)}" placeholder="${escapeHtml(cm.phPhone)}" class="${ic}">
                         </div>
                     </div>`;
-            }
-
-            function applyPhoneCode(idx, dialCode) {
-                if (!dialCode) return;
-                const input = document.getElementById(`phone-${idx}`);
-                if (!input) return;
-
-                const current = input.value.trim();
-                if (!current) {
-                    input.value = `${dialCode} `;
-                    return;
-                }
-
-                const knownCode = phoneCountries
-                    .map((country) => country.dial_code)
-                    .filter(Boolean)
-                    .sort((a, b) => b.length - a.length)
-                    .find((code) => current.startsWith(code));
-
-                if (knownCode && knownCode !== dialCode) {
-                    input.value = `${dialCode} ${current.slice(knownCode.length).trimStart()}`;
-                } else if (!knownCode && !current.startsWith('+')) {
-                    input.value = `${dialCode} ${current}`;
-                }
             }
 
             function bindPhoneCode(idx) {
                 const $phoneCode = $(`[data-phone-code="${idx}"]`);
                 const $country = $(`#country-${idx}`);
 
-                $phoneCode.off('change.phoneCode').on('change.phoneCode', function() {
-                    applyPhoneCode(idx, this.value);
-                });
-
                 $country.off('change.phoneCountry').on('change.phoneCountry', function() {
                     const dialCode = this.selectedOptions?.[0]?.dataset?.dialCode;
                     if (!dialCode) return;
 
                     $phoneCode.val(dialCode).trigger('change.select2');
-                    applyPhoneCode(idx, dialCode);
                 });
             }
 
@@ -625,6 +606,18 @@
             }
 
             oldRows.forEach((row) => addRow(row));
+
+            // Re-combine each row's code + local number into a single value only at submit
+            // time, so the server keeps receiving the same full phone format as before.
+            document.getElementById('multi-form')?.addEventListener('submit', () => {
+                document.querySelectorAll('[data-phone-code]').forEach((select) => {
+                    const idx = select.dataset.phoneCode;
+                    const input = document.getElementById(`phone-${idx}`);
+                    if (!input) return;
+                    const local = input.value.trim();
+                    input.value = local ? select.value + local : '';
+                });
+            });
         })();
 
     </script>

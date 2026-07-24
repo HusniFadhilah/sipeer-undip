@@ -497,11 +497,14 @@ class ExcelTemplateService
         // Data validations start below the title and header area.
         $lastRow = self::MAX_ROW;
         $validationStartRow = $records === null ? self::DATA_START_ROW : self::EXPORT_DATA_START_ROW;
+        $blockingValidationStyle = $records === null
+            ? DataValidation::STYLE_WARNING
+            : DataValidation::STYLE_STOP;
 
         // A: Year (integer 2000–2099)
         $ws->getDataValidation("A{$validationStartRow}:A{$lastRow}")
             ->setType(DataValidation::TYPE_WHOLE)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
+            ->setErrorStyle($blockingValidationStyle)
             ->setAllowBlank(!$isRequired('year'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)
             ->setPromptTitle(__('excel_template.dv_year_title'))
@@ -514,7 +517,7 @@ class ExcelTemplateService
         // B: Peer Type (dropdown)
         $ws->getDataValidation("B{$validationStartRow}:B{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
+            ->setErrorStyle($blockingValidationStyle)
             ->setAllowBlank(!$isRequired('peer_type'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle(__('excel_template.dv_peer_type_title'))
@@ -526,7 +529,7 @@ class ExcelTemplateService
         // C: Fakultas (dropdown)
         $ws->getDataValidation("C{$validationStartRow}:C{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
+            ->setErrorStyle($blockingValidationStyle)
             ->setAllowBlank(!$isRequired('faculty'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)->setShowDropDown(true)
             ->setPromptTitle(__('excel_template.dv_faculty_title'))
@@ -538,7 +541,7 @@ class ExcelTemplateService
         // D: Title (optional dropdown, warning only)
         $ws->getDataValidation("D{$validationStartRow}:D{$lastRow}")
             ->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle($isRequired('title') ? DataValidation::STYLE_STOP : DataValidation::STYLE_INFORMATION)
+            ->setErrorStyle($isRequired('title') ? $blockingValidationStyle : DataValidation::STYLE_INFORMATION)
             ->setAllowBlank(!$isRequired('title'))
             ->setShowInputMessage(true)->setShowErrorMessage($isRequired('title'))->setShowDropDown(true)
             ->setPromptTitle(__('peer.title') . ($isRequired('title') ? __('excel_template.required_suffix') : __('excel_template.optional_suffix')))
@@ -548,7 +551,7 @@ class ExcelTemplateService
         // E: First Name (required, min length 1)
         $ws->getDataValidation("E{$validationStartRow}:E{$lastRow}")
             ->setType(DataValidation::TYPE_TEXTLENGTH)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
+            ->setErrorStyle($blockingValidationStyle)
             ->setAllowBlank(!$isRequired('first_name'))
             ->setShowInputMessage(true)->setShowErrorMessage(true)
             ->setPromptTitle(__('excel_template.dv_first_name_title'))
@@ -586,7 +589,7 @@ class ExcelTemplateService
             // I: Company (required)
             $ws->getDataValidation("I{$validationStartRow}:I{$lastRow}")
                 ->setType(DataValidation::TYPE_TEXTLENGTH)
-                ->setErrorStyle(DataValidation::STYLE_STOP)
+                ->setErrorStyle($blockingValidationStyle)
                 ->setAllowBlank(false)
                 ->setShowInputMessage(true)->setShowErrorMessage(true)
                 ->setPromptTitle(__('excel_template.dv_company_title'))
@@ -611,7 +614,7 @@ class ExcelTemplateService
             // K: Email
             $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
                 ->setType(DataValidation::TYPE_CUSTOM)
-                ->setErrorStyle($isRequired('email') ? DataValidation::STYLE_STOP : DataValidation::STYLE_WARNING)
+                ->setErrorStyle($isRequired('email') ? $blockingValidationStyle : DataValidation::STYLE_WARNING)
                 ->setAllowBlank(!$isRequired('email'))
                 ->setShowInputMessage(true)->setShowErrorMessage(true)
                 ->setPromptTitle(__('peer.email') . ($isRequired('email') ? __('excel_template.required_suffix') : __('excel_template.optional_suffix')))
@@ -693,7 +696,7 @@ class ExcelTemplateService
             // I: Institution (required)
             $ws->getDataValidation("I{$validationStartRow}:I{$lastRow}")
                 ->setType(DataValidation::TYPE_TEXTLENGTH)
-                ->setErrorStyle(DataValidation::STYLE_STOP)
+                ->setErrorStyle($blockingValidationStyle)
                 ->setAllowBlank(!$isRequired('institution'))
                 ->setShowInputMessage(true)->setShowErrorMessage(true)
                 ->setPromptTitle(__('excel_template.dv_institution_title'))
@@ -718,7 +721,7 @@ class ExcelTemplateService
             // K: Email (optional, format warning)
             $ws->getDataValidation("K{$validationStartRow}:K{$lastRow}")
                 ->setType(DataValidation::TYPE_CUSTOM)
-                ->setErrorStyle($isRequired('email') ? DataValidation::STYLE_STOP : DataValidation::STYLE_WARNING)
+                ->setErrorStyle($isRequired('email') ? $blockingValidationStyle : DataValidation::STYLE_WARNING)
                 ->setAllowBlank(!$isRequired('email'))
                 ->setShowInputMessage(true)->setShowErrorMessage(true)
                 ->setPromptTitle(__('peer.email') . ($isRequired('email') ? __('excel_template.required_suffix') : __('excel_template.optional_suffix')))
@@ -804,7 +807,7 @@ class ExcelTemplateService
 
             if ($isRequired($key)) {
                 $validation->setType(DataValidation::TYPE_TEXTLENGTH)
-                    ->setErrorStyle(DataValidation::STYLE_STOP)
+                    ->setErrorStyle($blockingValidationStyle)
                     ->setShowErrorMessage(true)
                     ->setErrorTitle($label . __('excel_template.empty_suffix'))
                     ->setError($label . __('excel_template.required_message_suffix'))

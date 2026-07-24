@@ -334,6 +334,15 @@
                 .find(code => val.startsWith(code)) || '+62';
         }
 
+        // Strips a detected dial code (and any separator right after it) from a stored
+        // phone value, so the text input only ever displays the local number — the code
+        // itself lives in the adjacent select, it shouldn't be duplicated in both places.
+        function stripDialCode(phone, code) {
+            const val = String(phone || '').trim();
+            if (!code || !val.startsWith(code)) return val;
+            return val.slice(code.length).replace(/^[\s-]+/, '');
+        }
+
         function buildOptions(selected) {
             const fallback = phoneCountries.some(c => c.dial_code === selected) ? selected : '+62';
             return `<option value="">${esc(@json(__('peer.select_phone_code')))}</option>` +
@@ -342,24 +351,11 @@
                 ).join('');
         }
 
-        function applyDialCode(code) {
-            if (!code || !phoneInput) return;
-            const cur = phoneInput.value.trim();
-            if (!cur) { phoneInput.value = code + ' '; return; }
-            const known = phoneCountries.map(c => c.dial_code).filter(Boolean)
-                .sort((a, b) => b.length - a.length)
-                .find(c => cur.startsWith(c));
-            if (known && known !== code) {
-                phoneInput.value = code + ' ' + cur.slice(known.length).trimStart();
-            } else if (!known && !cur.startsWith('+')) {
-                phoneInput.value = code + ' ' + cur;
-            }
-        }
-
         function init() {
             if (!phoneCodeSelect || !phoneInput) return;
-            phoneCodeSelect.innerHTML = buildOptions(detectDialCode(phoneInput.value));
-            phoneCodeSelect.addEventListener('change', () => applyDialCode(phoneCodeSelect.value));
+            const detectedCode = detectDialCode(phoneInput.value);
+            phoneCodeSelect.innerHTML = buildOptions(detectedCode);
+            phoneInput.value = stripDialCode(phoneInput.value, detectedCode);
 
             const countrySelect = document.getElementById('country-select');
             if (countrySelect) {
@@ -368,13 +364,22 @@
                     const code = opt?.dataset?.dialCode;
                     if (!code) return;
                     phoneCodeSelect.value = code;
-                    applyDialCode(code);
                 };
                 if (window.jQuery) {
                     window.jQuery(countrySelect).on('change', syncFromCountry);
                 } else {
                     countrySelect.addEventListener('change', syncFromCountry);
                 }
+            }
+
+            // Re-combine code + local number into a single value only at submit time,
+            // so the server keeps receiving the same full phone format as before.
+            const form = phoneInput.closest('form');
+            if (form) {
+                form.addEventListener('submit', () => {
+                    const local = phoneInput.value.trim();
+                    phoneInput.value = local ? phoneCodeSelect.value + local : '';
+                });
             }
         }
 

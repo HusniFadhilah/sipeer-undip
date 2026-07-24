@@ -23,14 +23,6 @@
                 <form method="POST" action="{{ route('peer-records.upload.preview', $peerType) }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.upload_year_label') }} <span class="text-red-500">*</span></label>
-                        <select name="year" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                            @for($y = date('Y'); $y >= 2020; $y--)
-                                <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
-                            @endfor
-                        </select>
-                    </div>
-                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.upload_file_label') }} <span class="text-red-500">*</span></label>
                         <input type="file" name="file" required accept=".xlsx,.xls,.csv"
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">

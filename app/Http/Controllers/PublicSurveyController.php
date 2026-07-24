@@ -34,8 +34,8 @@ class PublicSurveyController extends Controller
         $industries       = collect();
 
         if ($link->peer_type === 'academic') {
-            $broadSubjects = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
-            $specificSubjects = SpecificSubject::where('is_active', true)
+            $broadSubjects = BroadSubject::ofType('academic')->where('is_active', true)->orderBy('sort_order')->get();
+            $specificSubjects = SpecificSubject::ofType('academic')->where('is_active', true)
                 ->orderBy('broad_subject_id')
                 ->orderBy('sort_order')
                 ->get();
@@ -262,8 +262,8 @@ class PublicSurveyController extends Controller
         $broadSubjects    = $specificSubjects = $jobTitles = $positions = $industries = collect();
 
         if ($peerType === 'academic') {
-            $broadSubjects    = BroadSubject::where('is_active', true)->orderBy('sort_order')->get();
-            $specificSubjects = SpecificSubject::where('is_active', true)->orderBy('broad_subject_id')->orderBy('sort_order')->get();
+            $broadSubjects    = BroadSubject::ofType('academic')->where('is_active', true)->orderBy('sort_order')->get();
+            $specificSubjects = SpecificSubject::ofType('academic')->where('is_active', true)->orderBy('broad_subject_id')->orderBy('sort_order')->get();
             $jobTitles        = AcademicJobTitle::where('is_active', true)->orderBy('sort_order')->get();
         } else {
             $positions  = EmployerPosition::where('is_active', true)->orderBy('sort_order')->get();

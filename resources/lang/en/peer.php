@@ -118,7 +118,6 @@ return [
     'upload_guide_size'         => 'Maximum size: 5MB',
     'upload_guide_template'     => 'Use the official template to ensure correct format',
     'upload_guide_header'       => 'Column headers must match the template (case-insensitive)',
-    'upload_year_label'         => 'Data Year',
     'upload_file_label'         => 'Excel File',
     'required_columns'          => 'Required columns',
     'preview_valid'             => 'Valid',

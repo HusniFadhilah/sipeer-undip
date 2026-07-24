@@ -118,7 +118,6 @@ return [
     'upload_guide_size'         => 'Ukuran maksimal: 5MB',
     'upload_guide_template'     => 'Gunakan templat resmi untuk memastikan format benar',
     'upload_guide_header'       => 'Header kolom harus sesuai templat (tidak peka huruf besar/kecil)',
-    'upload_year_label'         => 'Tahun Data',
     'upload_file_label'         => 'File Excel',
     'required_columns'          => 'Kolom wajib',
     'preview_valid'             => 'Data valid',
