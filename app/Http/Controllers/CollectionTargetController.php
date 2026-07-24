@@ -50,7 +50,7 @@ class CollectionTargetController extends Controller
         $target = CollectionTarget::create($data);
         AuditLogService::log('create_collection_target', 'CollectionTarget', $target->id, ['peer_type' => $data['peer_type']]);
 
-        return redirect()->route('collection-targets.index', ['type' => $data['peer_type']])
+        return redirect()->route('collection-targets.index', ['type' => $data['peer_type'], 'faculty_year' => $target->year])
             ->with('success', __('admin.target_saved'));
     }
 
@@ -70,7 +70,7 @@ class CollectionTargetController extends Controller
         $collectionTarget->update($data);
         AuditLogService::log('update_collection_target', 'CollectionTarget', $collectionTarget->id);
 
-        return redirect()->route('collection-targets.index', ['type' => $collectionTarget->peer_type])
+        return redirect()->route('collection-targets.index', ['type' => $collectionTarget->peer_type, 'faculty_year' => $collectionTarget->year])
             ->with('success', __('admin.target_updated'));
     }
 

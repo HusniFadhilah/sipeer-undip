@@ -205,12 +205,12 @@ return [
     'duplicate_year_gap_hint'       => 'Contoh: diisi 2, email yang diinput tahun 2021 baru boleh diinput ulang mulai tahun 2023.',
     'duplicate_settings_updated'    => 'Pengaturan duplikat email berhasil disimpan.',
 
-    'banned_email_settings_title'      => 'Pengaturan Kata Terlarang Email',
+    'banned_email_settings_title'      => 'Pengaturan Kata Dihindari di Email',
     'banned_email_settings_desc'       => 'Email peer (baik diisi sendiri maupun dinominasikan orang lain) yang mengandung salah satu kata berikut akan ditolak sistem.',
-    'banned_email_keywords_label'      => 'Kata Terlarang',
+    'banned_email_keywords_label'      => 'Kata Dihindari',
     'banned_email_keywords_placeholder' => 'contoh: undip',
     'banned_email_keywords_hint'       => 'Pisahkan dengan koma untuk lebih dari satu kata, contoh: undip,diponegoro. Kosongkan untuk menonaktifkan pembatasan ini.',
-    'banned_email_settings_updated'    => 'Pengaturan kata terlarang email berhasil disimpan.',
+    'banned_email_settings_updated'    => 'Pengaturan kata dihindari email berhasil disimpan.',
     'import_required_columns'       => 'Kolom Wajib per Metode Input',
     'data_stats_title'              => 'Statistik Data Saat Ini',
     'data_reset_title'              => 'Form Reset Data',
@@ -304,6 +304,10 @@ return [
     'target_faculty_saved'          => 'Target fakultas berhasil disimpan.',
     'target_faculty_reset'          => 'Semua target fakultas untuk tahun ini disamakan ke target global.',
     'target_faculty_no_global'      => 'Belum ada target global untuk tahun ini. Tambahkan target global terlebih dahulu di atas.',
+    'target_other_years'            => 'Tahun lain',
+    'target_col_global'             => 'Target Global',
+    'target_col_specific'           => 'Target Khusus',
+    'target_col_effective'          => 'Target Efektif',
 
     // ── Dashboard PDF (extra) ────────────────────────────────────────
     'pdf_page_title'                => 'Overview Dashboard — SIPEER UNDIP',

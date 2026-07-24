@@ -959,7 +959,8 @@ class ExcelTemplateService
         // ── Sheet protection: lock everything except the data-entry area ──
         // Default cell lock is "inherit" (= locked once sheet protection is on),
         // so only the input range needs explicit unlocking.
-        $unlockRange = "A{$visibleStartRow}:{$titleLastColumn}{$lastRow}";
+        $editableStartRow = $records === null ? self::DATA_START_ROW : self::EXPORT_DATA_START_ROW;
+        $unlockRange = "A{$editableStartRow}:XFD{$lastRow}";
         $ws->getStyle($unlockRange)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
 
         $ws->getProtection()->setSheet(true);

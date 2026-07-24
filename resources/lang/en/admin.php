@@ -304,6 +304,10 @@ return [
     'target_faculty_saved'          => 'Faculty target saved successfully.',
     'target_faculty_reset'          => 'All faculty targets for this year were reset to the global target.',
     'target_faculty_no_global'      => 'No global target set for this year yet. Add a global target above first.',
+    'target_other_years'            => 'Other years',
+    'target_col_global'             => 'Global Target',
+    'target_col_specific'           => 'Specific Target',
+    'target_col_effective'          => 'Effective Target',
 
     // ── Dashboard PDF (extra) ────────────────────────────────────────
     'pdf_page_title'                => 'Overview Dashboard — SIPEER UNDIP',
