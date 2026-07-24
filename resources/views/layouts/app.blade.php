@@ -342,6 +342,7 @@
                     <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
                     <a href="{{ route('data-input-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('data-input-settings.*') ? 'active' : '' }}">{{ __('app.nav_data_input_settings') }}</a>
                     <a href="{{ route('duplicate-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
+                    <a href="{{ route('banned-email-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('banned-email-settings.*') ? 'active' : '' }}">{{ __('app.nav_banned_email_settings') }}</a>
                     <a href="{{ route('survey-links.index') }}" class="sidebar-sublink {{ request()->routeIs('survey-links.*') ? 'active' : '' }}">{{ __('app.nav_survey_links') }}</a>
                     <a href="{{ route('downloads.index') }}" class="sidebar-sublink {{ request()->routeIs('downloads.*') ? 'active' : '' }}">{{ __('app.nav_files_downloads') }}</a>
                     <a href="{{ route('collection-targets.index') }}" class="sidebar-sublink {{ request()->routeIs('collection-targets.*') ? 'active' : '' }}">{{ __('app.nav_collection_targets') }}</a>

@@ -70,6 +70,19 @@
         || input?.closest('form')?.querySelector('input[name="peer_type"]')?.value
         || defaultPeerType;
 
+    const rowFieldName = (input, field) => {
+        const match = input?.name?.match(/^rows\[(\d+)]\[email]$/);
+        return match ? `rows[${match[1]}][${field}]` : null;
+    };
+
+    const rowInputValue = (input, field) => {
+        const name = rowFieldName(input, field);
+        return name ? input.closest('form')?.elements?.[name]?.value : null;
+    };
+
+    const ignoreIdFor = (input) => rowInputValue(input, 'id') || ignoreId;
+    const yearFor = (input) => rowInputValue(input, 'year');
+
     const duplicateMessage = (template, replacements) => Object.entries(replacements).reduce(
         (message, [key, value]) => message.replaceAll(`:${key}`, value),
         template
@@ -135,7 +148,10 @@
             const url = new URL(duplicateCheckUrl, window.location.origin);
             url.searchParams.set('peer_type', peerType);
             url.searchParams.set('email', input.value.trim());
-            if (ignoreId) url.searchParams.set('ignore_id', ignoreId);
+            const inputIgnoreId = ignoreIdFor(input);
+            const inputYear = yearFor(input);
+            if (inputIgnoreId) url.searchParams.set('ignore_id', inputIgnoreId);
+            if (inputYear) url.searchParams.set('year', inputYear);
 
             const response = await fetch(url, {
                 headers: { Accept: 'application/json' },

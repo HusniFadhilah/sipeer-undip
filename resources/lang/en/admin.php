@@ -204,6 +204,13 @@ return [
     'duplicate_year_gap_placeholder' => 'Leave blank = strict, never reusable',
     'duplicate_year_gap_hint'       => 'Example: set to 2, an email entered in 2021 can only be entered again starting 2023.',
     'duplicate_settings_updated'    => 'Duplicate email settings saved successfully.',
+
+    'banned_email_settings_title'      => 'Banned Email Keyword Settings',
+    'banned_email_settings_desc'       => 'Peer emails (whether self-filled or nominated by someone else) containing any of the words below will be rejected by the system.',
+    'banned_email_keywords_label'      => 'Banned Keywords',
+    'banned_email_keywords_placeholder' => 'e.g. undip',
+    'banned_email_keywords_hint'       => 'Separate with commas for multiple words, e.g. undip,diponegoro. Leave blank to disable this restriction.',
+    'banned_email_settings_updated'    => 'Banned email keyword settings saved successfully.',
     'import_required_columns'       => 'Required Columns by Input Method',
     'data_stats_title'              => 'Current Data Statistics',
     'data_reset_title'              => 'Data Reset Form',

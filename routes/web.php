@@ -150,6 +150,11 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/admin/duplicate-settings', [\App\Http\Controllers\DuplicateSettingController::class, 'update'])
             ->name('duplicate-settings.update');
 
+        Route::get('/admin/banned-email-settings', [\App\Http\Controllers\BannedEmailSettingController::class, 'edit'])
+            ->name('banned-email-settings.edit');
+        Route::put('/admin/banned-email-settings', [\App\Http\Controllers\BannedEmailSettingController::class, 'update'])
+            ->name('banned-email-settings.update');
+
         Route::get('/admin/data-reset', [DataResetController::class, 'index'])->name('data-reset.index');
         Route::delete('/admin/data-reset', [DataResetController::class, 'destroy'])->name('data-reset.destroy');
 

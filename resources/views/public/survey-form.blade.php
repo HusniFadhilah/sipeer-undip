@@ -226,9 +226,9 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
                     <p style="margin:0 0 10px;font-weight:600;color:#1e293b;">{{ $consentHeading ?? __('survey.consent_heading') }}</p>
                     <p style="margin:0 0 8px;">{{ $consentIntro ?? __('survey.consent_intro') }}</p>
                     <ol style="margin:0;padding-left:20px;">
-                        @forelse(!empty($consentItems) ? $consentItems : [__('survey.consent_item_1'), __('survey.consent_item_2'), __('survey.consent_item_3'), __('survey.consent_item_4')] as $consentItem)
+                        @foreach(!empty($consentItems) ? $consentItems : [__('survey.consent_item_1'), __('survey.consent_item_2'), __('survey.consent_item_3'), __('survey.consent_item_4')] as $consentItem)
                         <li>{{ $consentItem }}</li>
-                        @endforelse
+                        @endforeach
                     </ol>
                     <div class="consent-check-wrap">
                         <input type="checkbox" name="consent" id="consent" value="1" {{ old('consent') ? 'checked' : '' }}>

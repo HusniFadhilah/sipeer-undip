@@ -41,6 +41,7 @@ return [
     'nav_import_settings'   => 'Import Settings',
     'nav_data_input_settings' => 'Data Input Settings',
     'nav_duplicate_settings' => 'Duplicate Email Settings',
+    'nav_banned_email_settings' => 'Banned Email Keywords',
     'nav_survey_links'      => 'Survey Links',
     'nav_collection_targets' => 'Collection Targets',
     'nav_reset_data'        => 'Reset Data',

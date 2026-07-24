@@ -41,6 +41,7 @@ return [
     'nav_import_settings'   => 'Pengaturan Impor',
     'nav_data_input_settings' => 'Pengaturan Input Data',
     'nav_duplicate_settings' => 'Pengaturan Duplikat Email',
+    'nav_banned_email_settings' => 'Kata Terlarang Email',
     'nav_survey_links'      => 'Link Survey',
     'nav_collection_targets' => 'Target Pengumpulan',
     'nav_reset_data'        => 'Reset Data',
