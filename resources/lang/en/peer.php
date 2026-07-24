@@ -69,7 +69,7 @@ return [
     'broad_other_required'      => 'Other broad subject is required.',
     'specific_other_required'   => 'Other specific subject is required.',
     'institutional_email_required' => 'Email must use an institutional address, not a public email such as Gmail, Yahoo, Hotmail, or Outlook.',
-    'banned_email_keyword'      => 'Email must not contain the word ":word". Please use a different institutional email.',
+    'banned_email_keyword'      => 'Email must not contain the email ":word". Please use a different institutional email.',
     'duplicate_email'           => 'Email :email is already registered as :type in the system.',
     'duplicate_email_row'       => 'Email :email is already used in another row in this form.',
     'checking_email'            => 'Checking email...',

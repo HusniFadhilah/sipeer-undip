@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('broad_subjects', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->enum('type', ['academic', 'employer'])->default('academic');
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -12,6 +12,7 @@ use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\Territory;
+use App\Rules\BannedEmailKeyword;
 use App\Rules\InstitutionalEmail;
 use App\Services\AuditLogService;
 use App\Services\ImportSettingService;
@@ -282,7 +283,7 @@ class PeerRecordController extends Controller
             'rows.*.first_name'             => $r('first_name') . '|string|max:255',
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
-            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
             'rows.*.phone'                  => $r('phone') . '|string|max:50',
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
@@ -576,7 +577,7 @@ class PeerRecordController extends Controller
             'rows.*.first_name'             => $r('first_name') . '|string|max:255',
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
-            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
             'rows.*.phone'                  => $r('phone') . '|string|max:50',
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
@@ -1215,7 +1216,7 @@ class PeerRecordController extends Controller
             'title'                  => $r('title') . '|string|max:50',
             'first_name'             => $r('first_name') . '|string|max:255',
             'last_name'              => $r('last_name') . '|string|max:255',
-            'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail],
+            'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
             'country'                => $r('country') . '|string|max:100',
             'phone'                  => $r('phone') . '|string|max:50',
             'notes'                  => $r('notes') . '|string',

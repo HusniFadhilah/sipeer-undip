@@ -10,12 +10,16 @@ return new class extends Migration
     {
         Schema::create('collection_targets', function (Blueprint $table) {
             $table->id();
-            $table->unsignedSmallInteger('year')->unique();
+            $table->unsignedSmallInteger('year');
+            $table->foreignId('faculty_id')->nullable();
+            $table->string('peer_type', 20)->default('academic');
             $table->unsignedInteger('target_total')->nullable();
             $table->boolean('is_active')->default(false);
-            $table->unsignedBigInteger('created_by')->nullable();
-            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreignId('created_by')->nullable();
+            $table->foreignId('updated_by')->nullable();
             $table->timestamps();
+
+            $table->unique(['year', 'faculty_id', 'peer_type']);
         });
     }
 

@@ -14,6 +14,8 @@
         'tutanota.com', 'tuta.com',
     ]);
     const institutionalMessage = @json(__('peer.institutional_email_required'));
+    const bannedKeywords = @json(\App\Rules\BannedEmailKeyword::keywords());
+    const bannedKeywordTemplate = @json(__('peer.banned_email_keyword', ['word' => ':word']));
     const duplicateEmailTemplate = @json(__('peer.duplicate_email', ['type' => ':type', 'email' => ':email']));
     const duplicateRowTemplate = @json(__('peer.duplicate_email_row', ['email' => ':email']));
     const checkingMessage = @json(__('peer.checking_email'));
@@ -41,6 +43,12 @@
             }
         }
         return false;
+    };
+
+    const matchedBannedKeyword = (email) => {
+        const value = String(email || '').trim().toLowerCase();
+        if (!value) return null;
+        return bannedKeywords.find((keyword) => keyword && value.includes(keyword)) || null;
     };
 
     const errorClass = (input) => input.classList.contains('pub-input')
@@ -120,6 +128,18 @@
         return !invalid;
     };
 
+    const validateBannedKeyword = (input) => {
+        if (!input?.matches?.(selector)) return true;
+
+        const keyword = matchedBannedKeyword(input.value);
+        if (keyword) {
+            setMessage(input, duplicateMessage(bannedKeywordTemplate, { word: keyword }));
+            return false;
+        }
+
+        return true;
+    };
+
     const validateLocalDuplicate = (input) => {
         if (!input?.matches?.(selector)) return true;
 
@@ -133,7 +153,7 @@
 
     const checkRemoteDuplicate = async (input) => {
         if (!input?.matches?.(selector)) return true;
-        if (!input.value.trim() || !validateInstitutional(input) || !validateLocalDuplicate(input)) return false;
+        if (!input.value.trim() || !validateInstitutional(input) || !validateBannedKeyword(input) || !validateLocalDuplicate(input)) return false;
 
         const peerType = peerTypeFor(input);
         if (!peerType) return true;
@@ -168,7 +188,7 @@
                 return false;
             }
 
-            if (emailValue(input) && validateInstitutional(input) && validateLocalDuplicate(input)) {
+            if (emailValue(input) && validateInstitutional(input) && validateBannedKeyword(input) && validateLocalDuplicate(input)) {
                 setMessage(input, '');
             }
             return true;
@@ -187,6 +207,7 @@
             return true;
         }
         if (!validateInstitutional(input)) return false;
+        if (!validateBannedKeyword(input)) return false;
         if (!validateLocalDuplicate(input)) return false;
         setMessage(input, '');
         return true;

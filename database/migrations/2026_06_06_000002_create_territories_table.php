@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('territories', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
-            $table->unsignedBigInteger('country_id')->nullable();
+            $table->foreignId('country_id')->nullable()->constrained()->nullOnDelete();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 

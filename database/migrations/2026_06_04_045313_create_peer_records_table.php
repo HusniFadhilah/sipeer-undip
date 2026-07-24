@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('peer_records', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('faculty_id')->nullable();
-            $table->unsignedBigInteger('source_faculty_id')->nullable();
+            $table->foreignId('faculty_id')->nullable();
+            $table->foreignId('source_faculty_id')->nullable();
             $table->integer('year');
             $table->enum('peer_type', ['academic', 'employer']);
             $table->string('title', 50)->nullable();
@@ -27,9 +27,9 @@ return new class extends Migration
             $table->string('company', 255)->nullable();
             $table->string('industry', 255)->nullable();
             $table->string('industry_other', 255)->nullable();
-            $table->unsignedBigInteger('broad_subject_id')->nullable();
+            $table->foreignId('broad_subject_id')->nullable();
             $table->string('broad_subject_other')->nullable();
-            $table->unsignedBigInteger('specific_subject_id')->nullable();
+            $table->foreignId('specific_subject_id')->nullable();
             $table->string('specific_subject_other')->nullable();
             $table->string('email')->nullable();
             $table->string('country', 100)->nullable();
@@ -41,9 +41,9 @@ return new class extends Migration
             $table->string('submitter_name')->nullable();
             $table->string('submitter_email')->nullable();
             $table->text('revision_note')->nullable();
-            $table->unsignedBigInteger('upload_batch_id')->nullable();
-            $table->unsignedBigInteger('created_by')->nullable();
-            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreignId('upload_batch_id')->nullable();
+            $table->foreignId('created_by')->nullable();
+            $table->foreignId('updated_by')->nullable();
             $table->timestamps();
 
             $table->index(['faculty_id', 'year', 'peer_type', 'status']);

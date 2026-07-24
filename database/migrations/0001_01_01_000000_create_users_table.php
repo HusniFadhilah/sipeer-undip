@@ -17,9 +17,12 @@ return new class extends Migration
             $table->string('username')->nullable();
             $table->string('email')->unique();
             $table->enum('role', ['super_admin', 'admin', 'faculty'])->default('faculty');
-            $table->unsignedBigInteger('faculty_id')->nullable();
+            $table->foreignId('faculty_id')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamp('last_login_at')->nullable();
+            $table->timestamp('password_changed_at')->nullable();
+            $table->boolean('password_update_prompt_enabled')->default(true);
+            $table->timestamp('password_update_prompt_dismissed_at')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

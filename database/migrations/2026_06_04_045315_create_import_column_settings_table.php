@@ -10,11 +10,14 @@ return new class extends Migration
     {
         Schema::create('import_column_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('column_key')->unique();
+            $table->string('context')->default('academic_excel');
+            $table->string('column_key');
             $table->string('label');
             $table->boolean('is_required')->default(true);
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
+
+            $table->unique(['context', 'column_key']);
         });
     }
 

@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('upload_batches', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('faculty_id');
-            $table->unsignedBigInteger('uploaded_by');
+            $table->foreignId('faculty_id');
+            $table->foreignId('uploaded_by');
             $table->enum('peer_type', ['academic', 'employer']);
             $table->integer('year');
             $table->string('original_filename');

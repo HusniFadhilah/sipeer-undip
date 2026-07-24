@@ -203,9 +203,9 @@ input.pub-input:focus, select.pub-select:focus, textarea.pub-textarea:focus {
     @if($errors->any())
     <div style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:12px 16px;border-radius:8px;font-size:.82rem;margin-bottom:16px;">
         <strong>{{ __('survey.error_heading') }}</strong>
-        <ul style="margin:6px 0 0 0;padding-left:18px;">
+        <ul style="margin:6px 0 0 0;padding-left:18px;list-style:disc;">
             @foreach($errors->all() as $err)
-            <li>{{ $err }}</li>
+            <li style="margin-bottom:2px;">{{ $err }}</li>
             @endforeach
         </ul>
     </div>
