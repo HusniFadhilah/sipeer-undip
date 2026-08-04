@@ -7,7 +7,7 @@
 <title>{{ $surveyTitle ?? __('survey.page_title') }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+@vite(['resources/css/bootstrap5.scss', 'resources/css/app.css', 'resources/js/app.js'])
 <style>
 *, *::before, *::after { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
 body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; }

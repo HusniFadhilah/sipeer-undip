@@ -37,6 +37,17 @@
             flex-wrap: wrap;
         }
 
+        .adb-filter-field {
+            align-items: center;
+            display: flex;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .adb-filter-field .adb-year-label {
+            white-space: nowrap;
+        }
+
         .adb-year-label {
             font-size: .8rem;
             font-weight: 700;
@@ -197,6 +208,7 @@
             grid-template-columns: minmax(0, 2fr) minmax(300px, .9fr);
             gap: 16px;
             margin-bottom: 18px;
+            min-width: 0;
         }
 
         .adb-panel {
@@ -205,10 +217,17 @@
             border-radius: 8px;
             box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
             overflow: hidden;
+            min-width: 0;
         }
 
         .adb-panel:has(.adb-icon-select) {
             overflow: visible;
+            position: relative;
+            z-index: 20;
+        }
+
+        .adb-panel:has(.adb-icon-select.open) {
+            z-index: 1400;
         }
 
         .adb-panel-head {
@@ -219,7 +238,7 @@
             padding: 14px 18px;
             border-bottom: 1px solid #eef2f7;
             position: relative;
-            z-index: 10;
+            z-index: 1200;
         }
 
         .adb-panel-title {
@@ -230,6 +249,30 @@
 
         .adb-panel-body {
             padding: 18px;
+            min-width: 0;
+        }
+
+        .faculty-chart-body {
+            max-width: 100%;
+        }
+
+        .faculty-chart-scroll {
+            max-width: 100%;
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .faculty-chart-stage {
+            height: 300px;
+            min-width: 0;
+            position: relative;
+            width: 100%;
+        }
+
+        .faculty-chart-stage canvas {
+            display: block;
+            max-width: none;
         }
 
         .adb-chart-head {
@@ -296,6 +339,11 @@
         .adb-icon-select {
             position: relative;
             display: inline-flex;
+            z-index: 1;
+        }
+
+        .adb-icon-select.open {
+            z-index: 1300;
         }
 
         .adb-icon-btn {
@@ -328,7 +376,7 @@
             position: absolute;
             right: 0;
             top: calc(100% + 6px);
-            z-index: 20;
+            z-index: 1300;
             min-width: 150px;
             padding: 6px;
             border: 1px solid #e5e9f0;
@@ -340,6 +388,11 @@
 
         .adb-icon-select.open .adb-icon-menu {
             display: block;
+        }
+
+        .adb-icon-select.menu-align-right .adb-icon-menu {
+            left: auto;
+            right: 0;
         }
 
         .adb-icon-option {
@@ -539,6 +592,27 @@
                 width: 100%;
             }
 
+            .adb-year-form {
+                display: grid;
+                gap: 10px;
+            }
+
+            .adb-filter-field {
+                display: grid;
+                gap: 12px;
+                grid-template-columns: 72px minmax(0, 1fr);
+                width: 100%;
+            }
+
+            .adb-filter-field .adb-year-label {
+                margin: 0 !important;
+            }
+
+            .adb-filter-field .adb-year-select {
+                max-width: none !important;
+                min-width: 0 !important;
+            }
+
             .adb-year-select,
             .adb-export {
                 justify-content: center;
@@ -555,10 +629,63 @@
                 flex-direction: column;
             }
 
-            .adb-chart-controls,
-            .adb-chart-control,
-            .adb-chart-select {
+            .adb-chart-controls {
+                align-items: center;
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 8px;
+                justify-content: flex-start;
+                min-width: 0;
+                overflow: visible;
                 width: 100%;
+            }
+
+            .adb-chart-controls--compact {
+                display: flex;
+                flex-wrap: nowrap;
+            }
+
+            .adb-chart-control {
+                flex: 0 0 auto;
+                min-width: 0;
+                width: auto;
+            }
+
+            .adb-chart-control:has(.adb-chart-select:not(.adb-native-select)) {
+                flex: 1 1 9rem;
+                min-width: 0;
+            }
+
+            .adb-chart-select {
+                min-height: 38px;
+                min-width: 0;
+                width: 100%;
+            }
+
+            .adb-icon-select {
+                flex: 0 0 auto;
+                width: auto;
+            }
+
+            .adb-icon-btn,
+            .dist-settings-btn {
+                height: 38px;
+                width: 38px;
+            }
+
+            .adb-icon-menu {
+                left: 0;
+                right: auto;
+                min-width: min(180px, calc(100vw - 3rem));
+            }
+
+            .faculty-chart-body {
+                padding: 16px 10px 18px;
+            }
+
+            .faculty-chart-stage {
+                height: 260px;
+                min-width: 520px;
             }
         }
 
@@ -608,12 +735,24 @@
             border-radius: 8px;
             overflow: hidden;
             position: relative;
+            z-index: 0;
         }
 
         .dist-map-wrap .leaflet-container {
             height: 100%;
             border-radius: 8px;
             font-family: 'Montserrat', sans-serif !important;
+            z-index: 0;
+        }
+
+        .dist-map-wrap .leaflet-pane {
+            z-index: 1;
+        }
+
+        .dist-map-wrap .leaflet-control-container,
+        .dist-map-wrap .leaflet-top,
+        .dist-map-wrap .leaflet-bottom {
+            z-index: 50;
         }
 
         .dist-map-legend {
@@ -685,8 +824,8 @@
             display: none;
             align-items: center;
             justify-content: center;
-            width: 34px;
-            height: 34px;
+            width: 38px;
+            height: 38px;
             border: 1px solid #dbe3ef;
             border-radius: 8px;
             background: #fff;
@@ -1121,31 +1260,36 @@
 
         <div class="adb-actions">
             <form method="GET" action="{{ route('admin.dashboard') }}" class="adb-year-form" id="dashFilterForm">
-                <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
-                <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()"
-                    data-select2="false">
+                <div class="adb-filter-field">
+                    <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
+                    <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()"
+                        data-select2="false">
                     <option value="0" @selected($year === 0)>{{ __('admin.all_years') }}</option>
                     @foreach (range(now()->year, 2020) as $y)
                         <option value="{{ $y }}" @selected((int) $y === (int) $year)>{{ $y }}</option>
                     @endforeach
-                </select>
-                <label for="dashboard-faculty" class="adb-year-label"
-                    style="margin-left:4px;">{{ __('app.nav_faculty') }}</label>
-                <select id="dashboard-faculty" name="faculty_id" class="adb-year-select" onchange="this.form.submit()"
-                    data-select2="false" style="min-width:140px;max-width:220px;">
+                    </select>
+                </div>
+                <div class="adb-filter-field">
+                    <label for="dashboard-faculty" class="adb-year-label">{{ __('app.nav_faculty') }}</label>
+                    <select id="dashboard-faculty" name="faculty_id" class="adb-year-select"
+                        onchange="this.form.submit()" data-select2="false" style="min-width:140px;max-width:220px;">
                     <option value="">{{ __('app.nav_faculty') }}</option>
                     @foreach ($faculties as $fac)
                         <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} –
                             {{ $fac->name }}</option>
                     @endforeach
-                </select>
-                <label for="dashboard-peer-type" class="adb-year-label" style="margin-left:4px;">Tipe</label>
-                <select id="dashboard-peer-type" name="peer_type" class="adb-year-select" onchange="this.form.submit()"
-                    data-select2="false" style="min-width:110px;">
+                    </select>
+                </div>
+                <div class="adb-filter-field">
+                    <label for="dashboard-peer-type" class="adb-year-label">Tipe</label>
+                    <select id="dashboard-peer-type" name="peer_type" class="adb-year-select"
+                        onchange="this.form.submit()" data-select2="false" style="min-width:110px;">
                     <option value="" @selected($peerType === '')>Semua Tipe</option>
                     <option value="academic" @selected($peerType === 'academic')>Academic</option>
                     <option value="employer" @selected($peerType === 'employer')>Employer</option>
-                </select>
+                    </select>
+                </div>
             </form>
             <a href="{{ route('reports.export', request()->query() + ['year' => $year]) }}" class="adb-export">
                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1297,7 +1441,7 @@
             <div class="adb-panel-head adb-chart-head">
                 <span
                     class="adb-panel-title">{{ $selectedFaculty ? 'Data ' . $selectedFaculty->code : 'Data Per Fakultas' }}{{ $year ? ' - ' . $year : ' - ' . __('admin.all_years') }}</span>
-                <div class="adb-chart-controls">
+                <div class="adb-chart-controls faculty-chart-controls">
                     <div class="adb-chart-control">
                         <label class="sr-only">Tipe</label>
                         <select id="facultyChartType" class="adb-chart-select adb-native-select"
@@ -1400,8 +1544,12 @@
                     </div>
                 </div>
             </div>
-            <div class="adb-panel-body">
-                <canvas id="facChart" height="95"></canvas>
+            <div class="adb-panel-body faculty-chart-body">
+                <div class="faculty-chart-scroll">
+                    <div class="faculty-chart-stage">
+                        <canvas id="facChart"></canvas>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2321,6 +2469,24 @@
             });
         };
 
+        const alignIconMenu = (wrap) => {
+            const menu = wrap.querySelector('.adb-icon-menu');
+            if (!menu) return;
+
+            wrap.classList.remove('menu-align-right');
+            menu.style.visibility = 'hidden';
+            menu.style.display = 'block';
+
+            const rect = menu.getBoundingClientRect();
+            const gutter = 12;
+            if (rect.right > window.innerWidth - gutter) {
+                wrap.classList.add('menu-align-right');
+            }
+
+            menu.style.display = '';
+            menu.style.visibility = '';
+        };
+
         document.querySelectorAll('.adb-icon-select').forEach((wrap) => {
             const select = document.getElementById(wrap.dataset.selectTarget);
             const button = wrap.querySelector('.adb-icon-btn');
@@ -2338,6 +2504,9 @@
                 });
                 syncIconSelect(wrap);
                 wrap.classList.toggle('open');
+                if (wrap.classList.contains('open')) {
+                    alignIconMenu(wrap);
+                }
             });
 
             wrap.querySelectorAll('.adb-icon-option').forEach((option) => {
@@ -2415,6 +2584,7 @@
             const chartType = document.getElementById('facultyChartType').value;
             const labelMode = document.getElementById('facultyChartLabel').value;
             const rows = getFacultyRows();
+            const isMobile = window.matchMedia('(max-width: 640px)').matches;
 
             if (facultyChart) {
                 facultyChart.destroy();
@@ -2432,10 +2602,13 @@
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: true,
+                    maintainAspectRatio: false,
                     layout: {
                         padding: {
-                            top: 20
+                            top: isMobile ? 14 : 20,
+                            right: isMobile ? 8 : 0,
+                            bottom: isMobile ? 8 : 0,
+                            left: isMobile ? 4 : 0
                         }
                     },
                     plugins: {
@@ -2477,9 +2650,12 @@
                                 display: false
                             },
                             ticks: {
+                                autoSkip: false,
+                                maxRotation: isMobile ? 55 : 50,
+                                minRotation: isMobile ? 35 : 0,
                                 font: {
                                     family: 'Montserrat',
-                                    size: 10
+                                    size: isMobile ? 9 : 10
                                 }
                             }
                         },
@@ -2491,7 +2667,7 @@
                             ticks: {
                                 font: {
                                     family: 'Montserrat',
-                                    size: 10
+                                    size: isMobile ? 9 : 10
                                 },
                                 precision: 0
                             }

@@ -7,7 +7,7 @@
 <title>{{ __('auth.login') }} - SIPEER UNDIP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+@vite(['resources/css/bootstrap5.scss', 'resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body style="margin:0;padding:0;font-family:'Montserrat',sans-serif;background:#f0f4f8;min-height:100vh;display:flex;align-items:stretch;">
 

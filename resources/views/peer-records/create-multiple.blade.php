@@ -36,6 +36,25 @@
             box-shadow: none !important;
         }
 
+        .peer-bulk-actions {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .peer-bulk-action {
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: .875rem;
+            font-weight: 600;
+            height: 40px;
+            justify-content: center;
+            line-height: 1.25rem;
+            padding: 8px 12px;
+            width: 132px;
+        }
+
     </style>
 
     <div class="space-y-4">
@@ -75,18 +94,18 @@
             <!-- Row cards container -->
             <div id="rows-container" class="space-y-3 mb-4"></div>
 
-            <div class="flex flex-wrap gap-3 items-center">
-                <button type="submit" name="action" value="draft" class="btn-sipeer" style="background:#475569;">
+            <div class="peer-bulk-actions">
+                <button type="submit" name="action" value="draft" class="peer-bulk-action btn-sipeer" style="background:#475569;">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
                     {{ __('app.btn_draft') }}
                 </button>
-                <button type="submit" name="action" value="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                <button type="submit" name="action" value="submit" class="peer-bulk-action inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     {{ __('app.btn_submit') }}
                 </button>
-                <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
+                <a href="{{ route('peer-records.index', $peerType) }}" class="peer-bulk-action inline-flex items-center border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
             </div>
         </form>
     </div>

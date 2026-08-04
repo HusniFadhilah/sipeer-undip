@@ -7,7 +7,7 @@
     <title>{{ $title ?? __('app.dashboard') }} - SIPEER UNDIP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/bootstrap5.scss', 'resources/css/app.css', 'resources/js/app.js'])
     <style>
         * { font-family: 'Montserrat', sans-serif; }
         .bg-sipeer { background-color: #F37021; }
@@ -116,8 +116,9 @@
         .lang-menu a.active { color:#F37021; font-weight:700; background:#fff4ed; }
 
         /* ── Sidebar collapsed state ── */
-        #sidebarAside { transition: width 0.25s ease; overflow: hidden; }
+        #sidebarAside { transition: width 0.25s ease, transform 0.25s ease; overflow: hidden; }
         #sidebarAside.sidebar-collapsed { width: 64px !important; }
+        .sidebar-mobile-backdrop { display: none; }
 
         /* Hide text labels */
         #sidebarAside.sidebar-collapsed .sl-txt { display: none; }
@@ -144,6 +145,52 @@
             background: #1e293b; color: #fff; font-size: .72rem; font-weight: 700;
             padding: 4px 10px; border-radius: 6px; white-space: nowrap; z-index: 999;
             pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        }
+
+        @media (max-width: 767px) {
+            body.sidebar-mobile-open { overflow: hidden; }
+            #sidebarAside {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 50;
+                width: min(17rem, 86vw) !important;
+                max-width: 86vw;
+                transform: translateX(-100%);
+                box-shadow: 12px 0 30px rgba(15,23,42,.18);
+            }
+            #sidebarAside.sidebar-collapsed { width: min(17rem, 86vw) !important; }
+            #sidebarAside.sidebar-collapsed .sl-txt,
+            #sidebarAside.sidebar-collapsed .sidebar-section-label,
+            #sidebarAside.sidebar-collapsed .sidebar-brand-text { display: block; }
+            #sidebarAside.sidebar-collapsed .sidebar-dropdown-chevron { display: block; }
+            #sidebarAside.sidebar-collapsed details.sidebar-dropdown[open] > .sidebar-dropdown-menu { display: grid; }
+            #sidebarAside.sidebar-collapsed .sidebar-link,
+            #sidebarAside.sidebar-collapsed .sidebar-link-logout { justify-content: flex-start; padding: 0.5rem 0.75rem; gap: 0.75rem; }
+            #sidebarAside.sidebar-collapsed .sidebar-dropdown-label { justify-content: flex-start; gap: 0.75rem; }
+            #sidebarAside.sidebar-collapsed .sidebar-brand { justify-content: flex-start; gap: 0.75rem; padding: 0.875rem 1rem; }
+            body.sidebar-mobile-open #sidebarAside { transform: translateX(0); }
+            .sidebar-mobile-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 40;
+                background: rgba(15,23,42,.42);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s ease;
+            }
+            body.sidebar-mobile-open .sidebar-mobile-backdrop {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .nav-user-info { display: none; }
+            .nav-user-btn { padding: 4px; gap: 6px; }
+            .nav-dropdown-menu {
+                position: fixed;
+                top: 3.4rem;
+                right: .75rem;
+                width: min(17rem, calc(100vw - 1.5rem));
+            }
         }
     </style>
     <script>
@@ -364,21 +411,22 @@
             </form>
         </div>
     </aside>
+    <button type="button" id="sidebarMobileBackdrop" class="sidebar-mobile-backdrop" onclick="closeMobileSidebar()" aria-label="Close sidebar"></button>
 
     <!-- Main Content -->
     <div class="min-h-screen flex-1 flex flex-col min-w-0">
         <!-- Top Bar -->
-        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <header class="sticky top-0 z-20 bg-white border-b border-gray-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
                     <svg id="sidebarToggleIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
                     </svg>
                 </button>
-                <h1 class="text-lg font-bold text-gray-800">{{ $title ?? __('app.dashboard') }}</h1>
+                <h1 class="text-base sm:text-lg font-bold text-gray-800 truncate">{{ $title ?? __('app.dashboard') }}</h1>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 {{-- Language switcher dropdown --}}
                 @php
                     $__lp = trim(request()->path(), '/');
@@ -436,7 +484,7 @@
         </header>
 
         <!-- Content -->
-        <main class="flex-1 p-6">
+        <main class="flex-1 p-4 sm:p-6 min-w-0">
             {{ $slot }}
         </main>
 
@@ -588,19 +636,33 @@ var SIDEBAR_KEY = 'sipeer_sidebar_collapsed';
 function toggleSidebar() {
     var aside = document.getElementById('sidebarAside');
     var icon  = document.getElementById('sidebarToggleIcon');
+    if (window.matchMedia('(max-width: 767px)').matches) {
+        document.body.classList.toggle('sidebar-mobile-open');
+        return;
+    }
     var collapsed = aside.classList.toggle('sidebar-collapsed');
     localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
     icon.style.transform = collapsed ? 'scaleX(-1)' : '';
 }
 
+function closeMobileSidebar() {
+    document.body.classList.remove('sidebar-mobile-open');
+}
+
 (function() {
-    if (localStorage.getItem(SIDEBAR_KEY) === '1') {
+    if (!window.matchMedia('(max-width: 767px)').matches && localStorage.getItem(SIDEBAR_KEY) === '1') {
         var aside = document.getElementById('sidebarAside');
         var icon  = document.getElementById('sidebarToggleIcon');
         aside.classList.add('sidebar-collapsed');
         if (icon) icon.style.transform = 'scaleX(-1)';
     }
 })();
+
+window.addEventListener('resize', function() {
+    if (!window.matchMedia('(max-width: 767px)').matches) {
+        closeMobileSidebar();
+    }
+});
 
 document.addEventListener('click', function(e) {
     var dd = document.getElementById('langDd');

@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import * as bootstrap from 'bootstrap';
 import $ from 'jquery';
 import DataTable from 'datatables.net-dt';
 import 'datatables.net-dt/css/dataTables.dataTables.css';
@@ -9,6 +10,7 @@ import 'select2/dist/css/select2.css';
 import '../css/datatables-ui.css';
 
 window.Alpine = Alpine;
+window.bootstrap = bootstrap;
 window.$ = window.jQuery = $;
 
 Alpine.start();
@@ -189,6 +191,29 @@ const initDataTables = () => {
     });
 };
 
+const initResponsiveTables = () => {
+    document.querySelectorAll('main table:not(.js-data-table)').forEach((table) => {
+        if (table.closest('.dt-container, .sipeer-table-scroll')) {
+            return;
+        }
+
+        const parent = table.parentElement;
+        if (!parent) {
+            return;
+        }
+
+        const parentOverflowX = window.getComputedStyle(parent).overflowX;
+        if (parentOverflowX === 'auto' || parentOverflowX === 'scroll') {
+            return;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'sipeer-table-scroll';
+        parent.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+    });
+};
+
 const initBulkTables = () => {
     document.querySelectorAll('table[data-bulk-table="true"]').forEach((table) => {
         if (table.dataset.bulkBound === 'true') {
@@ -281,6 +306,7 @@ const initBulkTables = () => {
 whenReady(() => {
     initSelect2();
     initDataTables();
+    initResponsiveTables();
     initBulkTables();
     window.dispatchEvent(new CustomEvent('sipeer:ready'));
 });

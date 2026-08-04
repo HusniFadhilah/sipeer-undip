@@ -7,7 +7,10 @@
 
 .dt-container .dt-layout-row {
     align-items: center !important;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
+    justify-content: space-between;
     margin: 0.35rem 0 !important;
 }
 
@@ -16,6 +19,7 @@
 .dt-container .dt-search,
 .dt-container .dt-info {
     font-size: 0.78rem !important;
+    min-width: 0;
 }
 
 .dt-container .dt-layout-cell.dt-layout-start {
@@ -23,6 +27,12 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
+}
+
+.dt-container .dt-layout-table {
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
 }
 
 .dt-container .dt-length select,
@@ -40,6 +50,10 @@
 
 .dt-container .dt-search input {
     min-width: 12rem;
+}
+
+table.dataTable {
+    min-width: 46rem;
 }
 
 .dt-container .dt-length select {
@@ -291,4 +305,81 @@ table.dataTable>tbody>tr>th {
 .select2-container--default .select2-results__option--selected {
     background-color: #fff7ed !important;
     color: #9a3412 !important;
+}
+
+.sipeer-table-scroll {
+    margin-left: -1px;
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sipeer-table-scroll>table {
+    min-width: 42rem;
+}
+
+@media (max-width: 640px) {
+    .dt-container {
+        padding: 0.5rem 0.35rem 0.75rem;
+    }
+
+    .dt-container .dt-layout-row {
+        align-items: stretch !important;
+        gap: 0.45rem;
+    }
+
+    .dt-container .dt-layout-cell {
+        width: 100%;
+    }
+
+    .dt-container .dt-layout-cell.dt-layout-start,
+    .dt-container .dt-layout-cell.dt-layout-end,
+    .dt-container .dt-length,
+    .dt-container .dt-search {
+        align-items: stretch;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        width: 100%;
+    }
+
+    .dt-container .dt-search label,
+    .dt-container .dt-search input,
+    .dt-container .dt-length label {
+        width: 100%;
+    }
+
+    .dt-container .dt-search input {
+        min-width: 0;
+    }
+
+    .dt-filter-toggle {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .dt-container .dt-info {
+        text-align: center;
+        width: 100%;
+    }
+
+    .dt-container .dt-paging {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 0.15rem;
+        width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dt-container .dt-paging .dt-paging-button {
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 0.25rem 0.45rem !important;
+    }
+
+    table.dataTable {
+        min-width: 42rem;
+    }
 }

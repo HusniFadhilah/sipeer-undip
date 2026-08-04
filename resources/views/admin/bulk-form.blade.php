@@ -25,7 +25,7 @@
             @endforeach
 
             @if(($mode ?? 'create') === 'create')
-                <div class="bg-white rounded-xl border border-gray-200 px-5 py-3 flex items-center justify-between flex-wrap gap-3">
+                <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between flex-wrap gap-3">
                     <span class="text-sm font-semibold text-gray-700">{{ $title }}</span>
                     <button type="button" id="bulk-add-row" class="btn-sipeer text-sm">+ {{ __('app.btn_add') }}</button>
                 </div>

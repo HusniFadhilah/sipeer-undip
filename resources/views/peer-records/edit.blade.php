@@ -1,4 +1,19 @@
 <x-app-layout :title="__('app.btn_edit') . ' ' . __('peer.' . $peerType . '_peer')">
+    <style>
+        .peer-edit-form {
+            column-gap: 20px;
+            padding: 20px 24px;
+            row-gap: 18px;
+        }
+
+        @media (max-width: 640px) {
+            .peer-edit-form {
+                padding: 18px 16px;
+                row-gap: 14px;
+            }
+        }
+    </style>
+
     <div class="max-w-4xl">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
@@ -6,7 +21,7 @@
                 <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
             </div>
             @php $dialCodes = \App\Support\DialCodes::map(); @endphp
-            <form method="POST" action="{{ route('peer-records.update', [$peerType, $peerRecord]) }}" class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <form method="POST" action="{{ route('peer-records.update', [$peerType, $peerRecord]) }}" class="peer-edit-form grid grid-cols-1 md:grid-cols-2">
                 @csrf @method('PUT')
                 <input type="hidden" name="peer_type" value="{{ $peerType }}">
 

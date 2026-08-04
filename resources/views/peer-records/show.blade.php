@@ -1,14 +1,66 @@
 <x-app-layout :title="$peerRecord->full_name">
+    <style>
+        .peer-show-header {
+            align-items: start;
+            display: grid;
+            gap: 16px;
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .peer-show-name {
+            line-height: 1.4;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .peer-show-actions {
+            align-items: flex-end;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .peer-show-back {
+            align-items: center;
+            display: inline-flex;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .peer-show-details>div {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 480px) {
+            .peer-show-header,
+            .peer-show-details,
+            .peer-show-footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .peer-show-header {
+                gap: 12px;
+            }
+
+            .peer-show-actions {
+                min-width: max-content;
+            }
+        }
+    </style>
+
     <div class="max-w-3xl">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <h2 class="font-semibold text-gray-800">{{ $peerRecord->full_name }}</h2>
+            <div class="peer-show-header px-6 py-4 border-b border-gray-200">
+                <h2 class="peer-show-name font-semibold text-gray-800">{{ $peerRecord->full_name }}</h2>
+                <div class="peer-show-actions">
                     <span class="badge-{{ $peerRecord->status }}">{{ __('app.status_' . $peerRecord->status) }}</span>
+                    <a href="{{ route('peer-records.index', $peerType) }}"
+                        class="peer-show-back text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
                 </div>
-                <a href="{{ route('peer-records.index', $peerType) }}" class="text-sm text-gray-500 hover:text-gray-700">{{ __('app.lbl_back') }}</a>
             </div>
-            <div class="px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="peer-show-details px-6 py-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><span class="text-gray-500">{{ __('peer.faculty') }}:</span> <span class="font-medium">{{ $peerRecord->faculty?->name }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.year') }}:</span> <span class="font-medium">{{ $peerRecord->year }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.peer_type') }}:</span> <span class="font-medium">{{ __('peer.' . $peerRecord->peer_type . '_peer') }}</span></div>
@@ -54,7 +106,7 @@
                 </div>
                 @endif
             </div>
-            <div class="px-6 py-4 border-t border-gray-200 flex gap-2">
+            <div class="peer-show-footer px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2">
                 @if(!Auth::user()->isFaculty() || $peerRecord->isEditableByFaculty())
                 <a href="{{ route('peer-records.edit', [$peerType, $peerRecord]) }}" class="btn-sipeer text-sm">{{ __('app.btn_edit') }}</a>
                 @endif

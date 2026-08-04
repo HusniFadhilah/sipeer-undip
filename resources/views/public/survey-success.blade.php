@@ -6,7 +6,7 @@
 <title>{{ __('survey.success_title') }} – SIPEER UNDIP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+@vite(['resources/css/bootstrap5.scss', 'resources/css/app.css', 'resources/js/app.js'])
 <style>
 *, *::before, *::after { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
 body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
