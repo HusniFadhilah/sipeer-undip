@@ -257,7 +257,10 @@ class PublicSurveyController extends Controller
             PeerRecord::create($recordData);
         }
 
-        return redirect()->route('public.survey.success')->with('survey_token', $token);
+        return redirect()->route('public.survey.success')
+            ->with('survey_token', $token)
+            ->with('survey_peer_type', $peerType)
+            ->with('survey_is_self', $isSelf);
     }
 
     public function showByType(string $peerType)

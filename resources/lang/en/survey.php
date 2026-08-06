@@ -75,13 +75,19 @@ return [
     'footer'                    => '© :year SIPEER Universitas Diponegoro – Directorate of Reputation, Partnership, and Global Connectivity (DRKKG)',
 
     // Success page
-    'success_title'             => 'Nomination Submitted!',
-    'success_message'           => "Thank you for submitting the academic peer nomination.\nYour data has been received with status <strong style=\"color:#1d4ed8;\">Submitted</strong> and will be verified by the DRKKG Universitas Diponegoro team.",
+    'success_title'                  => 'Nomination Submitted!',
+    'success_title_self'             => 'Data Submitted!',
+    'success_message'                => "Thank you for submitting the academic peer nomination.\nYour data has been received with status <strong style=\"color:#1d4ed8;\">Submitted</strong> and will be verified by the DRKKG Universitas Diponegoro team.",
+    'success_message_self'           => "Thank you for submitting your data as an academic peer.\nYour data has been received with status <strong style=\"color:#1d4ed8;\">Submitted</strong> and will be verified by the DRKKG Universitas Diponegoro team.",
+    'success_message_employer'       => "Thank you for submitting the employer peer nomination.\nYour data has been received with status <strong style=\"color:#1d4ed8;\">Submitted</strong> and will be verified by the DRKKG Universitas Diponegoro team.",
+    'success_message_employer_self'  => "Thank you for submitting your data as an employer peer.\nYour data has been received with status <strong style=\"color:#1d4ed8;\">Submitted</strong> and will be verified by the DRKKG Universitas Diponegoro team.",
     'success_next_title'        => 'What happens next:',
-    'success_step_1'            => 'The DRKKG team will review your nomination data',
+    'success_step_1'            => 'The DRKKG team will review the data you submitted',
     'success_step_2'            => 'Data will be validated and verified for accuracy',
-    'success_step_3'            => 'Valid nominations will be used in the QS Academic Survey process',
+    'success_step_3'            => 'Valid data will be used in the QS Academic Survey process',
+    'success_step_3_employer'   => 'Valid data will be used in the QS Employer Survey process',
     'btn_submit_another'        => 'Submit Another Nomination',
+    'btn_submit_another_self'   => 'Submit More Data',
 
     // Language switcher label (in header)
     'language'                  => 'Language',

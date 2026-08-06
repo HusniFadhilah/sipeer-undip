@@ -284,9 +284,19 @@
                 return match || '+62';
             }
 
+            // Strips a detected dial code (and any separator right after it) from a
+            // stored phone value, so the number field only ever displays the local
+            // digits — the code itself lives in the locked prefix, never typed here.
+            function stripPhoneCode(phone, code) {
+                const value = String(phone || '').trim();
+                if (!code || !value.startsWith(code)) return value;
+                return value.slice(code.length).replace(/^[\s-]+/, '');
+            }
+
             function phoneInputGroup(idx, initialData = {}) {
                 const phoneValue = fieldValue(initialData, 'phone');
                 const selectedCode = detectPhoneCode(phoneValue);
+                const localNumber = stripPhoneCode(phoneValue, selectedCode);
 
                 return `
                     <div>
@@ -295,42 +305,29 @@
                             <select data-phone-code="${idx}" class="${ic}">
                                 ${phoneCodeOpts(selectedCode)}
                             </select>
-                            <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
-                                   value="${escapeHtml(phoneValue)}" placeholder="${escapeHtml(cm.phPhone)}" ${reqAttr('phone')} class="${ic}">
+                            <div class="flex items-stretch border border-gray-300 rounded-lg overflow-hidden focus-within:border-orange-400">
+                                <span id="phone-prefix-${idx}" class="flex items-center px-3 bg-gray-50 text-gray-600 text-sm font-medium border-r border-gray-300 select-none whitespace-nowrap">${escapeHtml(selectedCode)}</span>
+                                <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
+                                       value="${escapeHtml(localNumber)}" placeholder="${escapeHtml(cm.phPhone)}" inputmode="numeric" ${reqAttr('phone')} class="w-full border-0 px-3 py-2 text-sm focus:outline-none focus:ring-0">
+                            </div>
                         </div>
                     </div>`;
             }
 
-            function applyPhoneCode(idx, dialCode) {
-                if (!dialCode) return;
-                const input = document.getElementById(`phone-${idx}`);
-                if (!input) return;
-
-                const current = input.value.trim();
-                if (!current) {
-                    input.value = `${dialCode} `;
-                    return;
-                }
-
-                const knownCode = phoneCountries
-                    .map((country) => country.dial_code)
-                    .filter(Boolean)
-                    .sort((a, b) => b.length - a.length)
-                    .find((code) => current.startsWith(code));
-
-                if (knownCode && knownCode !== dialCode) {
-                    input.value = `${dialCode} ${current.slice(knownCode.length).trimStart()}`;
-                } else if (!knownCode && !current.startsWith('+')) {
-                    input.value = `${dialCode} ${current}`;
-                }
+            function updatePhonePrefix(idx, dialCode) {
+                const prefix = document.getElementById(`phone-prefix-${idx}`);
+                if (prefix) prefix.textContent = dialCode || '+62';
             }
 
             function bindPhoneCode(idx) {
                 const $phoneCode = $(`[data-phone-code="${idx}"]`);
                 const $country = $(`#country-${idx}`);
 
+                // Dial code is only ever chosen via the dropdown — the number field
+                // holds local digits only, so the locked prefix just mirrors whatever
+                // the dropdown's current value is.
                 $phoneCode.off('change.phoneCode').on('change.phoneCode', function() {
-                    applyPhoneCode(idx, this.value);
+                    updatePhonePrefix(idx, this.value);
                 });
 
                 $country.off('change.phoneCountry').on('change.phoneCountry', function() {
@@ -338,7 +335,7 @@
                     if (!dialCode) return;
 
                     $phoneCode.val(dialCode).trigger('change.select2');
-                    applyPhoneCode(idx, dialCode);
+                    updatePhonePrefix(idx, dialCode);
                 });
             }
 
@@ -758,6 +755,18 @@
             } else {
                 addRow();
             }
+
+            // Re-combine each row's locked code + local number into a single value
+            // only at submit time, so the server keeps receiving the full phone format.
+            document.getElementById('multi-form')?.addEventListener('submit', () => {
+                document.querySelectorAll('[data-phone-code]').forEach((select) => {
+                    const idx = select.dataset.phoneCode;
+                    const input = document.getElementById(`phone-${idx}`);
+                    if (!input) return;
+                    const local = input.value.trim();
+                    input.value = local ? select.value + local : '';
+                });
+            });
         })();
 
     </script>

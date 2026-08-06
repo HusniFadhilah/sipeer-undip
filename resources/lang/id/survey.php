@@ -75,13 +75,19 @@ return [
     'footer'                    => '© :year SIPEER Universitas Diponegoro – Direktorat Reputasi, Kemitraan, dan Konektivitas Global (DRKKG)',
 
     // Success page
-    'success_title'             => 'Nominasi Terkirim!',
-    'success_message'           => "Terima kasih telah mengirimkan nominasi akademisi peer.\nData Anda telah berhasil diterima dengan status <strong style=\"color:#1d4ed8;\">Submitted</strong> dan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.",
+    'success_title'                  => 'Nominasi Terkirim!',
+    'success_title_self'             => 'Data Terkirim!',
+    'success_message'                => "Terima kasih telah mengirimkan nominasi akademisi peer.\nData Anda telah berhasil diterima dengan status <strong style=\"color:#1d4ed8;\">Submitted</strong> dan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.",
+    'success_message_self'           => "Terima kasih telah mengirimkan data diri Anda sebagai akademisi peer.\nData Anda telah berhasil diterima dengan status <strong style=\"color:#1d4ed8;\">Submitted</strong> dan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.",
+    'success_message_employer'       => "Terima kasih telah mengirimkan nominasi employer peer.\nData Anda telah berhasil diterima dengan status <strong style=\"color:#1d4ed8;\">Submitted</strong> dan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.",
+    'success_message_employer_self'  => "Terima kasih telah mengirimkan data diri Anda sebagai employer peer.\nData Anda telah berhasil diterima dengan status <strong style=\"color:#1d4ed8;\">Submitted</strong> dan akan diverifikasi oleh tim DRKKG Universitas Diponegoro.",
     'success_next_title'        => 'Yang terjadi selanjutnya:',
-    'success_step_1'            => 'Tim DRKKG akan memeriksa data nominasi Anda',
+    'success_step_1'            => 'Tim DRKKG akan memeriksa data yang Anda kirimkan',
     'success_step_2'            => 'Data akan divalidasi dan diverifikasi kebenarannya',
-    'success_step_3'            => 'Nominasi yang valid akan digunakan dalam proses QS Academic Survey',
+    'success_step_3'            => 'Data yang valid akan digunakan dalam proses QS Academic Survey',
+    'success_step_3_employer'   => 'Data yang valid akan digunakan dalam proses QS Employer Survey',
     'btn_submit_another'        => 'Kirim Nominasi Lain',
+    'btn_submit_another_self'   => 'Kirim Data Lain',
 
     // Language switcher label (in header)
     'language'                  => 'Bahasa',

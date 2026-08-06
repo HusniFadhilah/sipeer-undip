@@ -205,6 +205,40 @@
             box-shadow: 0 0 0 3px rgba(243, 112, 33, .12);
         }
 
+        .pub-phone-group {
+            display: flex;
+            align-items: stretch;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            background: #fff;
+            overflow: hidden;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .pub-phone-group:focus-within {
+            border-color: #F37021;
+            box-shadow: 0 0 0 3px rgba(243, 112, 33, .12);
+        }
+
+        .pub-phone-prefix {
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            background: #f3f4f6;
+            color: #374151;
+            font-size: .83rem;
+            font-weight: 600;
+            border-right: 1.5px solid #d1d5db;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .pub-phone-group input.pub-input {
+            border: none;
+            border-radius: 0;
+            box-shadow: none !important;
+        }
+
         .pub-err {
             color: #dc2626;
             font-size: .73rem;
@@ -606,10 +640,13 @@
                                 </label>
                                 <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
                                     <select id="phone-code-select" class="pub-select"></select>
-                                    <input type="text" id="phone-input" name="phone"
-                                        value="{{ old('phone') }}" class="pub-input"
-                                        placeholder="{{ __('peer.placeholder_phone') }}"
-                                        @if ($req('phone')) required @endif>
+                                    <div class="pub-phone-group">
+                                        <span id="phone-prefix" class="pub-phone-prefix">+62</span>
+                                        <input type="text" id="phone-input" name="phone"
+                                            value="{{ old('phone') }}" class="pub-input" inputmode="numeric"
+                                            placeholder="{{ __('peer.placeholder_phone') }}"
+                                            @if ($req('phone')) required @endif>
+                                    </div>
                                 </div>
                                 @error('phone')
                                     <p class="pub-err">{{ $message }}</p>
@@ -780,10 +817,13 @@
                                 </label>
                                 <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
                                     <select id="phone-code-select" class="pub-select"></select>
-                                    <input type="text" id="phone-input" name="phone"
-                                        value="{{ old('phone') }}" class="pub-input"
-                                        placeholder="{{ __('peer.placeholder_phone') }}"
-                                        @if ($req('phone')) required @endif>
+                                    <div class="pub-phone-group">
+                                        <span id="phone-prefix" class="pub-phone-prefix">+62</span>
+                                        <input type="text" id="phone-input" name="phone"
+                                            value="{{ old('phone') }}" class="pub-input" inputmode="numeric"
+                                            placeholder="{{ __('peer.placeholder_phone') }}"
+                                            @if ($req('phone')) required @endif>
+                                    </div>
                                 </div>
                                 @error('phone')
                                     <p class="pub-err">{{ $message }}</p>
@@ -943,6 +983,7 @@
             const phoneCountries = @json($phoneCountriesJson);
             const phoneCodeSelect = document.getElementById('phone-code-select');
             const phoneInput = document.getElementById('phone-input');
+            const phonePrefix = document.getElementById('phone-prefix');
 
             const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
                 '&': '&amp;',
@@ -959,6 +1000,15 @@
                     .find(code => val.startsWith(code)) || '+62';
             }
 
+            // Strips a detected dial code (and any separator right after it) from a
+            // stored phone value, so the number field only ever displays the local
+            // digits — the code itself lives in the locked prefix, never typed here.
+            function stripDialCode(phone, code) {
+                const val = String(phone || '').trim();
+                if (!code || !val.startsWith(code)) return val;
+                return val.slice(code.length).replace(/^[\s-]+/, '');
+            }
+
             function buildOptions(selected) {
                 const fallback = phoneCountries.some(c => c.dial_code === selected) ? selected : '+62';
                 return `<option value="">${esc(@json(__('peer.select_phone_code')))}</option>` +
@@ -967,27 +1017,49 @@
                     ).join('');
             }
 
-            function applyDialCode(code) {
-                if (!code || !phoneInput) return;
-                const cur = phoneInput.value.trim();
-                if (!cur) {
-                    phoneInput.value = code + ' ';
-                    return;
-                }
-                const known = phoneCountries.map(c => c.dial_code).filter(Boolean)
-                    .sort((a, b) => b.length - a.length)
-                    .find(c => cur.startsWith(c));
-                if (known && known !== code) {
-                    phoneInput.value = code + ' ' + cur.slice(known.length).trimStart();
-                } else if (!known && !cur.startsWith('+')) {
-                    phoneInput.value = code + ' ' + cur;
+            function updatePrefix(code) {
+                if (phonePrefix) phonePrefix.textContent = code || '+62';
+            }
+
+            // #phone-code-select is picked up by the app-wide select2 initializer
+            // before it has real options (it starts empty in the markup). Re-init
+            // select2 here now that buildOptions() has populated it, so the visible
+            // dropdown label always matches the underlying select's real value.
+            function refreshSelect2() {
+                if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
+                const $el = window.jQuery(phoneCodeSelect);
+                if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
+                $el.select2({ allowClear: false, dropdownAutoWidth: false, width: '100%' });
+            }
+
+            function setDialCode(code) {
+                if (!code) return;
+                if (window.jQuery) {
+                    window.jQuery(phoneCodeSelect).val(code).trigger('change');
+                } else {
+                    phoneCodeSelect.value = code;
+                    updatePrefix(code);
                 }
             }
 
             function init() {
                 if (!phoneCodeSelect || !phoneInput) return;
-                phoneCodeSelect.innerHTML = buildOptions(detectDialCode(phoneInput.value));
-                phoneCodeSelect.addEventListener('change', () => applyDialCode(phoneCodeSelect.value));
+
+                const detectedCode = detectDialCode(phoneInput.value);
+                phoneCodeSelect.innerHTML = buildOptions(detectedCode);
+                phoneInput.value = stripDialCode(phoneInput.value, detectedCode);
+                updatePrefix(detectedCode);
+                refreshSelect2();
+
+                // The dial code is only ever chosen via the dropdown — the number
+                // field holds local digits only, so the locked prefix just mirrors
+                // whatever the dropdown's current value is.
+                const onCodeChange = () => updatePrefix(phoneCodeSelect.value);
+                if (window.jQuery) {
+                    window.jQuery(phoneCodeSelect).on('change', onCodeChange);
+                } else {
+                    phoneCodeSelect.addEventListener('change', onCodeChange);
+                }
 
                 const lookup = {};
                 phoneCountries.forEach(c => {
@@ -996,12 +1068,7 @@
 
                 const countrySelect = document.getElementById('country-select');
                 if (countrySelect) {
-                    const syncFromCountry = name => {
-                        const code = lookup[name];
-                        if (!code) return;
-                        phoneCodeSelect.value = code;
-                        applyDialCode(code);
-                    };
+                    const syncFromCountry = name => setDialCode(lookup[name]);
                     if (window.jQuery) {
                         window.jQuery(countrySelect).on('change', function() {
                             syncFromCountry(this.value);
@@ -1011,6 +1078,16 @@
                             syncFromCountry(this.value);
                         });
                     }
+                }
+
+                // Re-combine code + local number into a single value only at submit
+                // time, so the server keeps receiving the same full phone format.
+                const form = phoneInput.closest('form');
+                if (form) {
+                    form.addEventListener('submit', () => {
+                        const local = phoneInput.value.trim();
+                        phoneInput.value = local ? phoneCodeSelect.value + local : '';
+                    });
                 }
             }
 

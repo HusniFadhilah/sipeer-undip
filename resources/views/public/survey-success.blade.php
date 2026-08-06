@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ __('survey.success_title') }} – SIPEER UNDIP</title>
+@php
+    $isSelf     = (bool) session('survey_is_self');
+    $isEmployer = session('survey_peer_type') === 'employer';
+    $suffix     = ($isEmployer ? '_employer' : '') . ($isSelf ? '_self' : '');
+    $successTitle   = __('survey.success_title' . ($isSelf ? '_self' : ''));
+    $successMessage = __('survey.success_message' . $suffix);
+    $successStep3   = __('survey.success_step_3' . ($isEmployer ? '_employer' : ''));
+    $btnSubmitAnother = __('survey.btn_submit_another' . ($isSelf ? '_self' : ''));
+@endphp
+<title>{{ $successTitle }} – SIPEER UNDIP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/bootstrap5.scss', 'resources/css/app.css', 'resources/js/app.js'])
@@ -39,9 +48,9 @@ body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; display: f
             </svg>
         </div>
 
-        <h1 style="font-size:1.4rem;font-weight:800;color:#1e293b;margin:0 0 10px;letter-spacing:-0.5px;">{{ __('survey.success_title') }}</h1>
+        <h1 style="font-size:1.4rem;font-weight:800;color:#1e293b;margin:0 0 10px;letter-spacing:-0.5px;">{{ $successTitle }}</h1>
         <p style="font-size:.875rem;color:#64748b;line-height:1.7;margin:0 0 24px;">
-            {!! __('survey.success_message') !!}
+            {!! $successMessage !!}
         </p>
 
         <div style="background:#f8fafc;border-radius:8px;padding:14px 16px;font-size:.8rem;color:#475569;text-align:left;margin-bottom:24px;border:1px solid #e2e8f0;">
@@ -49,7 +58,7 @@ body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; display: f
             <ol style="margin:0;padding-left:18px;line-height:1.8;">
                 <li>{{ __('survey.success_step_1') }}</li>
                 <li>{{ __('survey.success_step_2') }}</li>
-                <li>{{ __('survey.success_step_3') }}</li>
+                <li>{{ $successStep3 }}</li>
             </ol>
         </div>
 
@@ -57,7 +66,7 @@ body { margin: 0; padding: 0; background: #f0f4f8; min-height: 100vh; display: f
         <a href="{{ route('public.survey.show', session('survey_token')) }}"
            style="display:inline-flex;align-items:center;gap:8px;background:#F37021;color:#fff;text-decoration:none;border-radius:8px;padding:10px 22px;font-size:.85rem;font-weight:700;box-shadow:0 2px 8px rgba(243,112,33,.3);">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            {{ __('survey.btn_submit_another') }}
+            {{ $btnSubmitAnother }}
         </a>
         @endif
     </div>

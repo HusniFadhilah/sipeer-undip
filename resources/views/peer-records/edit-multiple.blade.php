@@ -263,21 +263,37 @@
                             <select data-phone-code="${idx}" class="${ic}">
                                 ${phoneCodeOpts(selectedCode)}
                             </select>
-                            <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
-                                   value="${escapeHtml(localNumber)}" placeholder="${escapeHtml(cm.phPhone)}" ${reqAttr('phone')} class="${ic}">
+                            <div class="flex items-stretch border border-gray-300 rounded-lg overflow-hidden focus-within:border-orange-400">
+                                <span id="phone-prefix-${idx}" class="flex items-center px-3 bg-gray-50 text-gray-600 text-sm font-medium border-r border-gray-300 select-none whitespace-nowrap">${escapeHtml(selectedCode)}</span>
+                                <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
+                                       value="${escapeHtml(localNumber)}" placeholder="${escapeHtml(cm.phPhone)}" inputmode="numeric" ${reqAttr('phone')} class="w-full border-0 px-3 py-2 text-sm focus:outline-none focus:ring-0">
+                            </div>
                         </div>
                     </div>`;
+            }
+
+            function updatePhonePrefix(idx, dialCode) {
+                const prefix = document.getElementById(`phone-prefix-${idx}`);
+                if (prefix) prefix.textContent = dialCode || '+62';
             }
 
             function bindPhoneCode(idx) {
                 const $phoneCode = $(`[data-phone-code="${idx}"]`);
                 const $country = $(`#country-${idx}`);
 
+                // Dial code is only ever chosen via the dropdown — the number field
+                // holds local digits only, so the locked prefix just mirrors whatever
+                // the dropdown's current value is.
+                $phoneCode.off('change.phoneCode').on('change.phoneCode', function() {
+                    updatePhonePrefix(idx, this.value);
+                });
+
                 $country.off('change.phoneCountry').on('change.phoneCountry', function() {
                     const dialCode = this.selectedOptions?.[0]?.dataset?.dialCode;
                     if (!dialCode) return;
 
                     $phoneCode.val(dialCode).trigger('change.select2');
+                    updatePhonePrefix(idx, dialCode);
                 });
             }
 
