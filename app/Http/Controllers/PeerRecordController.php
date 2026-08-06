@@ -135,8 +135,9 @@ class PeerRecordController extends Controller
             ->orderBy('sort_order')
             ->get();
         $countries = Country::where('is_active', true)->orderBy('name')->get();
+        $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'user'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'user', 'reqMap'));
     }
 
     public function store(Request $request, string $peerType)
@@ -197,8 +198,9 @@ class PeerRecordController extends Controller
             ->orderBy('country_id')
             ->orderBy('name')
             ->get();
+        $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
 
-        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user', 'reqMap'));
     }
 
     public function update(Request $request, string $peerType, PeerRecord $peerRecord)
@@ -260,8 +262,9 @@ class PeerRecordController extends Controller
             ->orderBy('country_id')
             ->orderBy('name')
             ->get();
+        $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
 
-        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user'));
+        return view('peer-records.create-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user', 'reqMap'));
     }
 
     public function storeMultiple(Request $request, string $peerType)
@@ -553,7 +556,9 @@ class PeerRecordController extends Controller
             'specific_subject_other' => $record->specific_subject_other,
         ])->values();
 
-        return view('peer-records.edit-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user') + [
+        $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
+
+        return view('peer-records.edit-multiple', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user', 'reqMap') + [
             'rows' => old('rows', $rows->toArray()),
         ]);
     }

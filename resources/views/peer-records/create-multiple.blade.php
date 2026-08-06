@@ -124,6 +124,7 @@
     'facultyName' => $user->faculty?->name ?? '',
     'defaultYear' => (int) date('Y'),
     'oldRows' => array_values(old('rows', [])),
+    'reqMap' => $reqMap,
     ];
     $cm = [
         'rowLabel'              => __('app.row_label'),
@@ -194,9 +195,21 @@
             const facultyName     = @json($jsData['facultyName']);
             const defaultYear     = @json($jsData['defaultYear']);
             const oldRows         = @json($jsData['oldRows']);
+            const reqMap          = @json($jsData['reqMap']);
             const cm              = @json($cm);
             const peerType        = @json($peerType);
             const isEmployer      = peerType === 'employer';
+
+            // Mirrors ImportColumnSetting::requiredMap() semantics: unset key defaults to required.
+            function isReq(key) {
+                return reqMap[key] !== false;
+            }
+            function reqStar(key) {
+                return isReq(key) ? ' <span class="text-red-500">*</span>' : '';
+            }
+            function reqAttr(key) {
+                return isReq(key) ? 'required' : '';
+            }
 
             let rowIndex = 0;
             const container = document.getElementById('rows-container');
@@ -277,13 +290,13 @@
 
                 return `
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}</label>
+                        <label class="${lc}">${escapeHtml(cm.phoneLabel)}${reqStar('phone')}</label>
                         <div class="grid grid-cols-[minmax(132px,0.55fr)_minmax(0,1fr)] gap-2">
                             <select data-phone-code="${idx}" class="${ic}">
                                 ${phoneCodeOpts(selectedCode)}
                             </select>
                             <input type="text" name="rows[${idx}][phone]" id="phone-${idx}"
-                                   value="${escapeHtml(phoneValue)}" placeholder="${escapeHtml(cm.phPhone)}" class="${ic}">
+                                   value="${escapeHtml(phoneValue)}" placeholder="${escapeHtml(cm.phPhone)}" ${reqAttr('phone')} class="${ic}">
                         </div>
                     </div>`;
             }
@@ -362,8 +375,8 @@
                    </div>`;
                 const peerSpecificFields = isEmployer ? `
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.positionLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][position]" required class="${ic}"
+                        <label class="${lc}">${escapeHtml(cm.positionLabel)}${reqStar('position')}</label>
+                        <select name="rows[${idx}][position]" ${reqAttr('position')} class="${ic}"
                                 onchange="cmToggleOther(this,'pos-other-${idx}')">
                             <option value="">${escapeHtml(cm.selectPosition)}</option>
                             ${positions.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('')}
@@ -374,8 +387,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.industryLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][industry]" required class="${ic}"
+                        <label class="${lc}">${escapeHtml(cm.industryLabel)}${reqStar('industry')}</label>
+                        <select name="rows[${idx}][industry]" ${reqAttr('industry')} class="${ic}"
                                 onchange="cmToggleOther(this,'ind-other-${idx}')">
                             <option value="">${escapeHtml(cm.selectIndustry)}</option>
                             ${industries.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)}</option>`).join('')}
@@ -386,22 +399,22 @@
                         </div>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.companyLabel)} <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][company]" value="${escapeHtml(fieldValue(initialData, 'company'))}" required class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.companyLabel)}${reqStar('company')}</label>
+                        <input type="text" name="rows[${idx}][company]" value="${escapeHtml(fieldValue(initialData, 'company'))}" ${reqAttr('company')} class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.countryLabel)}</label>
-                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.countryLabel)}${reqStar('country')}</label>
+                        <select name="rows[${idx}][country]" id="country-${idx}" ${reqAttr('country')} class="${ic}">
                             ${nameOpts(countries, cm.selectCountry)}
                         </select>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
-                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.emailLabel)}${reqStar('email')}</label>
+                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" ${reqAttr('email')} class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
+                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)}${reqStar('broad_subject')}</label>
+                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" ${reqAttr('broad_subject')} class="${ic}" onchange="window.loadSpecific(${idx})">
                             ${opts(broadSubjects, cm.selectBroadSubject)}
                             <option value="__other">${escapeHtml(cm.otherLabel)}</option>
                         </select>
@@ -411,8 +424,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)}${reqStar('specific_subject')}</label>
+                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" ${reqAttr('specific_subject')} class="${ic}">
                             <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
                         </select>
                         <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
@@ -422,13 +435,13 @@
                     </div>
                     ${phoneInputGroup(idx, initialData)}
                     <div class="sm:col-span-2 lg:col-span-3">
-                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
-                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}${reqStar('faculty_contact_person')}</label>
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" ${reqAttr('faculty_contact_person')} class="${ic}">
                     </div>
                 ` : `
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.jobTitleLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][job_title]" required class="${ic}"
+                        <label class="${lc}">${escapeHtml(cm.jobTitleLabel)}${reqStar('job_title')}</label>
+                        <select name="rows[${idx}][job_title]" ${reqAttr('job_title')} class="${ic}"
                                 onchange="cmToggleOther(this,'jt-other-${idx}')">
                             <option value="">${escapeHtml(cm.selectJobTitle)}</option>
                             ${jobTitles.map(j => `<option value="${escapeHtml(j.name)}">${escapeHtml(j.name)}</option>`).join('')}
@@ -439,26 +452,26 @@
                         </div>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.departmentLabel)}</label>
-                        <input type="text" name="rows[${idx}][department]" value="${escapeHtml(fieldValue(initialData, 'department'))}" placeholder="${escapeHtml(cm.phDepartment)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.departmentLabel)}${reqStar('department')}</label>
+                        <input type="text" name="rows[${idx}][department]" value="${escapeHtml(fieldValue(initialData, 'department'))}" placeholder="${escapeHtml(cm.phDepartment)}" ${reqAttr('department')} class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.institutionLabel)} <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" required placeholder="${escapeHtml(cm.phInstitution)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.institutionLabel)}${reqStar('institution')}</label>
+                        <input type="text" name="rows[${idx}][institution]" value="${escapeHtml(fieldValue(initialData, 'institution'))}" ${reqAttr('institution')} placeholder="${escapeHtml(cm.phInstitution)}" class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.countryLabel)}</label>
-                        <select name="rows[${idx}][country]" id="country-${idx}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.countryLabel)}${reqStar('country')}</label>
+                        <select name="rows[${idx}][country]" id="country-${idx}" ${reqAttr('country')} class="${ic}">
                             ${nameOpts(countries, cm.selectCountry)}
                         </select>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.emailLabel)}</label>
-                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" placeholder="nama@institusi.edu" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.emailLabel)}${reqStar('email')}</label>
+                        <input type="email" name="rows[${idx}][email]" value="${escapeHtml(fieldValue(initialData, 'email'))}" placeholder="nama@institusi.edu" ${reqAttr('email')} class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" required class="${ic}" onchange="window.loadSpecific(${idx})">
+                        <label class="${lc}">${escapeHtml(cm.broadSubjectLabel)}${reqStar('broad_subject')}</label>
+                        <select name="rows[${idx}][broad_subject_id]" id="broad-${idx}" ${reqAttr('broad_subject')} class="${ic}" onchange="window.loadSpecific(${idx})">
                             ${opts(broadSubjects, cm.selectBroadSubject)}
                             <option value="__other">${escapeHtml(cm.otherLabel)}</option>
                         </select>
@@ -468,8 +481,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)} <span class="text-red-500">*</span></label>
-                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" required class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.specificSubjectLabel)}${reqStar('specific_subject')}</label>
+                        <select name="rows[${idx}][specific_subject_id]" id="specific-${idx}" ${reqAttr('specific_subject')} class="${ic}">
                             <option value="">${escapeHtml(cm.selectBroadFirst)}</option>
                         </select>
                         <div id="specific-other-wrap-${idx}" class="mt-1 hidden">
@@ -479,8 +492,8 @@
                     </div>
                     ${phoneInputGroup(idx, initialData)}
                     <div class="sm:col-span-2 lg:col-span-3">
-                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}</label>
-                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.facultyContactLabel)}${reqStar('faculty_contact_person')}</label>
+                        <input type="text" name="rows[${idx}][faculty_contact_person]" value="${escapeHtml(fieldValue(initialData, 'faculty_contact_person'))}" placeholder="${escapeHtml(cm.phFacultyContact)}" ${reqAttr('faculty_contact_person')} class="${ic}">
                     </div>
                 `;
 
@@ -504,16 +517,16 @@
                     </div>
                     ${facultyField}
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.titleLabel)}</label>
-                        <input type="text" name="rows[${idx}][title]" value="${escapeHtml(fieldValue(initialData, 'title'))}" placeholder="${escapeHtml(cm.phTitle)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.titleLabel)}${reqStar('title')}</label>
+                        <input type="text" name="rows[${idx}][title]" value="${escapeHtml(fieldValue(initialData, 'title'))}" placeholder="${escapeHtml(cm.phTitle)}" ${reqAttr('title')} class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.firstNameLabel)} <span class="text-red-500">*</span></label>
-                        <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" required placeholder="${escapeHtml(cm.phFirstName)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.firstNameLabel)}${reqStar('first_name')}</label>
+                        <input type="text" name="rows[${idx}][first_name]" value="${escapeHtml(fieldValue(initialData, 'first_name'))}" ${reqAttr('first_name')} placeholder="${escapeHtml(cm.phFirstName)}" class="${ic}">
                     </div>
                     <div>
-                        <label class="${lc}">${escapeHtml(cm.lastNameLabel)}</label>
-                        <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="${escapeHtml(cm.phLastName)}" class="${ic}">
+                        <label class="${lc}">${escapeHtml(cm.lastNameLabel)}${reqStar('last_name')}</label>
+                        <input type="text" name="rows[${idx}][last_name]" value="${escapeHtml(fieldValue(initialData, 'last_name'))}" placeholder="${escapeHtml(cm.phLastName)}" ${reqAttr('last_name')} class="${ic}">
                     </div>
                     ${peerSpecificFields}
                 </div>`;

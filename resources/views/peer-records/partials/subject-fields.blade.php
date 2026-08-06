@@ -1,6 +1,7 @@
+                @php $req ??= fn(string $key): bool => $reqMap[$key] ?? true; @endphp
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.broad_subject') }} <span class="text-red-500">*</span></label>
-                    <select name="broad_subject_id" id="broad_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.broad_subject') }} @if($req('broad_subject'))<span class="text-red-500">*</span>@endif</label>
+                    <select name="broad_subject_id" id="broad_subject_id" @if($req('broad_subject')) required @endif class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         <option value="">{{ __('peer.select_broad_subject') }}</option>
                         @foreach($broadSubjects as $bs)
                             <option value="{{ $bs->id }}" {{ old('broad_subject_id') == $bs->id ? 'selected' : '' }}>{{ $bs->name }}</option>
@@ -15,8 +16,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.specific_subject') }} <span class="text-red-500">*</span></label>
-                    <select name="specific_subject_id" id="specific_subject_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.specific_subject') }} @if($req('specific_subject'))<span class="text-red-500">*</span>@endif</label>
+                    <select name="specific_subject_id" id="specific_subject_id" @if($req('specific_subject')) required @endif class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                         <option value="">{{ __('peer.select_specific_subject') }}</option>
                         @if(old('specific_subject_id') === '__other')
                             <option value="__other" selected>{{ __('peer.other') }}</option>

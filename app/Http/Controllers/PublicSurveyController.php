@@ -47,11 +47,16 @@ class PublicSurveyController extends Controller
 
         $countries = Country::where('is_active', true)->orderBy('name')->get();
 
+        $formType = $link->form_type ?? 'nominate';
+        $reqMap = ImportColumnSetting::requiredMap(
+            ImportColumnSetting::contextFor($link->peer_type, $formType === 'self' ? 'survey_self' : 'survey_nomination')
+        );
+
         return view('public.survey-form', [
             'peerType'        => $link->peer_type,
             'token'           => $token,
             'surveyTitle'     => $link->survey_title,
-            'formType'        => $link->form_type ?? 'nominate',
+            'formType'        => $formType,
             'faculties'       => $faculties,
             'broadSubjects'   => $broadSubjects,
             'specificSubjects'=> $specificSubjects,
@@ -62,6 +67,7 @@ class PublicSurveyController extends Controller
             'consentHeading'  => $link->consent_heading,
             'consentIntro'    => $link->consent_intro,
             'consentItems'    => $link->consentItemsArray(),
+            'reqMap'          => $reqMap,
         ]);
     }
 
@@ -91,7 +97,7 @@ class PublicSurveyController extends Controller
 
         if (!$isSelf) {
             $commonRules['submitter_first_name'] = 'required|string|max:255';
-            $commonRules['submitter_last_name']  = 'nullable|string|max:255';
+            $commonRules['submitter_last_name']  = 'required|string|max:255';
             $commonRules['submitter_email']      = 'required|email|max:255';
         }
 
