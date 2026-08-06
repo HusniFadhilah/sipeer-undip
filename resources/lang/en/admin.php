@@ -222,6 +222,8 @@ return [
     'new_password'                  => 'New Password',
     'active_records_in_db'          => 'Number of active records in the database.',
     'all_data'                      => 'All Data',
+    'all_data_with_other'           => 'All Data + Other',
+    'subject_other_suffix'          => ' (Other)',
     'label_all'                     => 'All',
     'sort_desc'                     => 'Descending',
     'sort_asc'                      => 'Ascending',

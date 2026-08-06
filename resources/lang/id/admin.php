@@ -222,6 +222,8 @@ return [
     'new_password'                  => 'Password Baru',
     'active_records_in_db'          => 'Jumlah record aktif di database.',
     'all_data'                      => 'Semua Data',
+    'all_data_with_other'           => 'Semua Data + Data Lainnya',
+    'subject_other_suffix'          => ' (Lainnya)',
     'label_all'                     => 'Semua',
     'sort_desc'                     => 'Menurun',
     'sort_asc'                      => 'Menaik',

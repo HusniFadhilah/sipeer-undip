@@ -107,6 +107,28 @@ class AdminDashboardController extends Controller
             ->orderByDesc('total')
             ->get();
 
+        // Peers whose broad/specific subject was submitted as free-text "Other" (no
+        // matching master-data row, so they're excluded from the joins above). Kept
+        // as a separate bucket so the dashboard can opt in via "Semua Data + Data
+        // Lainnya" instead of always mixing unmoderated text into the main stats.
+        $broadSubjectOtherStats = (clone $base)
+            ->whereNull('broad_subject_id')
+            ->whereNotNull('broad_subject_other')
+            ->where('broad_subject_other', '!=', '')
+            ->selectRaw("broad_subject_other as label, COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('broad_subject_other')
+            ->orderByDesc('total')
+            ->get();
+
+        $specificSubjectOtherStats = (clone $base)
+            ->whereNull('specific_subject_id')
+            ->whereNotNull('specific_subject_other')
+            ->where('specific_subject_other', '!=', '')
+            ->selectRaw("specific_subject_other as label, COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
+            ->groupBy('specific_subject_other')
+            ->orderByDesc('total')
+            ->get();
+
         $topN = fn(string $field) => (clone $base)
             ->whereNotNull($field)
             ->where($field, '!=', '')
@@ -151,6 +173,7 @@ class AdminDashboardController extends Controller
             'faculties', 'facultyId', 'selectedFaculty', 'peerType',
             'chartFacultyRows', 'yearlyStats',
             'broadSubjectStats', 'specificSubjectStats',
+            'broadSubjectOtherStats', 'specificSubjectOtherStats',
             'topDepartments', 'topInstitutions', 'topJobTitles', 'topCountries', 'topTerritories',
             'topPositions', 'topIndustries', 'topCompanies',
             'academicTarget', 'employerTarget', 'hasAcademicTarget', 'hasEmployerTarget'
@@ -322,6 +345,32 @@ class AdminDashboardController extends Controller
             ->groupBy('specific_subjects.name')
             ->orderByDesc('total')
             ->get();
+
+        // PDF is a static report (no interactive toggle), so free-text "Other" broad/
+        // specific subjects — normally excluded by the joins above — are folded into
+        // one extra "Lainnya" row per table instead of being silently dropped.
+        $appendOtherRow = function ($stats, string $nullColumn, string $otherColumn) use ($base) {
+            $other = (clone $base)
+                ->whereNull($nullColumn)
+                ->whereNotNull($otherColumn)
+                ->where($otherColumn, '!=', '')
+                ->selectRaw("COUNT(*) as total, SUM(CASE WHEN peer_type='academic' THEN 1 ELSE 0 END) as academic, SUM(CASE WHEN peer_type='employer' THEN 1 ELSE 0 END) as employer")
+                ->first();
+
+            if ($other && $other->total > 0) {
+                $stats->push((object) [
+                    'label'      => __('peer.other'),
+                    'sort_order' => PHP_INT_MAX,
+                    'total'      => $other->total,
+                    'academic'   => $other->academic,
+                    'employer'   => $other->employer,
+                ]);
+            }
+
+            return $stats;
+        };
+        $broadSubjectStats    = $appendOtherRow($broadSubjectStats, 'broad_subject_id', 'broad_subject_other');
+        $specificSubjectStats = $appendOtherRow($specificSubjectStats, 'specific_subject_id', 'specific_subject_other');
 
         $topN = fn(string $field) => (clone $base)
             ->whereNotNull($field)->where($field, '!=', '')

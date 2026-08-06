@@ -1472,35 +1472,35 @@
                         </div>
                     </div>
                     @if ($year === 0)
-                    <div class="adb-chart-control">
-                        <label class="sr-only">Grup</label>
-                        <select id="facultyChartGroup" class="adb-chart-select adb-native-select"
-                            data-select2="false">
-                            <option value="faculty">Per Fakultas</option>
-                            <option value="year">Per Tahun</option>
-                        </select>
-                        <div class="adb-icon-select" data-select-target="facultyChartGroup">
-                            <button type="button" class="adb-icon-btn" title="Kelompokkan Data"
-                                aria-label="Kelompokkan Data">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 6h16M4 12h16M4 18h16" />
-                                </svg>
-                            </button>
-                            <div class="adb-icon-menu">
-                                <button type="button" class="adb-icon-option" data-value="faculty"><svg
-                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="adb-chart-control">
+                            <label class="sr-only">Grup</label>
+                            <select id="facultyChartGroup" class="adb-chart-select adb-native-select"
+                                data-select2="false">
+                                <option value="faculty">Per Fakultas</option>
+                                <option value="year">Per Tahun</option>
+                            </select>
+                            <div class="adb-icon-select" data-select-target="facultyChartGroup">
+                                <button type="button" class="adb-icon-btn" title="Kelompokkan Data"
+                                    aria-label="Kelompokkan Data">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M3 21h18M6 21V7l6-4 6 4v14M9 21v-6h6v6" />
-                                    </svg>Per Fakultas</button>
-                                <button type="button" class="adb-icon-option" data-value="year"><svg fill="none"
-                                        stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
-                                    </svg>Per Tahun</button>
+                                            d="M4 6h16M4 12h16M4 18h16" />
+                                    </svg>
+                                </button>
+                                <div class="adb-icon-menu">
+                                    <button type="button" class="adb-icon-option" data-value="faculty"><svg
+                                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 21h18M6 21V7l6-4 6 4v14M9 21v-6h6v6" />
+                                        </svg>Per Fakultas</button>
+                                    <button type="button" class="adb-icon-option" data-value="year"><svg
+                                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+                                        </svg>Per Tahun</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
                     @endif
                     <div class="adb-chart-control">
                         <select id="facultyChartSeries" class="adb-chart-select" data-select2="false">
@@ -2071,6 +2071,7 @@
                 <div class="adb-chart-control">
                     <select id="subjectChartSeries" class="adb-chart-select" data-select2="false">
                         <option value="all">{{ __('admin.all_data') }}</option>
+                        <option value="all_other">{{ __('admin.all_data_with_other') }}</option>
                         <option value="academic">Academic</option>
                         <option value="employer">Employer</option>
                     </select>
@@ -2789,7 +2790,8 @@
             });
         };
 
-        ['facultyChartType', 'facultyChartGroup', 'facultyChartSeries', 'facultyChartSort', 'facultyChartLabel'].forEach((id) => {
+        ['facultyChartType', 'facultyChartGroup', 'facultyChartSeries', 'facultyChartSort', 'facultyChartLabel'].forEach((
+            id) => {
             document.getElementById(id)?.addEventListener('change', renderFacultyChart);
         });
 
@@ -4053,6 +4055,18 @@
         const broadSubjectData = @json($broadSubjectStats);
         const specificSubjectData = @json($specificSubjectStats);
 
+        // Peers whose broad/specific subject came in as free-text "Other" (no master-
+        // data match). Excluded from the two arrays above; only mixed in when the
+        // user explicitly picks "Semua Data + Data Lainnya" below.
+        const broadSubjectOtherData = @json($broadSubjectOtherStats).map((r) => ({
+            ...r,
+            label: r.label + @json(__('admin.subject_other_suffix'))
+        }));
+        const specificSubjectOtherData = @json($specificSubjectOtherStats).map((r) => ({
+            ...r,
+            label: r.label + @json(__('admin.subject_other_suffix'))
+        }));
+
         const BROAD_COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#06b6d4', '#F37021'];
 
         let subjectChart;
@@ -4070,15 +4084,21 @@
         const getSubjectRows = (limitBar) => {
             const sort = document.getElementById('subjectChartSort').value;
             const series = document.getElementById('subjectChartSeries').value;
-            let raw = activeSubjectTab === 'broad' ? [...broadSubjectData] : [...specificSubjectData];
+            const isBroad = activeSubjectTab === 'broad';
+            let raw = isBroad ? [...broadSubjectData] : [...specificSubjectData];
+
+            if (series === 'all_other') {
+                raw = raw.concat(isBroad ? broadSubjectOtherData : specificSubjectOtherData);
+            }
 
             if (sort !== 'default') {
                 raw.sort((a, b) => sort === 'desc' ?
                     getSubjectVal(b, series) - getSubjectVal(a, series) :
                     getSubjectVal(a, series) - getSubjectVal(b, series));
             }
-            // Bar/Line: cap at 15 for specific; Card/Wordcloud: show all
-            if (limitBar && activeSubjectTab === 'specific') raw = raw.slice(0, 15);
+            // Bar/Line: cap at 15 for specific (or once unmoderated "Lainnya" text
+            // entries are mixed in); Card/Wordcloud: show all
+            if (limitBar && (activeSubjectTab === 'specific' || series === 'all_other')) raw = raw.slice(0, 15);
             return raw;
         };
 
@@ -4552,7 +4572,9 @@
                     if (!tabBtn) return '';
 
                     if (subjectTypeSelect) subjectTypeSelect.value = 'bar';
-                    if (subjectSeriesSelect) subjectSeriesSelect.value = 'all';
+                    // PDF report is static (no toggle), so always include the "Lainnya"
+                    // free-text bucket — matches the always-inclusive PDF table.
+                    if (subjectSeriesSelect) subjectSeriesSelect.value = 'all_other';
                     if (subjectSortSelect) subjectSortSelect.value = tab === 'specific' ? 'desc' : 'default';
                     if (subjectLabelSelect) subjectLabelSelect.value = 'value';
 
