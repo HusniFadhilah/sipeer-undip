@@ -287,7 +287,7 @@ class PeerRecordController extends Controller
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
             'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
-            'rows.*.phone'                  => $r('phone') . '|string|max:50',
+            'rows.*.phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
                 ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
@@ -583,7 +583,7 @@ class PeerRecordController extends Controller
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
             'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
-            'rows.*.phone'                  => $r('phone') . '|string|max:50',
+            'rows.*.phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
                 ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
@@ -1223,7 +1223,7 @@ class PeerRecordController extends Controller
             'last_name'              => $r('last_name') . '|string|max:255',
             'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
             'country'                => $r('country') . '|string|max:100',
-            'phone'                  => $r('phone') . '|string|max:50',
+            'phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'notes'                  => $r('notes') . '|string',
             'faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'broad_subject_id' => [

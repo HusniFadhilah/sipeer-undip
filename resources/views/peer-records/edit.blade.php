@@ -422,6 +422,13 @@
             updatePrefix(detectedCode);
             refreshSelect2();
 
+            // The dial code lives only in the dropdown/prefix — this field never
+            // accepts anything but digits (typed or pasted).
+            phoneInput.addEventListener('input', () => {
+                const digits = phoneInput.value.replace(/\D+/g, '');
+                if (digits !== phoneInput.value) phoneInput.value = digits;
+            });
+
             // Dial code is only ever chosen via the dropdown — the number field
             // holds local digits only, so the locked prefix just mirrors whatever
             // the dropdown's current value is.

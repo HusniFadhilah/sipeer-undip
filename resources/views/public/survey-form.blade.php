@@ -189,7 +189,7 @@
             width: 100%;
             border: 1.5px solid #d1d5db;
             border-radius: 8px;
-            padding: 8px 12px;
+            padding: 6px 12px;
             font-size: .83rem;
             color: #1e293b;
             background: #fff;
@@ -1029,7 +1029,11 @@
                 if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
                 const $el = window.jQuery(phoneCodeSelect);
                 if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
-                $el.select2({ allowClear: false, dropdownAutoWidth: false, width: '100%' });
+                $el.select2({
+                    allowClear: false,
+                    dropdownAutoWidth: false,
+                    width: '100%'
+                });
             }
 
             function setDialCode(code) {
@@ -1050,6 +1054,13 @@
                 phoneInput.value = stripDialCode(phoneInput.value, detectedCode);
                 updatePrefix(detectedCode);
                 refreshSelect2();
+
+                // The dial code lives only in the dropdown/prefix — this field never
+                // accepts anything but digits (typed or pasted).
+                phoneInput.addEventListener('input', () => {
+                    const digits = phoneInput.value.replace(/\D+/g, '');
+                    if (digits !== phoneInput.value) phoneInput.value = digits;
+                });
 
                 // The dial code is only ever chosen via the dropdown — the number
                 // field holds local digits only, so the locked prefix just mirrors

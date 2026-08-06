@@ -295,6 +295,16 @@
                     $phoneCode.val(dialCode).trigger('change.select2');
                     updatePhonePrefix(idx, dialCode);
                 });
+
+                // The dial code lives only in the dropdown/prefix — this field never
+                // accepts anything but digits (typed or pasted).
+                const phoneField = document.getElementById(`phone-${idx}`);
+                if (phoneField) {
+                    phoneField.addEventListener('input', () => {
+                        const digits = phoneField.value.replace(/\D+/g, '');
+                        if (digits !== phoneField.value) phoneField.value = digits;
+                    });
+                }
             }
 
             function fieldValue(row, field, fallback = '') {

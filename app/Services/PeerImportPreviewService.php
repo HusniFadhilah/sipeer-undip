@@ -219,6 +219,14 @@ class PeerImportPreviewService
 
             $this->requireValue($errors, 'country', 'Country', $data['country']);
             $this->requireValue($errors, 'phone', 'Phone', $data['phone']);
+            if ($data['phone'] !== '' && !preg_match('/^\+?[0-9]{5,20}$/', $data['phone'])) {
+                if ($this->isRequired('phone')) {
+                    $errors[] = "Kolom Phone: format '{$data['phone']}' tidak valid. Gunakan angka saja, boleh diawali '+'.";
+                } else {
+                    $warnings[] = "Kolom Phone: format '{$data['phone']}' tidak valid (diabaikan saat import).";
+                    $data['phone'] = '';
+                }
+            }
             $this->requireValue($errors, 'notes', 'Notes', $data['notes']);
             $this->requireValue($errors, 'email', 'Email', $emailVal);
             if ($emailVal && !filter_var($emailVal, FILTER_VALIDATE_EMAIL)) {
