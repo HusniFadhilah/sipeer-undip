@@ -223,7 +223,6 @@
         .adb-panel:has(.adb-icon-select) {
             overflow: visible;
             position: relative;
-            z-index: 20;
         }
 
         .adb-panel:has(.adb-icon-select.open) {
@@ -1264,30 +1263,31 @@
                     <label for="dashboard-year" class="adb-year-label">{{ __('peer.year') }}</label>
                     <select id="dashboard-year" name="year" class="adb-year-select" onchange="this.form.submit()"
                         data-select2="false">
-                    <option value="0" @selected($year === 0)>{{ __('admin.all_years') }}</option>
-                    @foreach (range(now()->year, 2020) as $y)
-                        <option value="{{ $y }}" @selected((int) $y === (int) $year)>{{ $y }}</option>
-                    @endforeach
+                        <option value="0" @selected($year === 0)>{{ __('admin.all_years') }}</option>
+                        @foreach (range(now()->year, 2020) as $y)
+                            <option value="{{ $y }}" @selected((int) $y === (int) $year)>{{ $y }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="adb-filter-field">
                     <label for="dashboard-faculty" class="adb-year-label">{{ __('app.nav_faculty') }}</label>
                     <select id="dashboard-faculty" name="faculty_id" class="adb-year-select"
                         onchange="this.form.submit()" data-select2="false" style="min-width:140px;max-width:220px;">
-                    <option value="">{{ __('app.nav_faculty') }}</option>
-                    @foreach ($faculties as $fac)
-                        <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} –
-                            {{ $fac->name }}</option>
-                    @endforeach
+                        <option value="">{{ __('app.nav_faculty') }}</option>
+                        @foreach ($faculties as $fac)
+                            <option value="{{ $fac->id }}" @selected($fac->id === $facultyId)>{{ $fac->code }} –
+                                {{ $fac->name }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="adb-filter-field">
                     <label for="dashboard-peer-type" class="adb-year-label">Tipe</label>
                     <select id="dashboard-peer-type" name="peer_type" class="adb-year-select"
                         onchange="this.form.submit()" data-select2="false" style="min-width:110px;">
-                    <option value="" @selected($peerType === '')>Semua Tipe</option>
-                    <option value="academic" @selected($peerType === 'academic')>Academic</option>
-                    <option value="employer" @selected($peerType === 'employer')>Employer</option>
+                        <option value="" @selected($peerType === '')>Semua Tipe</option>
+                        <option value="academic" @selected($peerType === 'academic')>Academic</option>
+                        <option value="employer" @selected($peerType === 'employer')>Employer</option>
                     </select>
                 </div>
             </form>
@@ -1471,6 +1471,37 @@
                             </div>
                         </div>
                     </div>
+                    @if ($year === 0)
+                    <div class="adb-chart-control">
+                        <label class="sr-only">Grup</label>
+                        <select id="facultyChartGroup" class="adb-chart-select adb-native-select"
+                            data-select2="false">
+                            <option value="faculty">Per Fakultas</option>
+                            <option value="year">Per Tahun</option>
+                        </select>
+                        <div class="adb-icon-select" data-select-target="facultyChartGroup">
+                            <button type="button" class="adb-icon-btn" title="Kelompokkan Data"
+                                aria-label="Kelompokkan Data">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
+                            <div class="adb-icon-menu">
+                                <button type="button" class="adb-icon-option" data-value="faculty"><svg
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 21h18M6 21V7l6-4 6 4v14M9 21v-6h6v6" />
+                                    </svg>Per Fakultas</button>
+                                <button type="button" class="adb-icon-option" data-value="year"><svg fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+                                    </svg>Per Tahun</button>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                     <div class="adb-chart-control">
                         <select id="facultyChartSeries" class="adb-chart-select" data-select2="false">
                             <option value="all">{{ __('admin.all_data') }}</option>
@@ -2527,8 +2558,13 @@
             document.querySelectorAll('.adb-icon-select.open').forEach((wrap) => wrap.classList.remove('open'));
         });
 
+        // "Semua Tahun" scope still defaults to grouping by faculty — the
+        // per-year breakdown is opt-in via facultyChartGroup (only rendered
+        // when the year filter is "Semua Tahun").
+        const facultyGroupMode = () => document.getElementById('facultyChartGroup')?.value || 'faculty';
+
         const getFacultyRows = () => {
-            if (allYears) {
+            if (allYears && facultyGroupMode() === 'year') {
                 return [...yearlyStats].sort((a, b) => a.year - b.year);
             }
 
@@ -2590,7 +2626,7 @@
                 facultyChart.destroy();
             }
 
-            const labels = allYears ?
+            const labels = (allYears && facultyGroupMode() === 'year') ?
                 rows.map((row) => row.year) :
                 rows.map((row) => row.code);
 
@@ -2677,62 +2713,14 @@
             });
         };
 
+        // Komposisi Peer Type always stays a composition chart (doughnut/pie/polar)
+        // of Academic vs Employer totals for whatever year/faculty filters are
+        // active server-side — it never switches to a per-year or per-faculty axis.
         const getTypeChartData = () => {
             const seriesMode = document.getElementById('typeChartSeries').value;
 
-            if (allYears) {
-                const years = yearlyStats.map((r) => r.year);
-
-                if (seriesMode === 'academic') {
-                    return {
-                        isBar: true,
-                        labels: years,
-                        datasets: [{
-                            label: 'Academic',
-                            data: yearlyStats.map((r) => r.academic),
-                            backgroundColor: chartColors.academic,
-                            borderWidth: 0,
-                            borderRadius: 5
-                        }]
-                    };
-                }
-
-                if (seriesMode === 'employer') {
-                    return {
-                        isBar: true,
-                        labels: years,
-                        datasets: [{
-                            label: 'Employer',
-                            data: yearlyStats.map((r) => r.employer),
-                            backgroundColor: chartColors.employer,
-                            borderWidth: 0,
-                            borderRadius: 5
-                        }]
-                    };
-                }
-
-                return {
-                    isBar: true,
-                    labels: years,
-                    datasets: [{
-                        label: 'Academic',
-                        data: yearlyStats.map((r) => r.academic),
-                        backgroundColor: chartColors.academic,
-                        borderWidth: 0,
-                        borderRadius: 5
-                    }, {
-                        label: 'Employer',
-                        data: yearlyStats.map((r) => r.employer),
-                        backgroundColor: chartColors.employer,
-                        borderWidth: 0,
-                        borderRadius: 5
-                    }]
-                };
-            }
-
             if (seriesMode === 'academic') {
                 return {
-                    isBar: false,
                     labels: ['Academic'],
                     data: [phpStats.academicTotal],
                     colors: [chartColors.academic],
@@ -2741,7 +2729,6 @@
 
             if (seriesMode === 'employer') {
                 return {
-                    isBar: false,
                     labels: ['Employer'],
                     data: [phpStats.employerTotal],
                     colors: [chartColors.employer],
@@ -2749,7 +2736,6 @@
             }
 
             return {
-                isBar: false,
                 labels: ['Academic', 'Employer'],
                 data: [phpStats.academicTotal, phpStats.employerTotal],
                 colors: [chartColors.academic, chartColors.employer],
@@ -2764,77 +2750,6 @@
 
             if (typeChart) {
                 typeChart.destroy();
-            }
-
-            if (chartData.isBar) {
-                canvas.removeAttribute('width');
-                canvas.removeAttribute('height');
-                canvas.style.width = '';
-                canvas.style.height = '';
-
-                typeChart = new Chart(canvas, {
-                    type: 'bar',
-                    data: {
-                        labels: chartData.labels,
-                        datasets: chartData.datasets
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: {
-                            percentLabelPlugin: {
-                                mode: labelMode
-                            },
-                            legend: {
-                                position: 'top',
-                                labels: {
-                                    font: {
-                                        family: 'Montserrat',
-                                        size: 11,
-                                        weight: 600
-                                    },
-                                    boxWidth: 10
-                                }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    afterLabel(context) {
-                                        const total = yearlyStats[context.dataIndex] ?
-                                            yearlyStats[context.dataIndex].total : 0;
-                                        return `Persentase: ${formatPercent(context.parsed.y, total)}`;
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: {
-                                    display: false
-                                },
-                                ticks: {
-                                    font: {
-                                        family: 'Montserrat',
-                                        size: 10
-                                    }
-                                }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                grid: {
-                                    color: '#eef2f7'
-                                },
-                                ticks: {
-                                    font: {
-                                        family: 'Montserrat',
-                                        size: 10
-                                    },
-                                    precision: 0
-                                }
-                            }
-                        }
-                    }
-                });
-                return;
             }
 
             canvas.setAttribute('width', '170');
@@ -2874,8 +2789,8 @@
             });
         };
 
-        ['facultyChartType', 'facultyChartSeries', 'facultyChartSort', 'facultyChartLabel'].forEach((id) => {
-            document.getElementById(id).addEventListener('change', renderFacultyChart);
+        ['facultyChartType', 'facultyChartGroup', 'facultyChartSeries', 'facultyChartSort', 'facultyChartLabel'].forEach((id) => {
+            document.getElementById(id)?.addEventListener('change', renderFacultyChart);
         });
 
         ['typeChartType', 'typeChartSeries', 'typeChartLabel'].forEach((id) => {
