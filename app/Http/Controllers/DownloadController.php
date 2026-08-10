@@ -6,10 +6,13 @@ use App\Models\Faculty;
 use App\Models\FacultyDownload;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class DownloadController extends Controller
 {
@@ -41,6 +44,8 @@ class DownloadController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureUploadsAreValid($request);
+
         $data = $request->validate([
             'scope'               => 'required|in:global,faculty',
             'faculty_ids'         => 'required_if:scope,faculty|array|min:1',
@@ -52,7 +57,7 @@ class DownloadController extends Controller
             'files.*.sort_order'  => 'nullable|integer|min:0|max:9999',
             'files.*.thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'files.*.show_as_popup' => 'nullable|boolean',
-        ]);
+        ], $this->uploadValidationMessages($request));
 
         $isGlobal = $data['scope'] === 'global';
         $facultyIds = $isGlobal ? [] : $data['faculty_ids'];
@@ -110,6 +115,8 @@ class DownloadController extends Controller
 
     public function update(Request $request, FacultyDownload $download)
     {
+        $this->ensureUploadsAreValid($request);
+
         $data = $request->validate([
             'scope'         => 'required|in:global,faculty',
             'faculty_ids'   => 'required_if:scope,faculty|array|min:1',
@@ -122,7 +129,7 @@ class DownloadController extends Controller
             'sort_order'    => 'nullable|integer|min:0|max:9999',
             'is_active'     => 'nullable|boolean',
             'show_as_popup' => 'nullable|boolean',
-        ]);
+        ], $this->uploadValidationMessages($request));
 
         $isGlobal = $data['scope'] === 'global';
 
@@ -343,6 +350,97 @@ class DownloadController extends Controller
                         ->orWhere('is_global', false);
                 });
             });
+    }
+
+    private function ensureUploadsAreValid(Request $request): void
+    {
+        $errors = [];
+
+        foreach (Arr::dot($request->allFiles()) as $field => $file) {
+            if (!$file instanceof UploadedFile || $file->isValid()) {
+                continue;
+            }
+
+            $filename = $file->getClientOriginalName() ?: __('admin.upload_unknown_filename');
+            $errors[$field] = __('admin.upload_failed', [
+                'file' => $filename,
+                'reason' => $this->uploadFailureReason($file, str_ends_with($field, 'thumbnail')),
+            ]);
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    private function uploadFailureReason(UploadedFile $file, bool $isThumbnail): string
+    {
+        return match ($file->getError()) {
+            UPLOAD_ERR_INI_SIZE => __('admin.upload_reason_server_limit', [
+                'limit' => $this->formatIniSize((string) ini_get('upload_max_filesize')),
+            ]),
+            UPLOAD_ERR_FORM_SIZE => __('admin.upload_reason_form_limit', [
+                'limit' => $isThumbnail ? '2 MB' : '50 MB',
+            ]),
+            UPLOAD_ERR_PARTIAL => __('admin.upload_reason_partial'),
+            UPLOAD_ERR_NO_FILE => __('admin.upload_reason_no_file'),
+            UPLOAD_ERR_NO_TMP_DIR => __('admin.upload_reason_no_tmp_dir'),
+            UPLOAD_ERR_CANT_WRITE => __('admin.upload_reason_cant_write'),
+            UPLOAD_ERR_EXTENSION => __('admin.upload_reason_extension'),
+            default => __('admin.upload_reason_unknown'),
+        };
+    }
+
+    private function uploadValidationMessages(Request $request): array
+    {
+        $messages = [
+            'files.*.file.required' => __('admin.upload_file_required'),
+            'files.*.file.uploaded' => __('admin.upload_failed_unknown'),
+            'files.*.file.max' => __('admin.upload_file_too_large_generic', ['limit' => '50 MB']),
+            'files.*.thumbnail.uploaded' => __('admin.upload_failed_unknown'),
+            'files.*.thumbnail.max' => __('admin.upload_thumbnail_too_large_generic', ['limit' => '2 MB']),
+            'files.*.thumbnail.image' => __('admin.upload_thumbnail_invalid_generic'),
+            'files.*.thumbnail.mimes' => __('admin.upload_thumbnail_type_generic'),
+            'file.uploaded' => __('admin.upload_failed_unknown'),
+            'file.max' => __('admin.upload_file_too_large_generic', ['limit' => '50 MB']),
+            'thumbnail.uploaded' => __('admin.upload_failed_unknown'),
+            'thumbnail.max' => __('admin.upload_thumbnail_too_large_generic', ['limit' => '2 MB']),
+            'thumbnail.image' => __('admin.upload_thumbnail_invalid_generic'),
+            'thumbnail.mimes' => __('admin.upload_thumbnail_type_generic'),
+        ];
+
+        foreach (Arr::dot($request->allFiles()) as $field => $file) {
+            if (!$file instanceof UploadedFile) {
+                continue;
+            }
+
+            $filename = $file->getClientOriginalName() ?: __('admin.upload_unknown_filename');
+            $isThumbnail = str_ends_with($field, 'thumbnail');
+            $limit = $isThumbnail ? '2 MB' : '50 MB';
+
+            $messages["{$field}.uploaded"] = __('admin.upload_failed', [
+                'file' => $filename,
+                'reason' => __('admin.upload_reason_unknown'),
+            ]);
+            $messages["{$field}.max"] = __('admin.upload_file_too_large', [
+                'file' => $filename,
+                'limit' => $limit,
+            ]);
+
+            if ($isThumbnail) {
+                $messages["{$field}.image"] = __('admin.upload_thumbnail_invalid', ['file' => $filename]);
+                $messages["{$field}.mimes"] = __('admin.upload_thumbnail_type', ['file' => $filename]);
+            }
+        }
+
+        return $messages;
+    }
+
+    private function formatIniSize(string $size): string
+    {
+        $size = strtoupper(trim($size));
+
+        return preg_replace('/([KMGT])$/', ' $1B', $size) ?: $size;
     }
 
     private function storeFile($file, bool $isGlobal): string

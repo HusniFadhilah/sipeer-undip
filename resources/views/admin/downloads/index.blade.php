@@ -95,7 +95,8 @@
                                 <form method="POST" action="{{ route('downloads.destroy', $dl) }}">
                                     @csrf @method('DELETE')
                                     <button type="button"
-                                        onclick="swalDelete(this.closest('form'), @json(__('admin.download_delete_confirm')))"
+                                        data-download-delete
+                                        data-confirm-message="{{ __('admin.download_delete_confirm') }}"
                                         class="text-red-500 hover:text-red-700 text-xs font-medium">{{ __('app.btn_delete') }}</button>
                                 </form>
                             </div>
@@ -107,4 +108,13 @@
             @endif
         </div>
     </div>
+
+    <script>
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-download-delete]');
+        if (!button) return;
+
+        swalDelete(button.closest('form'), button.dataset.confirmMessage);
+    });
+    </script>
 </x-app-layout>
