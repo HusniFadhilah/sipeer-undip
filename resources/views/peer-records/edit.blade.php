@@ -251,7 +251,9 @@
                 @endif
 
                 <div class="md:col-span-2 flex gap-3 pt-2">
-                    <button type="submit" class="btn-sipeer">{{ __('app.btn_save_changes') }}</button>
+                    <button type="submit" class="btn-sipeer">
+                        {{ $user->isFaculty() && $peerRecord->status === 'need_revision' ? __('app.btn_submit_data') : __('app.btn_save_changes') }}
+                    </button>
                     <a href="{{ route('peer-records.index', $peerType) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('app.btn_cancel') }}</a>
                 </div>
             </form>

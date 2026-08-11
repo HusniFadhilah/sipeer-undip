@@ -216,6 +216,11 @@ class PeerRecordController extends Controller
         $data = $this->validatePeerData($request, $peerType, $user, $peerRecord);
         $data['updated_by'] = $user->id;
 
+        // A faculty edit is the resubmission step for a record returned for revision.
+        if ($user->isFaculty() && $peerRecord->status === 'need_revision') {
+            $data['status'] = 'submitted';
+        }
+
         $this->ensureUniquePeerEmail($data, $peerType, $peerRecord);
         $this->ensureUniquePeerIdentity($data, $peerType, $peerRecord);
 
@@ -685,6 +690,10 @@ class PeerRecordController extends Controller
                 if ($user->isAdmin()) {
                     $recordData['faculty_id'] = $row['faculty_id'];
                     $recordData['source_faculty_id'] = $row['faculty_id'];
+                }
+
+                if ($user->isFaculty() && $record->status === 'need_revision') {
+                    $recordData['status'] = 'submitted';
                 }
 
                 if ($peerType === 'employer') {

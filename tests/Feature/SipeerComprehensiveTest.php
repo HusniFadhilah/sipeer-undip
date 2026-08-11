@@ -508,6 +508,35 @@ class SipeerComprehensiveTest extends TestCase
         $response->assertForbidden();
     }
 
+    public function test_faculty_editing_record_that_needs_revision_resubmits_it(): void
+    {
+        [$faculty, $broad, $specific] = $this->makeBaseData();
+        $user = $this->makeFaculty($faculty->id);
+        $record = $this->makePeerRecord($faculty, $broad, $specific, 'academic', 'need_revision');
+
+        $response = $this->actingAs($user)->put(route('peer-records.update', ['academic', $record]), [
+            'peer_type'           => 'academic',
+            'year'                => 2026,
+            'title'               => 'Dr.',
+            'first_name'          => 'John',
+            'last_name'           => 'Doe',
+            'job_title'           => 'Professor',
+            'department'          => 'Computer Science',
+            'institution'         => 'MIT',
+            'email'               => 'john.doe@mit.edu',
+            'country'             => 'United States',
+            'territory'           => 'Massachusetts',
+            'phone'               => '+16172531000',
+            'notes'               => 'Revised as requested.',
+            'faculty_contact_person' => 'Faculty Admin',
+            'broad_subject_id'    => $broad->id,
+            'specific_subject_id' => $specific->id,
+        ]);
+
+        $response->assertRedirect(route('peer-records.index', 'academic'));
+        $this->assertSame('submitted', $record->fresh()->status);
+    }
+
     public function test_admin_can_see_all_peer_records_for_all_faculties(): void
     {
         [$facultyA, $broad, $specific] = $this->makeBaseData();
