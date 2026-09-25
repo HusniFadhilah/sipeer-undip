@@ -7,6 +7,7 @@ use App\Models\BroadSubject;
 use App\Models\CollectionTarget;
 use App\Models\Country;
 use App\Models\Faculty;
+use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Models\SurveyLink;
@@ -535,6 +536,49 @@ class SipeerComprehensiveTest extends TestCase
 
         $response->assertRedirect(route('peer-records.index', 'academic'));
         $this->assertSame('submitted', $record->fresh()->status);
+    }
+
+    public function test_super_admin_can_enable_multiple_subject_selection_for_internal_form(): void
+    {
+        [$faculty, $broad, $specific] = $this->makeBaseData();
+        $secondBroad = BroadSubject::create(['name' => 'Science', 'sort_order' => 2, 'is_active' => true]);
+        $secondSpecific = SpecificSubject::create([
+            'broad_subject_id' => $secondBroad->id,
+            'name' => 'Biology',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+        $admin = $this->makeSuperAdmin();
+
+        ImportColumnSetting::seedDefaults();
+        ImportColumnSetting::where('context', 'academic_internal')
+            ->whereIn('column_key', ['broad_subject', 'specific_subject'])
+            ->update(['allows_multiple' => true]);
+
+        $response = $this->actingAs($admin)->post(route('peer-records.store', 'academic'), [
+            'peer_type' => 'academic',
+            'year' => 2026,
+            'faculty_id' => $faculty->id,
+            'title' => 'Dr.',
+            'first_name' => 'Multi',
+            'last_name' => 'Subject',
+            'job_title' => 'Professor',
+            'department' => 'Research',
+            'institution' => 'MIT',
+            'country' => 'United States',
+            'territory' => 'Massachusetts',
+            'email' => 'multi.subject@mit.edu',
+            'broad_subject_ids' => [$broad->id, $secondBroad->id],
+            'specific_subject_ids' => [$specific->id, $secondSpecific->id],
+        ]);
+
+        $response->assertRedirect(route('peer-records.index', 'academic'));
+        $record = PeerRecord::where('email', 'multi.subject@mit.edu')->firstOrFail();
+
+        $this->assertSame($broad->id, $record->broad_subject_id);
+        $this->assertSame($specific->id, $record->specific_subject_id);
+        $this->assertSame([$broad->id, $secondBroad->id], $record->broad_subject_ids);
+        $this->assertSame([$specific->id, $secondSpecific->id], $record->specific_subject_ids);
     }
 
     public function test_admin_can_see_all_peer_records_for_all_faculties(): void

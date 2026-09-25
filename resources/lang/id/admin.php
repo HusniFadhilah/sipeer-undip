@@ -363,6 +363,7 @@ return [
     // ── Import Column Settings (extra) ───────────────────────────────
     'import_column_settings_title'  => 'Pengaturan Kolom Import',
     'import_column_settings_desc'   => 'Centang kolom yang wajib diisi untuk setiap kombinasi tipe peer dan metode input.',
+    'allow_multiple_selection'      => 'Boleh pilih multiple',
     'pdf_col_total'                 => 'Total',
 
     // ── Chart controls (dashboard) ────────────────────────────────────

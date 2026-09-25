@@ -34,6 +34,16 @@
                                                     <div class="text-sm font-semibold text-gray-800">
                                                         {{ $setting->label }}</div>
                                                     <div class="text-xs text-gray-400">{{ $setting->column_key }}</div>
+                                                    @if (\App\Models\ImportColumnSetting::canAllowMultiple($setting->column_key, $context))
+                                                        <label class="mt-2 inline-flex items-center gap-2 text-xs text-gray-500">
+                                                            <input type="checkbox"
+                                                                name="multiple[{{ $context }}][{{ $setting->column_key }}]"
+                                                                value="1"
+                                                                class="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                                                                {{ $setting->allows_multiple ? 'checked' : '' }}>
+                                                            {{ __('admin.allow_multiple_selection') }}
+                                                        </label>
+                                                    @endif
                                                 </div>
                                                 <input type="checkbox"
                                                     name="required[{{ $context }}][{{ $setting->column_key }}]"

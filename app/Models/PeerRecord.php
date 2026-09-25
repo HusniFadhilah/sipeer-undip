@@ -12,12 +12,17 @@ class PeerRecord extends Model
         'title', 'first_name', 'last_name', 'full_name',
         'job_title', 'job_title_other', 'department', 'institution',
         'position', 'position_other', 'company', 'industry', 'industry_other',
-        'broad_subject_id', 'broad_subject_other',
-        'specific_subject_id', 'specific_subject_other',
+        'broad_subject_id', 'broad_subject_ids', 'broad_subject_other',
+        'specific_subject_id', 'specific_subject_ids', 'specific_subject_other',
         'email', 'country', 'territory', 'phone',
         'status', 'notes', 'faculty_contact_person', 'revision_note',
         'submitter_name', 'submitter_email',
         'upload_batch_id', 'created_by', 'updated_by',
+    ];
+
+    protected $casts = [
+        'broad_subject_ids' => 'array',
+        'specific_subject_ids' => 'array',
     ];
 
     public function faculty()
@@ -73,6 +78,37 @@ class PeerRecord extends Model
     public function isEditableByFaculty(): bool
     {
         return in_array($this->status, ['draft', 'submitted', 'need_revision']);
+    }
+
+    public function broadSubjectDisplay(string $empty = '-'): string
+    {
+        return $this->subjectDisplay(BroadSubject::class, $this->broad_subject_ids, $this->broadSubject?->name, $this->broad_subject_other, $empty);
+    }
+
+    public function specificSubjectDisplay(string $empty = '-'): string
+    {
+        return $this->subjectDisplay(SpecificSubject::class, $this->specific_subject_ids, $this->specificSubject?->name, $this->specific_subject_other, $empty);
+    }
+
+    private function subjectDisplay(string $modelClass, ?array $ids, ?string $primaryName, ?string $other, string $empty): string
+    {
+        $names = [];
+
+        if ($ids) {
+            $names = $modelClass::query()
+                ->whereIn('id', $ids)
+                ->orderBy('sort_order')
+                ->pluck('name')
+                ->all();
+        } elseif ($primaryName) {
+            $names[] = $primaryName;
+        }
+
+        if ($other) {
+            $names[] = $other;
+        }
+
+        return $names ? implode(', ', $names) : $empty;
     }
 
     protected static function boot()

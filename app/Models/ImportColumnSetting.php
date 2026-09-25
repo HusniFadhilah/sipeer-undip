@@ -12,11 +12,13 @@ class ImportColumnSetting extends Model
         'column_key',
         'label',
         'is_required',
+        'allows_multiple',
         'sort_order',
     ];
 
     protected $casts = [
         'is_required' => 'boolean',
+        'allows_multiple' => 'boolean',
     ];
 
     public const COLUMNS = [
@@ -69,6 +71,7 @@ class ImportColumnSetting extends Model
                         'label'       => $meta['label'],
                         'sort_order'  => $meta['sort_order'],
                         'is_required' => self::defaultRequired($key),
+                        'allows_multiple' => false,
                     ]
                 );
             }
@@ -93,6 +96,21 @@ class ImportColumnSetting extends Model
         return self::ordered($context)
             ->mapWithKeys(fn(self $setting) => [$setting->column_key => $setting->is_required])
             ->all();
+    }
+
+    public static function multipleMap(?string $context = null): array
+    {
+        $context ??= 'academic_internal';
+
+        return self::ordered($context)
+            ->mapWithKeys(fn(self $setting) => [$setting->column_key => $setting->allows_multiple])
+            ->all();
+    }
+
+    public static function canAllowMultiple(string $key, ?string $context = null): bool
+    {
+        return in_array($key, ['broad_subject', 'specific_subject'], true)
+            && ($context === null || str_ends_with($context, '_internal'));
     }
 
     public static function groupedByContext(): Collection

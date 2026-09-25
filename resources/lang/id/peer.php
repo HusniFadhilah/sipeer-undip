@@ -119,6 +119,7 @@ return [
     'upload_guide_template'     => 'Gunakan templat resmi untuk memastikan format benar',
     'upload_guide_header'       => 'Header kolom harus sesuai templat (tidak peka huruf besar/kecil)',
     'upload_file_label'         => 'File Excel',
+    'upload_invalid_file'        => 'File Excel tidak dapat dibaca. Pastikan file tidak rusak, gunakan templat resmi SIPEER, lalu unggah ulang.',
     'required_columns'          => 'Kolom wajib',
     'preview_valid'             => 'Data valid',
     'preview_invalid'           => 'Data tidak valid',

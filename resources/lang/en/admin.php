@@ -363,6 +363,7 @@ return [
     // ── Import Column Settings (extra) ───────────────────────────────
     'import_column_settings_title'  => 'Import Column Settings',
     'import_column_settings_desc'   => 'Check the columns required for each peer type and input method combination.',
+    'allow_multiple_selection'      => 'Allow multiple selection',
     'pdf_col_total'                 => 'Total',
 
     // ── Chart controls (dashboard) ────────────────────────────────────

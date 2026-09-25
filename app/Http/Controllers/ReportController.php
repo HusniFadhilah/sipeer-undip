@@ -66,7 +66,9 @@ class ReportController extends Controller
             'year',
             'faculty_id',
             'peer_type',
+            'broad_subject_ids',
             'broad_subject_id',
+            'specific_subject_ids',
             'specific_subject_id',
             'status',
             'search',
@@ -77,6 +79,8 @@ class ReportController extends Controller
         if ($user->isFaculty()) {
             $filters['faculty_id'] = $user->faculty_id;
         }
+        $broadSubjectIds = $this->filterValues($filters, 'broad_subject_ids', 'broad_subject_id');
+        $specificSubjectIds = $this->filterValues($filters, 'specific_subject_ids', 'specific_subject_id');
 
         $peerType = $filters['peer_type'] ?? 'All';
         $faculty = isset($filters['faculty_id'])
@@ -92,8 +96,8 @@ class ReportController extends Controller
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
-            ->when($filters['broad_subject_id'] ?? null, fn($q) => $q->where('broad_subject_id', $filters['broad_subject_id']))
-            ->when($filters['specific_subject_id'] ?? null, fn($q) => $q->where('specific_subject_id', $filters['specific_subject_id']))
+            ->when($broadSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'broad_subject_id', 'broad_subject_ids', $broadSubjectIds))
+            ->when($specificSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'specific_subject_id', 'specific_subject_ids', $specificSubjectIds))
             ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
             ->when($filters['search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['search']))
             ->when($filters['dt_search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['dt_search']))
@@ -141,18 +145,20 @@ class ReportController extends Controller
         set_time_limit(120);
 
         $user = Auth::user();
-        $filters = $request->only(['year', 'faculty_id', 'peer_type', 'broad_subject_id', 'specific_subject_id', 'status']);
+        $filters = $request->only(['year', 'faculty_id', 'peer_type', 'broad_subject_ids', 'broad_subject_id', 'specific_subject_ids', 'specific_subject_id', 'status']);
 
         if ($user->isFaculty()) {
             $filters['faculty_id'] = $user->faculty_id;
         }
+        $broadSubjectIds = $this->filterValues($filters, 'broad_subject_ids', 'broad_subject_id');
+        $specificSubjectIds = $this->filterValues($filters, 'specific_subject_ids', 'specific_subject_id');
 
         $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
-            ->when($filters['broad_subject_id'] ?? null, fn($q) => $q->where('broad_subject_id', $filters['broad_subject_id']))
-            ->when($filters['specific_subject_id'] ?? null, fn($q) => $q->where('specific_subject_id', $filters['specific_subject_id']))
+            ->when($broadSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'broad_subject_id', 'broad_subject_ids', $broadSubjectIds))
+            ->when($specificSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'specific_subject_id', 'specific_subject_ids', $specificSubjectIds))
             ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->orderBy('year')->orderBy('peer_type')->orderBy('institution')
@@ -233,6 +239,34 @@ class ReportController extends Controller
                     ->orWhere('name', 'like', $like))
                 ->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))
                 ->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like));
+        });
+    }
+
+    private function filterValues(array $filters, string $arrayKey, ?string $legacyKey = null): array
+    {
+        $values = $filters[$arrayKey] ?? [];
+
+        if (!is_array($values)) {
+            $values = [$values];
+        }
+
+        if ($legacyKey && !empty($filters[$legacyKey])) {
+            $values[] = $filters[$legacyKey];
+        }
+
+        return array_values(array_unique(array_filter($values, fn($value) => $value !== null && $value !== '')));
+    }
+
+    private function whereSubjectSelection($query, string $legacyColumn, string $jsonColumn, array $ids): void
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        $query->where(function ($q) use ($legacyColumn, $jsonColumn, $ids) {
+            $q->whereIn($legacyColumn, $ids);
+
+            foreach ($ids as $id) {
+                $q->orWhereJsonContains($jsonColumn, $id);
+            }
         });
     }
 

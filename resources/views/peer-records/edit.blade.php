@@ -23,6 +23,7 @@
             @php
                 $dialCodes = \App\Support\DialCodes::map();
                 $req = fn(string $key): bool => $reqMap[$key] ?? true;
+                $multi = fn(string $key): bool => $multiMap[$key] ?? false;
             @endphp
             <form method="POST" action="{{ route('peer-records.update', [$peerType, $peerRecord]) }}" class="peer-edit-form grid grid-cols-1 md:grid-cols-2">
                 @csrf @method('PUT')
@@ -72,6 +73,10 @@
                     $specificIsOther = is_null($peerRecord->specific_subject_id) && $peerRecord->specific_subject_other;
                     $broadSelectVal = old('broad_subject_id', $broadIsOther ? '__other' : $peerRecord->broad_subject_id);
                     $specificSelectVal = old('specific_subject_id', $specificIsOther ? '__other' : $peerRecord->specific_subject_id);
+                    $broadSelectVals = old('broad_subject_ids', $peerRecord->broad_subject_ids ?: array_filter([$broadSelectVal]));
+                    $specificSelectVals = old('specific_subject_ids', $peerRecord->specific_subject_ids ?: array_filter([$specificSelectVal]));
+                    if ($broadIsOther && !in_array('__other', $broadSelectVals, true)) $broadSelectVals[] = '__other';
+                    if ($specificIsOther && !in_array('__other', $specificSelectVals, true)) $specificSelectVals[] = '__other';
                 @endphp
 
                 @if($peerType === 'employer')
@@ -270,7 +275,7 @@
         const specificSelect = document.getElementById('specific_subject_id');
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
-        const currentSpecificId = @json((string) ($specificSelectVal ?? ''));
+        const currentSpecificId = @json($specificSelectVals ?? [$specificSelectVal ?? '']);
         const specificSubjects = @json($editSpecificSubjects);
         const selectSpecificSubjectText = @json(__('peer.select_specific_subject'));
         const selectBroadSubjectText = @json(__('peer.select_broad_subject'));
@@ -291,25 +296,37 @@
         const optionHtml = (value, label) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
         const otherOption = optionHtml('__other', @json(__('peer.other')));
 
-        const toggleOtherInputs = () => {
-            broadOtherWrap.classList.toggle('hidden', broadSelect.value !== '__other');
-            specificOtherWrap.classList.toggle('hidden', specificSelect.value !== '__other');
+        const selectedValues = (select) => Array.from(select.selectedOptions || [])
+            .map((option) => String(option.value))
+            .filter(Boolean);
+        const hasSelectedValue = (select, value) => selectedValues(select).includes(value);
+        const setSelectedValues = (select, selected) => {
+            const values = Array.isArray(selected) ? selected.map(String) : (selected ? [String(selected)] : []);
+            Array.from(select.options).forEach((option) => {
+                option.selected = values.includes(String(option.value));
+            });
         };
 
-        const setSpecificOptions = (html, selected = '') => {
+        const toggleOtherInputs = () => {
+            broadOtherWrap.classList.toggle('hidden', !hasSelectedValue(broadSelect, '__other'));
+            specificOtherWrap.classList.toggle('hidden', !hasSelectedValue(specificSelect, '__other'));
+        };
+
+        const setSpecificOptions = (html, selected = []) => {
             specificSelect.innerHTML = html;
-            if (selected) specificSelect.value = selected;
+            setSelectedValues(specificSelect, selected);
             toggleOtherInputs();
             refreshSelect2(specificSelect, selectSpecificSubjectText);
         };
 
-        const loadSpecificSubjects = (selected = '') => {
-            const broadId = broadSelect.value;
+        const loadSpecificSubjects = (selected = []) => {
+            const broadIds = selectedValues(broadSelect).filter((value) => value !== '__other');
+            const broadHasOther = hasSelectedValue(broadSelect, '__other');
             toggleOtherInputs();
-            const placeholderOption = optionHtml('', selectSpecificSubjectText);
-            if (!broadId) { setSpecificOptions(placeholderOption); return; }
-            if (broadId === '__other') { setSpecificOptions(`${placeholderOption}${otherOption}`, '__other'); return; }
-            const subjects = specificSubjects.filter(s => String(s.broad_subject_id) === String(broadId));
+            const placeholderOption = broadSelect.multiple ? '' : optionHtml('', selectSpecificSubjectText);
+            if (!broadIds.length && !broadHasOther) { setSpecificOptions(placeholderOption); return; }
+            if (!broadIds.length && broadHasOther) { setSpecificOptions(`${placeholderOption}${otherOption}`, ['__other']); return; }
+            const subjects = specificSubjects.filter(s => broadIds.includes(String(s.broad_subject_id)));
             const options = subjects.map(s => optionHtml(s.id, s.name)).join('');
             setSpecificOptions(`${placeholderOption}${options}${otherOption}`, selected);
         };

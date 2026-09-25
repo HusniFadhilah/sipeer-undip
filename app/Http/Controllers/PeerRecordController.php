@@ -136,8 +136,9 @@ class PeerRecordController extends Controller
             ->get();
         $countries = Country::where('is_active', true)->orderBy('name')->get();
         $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
+        $multiMap = ImportColumnSetting::multipleMap(ImportColumnSetting::contextFor($peerType, 'internal'));
 
-        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'user', 'reqMap'));
+        return view('peer-records.create', compact('peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'user', 'reqMap', 'multiMap'));
     }
 
     public function store(Request $request, string $peerType)
@@ -199,8 +200,9 @@ class PeerRecordController extends Controller
             ->orderBy('name')
             ->get();
         $reqMap = ImportColumnSetting::requiredMap(ImportColumnSetting::contextFor($peerType, 'internal'));
+        $multiMap = ImportColumnSetting::multipleMap(ImportColumnSetting::contextFor($peerType, 'internal'));
 
-        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user', 'reqMap'));
+        return view('peer-records.edit', compact('peerRecord', 'peerType', 'faculties', 'positions', 'industries', 'jobTitles', 'broadSubjects', 'specificSubjects', 'countries', 'territories', 'user', 'reqMap', 'multiMap'));
     }
 
     public function update(Request $request, string $peerType, PeerRecord $peerRecord)
@@ -883,8 +885,8 @@ class PeerRecordController extends Controller
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->when($request->year, fn($q) => $q->where('year', $request->year))
             ->when($selectedFacultyIds && $user->isAdmin(), fn($q) => $q->whereIn('faculty_id', $selectedFacultyIds))
-            ->when($selectedBroadSubjectIds, fn($q) => $q->whereIn('broad_subject_id', $selectedBroadSubjectIds))
-            ->when($selectedSpecificSubjectIds, fn($q) => $q->whereIn('specific_subject_id', $selectedSpecificSubjectIds))
+            ->when($selectedBroadSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'broad_subject_id', 'broad_subject_ids', $selectedBroadSubjectIds))
+            ->when($selectedSpecificSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'specific_subject_id', 'specific_subject_ids', $selectedSpecificSubjectIds))
             ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
             ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
             ->when($peerType === 'academic' && $selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
@@ -1055,8 +1057,8 @@ class PeerRecordController extends Controller
                 e($record->company),
                 e($record->country),
                 e($record->email),
-                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other),
-                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other),
+                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, BroadSubject::class),
+                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, SpecificSubject::class),
                 e($record->phone),
             );
         } else {
@@ -1067,8 +1069,8 @@ class PeerRecordController extends Controller
                 e($record->institution),
                 '<span class="whitespace-nowrap">' . e($record->country) . '</span>',
                 e($record->email),
-                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other),
-                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other),
+                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, BroadSubject::class),
+                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, SpecificSubject::class),
                 e($record->phone),
             );
         }
@@ -1096,13 +1098,25 @@ class PeerRecordController extends Controller
         return $this->formatDataTableDate($record->updated_at);
     }
 
-    private function subjectCell(?string $subjectName, ?string $other): string
+    private function subjectCell(?string $subjectName, ?string $other, ?array $subjectIds = null, ?string $modelClass = null): string
     {
-        if ($subjectName) {
-            return e($subjectName);
+        $names = [];
+
+        if ($subjectIds && $modelClass) {
+            $names = $modelClass::query()
+                ->whereIn('id', $subjectIds)
+                ->orderBy('sort_order')
+                ->pluck('name')
+                ->all();
+        } elseif ($subjectName) {
+            $names[] = $subjectName;
         }
 
-        return $other ? '<span class="italic text-gray-500">' . e($other) . '</span>' : '';
+        if ($other) {
+            $names[] = $other;
+        }
+
+        return $names ? e(implode(', ', $names)) : '';
     }
 
     private function peerRecordActionCell(PeerRecord $record, string $peerType, $user): string
@@ -1217,11 +1231,117 @@ class PeerRecordController extends Controller
         return array_values(array_unique(array_filter($values, fn($value) => $value !== null && $value !== '')));
     }
 
+    private function whereSubjectSelection($query, string $legacyColumn, string $jsonColumn, array $ids): void
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        $query->where(function ($q) use ($legacyColumn, $jsonColumn, $ids) {
+            $q->whereIn($legacyColumn, $ids);
+
+            foreach ($ids as $id) {
+                $q->orWhereJsonContains($jsonColumn, $id);
+            }
+        });
+    }
+
+    private function subjectValidationRules(string $subjectKey, string $peerType, array $reqMap, bool $allowsMultiple, string $modelClass, string $invalidMessage): array
+    {
+        $isRequired = ($reqMap[$subjectKey] ?? true) ? 'required' : 'nullable';
+        $singleField = "{$subjectKey}_id";
+        $multipleField = "{$subjectKey}_ids";
+        $existsForType = function ($attribute, $value, $fail) use ($peerType, $modelClass, $invalidMessage) {
+            if (!$value || $value === '__other') {
+                return;
+            }
+
+            if (!$modelClass::query()->whereKey($value)->ofType($peerType)->exists()) {
+                $fail($invalidMessage);
+            }
+        };
+
+        if ($allowsMultiple) {
+            return [
+                $singleField => ['nullable'],
+                $multipleField => [$isRequired, 'array'],
+                "{$multipleField}.*" => [$existsForType],
+            ];
+        }
+
+        return [
+            $singleField => [$isRequired, $existsForType],
+            $multipleField => ['nullable', 'array'],
+        ];
+    }
+
+    private function normalizeSubjectSelection(array $data, string $subjectKey, bool $allowsMultiple, bool $isRequired): array
+    {
+        $singleField = "{$subjectKey}_id";
+        $multipleField = "{$subjectKey}_ids";
+        $otherField = "{$subjectKey}_other";
+        $rawValues = $allowsMultiple
+            ? ($data[$multipleField] ?? [])
+            : [$data[$singleField] ?? null];
+
+        if (!is_array($rawValues)) {
+            $rawValues = [$rawValues];
+        }
+
+        $rawValues = array_values(array_unique(array_filter($rawValues, fn($value) => $value !== null && $value !== '')));
+        $hasOther = in_array('__other', $rawValues, true);
+        $ids = array_values(array_map('intval', array_filter($rawValues, fn($value) => $value !== '__other')));
+        $other = $hasOther ? trim($data[$otherField] ?? '') : null;
+
+        if ($isRequired && !$ids && !$hasOther) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $allowsMultiple ? $multipleField : $singleField => [__('validation.required', ['attribute' => str_replace('_', ' ', $subjectKey)])],
+            ]);
+        }
+
+        if ($hasOther && $other === '') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $otherField => [$subjectKey === 'broad_subject' ? __('peer.broad_other_required') : __('peer.specific_other_required')],
+            ]);
+        }
+
+        return [
+            $ids[0] ?? null,
+            $allowsMultiple && $ids ? $ids : null,
+            $other,
+        ];
+    }
+
+    private function ensureSpecificSubjectsMatchBroadSubjects(array $data, bool $specificAllowsMultiple): void
+    {
+        $broadIds = $data['broad_subject_ids'] ?: array_values(array_filter([$data['broad_subject_id']]));
+        $specificIds = $data['specific_subject_ids'] ?: array_values(array_filter([$data['specific_subject_id']]));
+
+        if (!$broadIds || !$specificIds) {
+            return;
+        }
+
+        $specificSubjects = SpecificSubject::query()
+            ->whereIn('id', $specificIds)
+            ->pluck('broad_subject_id', 'id');
+
+        foreach ($specificIds as $specificId) {
+            if (!in_array((int) $specificSubjects[$specificId], array_map('intval', $broadIds), true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    $specificAllowsMultiple ? 'specific_subject_ids' : 'specific_subject_id' => [__('peer.specific_not_match')],
+                ]);
+            }
+        }
+    }
+
     private function validatePeerData(Request $request, string $peerType, $user, ?PeerRecord $existing = null): array
     {
         $reqMap = ImportColumnSetting::requiredMap(
             ImportColumnSetting::contextFor($peerType, 'internal')
         );
+        $multiMap = ImportColumnSetting::multipleMap(
+            ImportColumnSetting::contextFor($peerType, 'internal')
+        );
+        $broadMultiple = $multiMap['broad_subject'] ?? false;
+        $specificMultiple = $multiMap['specific_subject'] ?? false;
         $r = fn(string $key): string => ($reqMap[$key] ?? true) ? 'required' : 'nullable';
 
         $baseRules = [
@@ -1235,27 +1355,15 @@ class PeerRecordController extends Controller
             'phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'notes'                  => $r('notes') . '|string',
             'faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
-            'broad_subject_id' => [
-                ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
-                function ($attribute, $value, $fail) use ($peerType) {
-                    if (!$value || $value === '__other') return;
-                    if (!BroadSubject::whereKey($value)->ofType($peerType)->exists()) {
-                        $fail(__('peer.broad_subject_invalid'));
-                    }
-                },
-            ],
-            'broad_subject_other'    => 'required_if:broad_subject_id,__other|nullable|string|max:255',
-            'specific_subject_id'    => [
-                ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
-                function ($attribute, $value, $fail) use ($peerType) {
-                    if (!$value || $value === '__other') return;
-                    if (!SpecificSubject::whereKey($value)->ofType($peerType)->exists()) {
-                        $fail('Specific subject tidak valid.');
-                    }
-                },
-            ],
-            'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
+            'broad_subject_other'    => 'nullable|string|max:255',
+            'specific_subject_other' => 'nullable|string|max:255',
         ];
+
+        $baseRules = array_merge(
+            $baseRules,
+            $this->subjectValidationRules('broad_subject', $peerType, $reqMap, $broadMultiple, BroadSubject::class, __('peer.broad_subject_invalid')),
+            $this->subjectValidationRules('specific_subject', $peerType, $reqMap, $specificMultiple, SpecificSubject::class, __('peer.specific_subject_invalid'))
+        );
 
         if ($peerType === 'employer') {
             $typeRules = [
@@ -1322,29 +1430,20 @@ class PeerRecordController extends Controller
             $data['industry_other'] = null;
         }
 
-        if ($data['broad_subject_id'] === '__other') {
-            $data['broad_subject_other'] = trim($data['broad_subject_other'] ?? '');
-            $data['broad_subject_id'] = null;
-            $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
-            $data['specific_subject_id'] = null;
-        } elseif ($data['specific_subject_id'] === '__other') {
-            $data['specific_subject_other'] = trim($data['specific_subject_other'] ?? '');
-            $data['specific_subject_id'] = null;
-            $data['broad_subject_other'] = null;
-        } else {
-            $data['broad_subject_id'] = (int) $data['broad_subject_id'];
-            $data['broad_subject_other'] = null;
-            $data['specific_subject_other'] = null;
-        }
+        [$data['broad_subject_id'], $data['broad_subject_ids'], $data['broad_subject_other']] = $this->normalizeSubjectSelection(
+            $data,
+            'broad_subject',
+            $broadMultiple,
+            $reqMap['broad_subject'] ?? true
+        );
+        [$data['specific_subject_id'], $data['specific_subject_ids'], $data['specific_subject_other']] = $this->normalizeSubjectSelection(
+            $data,
+            'specific_subject',
+            $specificMultiple,
+            $reqMap['specific_subject'] ?? true
+        );
 
-        if ($data['specific_subject_id'] !== null && $data['broad_subject_id'] !== null) {
-            $specific = SpecificSubject::find($data['specific_subject_id']);
-            if (!$specific || $specific->broad_subject_id != $data['broad_subject_id']) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'specific_subject_id' => 'Specific subject tidak sesuai dengan broad subject.',
-                ]);
-            }
-        }
+        $this->ensureSpecificSubjectsMatchBroadSubjects($data, $specificMultiple);
 
         if (!isset($data['status'])) {
             $data['status'] = $existing ? $existing->status : 'draft';

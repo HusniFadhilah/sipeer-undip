@@ -1,6 +1,7 @@
 @php
     $dialCodes = \App\Support\DialCodes::map();
     $req = fn(string $key): bool => $reqMap[$key] ?? true;
+    $multi = fn(string $key): bool => $multiMap[$key] ?? false;
 @endphp
 <x-app-layout :title="__('app.btn_add') . ' ' . __('peer.' . $peerType . '_peer')">
     <div class="max-w-4xl">
@@ -243,7 +244,7 @@
         const specificSelect = document.getElementById('specific_subject_id');
         const broadOtherWrap = document.getElementById('broad_subject_other_wrap');
         const specificOtherWrap = document.getElementById('specific_subject_other_wrap');
-        const oldSpecificId = @json(old('specific_subject_id'));
+        const oldSpecificId = @json(old('specific_subject_ids', old('specific_subject_id')));
         const specificSubjects = @json($createSpecificSubjects);
 
         const refreshSelect2 = (element, placeholder) => {
@@ -270,37 +271,48 @@
         })[char]);
         const otherOption = '<option value="__other">' + @json(__('peer.other')) + '</option>';
 
-        const toggleOtherInputs = () => {
-            broadOtherWrap.classList.toggle('hidden', broadSelect.value !== '__other');
-            specificOtherWrap.classList.toggle('hidden', specificSelect.value !== '__other');
+        const selectedValues = (select) => Array.from(select.selectedOptions || [])
+            .map((option) => String(option.value))
+            .filter(Boolean);
+        const hasSelectedValue = (select, value) => selectedValues(select).includes(value);
+        const setSelectedValues = (select, selected) => {
+            const values = Array.isArray(selected) ? selected.map(String) : (selected ? [String(selected)] : []);
+            Array.from(select.options).forEach((option) => {
+                option.selected = values.includes(String(option.value));
+            });
         };
 
-        const setSpecificOptions = (html, selected = '') => {
+        const toggleOtherInputs = () => {
+            broadOtherWrap.classList.toggle('hidden', !hasSelectedValue(broadSelect, '__other'));
+            specificOtherWrap.classList.toggle('hidden', !hasSelectedValue(specificSelect, '__other'));
+        };
+
+        const setSpecificOptions = (html, selected = []) => {
             specificSelect.innerHTML = html;
-            if (selected) {
-                specificSelect.value = selected;
-            }
+            setSelectedValues(specificSelect, selected);
             toggleOtherInputs();
             refreshSelect2(specificSelect, @json(__('peer.select_specific_subject')));
         };
 
-        const loadSpecificSubjects = (selected = '') => {
-            const broadId = broadSelect.value;
+        const loadSpecificSubjects = (selected = []) => {
+            const broadIds = selectedValues(broadSelect).filter((value) => value !== '__other');
+            const broadHasOther = hasSelectedValue(broadSelect, '__other');
             toggleOtherInputs();
+            const placeholder = broadSelect.multiple ? '' : `<option value="">${@json(__('peer.select_specific_subject'))}</option>`;
 
-            if (!broadId) {
-                setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>`);
+            if (!broadIds.length && !broadHasOther) {
+                setSpecificOptions(placeholder);
                 return;
             }
 
-            if (broadId === '__other') {
-                setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>${otherOption}`, '__other');
+            if (!broadIds.length && broadHasOther) {
+                setSpecificOptions(`${placeholder}${otherOption}`, ['__other']);
                 return;
             }
 
-            const subjects = specificSubjects.filter((subject) => String(subject.broad_subject_id) === String(broadId));
+            const subjects = specificSubjects.filter((subject) => broadIds.includes(String(subject.broad_subject_id)));
             const options = subjects.map((subject) => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join('');
-            setSpecificOptions(`<option value="">${@json(__('peer.select_specific_subject'))}</option>${options}${otherOption}`, selected);
+            setSpecificOptions(`${placeholder}${options}${otherOption}`, selected);
         };
 
         let subjectFieldsInitialized = false;

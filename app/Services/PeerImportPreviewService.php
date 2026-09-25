@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\UnreadableImportFileException;
 use App\Models\BroadSubject;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
@@ -10,6 +11,7 @@ use App\Models\SpecificSubject;
 use App\Rules\InstitutionalEmail;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Throwable;
 
 class PeerImportPreviewService
 {
@@ -47,10 +49,26 @@ class PeerImportPreviewService
     {
         $this->loadMasterData($peerType);
 
-        $fullPath   = Storage::disk('local')->path($storedPath);
-        $spreadsheet = IOFactory::load($fullPath);
-        $sheet      = $spreadsheet->getActiveSheet();
-        $rows       = $sheet->toArray(null, true, true, false);
+        $fullPath = Storage::disk('local')->path($storedPath);
+
+        try {
+            // The preview only needs cell values. Reading drawing and
+            // relationship XML as well can make PhpSpreadsheet fail on
+            // otherwise usable XLSX files that contain an empty relationship
+            // part ("Document is empty"). readDataOnly avoids that code path
+            // and is also faster for imports.
+            $reader = IOFactory::createReaderForFile($fullPath);
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($fullPath);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, true, false);
+        } catch (Throwable $exception) {
+            throw new UnreadableImportFileException(
+                'The uploaded spreadsheet could not be parsed.',
+                0,
+                $exception
+            );
+        }
 
         if (empty($rows)) {
             return ['rows' => [], 'total' => 0, 'valid' => 0, 'invalid' => 0];

@@ -119,6 +119,7 @@ return [
     'upload_guide_template'     => 'Use the official template to ensure correct format',
     'upload_guide_header'       => 'Column headers must match the template (case-insensitive)',
     'upload_file_label'         => 'Excel File',
+    'upload_invalid_file'        => 'The Excel file could not be read. Make sure it is not corrupted, use the official SIPEER template, and upload it again.',
     'required_columns'          => 'Required columns',
     'preview_valid'             => 'Valid',
     'preview_invalid'           => 'Invalid',

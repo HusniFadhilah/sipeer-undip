@@ -309,8 +309,8 @@
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
-                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? __('peer.other_prefix').' '.$r->broad_subject_other : '–') }}</td>
-                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? __('peer.other_prefix').' '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->broadSubjectDisplay('–') }}</td>
+                <td>{{ $r->specificSubjectDisplay('–') }}</td>
                 <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
@@ -364,8 +364,8 @@
                 <td>{{ $r->institution }}</td>
                 <td class="text-center">{{ $r->country }}</td>
                 <td>{{ $r->email }}</td>
-                <td>{{ $r->broadSubject?->name ?? ($r->broad_subject_other ? __('peer.other_prefix').' '.$r->broad_subject_other : '–') }}</td>
-                <td>{{ $r->specificSubject?->name ?? ($r->specific_subject_other ? __('peer.other_prefix').' '.$r->specific_subject_other : '–') }}</td>
+                <td>{{ $r->broadSubjectDisplay('–') }}</td>
+                <td>{{ $r->specificSubjectDisplay('–') }}</td>
                 <td>{{ $r->faculty_contact_person }}</td>
                 <td class="text-center">
                     <span class="badge badge-{{ $r->status }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>

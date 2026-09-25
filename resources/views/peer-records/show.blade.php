@@ -81,8 +81,8 @@
                 <div><span class="text-gray-500">{{ __('peer.country') }}:</span> <span class="font-medium">{{ $peerRecord->country }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.email') }}:</span> <span class="font-medium">{{ $peerRecord->email }}</span></div>
                 <div><span class="text-gray-500">{{ __('peer.phone') }}:</span> <span class="font-medium">{{ $peerRecord->phone }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.broad_subject') }}:</span> <span class="font-medium">{{ $peerRecord->broadSubject?->name ?? ($peerRecord->broad_subject_other ? __('peer.other_prefix').' '.$peerRecord->broad_subject_other : '–') }}</span></div>
-                <div><span class="text-gray-500">{{ __('peer.specific_subject') }}:</span> <span class="font-medium">{{ $peerRecord->specificSubject?->name ?? ($peerRecord->specific_subject_other ? __('peer.other_prefix').' '.$peerRecord->specific_subject_other : '–') }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.broad_subject') }}:</span> <span class="font-medium">{{ $peerRecord->broadSubjectDisplay('–') }}</span></div>
+                <div><span class="text-gray-500">{{ __('peer.specific_subject') }}:</span> <span class="font-medium">{{ $peerRecord->specificSubjectDisplay('–') }}</span></div>
                 @endif
                 <div class="md:col-span-2"><span class="text-gray-500">{{ __('peer.notes') }}:</span> <p class="mt-1 text-gray-800">{{ $peerRecord->notes ?: '-' }}</p></div>
                 @if($peerRecord->faculty_contact_person)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UnreadableImportFileException;
 use App\Models\BroadSubject;
 use App\Models\Faculty;
 use App\Models\ImportColumnSetting;
@@ -14,7 +15,9 @@ use App\Services\ImportSettingService;
 use App\Services\PeerImportPreviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class PeerUploadController extends Controller
@@ -47,8 +50,13 @@ class PeerUploadController extends Controller
         $stored = $file->store('uploads/peer', 'local');
         $fallbackYear = now()->year;
 
-        $service = new PeerImportPreviewService();
-        $preview = $service->preview($stored, $peerType, $user, $fallbackYear);
+        try {
+            $service = new PeerImportPreviewService();
+            $preview = $service->preview($stored, $peerType, $user, $fallbackYear);
+        } catch (UnreadableImportFileException $exception) {
+            Storage::disk('local')->delete($stored);
+            $this->rejectUnreadableImportFile($exception, $file->getClientOriginalName());
+        }
 
         $batch = UploadBatch::create([
             'faculty_id' => $user->isFaculty() ? $user->faculty_id : 0,
@@ -96,8 +104,12 @@ class PeerUploadController extends Controller
             return back()->with('error', __('peer.batch_processed'));
         }
 
-        $service = new PeerImportPreviewService();
-        $preview = $service->preview($batch->stored_filename, $peerType, $user, $batch->year);
+        try {
+            $service = new PeerImportPreviewService();
+            $preview = $service->preview($batch->stored_filename, $peerType, $user, $batch->year);
+        } catch (UnreadableImportFileException $exception) {
+            $this->rejectUnreadableImportFile($exception, $batch->original_filename);
+        }
 
         $imported = 0;
         foreach ($preview['rows'] as $row) {
@@ -154,5 +166,18 @@ class PeerUploadController extends Controller
         if (!ImportSettingService::isEnabled($key)) {
             abort(403, __('peer.feature_disabled'));
         }
+    }
+
+    private function rejectUnreadableImportFile(UnreadableImportFileException $exception, ?string $filename = null): never
+    {
+        Log::warning('Peer import file could not be parsed.', [
+            'filename' => $filename,
+            'exception' => $exception::class,
+            'message' => $exception->getMessage(),
+        ]);
+
+        throw ValidationException::withMessages([
+            'file' => __('peer.upload_invalid_file'),
+        ]);
     }
 }
