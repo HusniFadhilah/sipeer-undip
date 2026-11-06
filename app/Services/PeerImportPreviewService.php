@@ -51,6 +51,10 @@ class PeerImportPreviewService
 
         $fullPath = Storage::disk('local')->path($storedPath);
 
+        $spreadsheet = null;
+        $rows = [];
+        $headerRowIndex = null;
+
         try {
             // The preview only needs cell values. Reading drawing and
             // relationship XML as well can make PhpSpreadsheet fail on
@@ -60,24 +64,33 @@ class PeerImportPreviewService
             $reader = IOFactory::createReaderForFile($fullPath);
             $reader->setReadDataOnly(true);
             $spreadsheet = $reader->load($fullPath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $rows = $sheet->toArray(null, true, true, false);
+            // Data-only readers may reset the active sheet to the first sheet.
+            // Official workbooks put the hidden Lookup sheet first, so locate
+            // the data sheet by its headers instead of trusting the active tab.
+            foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+                $headerRows = $sheet->rangeToArray(
+                    'A1:' . $sheet->getHighestDataColumn() . '10',
+                    null, true, true, false
+                );
+                $headerRowIndex = $this->detectHeaderRowIndex($headerRows);
+
+                if ($headerRowIndex !== null) {
+                    $rows = $sheet->toArray(null, true, true, false);
+                    break;
+                }
+            }
         } catch (Throwable $exception) {
             throw new UnreadableImportFileException(
                 'The uploaded spreadsheet could not be parsed.',
                 0,
                 $exception
             );
+        } finally {
+            $spreadsheet?->disconnectWorksheets();
         }
-
-        if (empty($rows)) {
-            return ['rows' => [], 'total' => 0, 'valid' => 0, 'invalid' => 0];
-        }
-
-        $headerRowIndex = $this->detectHeaderRowIndex($rows);
 
         if ($headerRowIndex === null) {
-            return ['rows' => [], 'total' => 0, 'valid' => 0, 'invalid' => 0];
+            throw new UnreadableImportFileException('No worksheet contains recognized peer import headers.');
         }
 
         // Normalize header row (case-insensitive, strip *)
