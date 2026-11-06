@@ -25,4 +25,35 @@ jobs:
           target: "/home/doltinuku/sipeer"
           overwrite: true
           rm: false
-          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**", "bootstrap/cache/**", "storage/**"]'
+          exclude: >-
+            [
+              "vendor/**",
+              ".vscode/**",
+              "public/assets/plugins/**",
+              "public/gs/**",
+              ".git/**",
+              "node_modules/**",
+              "bootstrap/cache/**",
+              "storage/**",
+              "database/migrations/0001_01_01_000000_create_users_table.php",
+              "database/migrations/0001_01_01_000001_create_cache_table.php",
+              "database/migrations/0001_01_01_000002_create_jobs_table.php",
+              "database/migrations/2026_06_04_045310_create_faculties_table.php",
+              "database/migrations/2026_06_04_045311_create_broad_subjects_table.php",
+              "database/migrations/2026_06_04_045312_create_specific_subjects_table.php",
+              "database/migrations/2026_06_04_045313_create_peer_records_table.php",
+              "database/migrations/2026_06_04_045313_create_upload_batches_table.php",
+              "database/migrations/2026_06_04_045314_create_audit_logs_table.php",
+              "database/migrations/2026_06_04_045315_create_import_column_settings_table.php",
+              "database/migrations/2026_06_06_000001_create_countries_table.php",
+              "database/migrations/2026_06_06_000002_create_territories_table.php",
+              "database/migrations/2026_06_11_000001_create_faculty_downloads_table.php",
+              "database/migrations/2026_06_17_000001_create_employer_positions_table.php",
+              "database/migrations/2026_06_17_000001_create_survey_links_table.php",
+              "database/migrations/2026_06_17_000003_create_employer_industries_table.php",
+              "database/migrations/2026_06_17_000005_create_academic_job_titles_table.php",
+              "database/migrations/2026_06_19_000002_create_email_campaigns_tables.php",
+              "database/migrations/2026_06_29_000001_create_collection_targets_table.php",
+              "database/migrations/2026_07_07_150921_create_app_settings_table.php",
+              "database/migrations/2026_07_08_000002_create_email_campaign_attachments_table.php"
+            ]
