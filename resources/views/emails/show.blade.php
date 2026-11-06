@@ -330,13 +330,17 @@
             }
 
             if (data.status !== 'sending') {
+                const wasSending = isSending;
                 stopPolling();
                 document.getElementById('reload-table-btn')?.classList.remove('hidden');
+                if (wasSending) {
+                    window.setTimeout(() => window.location.reload(), 500);
+                }
             }
         }
 
         function poll() {
-            fetch(progressUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            fetch(progressUrl, { cache: 'no-store', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(r => r.json())
                 .then(data => {
                     updateUI(data);
