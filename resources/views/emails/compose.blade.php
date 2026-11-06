@@ -98,6 +98,9 @@
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m4-14h1m4 0h1m-6 4h1m4 0h1"/></svg>
                                         <span id="cnt-em">0</span> Employer
                                     </span>
+                                    <span id="sel-badge-custom" class="recip-badge bg-gray-100 text-gray-600 hidden">
+                                        <span id="cnt-custom">0</span> {{ __('app.newsletter_manual_badge') }}
+                                    </span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -120,7 +123,7 @@
                             data-placeholder="{{ __('app.newsletter_recipient_placeholder') }}">
                             <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
                                 @foreach($academicEmails as $r)
-                                <option value="{{ $r->id }}" data-type="academic"
+                                <option value="{{ $r->id }}" data-type="academic" data-email="{{ $r->email }}"
                                     {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' ('.$r->institution.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
@@ -128,7 +131,7 @@
                             </optgroup>
                             <optgroup label="Employer Peer ({{ $employerEmails->count() }})">
                                 @foreach($employerEmails as $r)
-                                <option value="{{ $r->id }}" data-type="employer"
+                                <option value="{{ $r->id }}" data-type="employer" data-email="{{ $r->email }}"
                                     {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' ('.$r->company.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
@@ -138,6 +141,13 @@
                         @error('recipient_ids')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
+                        <div class="mt-4">
+                            <label for="custom-recipient-emails" class="ec-label">{{ __('app.newsletter_custom_emails') }}</label>
+                            <textarea name="custom_emails" id="custom-recipient-emails" rows="3" maxlength="50000"
+                                class="ec-input" placeholder="{{ __('app.newsletter_custom_emails_placeholder') }}">{{ old('custom_emails') }}</textarea>
+                            <p class="text-xs text-gray-500 mt-1">{{ __('app.newsletter_custom_emails_hint') }}</p>
+                            @error('custom_emails')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Subject + Body --}}
@@ -154,6 +164,7 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <p id="custom-sender-required" class="hidden text-xs text-orange-700 bg-orange-50 rounded-lg px-3 py-2 mb-2">{{ __('app.newsletter_custom_sender_required') }}</p>
                             @error('sender_account_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                             @if(Auth::user()->isSuperAdmin())
                                 <a href="{{ route('newsletter-senders.index') }}" class="text-sm text-orange-600">{{ __('sender.manage') }}</a>
@@ -324,6 +335,7 @@
             recipientPlaceholder: @json(__('app.newsletter_recipient_placeholder')),
             noRecipientSelected: @json(__('app.newsletter_no_recipient_selected')),
             recipientSelected: @json(__('app.newsletter_recipient_selected', ['count' => ':count'])),
+            manualBreakdown: @json(__('app.newsletter_manual_breakdown', ['count' => ':count'])),
             withoutSubject: @json(__('app.newsletter_without_subject')),
             confirmTitle: @json(__('app.newsletter_send_confirm_title')),
             confirmHtml: @json(__('app.newsletter_send_confirm_html', ['count' => ':count', 'breakdown' => ':breakdown'])),
@@ -347,10 +359,24 @@
             $('#recipient-select').on('change', updateCount);
         }
 
+        function manualEmails() {
+            const field = document.getElementById('custom-recipient-emails');
+            const selected = new Set(Array.from(document.getElementById('recipient-select').selectedOptions)
+                .map(option => (option.dataset.email || '').trim().toLowerCase()));
+            const unique = new Map();
+            (field.value.match(/[^,;\s]+/g) || []).forEach(value => {
+                const email = value.trim();
+                const key = email.toLowerCase();
+                if (email && !selected.has(key) && !unique.has(key)) unique.set(key, email);
+            });
+            return Array.from(unique.values());
+        }
+
         function updateCount() {
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
-            const total = opts.length;
+            const manualCount = manualEmails().length;
+            const total = opts.length + manualCount;
             const ac = opts.filter(o => o.dataset.type === 'academic').length;
             const em = opts.filter(o => o.dataset.type === 'employer').length;
 
@@ -364,7 +390,14 @@
             else badgeAc.classList.add('hidden');
             if (em > 0) { badgeEm.classList.remove('hidden'); document.getElementById('cnt-em').textContent = em; }
             else badgeEm.classList.add('hidden');
+            const badgeCustom = document.getElementById('sel-badge-custom');
+            if (manualCount > 0) { badgeCustom.classList.remove('hidden'); document.getElementById('cnt-custom').textContent = manualCount; }
+            else badgeCustom.classList.add('hidden');
+            document.getElementById('custom-sender-required').classList.toggle('hidden', manualCount === 0 || document.getElementById('sender-account').value !== '');
         }
+
+        document.getElementById('custom-recipient-emails').addEventListener('input', updateCount);
+        document.getElementById('sender-account').addEventListener('change', updateCount);
 
         // Quick-select buttons
         document.getElementById('btn-select-academic').addEventListener('click', () => {
@@ -379,6 +412,8 @@
         });
         document.getElementById('btn-clear-all').addEventListener('click', () => {
             if ($) $('#recipient-select').val(null).trigger('change');
+            document.getElementById('custom-recipient-emails').value = '';
+            updateCount();
         });
 
         // Built-in contenteditable editor: no third-party key or CDN.
@@ -541,14 +576,23 @@
             editor?.classList.remove('ec-editor-invalid');
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
-            const total = opts.length;
+            const manualCount = manualEmails().length;
+            const total = opts.length + manualCount;
             if (total === 0) { e.preventDefault(); return; }
+
+            const senderAccount = document.getElementById('sender-account');
+            if (manualCount > 0 && senderAccount.value === '') {
+                e.preventDefault();
+                document.getElementById('custom-sender-required').classList.remove('hidden');
+                senderAccount.focus();
+                return;
+            }
 
             e.preventDefault();
             const form = this;
             const ac = opts.filter(o => o.dataset.type === 'academic').length;
             const em = opts.filter(o => o.dataset.type === 'employer').length;
-            const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : ''].filter(Boolean).join(', ');
+            const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : '', manualCount ? newsletterText.manualBreakdown.replace(':count', manualCount) : ''].filter(Boolean).join(', ');
 
             Swal.fire({
                 title: newsletterText.confirmTitle,

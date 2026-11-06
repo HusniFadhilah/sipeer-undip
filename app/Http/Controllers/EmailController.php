@@ -105,13 +105,12 @@ class EmailController extends Controller
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
             'body'              => 'required|string|max:100000',
-            'recipient_ids'     => 'required|array|min:1',
+            'recipient_ids'     => 'nullable|array',
             'recipient_ids.*'   => 'integer|exists:peer_records,id',
+            'custom_emails'     => 'nullable|string|max:50000',
             'attachments'       => 'nullable|array|max:' . self::MAX_ATTACHMENTS,
             'attachments.*'     => 'file|max:' . self::MAX_ATTACHMENT_KB . '|mimes:' . self::ALLOWED_ATTACHMENT_MIMES,
         ], [
-            'recipient_ids.required' => __('app.newsletter_choose_min_recipient'),
-            'recipient_ids.min'      => __('app.newsletter_choose_min_recipient'),
             'subject.required'       => __('app.newsletter_subject_required'),
             'body.required'          => __('app.newsletter_body_required'),
             'attachments.max'        => __('app.newsletter_attachment_max_files', ['count' => self::MAX_ATTACHMENTS]),
@@ -119,15 +118,35 @@ class EmailController extends Controller
             'attachments.*.mimes'    => __('app.newsletter_attachment_invalid_type'),
         ]);
 
+        $customEmails = $this->normalizeCustomEmails((string) $request->input('custom_emails', ''));
+
         $body = $bodyFormatter->format((string) $request->input('body'));
         if (trim($bodyFormatter->toPlainText($body)) === '') {
             return back()->withErrors(['body' => __('app.newsletter_body_required')])->withInput();
         }
 
-        $records = PeerRecord::whereIn('id', $request->recipient_ids)
+        $records = PeerRecord::whereIn('id', $request->input('recipient_ids', []) ?: [])
             ->whereNotNull('email')
             ->where('email', '!=', '')
             ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']);
+
+        $selectedEmailKeys = $records->pluck('email')->map(fn ($email) => mb_strtolower(trim($email)))->all();
+        $customEmails = array_values(array_filter(
+            $customEmails,
+            fn ($email) => ! in_array(mb_strtolower($email), $selectedEmailKeys, true)
+        ));
+
+        if ($records->isEmpty() && $customEmails === []) {
+            throw ValidationException::withMessages([
+                'recipient_ids' => __('app.newsletter_choose_min_recipient'),
+            ]);
+        }
+
+        if ($customEmails !== [] && ! $request->filled('sender_account_id')) {
+            throw ValidationException::withMessages([
+                'sender_account_id' => __('app.newsletter_custom_sender_required'),
+            ]);
+        }
 
         $senders = [];
         foreach ($records->pluck('peer_type')->unique() as $type) {
@@ -142,13 +161,28 @@ class EmailController extends Controller
             }
         }
 
+        $customSender = null;
+        if ($customEmails !== []) {
+            try {
+                $customSender = app(NewsletterSender::class)->resolve(
+                    null,
+                    $request->input('from_name'),
+                    $request->integer('sender_account_id')
+                );
+            } catch (\RuntimeException $exception) {
+                throw ValidationException::withMessages([
+                    'sender' => __('app.newsletter_sender_unavailable', ['type' => __('app.newsletter_manual')]),
+                ]);
+            }
+        }
+
         $campaign = EmailCampaign::create([
             'subject'         => $request->subject,
             'body'            => $body,
             'from_name'       => trim($request->input('from_name')),
             'sender_account_id' => $request->input('sender_account_id'),
             'status'          => 'sending',
-            'recipient_count' => $records->count(),
+            'recipient_count' => $records->count() + count($customEmails),
             'sent_count'      => 0,
             'failed_count'    => 0,
             'created_by'      => Auth::id(),
@@ -183,13 +217,30 @@ class EmailController extends Controller
             SendPeerEmailJob::dispatch($log, $request->subject, $campaign->body);
         }
 
+        foreach ($customEmails as $email) {
+            $log = EmailCampaignRecipient::create([
+                'email_campaign_id' => $campaign->id,
+                'peer_record_id'    => null,
+                'peer_type'         => null,
+                'sender_account_id' => $customSender['account_id'],
+                'recipient_name'    => null,
+                'recipient_email'   => $email,
+                'status'            => 'pending',
+            ]);
+
+            SendPeerEmailJob::dispatch($log, $request->subject, $campaign->body);
+        }
+
+        $queuedCount = $records->count() + count($customEmails);
+
         AuditLogService::log('send_newsletter', 'EmailCampaign', $campaign->id, [
-            'recipient_count'  => $records->count(),
+            'recipient_count'  => $queuedCount,
+            'custom_recipient_count' => count($customEmails),
             'attachment_count' => $campaign->attachments()->count(),
         ]);
 
         return redirect()->route('emails.show', $campaign)
-            ->with('queued', $records->count());
+            ->with('queued', $queuedCount);
     }
 
     public function show(EmailCampaign $emailCampaign)
@@ -262,6 +313,37 @@ class EmailController extends Controller
         Storage::disk('local')->putFileAs('email-attachments', $file, $stored);
 
         return $stored;
+    }
+
+    /** @return array<int, string> */
+    private function normalizeCustomEmails(string $input): array
+    {
+        $tokens = preg_split('/[,;\s]+/u', trim($input), -1, PREG_SPLIT_NO_EMPTY);
+        if ($tokens === false) {
+            throw ValidationException::withMessages([
+                'custom_emails' => __('app.newsletter_custom_email_invalid'),
+            ]);
+        }
+
+        $emails = [];
+        foreach ($tokens as $email) {
+            $email = trim($email);
+            if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                throw ValidationException::withMessages([
+                    'custom_emails' => __('app.newsletter_custom_email_invalid'),
+                ]);
+            }
+
+            $emails[mb_strtolower($email)] ??= $email;
+        }
+
+        if (count($emails) > 500) {
+            throw ValidationException::withMessages([
+                'custom_emails' => __('app.newsletter_custom_email_limit'),
+            ]);
+        }
+
+        return array_values($emails);
     }
 
 }

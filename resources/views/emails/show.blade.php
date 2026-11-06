@@ -216,7 +216,7 @@
                                     @elseif($recipient->peer_type === 'employer')
                                         <span class="peer-badge-em">Employer</span>
                                     @else
-                                        <span class="text-gray-400 text-xs">—</span>
+                                        <span class="text-gray-500 text-xs">{{ __('app.newsletter_manual') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 text-center">
