@@ -65,21 +65,32 @@ class EmailController extends Controller
             $templateAttachments = $template?->attachments ?? collect();
         }
 
+        $savedSubjectPrefix = trim((string) ($template?->subject_prefix ?? ''));
+        $templateSubject = (string) ($template?->subject ?? '');
+        if ($savedSubjectPrefix !== '' && str_starts_with($templateSubject, $savedSubjectPrefix)) {
+            $templateSubject = ltrim(substr($templateSubject, strlen($savedSubjectPrefix)));
+        }
+        $templateSubject = old('subject', $templateSubject);
+        $templateSubjectPrefix = old('subject_prefix', $savedSubjectPrefix);
+
         $initialBody = $request->session()->getOldInput('body', $template?->body ?? '');
         $initialBodyHtml = $bodyFormatter->formatForEditor((string) $initialBody);
         $senderAddresses = app(NewsletterSender::class)->addresses();
         $senderAccounts = NewsletterSenderAccount::where('is_active', true)->orderBy('label')->get(['id', 'label', 'from_address', 'from_name']);
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses', 'senderAccounts'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'templateSubject', 'templateSubjectPrefix'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
     {
         $request->validate([
+            'subject_prefix' => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')],
         ]);
+        $subjectPrefix = trim((string) $request->input('subject_prefix', ''));
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
+        $subject = $subjectPrefix !== '' ? $subjectPrefix . ' ' . $subject : $subject;
         $body = (string) ($request->input('body') ?? '');
         $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
         $peerType = trim((string) ($request->input('type') ?? ''));
@@ -102,6 +113,7 @@ class EmailController extends Controller
     {
         $request->validate([
             'subject'           => 'required|string|max:255',
+            'subject_prefix'    => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
             'body'              => 'required|string|max:100000',
@@ -117,6 +129,17 @@ class EmailController extends Controller
             'attachments.*.max'      => __('app.newsletter_attachment_max_size', ['size' => self::MAX_ATTACHMENT_KB / 1024]),
             'attachments.*.mimes'    => __('app.newsletter_attachment_invalid_type'),
         ]);
+
+        $subjectPrefix = trim((string) $request->input('subject_prefix', ''));
+        $fullSubject = trim((string) $request->input('subject'));
+        if ($subjectPrefix !== '') {
+            $fullSubject = $subjectPrefix . ' ' . $fullSubject;
+        }
+        if (mb_strlen($fullSubject) > 255) {
+            throw ValidationException::withMessages([
+                'subject_prefix' => __('app.newsletter_subject_prefix_too_long'),
+            ]);
+        }
 
         $customEmails = $this->normalizeCustomEmails((string) $request->input('custom_emails', ''));
 
@@ -177,7 +200,8 @@ class EmailController extends Controller
         }
 
         $campaign = EmailCampaign::create([
-            'subject'         => $request->subject,
+            'subject'         => $fullSubject,
+            'subject_prefix'  => $subjectPrefix !== '' ? $subjectPrefix : null,
             'body'            => $body,
             'from_name'       => trim($request->input('from_name')),
             'sender_account_id' => $request->input('sender_account_id'),
@@ -214,7 +238,7 @@ class EmailController extends Controller
                 'status'            => 'pending',
             ]);
 
-            SendPeerEmailJob::dispatch($log, $request->subject, $campaign->body);
+            SendPeerEmailJob::dispatch($log, $fullSubject, $campaign->body);
         }
 
         foreach ($customEmails as $email) {
@@ -228,7 +252,7 @@ class EmailController extends Controller
                 'status'            => 'pending',
             ]);
 
-            SendPeerEmailJob::dispatch($log, $request->subject, $campaign->body);
+            SendPeerEmailJob::dispatch($log, $fullSubject, $campaign->body);
         }
 
         $queuedCount = $records->count() + count($customEmails);

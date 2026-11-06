@@ -183,9 +183,20 @@
 
                         {{-- Subject --}}
                         <div>
+                            <label class="ec-label" for="email-subject-prefix">{{ __('app.newsletter_subject_prefix') }}</label>
+                            <input type="text" name="subject_prefix" id="email-subject-prefix" maxlength="100"
+                                value="{{ $templateSubjectPrefix }}"
+                                placeholder="{{ __('app.newsletter_subject_prefix_placeholder') }}"
+                                class="ec-input">
+                            <p class="text-xs text-gray-500 mt-1">{{ __('app.newsletter_subject_prefix_hint') }}</p>
+                            @error('subject_prefix')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
                             <label class="ec-label" for="email-subject">{{ __('app.newsletter_subject_email') }}</label>
                             <input type="text" name="subject" id="email-subject"
-                                value="{{ old('subject', $template?->subject) }}"
+                                value="{{ $templateSubject }}"
                                 placeholder="{{ __('app.newsletter_subject_placeholder') }}"
                                 class="ec-input" required>
                             @error('subject')
@@ -496,8 +507,15 @@
 
         // Preview loader
         let previewDebounce;
+        function composedSubjectText() {
+            const prefix = document.getElementById('email-subject-prefix').value.trim();
+            const subject = document.getElementById('email-subject').value.trim() || newsletterText.withoutSubject;
+            return prefix ? `${prefix} ${subject}` : subject;
+        }
+
         function loadPreview(frameId, showSidePanel = false) {
             const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
+            const subject_prefix = document.getElementById('email-subject-prefix').value;
             const body = document.getElementById('email-body').value || '';
             const from_name = document.getElementById('email-from-name').value;
             const sender_account_id = document.getElementById('sender-account').value;
@@ -520,7 +538,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, body, from_name, sender_account_id, type }),
+                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');
@@ -552,7 +570,7 @@
 
         // Preview modal
         document.getElementById('btn-preview').addEventListener('click', () => {
-            const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
+            const subject = composedSubjectText();
             document.getElementById('modal-preview-subject').textContent = subject;
             loadPreview('modal-preview-frame');
             document.getElementById('preview-modal').classList.remove('hidden');

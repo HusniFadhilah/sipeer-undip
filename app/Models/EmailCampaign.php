@@ -9,6 +9,7 @@ class EmailCampaign extends Model
 {
     protected $fillable = [
         'subject',
+        'subject_prefix',
         'body',
         'from_name',
         'sender_account_id',
