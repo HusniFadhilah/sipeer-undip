@@ -52,7 +52,7 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('peer.title') }} @if($req('title'))<span class="text-red-500">*</span>@endif</label>
-                    <input type="text" name="title" value="{{ old('title', $peerRecord->title) }}" placeholder="{{ __('peer.placeholder_title') }}" @if($req('title')) required @endif class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    <input type="text" name="title" value="{{ old('title', $peerRecord->title) }}" placeholder="{{ __('peer.placeholder_title') }}" maxlength="255" @if($req('title')) required @endif class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
                     @error('title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 

@@ -3047,9 +3047,10 @@
         };
 
         // ── Basemap definitions ─────────────────────────────
+        const CARTO_API_KEY = @json('cb1_53bb_1_c1dbb3634512c11cf02bdbb3');
         const BASEMAPS = {
             carto: {
-                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(CARTO_API_KEY),
                 opts: {
                     attribution: '&copy; OSM &copy; CARTO',
                     subdomains: 'abcd',

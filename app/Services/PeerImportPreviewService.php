@@ -135,6 +135,10 @@ class PeerImportPreviewService
             $data['first_name'] = $mapped['first name'] ?? $mapped['first_name'] ?? '';
             $data['last_name']  = $mapped['last name']  ?? $mapped['last_name']  ?? '';
 
+            if (mb_strlen($data['title']) > 255) {
+                $errors[] = 'Kolom Title maksimal 255 karakter.';
+            }
+
             $this->requireValue($errors, 'title', 'Title', $data['title']);
             $this->requireValue($errors, 'last_name', 'Last Name', $data['last_name']);
             if (empty($data['first_name'])) {

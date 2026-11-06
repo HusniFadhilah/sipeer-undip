@@ -491,7 +491,7 @@
                                     <span class="req">*</span>
                                 @endif
                             </label>
-                            <input type="text" id="title" name="title" value="{{ old('title') }}"
+                            <input type="text" id="title" name="title" value="{{ old('title') }}" maxlength="255"
                                 class="pub-input" @if ($req('title')) required @endif>
                             @error('title')
                                 <p class="pub-err">{{ $message }}</p>

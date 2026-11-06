@@ -87,7 +87,7 @@ class PublicSurveyController extends Controller
         $commonRules = [
             'consent'    => 'required|accepted',
             'faculty_id' => 'required|exists:faculties,id',
-            'title'      => $r('title').'|string|max:50',
+            'title'      => $r('title').'|string|max:255',
             'first_name' => $r('first_name').'|string|max:255',
             'last_name'  => $r('last_name').'|string|max:255',
             'email'      => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
