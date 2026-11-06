@@ -8,6 +8,7 @@ class EmailCampaignRecipient extends Model
 {
     protected $fillable = [
         'email_campaign_id',
+        'sender_account_id',
         'peer_record_id',
         'peer_type',
         'recipient_name',

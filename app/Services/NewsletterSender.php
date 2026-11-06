@@ -2,13 +2,27 @@
 
 namespace App\Services;
 
+use App\Models\AppSetting;
+use App\Models\NewsletterSenderAccount;
 use RuntimeException;
 
 class NewsletterSender
 {
-    /** @return array{mailer: string, address: string, name: string} */
-    public function resolve(?string $peerType, ?string $fromName = null): array
+    /** @return array{mailer: string, address: string, name: string, account_id: ?int} */
+    public function resolve(?string $peerType, ?string $fromName = null, ?int $accountId = null): array
     {
+        $accountId ??= (int) AppSetting::get('newsletter_sender_' . $peerType . '_id') ?: null;
+        if ($accountId !== null) {
+            $saved = NewsletterSenderAccount::find($accountId);
+            if (!$saved || !$saved->is_active) {
+                throw new RuntimeException('Newsletter sender account is unavailable.');
+            }
+            $mailer = 'newsletter_account_' . $saved->id;
+            config(['mail.mailers.' . $mailer => $saved->transportConfig()]);
+
+            return ['mailer' => $mailer, 'address' => $saved->from_address,
+                'name' => trim((string) $fromName) ?: $saved->from_name, 'account_id' => $saved->id];
+        }
         $account = config('newsletter.senders.' . $peerType, []);
         $enabled = (bool) ($account['enabled'] ?? false);
         $mailer = $enabled ? ($account['mailer'] ?? '') : config('mail.default');
@@ -31,13 +45,17 @@ class NewsletterSender
             }
         }
 
-        return ['mailer' => $mailer, 'address' => $address, 'name' => (string) $name];
+        return ['mailer' => $mailer, 'address' => $address, 'name' => (string) $name, 'account_id' => null];
     }
 
     public function addresses(): array
     {
         return collect(config('newsletter.senders', []))->mapWithKeys(
-            fn (array $account, string $type) => [$type => $account['enabled'] ? $account['address'] : config('mail.from.address')]
+            function (array $account, string $type) {
+                $id = AppSetting::get('newsletter_sender_' . $type . '_id');
+                $saved = $id ? NewsletterSenderAccount::where('is_active', true)->find($id) : null;
+                return [$type => $saved?->from_address ?? ($account['enabled'] ? $account['address'] : config('mail.from.address'))];
+            }
         )->all();
     }
 }

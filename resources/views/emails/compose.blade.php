@@ -144,7 +144,21 @@
                     <div class="ec-card p-5 space-y-4">
 
                         <div>
-                            <label class="ec-label" for="email-from-name">{{ __('app.newsletter_from_name') }}</label>
+                            <label class="ec-label" for="sender-account">{{ __('sender.account') }}</label>
+                            <select name="sender_account_id" id="sender-account" class="ec-input mb-3">
+                                <option value="">{{ __('sender.automatic') }}</option>
+                                @foreach($senderAccounts as $savedSender)
+                                    <option value="{{ $savedSender->id }}" data-from-name="{{ $savedSender->from_name }}"
+                                        @selected((string) old('sender_account_id', $template?->sender_account_id) === (string) $savedSender->id)>
+                                        {{ $savedSender->label }} — {{ $savedSender->from_address }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('sender_account_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                            @if(Auth::user()->isSuperAdmin())
+                                <a href="{{ route('newsletter-senders.index') }}" class="text-sm text-orange-600">{{ __('sender.manage') }}</a>
+                            @endif
+                            <label class="ec-label mt-3" for="email-from-name">{{ __('app.newsletter_from_name') }}</label>
                             <input type="text" name="from_name" id="email-from-name" maxlength="255"
                                 value="{{ old('from_name', $template?->from_name ?: config('mail.from.name')) }}"
                                 class="ec-input" required>
@@ -451,6 +465,7 @@
             const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
             const body = document.getElementById('email-body').value || '';
             const from_name = document.getElementById('email-from-name').value;
+            const sender_account_id = document.getElementById('sender-account').value;
             const type = document.querySelector('#recipient-select option:checked')?.dataset.type || 'academic';
             const url = '{{ route('emails.preview.post') }}';
             const csrfToken = document.querySelector('#email-form input[name="_token"]')?.value || '';
@@ -470,7 +485,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, body, from_name, type }),
+                body: new URLSearchParams({ subject, body, from_name, sender_account_id, type }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');
@@ -588,6 +603,11 @@
 
         addAttachmentBtn.addEventListener('click', addAttachmentRow);
         addAttachmentRow();
+        const senderAccountSelect = document.getElementById('sender-account');
+        const defaultSenderName = document.getElementById('email-from-name').value;
+        senderAccountSelect.addEventListener('change', () => {
+            document.getElementById('email-from-name').value = senderAccountSelect.selectedOptions[0]?.dataset.fromName || defaultSenderName;
+        });
     })();
     </script>
 </x-app-layout>

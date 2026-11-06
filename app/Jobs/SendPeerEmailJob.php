@@ -65,7 +65,13 @@ class SendPeerEmailJob implements ShouldQueue
             ])->all()
             : [];
 
-        $sender = app(NewsletterSender::class)->resolve($this->recipient->peer_type, $campaign?->from_name);
+        $sender = app(NewsletterSender::class)->resolve(
+            $this->recipient->peer_type, $campaign?->from_name,
+            $this->recipient->sender_account_id ?? $campaign?->sender_account_id
+        );
+        if ($sender['account_id'] !== null) {
+            Mail::purge($sender['mailer']);
+        }
         Mail::mailer($sender['mailer'])
             ->to($this->recipient->recipient_email, $this->recipient->recipient_name ?: null)
             ->send(new PeerNotificationMail(

@@ -11,6 +11,7 @@ class EmailCampaign extends Model
         'subject',
         'body',
         'from_name',
+        'sender_account_id',
         'status',
         'recipient_count',
         'sent_count',

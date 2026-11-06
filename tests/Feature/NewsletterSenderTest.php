@@ -60,6 +60,7 @@ class NewsletterSenderTest extends TestCase
         $employer = PeerRecord::create(['year' => 2026, 'peer_type' => 'employer', 'first_name' => 'Employer', 'email' => 'e@company.org']);
         $this->actingAs($this->admin())->post(route('emails.send'), [
             'subject' => 'Newsletter', 'body' => '<p>Hello {name}</p>',
+            'response_type' => 'none',
             'from_name' => 'UNDIP Global Engagement', 'recipient_ids' => [$academic->id, $employer->id],
         ])->assertSessionHasNoErrors()->assertRedirect();
         $campaign = EmailCampaign::firstOrFail();
@@ -107,7 +108,7 @@ class NewsletterSenderTest extends TestCase
     {
         Queue::fake();
         $peer = PeerRecord::create(['year' => 2026, 'peer_type' => 'academic', 'email' => 'a@university.edu']);
-        $data = ['subject' => 'Test', 'body' => 'Hello', 'from_name' => "Bad\r\nBcc: other@example.org", 'recipient_ids' => [$peer->id]];
+        $data = ['subject' => 'Test', 'body' => 'Hello', 'response_type' => 'none', 'from_name' => "Bad\r\nBcc: other@example.org", 'recipient_ids' => [$peer->id]];
         $this->actingAs($this->admin())->post(route('emails.send'), $data)->assertSessionHasErrors('from_name');
         $data['from_name'] = 'Valid Name';
         config(['mail.mailers.newsletter_academic.password' => '']);

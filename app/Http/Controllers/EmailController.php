@@ -8,6 +8,7 @@ use App\Models\EmailCampaign;
 use App\Models\EmailCampaignAttachment;
 use App\Models\EmailCampaignRecipient;
 use App\Models\PeerRecord;
+use App\Models\NewsletterSenderAccount;
 use App\Services\AuditLogService;
 use App\Services\EmailBodyFormatter;
 use App\Services\NewsletterSender;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class EmailController extends Controller
 {
@@ -66,18 +68,25 @@ class EmailController extends Controller
         $initialBody = $request->session()->getOldInput('body', $template?->body ?? '');
         $initialBodyHtml = $bodyFormatter->formatForEditor((string) $initialBody);
         $senderAddresses = app(NewsletterSender::class)->addresses();
+        $senderAccounts = NewsletterSenderAccount::where('is_active', true)->orderBy('label')->get(['id', 'label', 'from_address', 'from_name']);
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses', 'senderAccounts'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
     {
-        $request->validate(['from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/']]);
+        $request->validate([
+            'from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/'],
+            'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')],
+        ]);
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
         $body = (string) ($request->input('body') ?? '');
         $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
         $peerType = trim((string) ($request->input('type') ?? ''));
         $senderAddress = app(NewsletterSender::class)->addresses()[$peerType] ?? config('mail.from.address');
+        if ($request->filled('sender_account_id')) {
+            $senderAddress = NewsletterSenderAccount::findOrFail($request->integer('sender_account_id'))->from_address;
+        }
 
         $mailable = new PeerNotificationMail(
             $subject,
@@ -94,6 +103,7 @@ class EmailController extends Controller
         $request->validate([
             'subject'           => 'required|string|max:255',
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
+            'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
             'body'              => 'required|string|max:100000',
             'recipient_ids'     => 'required|array|min:1',
             'recipient_ids.*'   => 'integer|exists:peer_records,id',
@@ -119,9 +129,12 @@ class EmailController extends Controller
             ->where('email', '!=', '')
             ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']);
 
+        $senders = [];
         foreach ($records->pluck('peer_type')->unique() as $type) {
             try {
-                app(NewsletterSender::class)->resolve($type, $request->input('from_name'));
+                $senders[$type] = app(NewsletterSender::class)->resolve(
+                    $type, $request->input('from_name'), $request->filled('sender_account_id') ? $request->integer('sender_account_id') : null
+                );
             } catch (\RuntimeException $exception) {
                 throw ValidationException::withMessages([
                     'sender' => __('app.newsletter_sender_unavailable', ['type' => ucfirst($type)]),
@@ -133,6 +146,7 @@ class EmailController extends Controller
             'subject'         => $request->subject,
             'body'            => $body,
             'from_name'       => trim($request->input('from_name')),
+            'sender_account_id' => $request->input('sender_account_id'),
             'status'          => 'sending',
             'recipient_count' => $records->count(),
             'sent_count'      => 0,
@@ -160,6 +174,7 @@ class EmailController extends Controller
                 'email_campaign_id' => $campaign->id,
                 'peer_record_id'    => $record->id,
                 'peer_type'         => $record->peer_type,
+                'sender_account_id' => $senders[$record->peer_type]['account_id'],
                 'recipient_name'    => $recipientName,
                 'recipient_email'   => $record->email,
                 'status'            => 'pending',

@@ -264,6 +264,7 @@
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
         const from_name = @json($emailCampaign->from_name ?: config('mail.from.name'));
+        const sender_account_id = @json($emailCampaign->sender_account_id ?? '');
         const type = @json($recipients->first()?->peer_type ?? 'academic');
         const previewUrl = '{{ route('emails.preview.post') }}';
         const csrfToken = '{{ csrf_token() }}';
@@ -275,7 +276,7 @@
                 'X-CSRF-TOKEN': csrfToken,
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: new URLSearchParams({ subject, body, from_name, type }),
+            body: new URLSearchParams({ subject, body, from_name, sender_account_id, type }),
         })
             .then(r => r.text())
             .then(html => {

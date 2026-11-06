@@ -118,6 +118,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware(['role:super_admin'])->group(function () {
+        Route::get('/admin/newsletter-senders', [\App\Http\Controllers\NewsletterSenderController::class, 'index'])->name('newsletter-senders.index');
+        Route::post('/admin/newsletter-senders', [\App\Http\Controllers\NewsletterSenderController::class, 'store'])->name('newsletter-senders.store');
+        Route::get('/admin/newsletter-senders/{newsletterSender}/edit', [\App\Http\Controllers\NewsletterSenderController::class, 'edit'])->name('newsletter-senders.edit');
+        Route::put('/admin/newsletter-senders/{newsletterSender}', [\App\Http\Controllers\NewsletterSenderController::class, 'update'])->name('newsletter-senders.update');
         // Unified file & download management
         Route::get('/admin/downloads', [DownloadController::class, 'index'])->name('downloads.index');
         Route::get('/admin/downloads/create', [DownloadController::class, 'create'])->name('downloads.create');

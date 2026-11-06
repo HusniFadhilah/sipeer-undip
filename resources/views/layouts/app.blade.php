@@ -386,6 +386,7 @@
                 <div class="sidebar-dropdown-menu">
                     <a href="{{ route('audit-logs.index') }}" class="sidebar-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                     @if(Auth::user()->isSuperAdmin())
+                    <a href="{{ route('newsletter-senders.index') }}" class="sidebar-sublink {{ request()->routeIs('newsletter-senders.*') ? 'active' : '' }}">{{ __('sender.title') }}</a>
                     <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
                     <a href="{{ route('data-input-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('data-input-settings.*') ? 'active' : '' }}">{{ __('app.nav_data_input_settings') }}</a>
                     <a href="{{ route('duplicate-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
