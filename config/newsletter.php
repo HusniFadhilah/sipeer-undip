@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'default_subject_prefix' => '[DIPONEGORO]',
+    'default_from_name' => 'Universitas Diponegoro',
+
     'senders' => [
         'academic' => [
             'enabled' => env('NEWSLETTER_ACADEMIC_ENABLED', false),

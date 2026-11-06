@@ -71,7 +71,10 @@ class EmailController extends Controller
             $templateSubject = ltrim(substr($templateSubject, strlen($savedSubjectPrefix)));
         }
         $templateSubject = old('subject', $templateSubject);
-        $templateSubjectPrefix = old('subject_prefix', $savedSubjectPrefix);
+        $templateSubjectPrefix = old(
+            'subject_prefix',
+            $savedSubjectPrefix !== '' ? $savedSubjectPrefix : config('newsletter.default_subject_prefix', '[DIPONEGORO]')
+        );
 
         $initialBody = $request->session()->getOldInput('body', $template?->body ?? '');
         $initialBodyHtml = $bodyFormatter->formatForEditor((string) $initialBody);

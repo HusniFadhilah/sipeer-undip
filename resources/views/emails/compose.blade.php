@@ -171,7 +171,7 @@
                             @endif
                             <label class="ec-label mt-3" for="email-from-name">{{ __('app.newsletter_from_name') }}</label>
                             <input type="text" name="from_name" id="email-from-name" maxlength="255"
-                                value="{{ old('from_name', $template?->from_name ?: config('mail.from.name')) }}"
+                                value="{{ old('from_name', $template?->from_name ?: config('newsletter.default_from_name', 'Universitas Diponegoro')) }}"
                                 class="ec-input" required>
                             @error('from_name')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                             <p class="text-xs text-gray-500 mt-2">{{ __('app.newsletter_sender_by_type') }}</p>
