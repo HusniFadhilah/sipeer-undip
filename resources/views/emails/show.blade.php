@@ -26,6 +26,7 @@
                 </div>
                 <div>
                     <h2 class="text-base font-bold text-gray-800">{{ $emailCampaign->subject }}</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ __('app.newsletter_from_name') }}: {{ $emailCampaign->from_name ?: config('mail.from.name') }}</p>
                     <p class="text-xs text-gray-400 mt-0.5">
                         {{ __('app.newsletter_by') }} {{ $emailCampaign->creator?->name ?? '—' }} &bull;
                         {{ ($emailCampaign->sent_at ?? $emailCampaign->created_at)->format('d M Y, H:i') }}
@@ -262,9 +263,20 @@
         // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
-        const previewUrl = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
+        const from_name = @json($emailCampaign->from_name ?: config('mail.from.name'));
+        const type = @json($recipients->first()?->peer_type ?? 'academic');
+        const previewUrl = '{{ route('emails.preview.post') }}';
+        const csrfToken = '{{ csrf_token() }}';
 
-        fetch(previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        fetch(previewUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: new URLSearchParams({ subject, body, from_name, type }),
+        })
             .then(r => r.text())
             .then(html => {
                 const frame = document.getElementById('email-preview-frame');

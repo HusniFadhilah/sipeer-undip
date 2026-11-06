@@ -9,11 +9,14 @@ use App\Models\EmailCampaignAttachment;
 use App\Models\EmailCampaignRecipient;
 use App\Models\PeerRecord;
 use App\Services\AuditLogService;
+use App\Services\EmailBodyFormatter;
+use App\Services\NewsletterSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class EmailController extends Controller
 {
@@ -30,7 +33,7 @@ class EmailController extends Controller
         return view('emails.index', compact('campaigns'));
     }
 
-    public function compose(Request $request)
+    public function compose(Request $request, EmailBodyFormatter $bodyFormatter)
     {
         $academicEmails = PeerRecord::whereNotNull('email')
             ->where('email', '!=', '')
@@ -60,29 +63,38 @@ class EmailController extends Controller
             $templateAttachments = $template?->attachments ?? collect();
         }
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments'));
+        $initialBody = $request->session()->getOldInput('body', $template?->body ?? '');
+        $initialBodyHtml = $bodyFormatter->formatForEditor((string) $initialBody);
+        $senderAddresses = app(NewsletterSender::class)->addresses();
+
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses'));
     }
 
-    public function preview(Request $request)
+    public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
     {
+        $request->validate(['from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/']]);
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
         $body = (string) ($request->input('body') ?? '');
         $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
         $peerType = trim((string) ($request->input('type') ?? ''));
+        $senderAddress = app(NewsletterSender::class)->addresses()[$peerType] ?? config('mail.from.address');
 
         $mailable = new PeerNotificationMail(
             $subject,
-            $this->renderEmailBody($body, $recipientName, $peerType),
-            $recipientName
+            $bodyFormatter->render($body, $recipientName, $peerType),
+            $recipientName,
+            fromAddress: $senderAddress,
+            fromName: $request->input('from_name')
         );
         return response($mailable->render())->header('Content-Type', 'text/html');
     }
 
-    public function send(Request $request)
+    public function send(Request $request, EmailBodyFormatter $bodyFormatter)
     {
         $request->validate([
             'subject'           => 'required|string|max:255',
-            'body'              => 'required|string',
+            'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
+            'body'              => 'required|string|max:100000',
             'recipient_ids'     => 'required|array|min:1',
             'recipient_ids.*'   => 'integer|exists:peer_records,id',
             'attachments'       => 'nullable|array|max:' . self::MAX_ATTACHMENTS,
@@ -97,14 +109,30 @@ class EmailController extends Controller
             'attachments.*.mimes'    => __('app.newsletter_attachment_invalid_type'),
         ]);
 
+        $body = $bodyFormatter->format((string) $request->input('body'));
+        if (trim($bodyFormatter->toPlainText($body)) === '') {
+            return back()->withErrors(['body' => __('app.newsletter_body_required')])->withInput();
+        }
+
         $records = PeerRecord::whereIn('id', $request->recipient_ids)
             ->whereNotNull('email')
             ->where('email', '!=', '')
             ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']);
 
+        foreach ($records->pluck('peer_type')->unique() as $type) {
+            try {
+                app(NewsletterSender::class)->resolve($type, $request->input('from_name'));
+            } catch (\RuntimeException $exception) {
+                throw ValidationException::withMessages([
+                    'sender' => __('app.newsletter_sender_unavailable', ['type' => ucfirst($type)]),
+                ]);
+            }
+        }
+
         $campaign = EmailCampaign::create([
             'subject'         => $request->subject,
-            'body'            => $request->body,
+            'body'            => $body,
+            'from_name'       => trim($request->input('from_name')),
             'status'          => 'sending',
             'recipient_count' => $records->count(),
             'sent_count'      => 0,
@@ -137,7 +165,7 @@ class EmailController extends Controller
                 'status'            => 'pending',
             ]);
 
-            SendPeerEmailJob::dispatch($log, $request->subject, $request->body);
+            SendPeerEmailJob::dispatch($log, $request->subject, $campaign->body);
         }
 
         AuditLogService::log('send_newsletter', 'EmailCampaign', $campaign->id, [
@@ -221,11 +249,4 @@ class EmailController extends Controller
         return $stored;
     }
 
-    private function renderEmailBody(string $body, string $recipientName, string $peerType = ''): string
-    {
-        return strtr($body, [
-            '{name}' => $recipientName,
-            '{type}' => $peerType,
-        ]);
-    }
 }

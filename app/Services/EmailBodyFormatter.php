@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Services;
+
+class EmailBodyFormatter
+{
+    private static ?\HTMLPurifier $purifier = null;
+
+    public function formatForEditor(string $body): string
+    {
+        return $this->format($body);
+    }
+
+    public function format(string $body): string
+    {
+        if (trim($body) === '') {
+            return '';
+        }
+
+        if (! preg_match('/<[a-z][^>]*>/i', $body)) {
+            return $this->plainTextToHtml($body);
+        }
+
+        return $this->purifier()->purify($body);
+    }
+
+    public function render(string $body, string $recipientName, string $peerType = ''): string
+    {
+        return strtr($this->format($body), [
+            '{name}' => htmlspecialchars($recipientName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            '{type}' => htmlspecialchars($peerType, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        ]);
+    }
+
+    public function toPlainText(string $html): string
+    {
+        $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $html);
+        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote)>/i', "\n", $withLineBreaks ?? $html);
+        $text = html_entity_decode(strip_tags($withLineBreaks ?? $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace("/\n{3,}/", "\n\n", $text) ?? $text);
+    }
+
+    private function plainTextToHtml(string $text): string
+    {
+        $paragraphs = preg_split('/(?:\r\n|\r|\n){2,}/', trim($text)) ?: [];
+
+        return collect($paragraphs)
+            ->map(fn (string $paragraph) => '<p>' . nl2br(e(trim($paragraph)), false) . '</p>')
+            ->implode('');
+    }
+
+    private function purifier(): \HTMLPurifier
+    {
+        if (self::$purifier) {
+            return self::$purifier;
+        }
+
+        $config = \HTMLPurifier_Config::createDefault();
+        $config->set('HTML.Allowed', 'p,div,br,strong,b,em,i,u,ul,ol,li,blockquote,a[href|title]');
+        $config->set('URI.AllowedSchemes', [
+            'http' => true,
+            'https' => true,
+            'mailto' => true,
+        ]);
+        $config->set('Cache.SerializerPath', storage_path('framework/cache'));
+
+        return self::$purifier = new \HTMLPurifier($config);
+    }
+}

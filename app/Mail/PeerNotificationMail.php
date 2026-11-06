@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
@@ -18,6 +19,8 @@ class PeerNotificationMail extends Mailable
 
     public string $emailBody;
 
+    public string $emailBodyText;
+
     public string $recipientName;
 
     /** @var array<int, array{path: string, name: string, mime: ?string}> */
@@ -28,11 +31,19 @@ class PeerNotificationMail extends Mailable
         ?string $emailBody,
         ?string $recipientName = '',
         array $attachmentFiles = [],
+        public ?string $fromAddress = null,
+        public ?string $fromName = null,
     ) {
         $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
         $this->emailBody = (string) $emailBody;
+        $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $this->emailBody);
+        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote)>/i', "\n", $withLineBreaks ?? $this->emailBody);
+        $plainText = html_entity_decode(strip_tags($withLineBreaks ?? $this->emailBody), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $this->emailBodyText = trim(preg_replace("/\n{3,}/", "\n\n", $plainText) ?? $plainText);
         $this->recipientName = trim((string) $recipientName);
         $this->attachmentFiles = $attachmentFiles;
+        $this->fromAddress = $fromAddress ?: config('mail.from.address');
+        $this->fromName = trim((string) $fromName) ?: config('mail.from.name');
     }
 
     public function attachments(): array
@@ -48,14 +59,15 @@ class PeerNotificationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: new Address($this->fromAddress, $this->fromName),
             subject: $this->emailSubject,
-            replyTo: [config('mail.from.address')],
+            replyTo: [new Address($this->fromAddress, $this->fromName)],
         );
     }
 
     public function headers(): Headers
     {
-        $from = config('mail.from.address');
+        $from = $this->fromAddress;
 
         return new Headers(
             messageId: $this->makeMessageId($from),

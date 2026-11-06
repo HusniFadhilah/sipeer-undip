@@ -211,6 +211,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emails', [EmailController::class, 'index'])->name('emails.index');
         Route::get('/emails/compose', [EmailController::class, 'compose'])->name('emails.compose');
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
+        Route::post('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview.post');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
         Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');

@@ -33,7 +33,10 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     padding: 36px 32px;
 }
 .greeting { font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 20px; }
-.email-body { font-size: 14px; line-height: 1.75; color: #475569; white-space: pre-wrap; word-break: break-word; }
+.email-body { font-size: 14px; line-height: 1.75; color: #475569; word-break: break-word; }
+.email-body p { margin: 0 0 12px; }
+.email-body ul, .email-body ol { margin: 0 0 12px 22px; }
+.email-body blockquote { margin: 10px 0; padding-left: 14px; border-left: 3px solid #F37021; color: #64748b; }
 .divider { border: none; border-top: 1px solid #e2e8f0; margin: 28px 0; }
 .footer {
     background: #f8fafc;
@@ -85,7 +88,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
         <div class="greeting">
             {{ $recipientName ? 'Yth. ' . $recipientName . ',' : 'Yth. Bapak/Ibu,' }}
         </div>
-        <div class="email-body">{!! nl2br(e($emailBody)) !!}</div>
+        <div class="email-body">{!! $emailBody !!}</div>
         <hr class="divider">
         <p style="font-size:12px;color:#94a3b8;">
             Email ini dikirim secara otomatis melalui sistem SIPEER UNDIP.<br>
@@ -94,7 +97,7 @@ body { background: #f0f4f8; font-family: Arial, Helvetica, sans-serif; font-size
     </div>
     <div class="footer">
         &copy; {{ date('Y') }} SIPEER - Sistem Informasi Academic &amp; Employer Peer<br>
-        Universitas Diponegoro &bull; <a href="mailto:{{ config('mail.from.address') }}">{{ config('mail.from.address') }}</a>
+        Universitas Diponegoro &bull; <a href="mailto:{{ $fromAddress }}">{{ $fromAddress }}</a>
     </div>
 </div>
 </body>
