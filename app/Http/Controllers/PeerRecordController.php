@@ -1507,7 +1507,8 @@ class PeerRecordController extends Controller
 
     private function peerEmailKey(array $data, string $peerType): ?string
     {
-        if ($this->normalizeIdentityPart($data['email'] ?? '') === '') {
+        if (!app(\App\Services\PeerDuplicateChecker::class)->isEnabled()
+            || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;
         }
 
@@ -1525,7 +1526,8 @@ class PeerRecordController extends Controller
 
     private function peerIdentityKey(array $data): ?string
     {
-        if (!$this->hasCompletePeerIdentity($data)) {
+        if (!app(\App\Services\PeerDuplicateChecker::class)->isEnabled()
+            || !$this->hasCompletePeerIdentity($data)) {
             return null;
         }
 

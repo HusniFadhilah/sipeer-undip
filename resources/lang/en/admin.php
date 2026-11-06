@@ -219,9 +219,11 @@ return [
     'select_at_least_one'           => 'Select at least one item.',
     'save_settings'                 => 'Save Settings',
     'duplicate_settings_title'      => 'Duplicate Email Settings',
-    'duplicate_settings_desc'       => 'Set how many years must pass before the same peer email can be entered again. Leave blank to stay strict (an email can never be reused).',
+    'duplicate_settings_desc'       => 'Enable duplicate checking and set the minimum year gap before the same peer email can be used again.',
+    'duplicate_enabled_label'       => 'Enable duplicate email checking',
+    'duplicate_enabled_hint'        => 'When disabled, the same email can be saved repeatedly without a year limit, including in the same year. Applies to forms, public surveys, and Excel imports.',
     'duplicate_year_gap_label'      => 'Minimum Year Gap',
-    'duplicate_year_gap_placeholder' => 'Leave blank = strict, never reusable',
+    'duplicate_year_gap_placeholder' => 'Enter a number of years, at least 1',
     'duplicate_year_gap_hint'       => 'Example: set to 2, an email entered in 2021 can only be entered again starting 2023.',
     'duplicate_settings_updated'    => 'Duplicate email settings saved successfully.',
 

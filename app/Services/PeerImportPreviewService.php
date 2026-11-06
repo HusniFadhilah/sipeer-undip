@@ -442,7 +442,8 @@ class PeerImportPreviewService
 
     private function peerEmailKey(array $data): ?string
     {
-        if ($this->normalizeIdentityPart($data['email'] ?? '') === '') {
+        if (!app(PeerDuplicateChecker::class)->isEnabled()
+            || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;
         }
 
@@ -454,7 +455,8 @@ class PeerImportPreviewService
 
     private function peerIdentityKey(array $data): ?string
     {
-        if ($this->normalizeIdentityPart($data['first_name'] ?? '') === ''
+        if (!app(PeerDuplicateChecker::class)->isEnabled()
+            || $this->normalizeIdentityPart($data['first_name'] ?? '') === ''
             || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;
         }

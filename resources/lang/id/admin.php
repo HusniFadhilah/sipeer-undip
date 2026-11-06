@@ -219,9 +219,11 @@ return [
     'select_at_least_one'           => 'Pilih minimal satu data.',
     'save_settings'                 => 'Simpan Pengaturan',
     'duplicate_settings_title'      => 'Pengaturan Duplikat Email',
-    'duplicate_settings_desc'       => 'Atur setelah berapa tahun email peer yang sama boleh diinput ulang. Kosongkan untuk tetap strict (email tidak pernah boleh dipakai ulang).',
+    'duplicate_settings_desc'       => 'Aktifkan pemeriksaan duplikat dan tentukan jarak tahun minimum sebelum email peer yang sama boleh digunakan kembali.',
+    'duplicate_enabled_label'       => 'Aktifkan pemeriksaan duplikat email',
+    'duplicate_enabled_hint'        => 'Jika nonaktif, email yang sama boleh disimpan berulang tanpa batas tahun, termasuk pada tahun yang sama. Berlaku untuk formulir, survei publik, dan impor Excel.',
     'duplicate_year_gap_label'      => 'Jarak Tahun Minimum',
-    'duplicate_year_gap_placeholder' => 'Kosongkan = strict, tidak boleh diulang',
+    'duplicate_year_gap_placeholder' => 'Masukkan jumlah tahun, minimal 1',
     'duplicate_year_gap_hint'       => 'Contoh: diisi 2, email yang diinput tahun 2021 baru boleh diinput ulang mulai tahun 2023.',
     'duplicate_settings_updated'    => 'Pengaturan duplikat email berhasil disimpan.',
 

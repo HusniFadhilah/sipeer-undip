@@ -7,10 +7,16 @@ use App\Models\PeerRecord;
 
 class PeerDuplicateChecker
 {
+    public function isEnabled(): bool
+    {
+        // Keep the existing policy until an administrator explicitly disables it.
+        return AppSetting::get('duplicate_email_enabled', '1') !== '0';
+    }
+
     public function findConflictingEmail(string $peerType, string $email, ?int $year, ?int $ignoreId = null): ?PeerRecord
     {
         $normalizedEmail = $this->normalize($email);
-        if ($normalizedEmail === '') {
+        if (!$this->isEnabled() || $normalizedEmail === '') {
             return null;
         }
 
@@ -29,7 +35,7 @@ class PeerDuplicateChecker
     {
         $normalizedFirstName = $this->normalize($firstName);
         $normalizedEmail = $this->normalize($email);
-        if ($normalizedFirstName === '' || $normalizedEmail === '') {
+        if (!$this->isEnabled() || $normalizedFirstName === '' || $normalizedEmail === '') {
             return null;
         }
 
