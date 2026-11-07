@@ -30,8 +30,12 @@ class NewsletterEmailTemplateController extends Controller
             'badge_text' => ['nullable', 'string', 'max:100'],
             'greeting_template' => ['required', 'string', 'max:255', 'not_regex:/[<>]/'],
             'header_html' => ['nullable', 'string', 'max:30000'],
+<<<<<<< HEAD
             'footer_html_id' => ['nullable', 'string', 'max:30000'],
             'footer_html_en' => ['nullable', 'string', 'max:30000'],
+=======
+            'footer_html' => ['nullable', 'string', 'max:30000'],
+>>>>>>> b5e25b3466008de0eb1a9315fb4da196b9d3a617
             'header_background' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'header_text_color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'accent_color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
@@ -46,8 +50,12 @@ class NewsletterEmailTemplateController extends Controller
 
         $data['badge_text'] = trim((string) ($data['badge_text'] ?? ''));
         $data['header_html'] = $formatter->format((string) ($data['header_html'] ?? ''));
+<<<<<<< HEAD
         $data['footer_html_id'] = $formatter->format((string) ($data['footer_html_id'] ?? ''));
         $data['footer_html_en'] = $formatter->format((string) ($data['footer_html_en'] ?? ''));
+=======
+        $data['footer_html'] = $formatter->format((string) ($data['footer_html'] ?? ''));
+>>>>>>> b5e25b3466008de0eb1a9315fb4da196b9d3a617
 
         DB::transaction(function () use ($settings, $data) {
             $settings->save($data);
@@ -56,8 +64,12 @@ class NewsletterEmailTemplateController extends Controller
                 'body_font_family' => $data['body_font_family'],
                 'body_font_size' => (int) $data['body_font_size'],
                 'header_html_updated' => true,
+<<<<<<< HEAD
                 'footer_html_id_updated' => true,
                 'footer_html_en_updated' => true,
+=======
+                'footer_html_updated' => true,
+>>>>>>> b5e25b3466008de0eb1a9315fb4da196b9d3a617
             ]);
         });
 

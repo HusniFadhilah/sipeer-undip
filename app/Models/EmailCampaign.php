@@ -10,6 +10,7 @@ class EmailCampaign extends Model
     protected $fillable = [
         'subject',
         'subject_prefix',
+        'subject_prefix',
         'body',
         'footer_language',
         'from_name',
@@ -28,6 +29,8 @@ class EmailCampaign extends Model
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'open_tracking_enabled' => 'boolean',
+        'response_options' => 'array',
         'open_tracking_enabled' => 'boolean',
         'response_options' => 'array',
     ];

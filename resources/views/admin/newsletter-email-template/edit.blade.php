@@ -98,6 +98,7 @@
                     <h3 class="font-bold text-slate-800">{{ __('newsletter_template.footer_section') }}</h3>
                     <p class="nt-help">{{ __('newsletter_template.footer_hint') }}</p>
                 </div>
+<<<<<<< HEAD
                 <p class="nt-help">{{ __('newsletter_template.footer_language_hint') }}</p>
                 @foreach(['id' => __('newsletter_template.footer_content_id'), 'en' => __('newsletter_template.footer_content_en')] as $footerLocale => $footerLabel)
                     <div class="space-y-2">
@@ -129,6 +130,34 @@
                         @if($errors->has('footer_html_' . $footerLocale))<p class="nt-help text-red-600">{{ $errors->first('footer_html_' . $footerLocale) }}</p>@endif
                     </div>
                 @endforeach
+=======
+                <label class="nt-label" for="newsletter-footer-editor">{{ __('newsletter_template.footer_content') }}</label>
+                <div id="newsletter-footer-toolbar" class="nt-toolbar ql-toolbar ql-snow" role="toolbar" aria-label="{{ __('newsletter_template.editor_toolbar') }}">
+                    <span class="ql-formats">
+                        <select class="ql-font" aria-label="{{ __('newsletter_template.font_family') }}">
+                            @foreach($fontFamilies as $font => $stack)<option value="{{ $font }}" @selected($font === 'Arial')>{{ $font }}</option>@endforeach
+                        </select>
+                        <select class="ql-size" aria-label="{{ __('newsletter_template.font_size') }}">
+                        @foreach(['10px','11px','12px','14px','16px','18px','20px','24px','28px','32px'] as $size)<option value="{{ $size }}" @selected($size === '11px')>{{ $size }}</option>@endforeach
+                        </select>
+                    </span>
+                    <span class="ql-formats">
+                        <button type="button" class="ql-bold" aria-label="Bold"></button>
+                        <button type="button" class="ql-italic" aria-label="Italic"></button>
+                        <button type="button" class="ql-underline" aria-label="Underline"></button>
+                        <select class="ql-color" aria-label="Text color"><option selected></option><option value="#ffffff"></option><option value="#0f172a"></option><option value="#334155"></option><option value="#64748b"></option><option value="#f37021"></option><option value="#2563eb"></option></select>
+                    </span>
+                    <span class="ql-formats">
+                        <select class="ql-align" aria-label="Text alignment"><option selected></option><option value="center"></option><option value="right"></option></select>
+                        <button type="button" class="ql-link" aria-label="Link"></button>
+                        <button type="button" class="ql-image" aria-label="Image"></button>
+                        <button type="button" class="ql-clean" aria-label="Clear formatting"></button>
+                    </span>
+                </div>
+                <div id="newsletter-footer-editor" class="nt-editor" data-toolbar="#newsletter-footer-toolbar" data-field="#newsletter-footer-html" data-upload-url="{{ route('emails.editor-images.store') }}" data-image-uploading="{{ __('newsletter_template.uploading') }}" data-image-error="{{ __('newsletter_template.upload_error') }}" data-image-alt="{{ __('newsletter_template.image_alt') }}"></div>
+                <textarea id="newsletter-footer-html" name="footer_html" class="hidden">{{ old('footer_html', $templateSettings['footer_html']) }}</textarea>
+                @error('footer_html')<p class="nt-help text-red-600">{{ $message }}</p>@enderror
+>>>>>>> b5e25b3466008de0eb1a9315fb4da196b9d3a617
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div><label class="nt-label" for="footer-background">{{ __('newsletter_template.footer_background') }}</label><input class="nt-color" id="footer-background" name="footer_background" type="color" value="{{ old('footer_background', $templateSettings['footer_background']) }}"></div>
                     <div><label class="nt-label" for="footer-text-color">{{ __('newsletter_template.footer_text_color') }}</label><input class="nt-color" id="footer-text-color" name="footer_text_color" type="color" value="{{ old('footer_text_color', $templateSettings['footer_text_color']) }}"></div>
