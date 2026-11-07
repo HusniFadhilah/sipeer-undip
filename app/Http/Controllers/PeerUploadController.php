@@ -120,6 +120,7 @@ class PeerUploadController extends Controller
             PeerRecord::create(array_merge($row['data'], [
                 'faculty_id' => $facultyId,
                 'upload_batch_id' => $batch->id,
+                'data_source' => 'excel_import',
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
                 'status' => 'draft',

@@ -63,6 +63,14 @@
                         {{ $y }}</option>
                 @endfor
             </select>
+            <select name="data_source"
+                class="border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:border-orange-400">
+                <option value="">{{ __('peer.all_data_sources') }}</option>
+                @foreach (\App\Models\PeerRecord::DATA_SOURCES as $dataSource)
+                    <option value="{{ $dataSource }}" {{ $selectedDataSource === $dataSource ? 'selected' : '' }}>
+                        {{ __('peer.data_sources.' . $dataSource) }}</option>
+                @endforeach
+            </select>
             @if (Auth::user()->isAdmin())
                 <select name="faculty_ids[]" multiple data-filter-multiple
                     data-placeholder="{{ __('admin.all_faculties') }}"
@@ -253,9 +261,11 @@
                                 {{ __('peer.faculty_contact_person') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600">{{ __('peer.status') }}</th>
                             <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">
-                                {{ __('peer.created_at') }}</th>
-                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap">
-                                {{ __('peer.updated_at') }}</th>
+                                {{ __('peer.data_source') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap" data-dt-searchable="false">
+                                {{ __('peer.created_by') }}</th>
+                            <th class="text-left px-3 py-3 font-semibold text-gray-600 whitespace-nowrap" data-dt-searchable="false">
+                                {{ __('peer.updated_by') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600" data-dt-orderable="false"
                                 data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
@@ -330,6 +340,19 @@
                                 <td class="px-3 py-2">
                                     <span
                                         class="badge-{{ $record->status }}">{{ __('app.status_' . $record->status) }}</span>
+                                </td>
+                                <td class="px-3 py-2 whitespace-nowrap">
+                                    <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                                        {{ $record->dataSourceLabel() }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-2">
+                                    <span class="block whitespace-nowrap text-xs font-medium text-gray-700">{{ $record->createdByDisplayName() }}</span>
+                                    <span class="block whitespace-nowrap text-[11px] text-gray-400">{{ $record->created_at?->format('d M Y H:i') ?: '–' }}</span>
+                                </td>
+                                <td class="px-3 py-2">
+                                    <span class="block whitespace-nowrap text-xs font-medium text-gray-700">{{ $record->hasBeenUpdated() ? $record->updatedByDisplayName() : '–' }}</span>
+                                    <span class="block whitespace-nowrap text-[11px] text-gray-400">{{ $record->hasBeenUpdated() ? $record->updated_at?->format('d M Y H:i') : '–' }}</span>
                                 </td>
                                 <td class="px-3 py-2">
                                     <div class="flex items-center justify-center gap-1">

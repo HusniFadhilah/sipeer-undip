@@ -71,6 +71,7 @@ class ReportController extends Controller
             'specific_subject_ids',
             'specific_subject_id',
             'status',
+            'data_source',
             'search',
             'dt_search',
             'dt_columns',
@@ -92,13 +93,14 @@ class ReportController extends Controller
 
         AuditLogService::log('export_data', 'PeerRecord', null, $filters);
 
-        $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject'])
+        $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy', 'updatedBy'])
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
             ->when($broadSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'broad_subject_id', 'broad_subject_ids', $broadSubjectIds))
             ->when($specificSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'specific_subject_id', 'specific_subject_ids', $specificSubjectIds))
             ->when($filters['status'] ?? null, fn($q) => $q->where('status', $filters['status']))
+            ->when($filters['data_source'] ?? null, fn($q) => $q->where('data_source', $filters['data_source']))
             ->when($filters['search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['search']))
             ->when($filters['dt_search'] ?? null, fn($q) => $this->applyGlobalSearch($q, $filters['dt_search']))
             ->when($filters['dt_columns'] ?? null, fn($q) => $this->applyDataTableColumnFilters($q, $filters['dt_columns'], $filters['peer_type'] ?? null))
@@ -239,6 +241,14 @@ class ReportController extends Controller
                     ->orWhere('name', 'like', $like))
                 ->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))
                 ->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like));
+
+            $matchingSources = array_values(array_filter(PeerRecord::DATA_SOURCES, fn($source) =>
+                str_contains(mb_strtolower($source), mb_strtolower($term))
+                || str_contains(mb_strtolower(__('peer.data_sources.' . $source)), mb_strtolower($term))
+            ));
+            if ($matchingSources) {
+                $q->orWhereIn('data_source', $matchingSources);
+            }
         });
     }
 
@@ -296,6 +306,7 @@ class ReportController extends Controller
             12 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
             13 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
             14 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            16 => fn($q, $term) => $this->whereDataSourceSearch($q, $term),
         ];
 
         $employerColumnHandlers = [
@@ -313,6 +324,7 @@ class ReportController extends Controller
             10 => fn($q, $term) => $q->where('phone', 'like', '%'.$term.'%'),
             11 => fn($q, $term) => $q->where('faculty_contact_person', 'like', '%'.$term.'%'),
             12 => fn($q, $term) => $q->where('status', 'like', '%'.strtolower(str_replace(' ', '_', $term)).'%'),
+            16 => fn($q, $term) => $this->whereDataSourceSearch($q, $term),
         ];
 
         $columnHandlers = $peerType === 'employer' ? $employerColumnHandlers : $academicColumnHandlers;
@@ -327,5 +339,18 @@ class ReportController extends Controller
         }
 
         return $query;
+    }
+
+    private function whereDataSourceSearch($query, string $term)
+    {
+        $normalizedTerm = mb_strtolower(trim($term));
+        $matchingSources = array_values(array_filter(PeerRecord::DATA_SOURCES, fn($source) =>
+            str_contains(mb_strtolower($source), $normalizedTerm)
+            || str_contains(mb_strtolower(__('peer.data_sources.' . $source)), $normalizedTerm)
+        ));
+
+        return $matchingSources
+            ? $query->whereIn('data_source', $matchingSources)
+            : $query->where('data_source', 'like', '%' . $term . '%');
     }
 }

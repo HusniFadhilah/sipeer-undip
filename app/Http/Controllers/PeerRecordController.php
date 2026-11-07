@@ -31,6 +31,9 @@ class PeerRecordController extends Controller
         $selectedBroadSubjectIds = $this->filterValues($request, 'broad_subject_ids', 'broad_subject_id');
         $selectedSpecificSubjectIds = $this->filterValues($request, 'specific_subject_ids', 'specific_subject_id');
         $selectedStatuses = $this->filterValues($request, 'statuses', 'status');
+        $selectedDataSource = in_array($request->input('data_source'), PeerRecord::DATA_SOURCES, true)
+            ? $request->input('data_source')
+            : '';
         $selectedCountries = $this->filterValues($request, 'countries', 'country');
         $selectedTerritories = $this->filterValues($request, 'territories', 'territory');
 
@@ -80,6 +83,7 @@ class PeerRecordController extends Controller
             'selectedBroadSubjectIds',
             'selectedSpecificSubjectIds',
             'selectedStatuses',
+            'selectedDataSource',
             'selectedCountries',
             'selectedTerritories'
         ));
@@ -91,7 +95,7 @@ class PeerRecordController extends Controller
         $user = Auth::user();
 
         $baseQuery = $this->peerRecordIndexQuery($request, $peerType, $user)
-            ->with(['faculty', 'broadSubject', 'specificSubject']);
+            ->with(['faculty', 'broadSubject', 'specificSubject', 'createdBy', 'updatedBy']);
 
         $recordsTotal = (clone $baseQuery)->count();
         $filteredQuery = clone $baseQuery;
@@ -150,6 +154,7 @@ class PeerRecordController extends Controller
         $data = $this->validatePeerData($request, $peerType, $user);
         $data['created_by'] = $user->id;
         $data['updated_by'] = $user->id;
+        $data['data_source'] = 'web_manual';
 
         if ($user->isFaculty()) {
             $data['faculty_id'] = $user->faculty_id;
@@ -393,6 +398,7 @@ class PeerRecordController extends Controller
                 'phone' => $row['phone'] ?? null,
                 'faculty_contact_person' => $row['faculty_contact_person'] ?? null,
                 'status' => $status,
+                'data_source' => 'web_manual',
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
             ];
@@ -868,6 +874,9 @@ class PeerRecordController extends Controller
         $selectedBroadSubjectIds = $this->filterValues($request, 'broad_subject_ids', 'broad_subject_id');
         $selectedSpecificSubjectIds = $this->filterValues($request, 'specific_subject_ids', 'specific_subject_id');
         $selectedStatuses = $this->filterValues($request, 'statuses', 'status');
+        $selectedDataSource = in_array($request->input('data_source'), PeerRecord::DATA_SOURCES, true)
+            ? $request->input('data_source')
+            : null;
         $selectedCountries = $this->filterValues($request, 'countries', 'country');
         $selectedTerritories = $this->filterValues($request, 'territories', 'territory');
 
@@ -888,6 +897,7 @@ class PeerRecordController extends Controller
             ->when($selectedBroadSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'broad_subject_id', 'broad_subject_ids', $selectedBroadSubjectIds))
             ->when($selectedSpecificSubjectIds, fn($q) => $this->whereSubjectSelection($q, 'specific_subject_id', 'specific_subject_ids', $selectedSpecificSubjectIds))
             ->when($selectedStatuses, fn($q) => $q->whereIn('status', $selectedStatuses))
+            ->when($selectedDataSource, fn($q) => $q->where('data_source', $selectedDataSource))
             ->when($selectedCountries, fn($q) => $q->whereIn('country', $selectedCountries))
             ->when($peerType === 'academic' && $selectedTerritories, fn($q) => $q->whereIn('territory', $selectedTerritories))
             ->when($filterSearch, fn($q) => $this->applyPeerRecordSearch($q, $filterSearch, $peerType));
@@ -920,8 +930,13 @@ class PeerRecordController extends Controller
     private function applyPeerRecordSearch($query, string $search, string $peerType): void
     {
         $like = '%' . $search . '%';
+        $normalizedSearch = mb_strtolower(trim($search));
+        $matchingSources = array_values(array_filter(PeerRecord::DATA_SOURCES, fn($source) =>
+            str_contains(mb_strtolower($source), $normalizedSearch)
+            || str_contains(mb_strtolower(__('peer.data_sources.' . $source)), $normalizedSearch)
+        ));
 
-        $query->where(function ($q) use ($like, $peerType) {
+        $query->where(function ($q) use ($like, $peerType, $matchingSources) {
             $q->where('first_name', 'like', $like)
                 ->orWhere('last_name', 'like', $like)
                 ->orWhere('full_name', 'like', $like)
@@ -951,6 +966,10 @@ class PeerRecordController extends Controller
                 ->orWhere('specific_subject_other', 'like', $like)
                 ->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))
                 ->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like));
+
+            if ($matchingSources) {
+                $q->orWhereIn('data_source', $matchingSources);
+            }
         });
     }
 
@@ -962,8 +981,22 @@ class PeerRecordController extends Controller
             'faculty' => $query->whereHas('faculty', fn($q) => $q->where('code', 'like', $like)->orWhere('name', 'like', $like)),
             'broad_subject' => $query->where(fn($q) => $q->where('broad_subject_other', 'like', $like)->orWhereHas('broadSubject', fn($subject) => $subject->where('name', 'like', $like))),
             'specific_subject' => $query->where(fn($q) => $q->where('specific_subject_other', 'like', $like)->orWhereHas('specificSubject', fn($subject) => $subject->where('name', 'like', $like))),
+            'data_source' => $this->whereDataSourceSearch($query, $search),
             default => $query->where($field, 'like', $like),
         };
+    }
+
+    private function whereDataSourceSearch($query, string $search)
+    {
+        $normalizedSearch = mb_strtolower(trim($search));
+        $matchingSources = array_values(array_filter(PeerRecord::DATA_SOURCES, fn($source) =>
+            str_contains(mb_strtolower($source), $normalizedSearch)
+            || str_contains(mb_strtolower(__('peer.data_sources.' . $source)), $normalizedSearch)
+        ));
+
+        return $matchingSources
+            ? $query->whereIn('data_source', $matchingSources)
+            : $query->where('data_source', 'like', '%' . $search . '%');
     }
 
     private function applyDataTableOrder($query, Request $request, string $peerType): void
@@ -1009,6 +1042,7 @@ class PeerRecordController extends Controller
                 'phone',
                 'faculty_contact_person',
                 'status',
+                'data_source',
                 'created_at',
                 'updated_at',
                 'actions',
@@ -1032,6 +1066,7 @@ class PeerRecordController extends Controller
             'phone',
             'faculty_contact_person',
             'status',
+            'data_source',
             'created_at',
             'updated_at',
             'actions',
@@ -1077,8 +1112,12 @@ class PeerRecordController extends Controller
 
         $row[] = '<span class="text-xs text-gray-500" title="' . e($record->faculty_contact_person) . '">' . e($record->faculty_contact_person ?: '-') . '</span>';
         $row[] = '<span class="badge-' . $record->status . '">' . e(__('app.status_' . $record->status)) . '</span>';
-        $row[] = '<span class="whitespace-nowrap text-xs text-gray-600">' . e($this->formatDataTableDate($record->created_at)) . '</span>';
-        $row[] = '<span class="whitespace-nowrap text-xs text-gray-600">' . e($this->formatDataTableUpdatedDate($record)) . '</span>';
+        $row[] = '<span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">' . e($record->dataSourceLabel()) . '</span>';
+        $row[] = $this->auditActorCell($record->createdByDisplayName(), $record->created_at);
+        $row[] = $this->auditActorCell(
+            $record->hasBeenUpdated() ? $record->updatedByDisplayName() : '-',
+            $record->hasBeenUpdated() ? $record->updated_at : null
+        );
         $row[] = $this->peerRecordActionCell($record, $peerType, $user);
 
         return $row;
@@ -1089,13 +1128,10 @@ class PeerRecordController extends Controller
         return $date ? $date->format('d M Y H:i') : '-';
     }
 
-    private function formatDataTableUpdatedDate(PeerRecord $record): string
+    private function auditActorCell(string $actor, $date): string
     {
-        if (!$record->updated_at || !$record->created_at || $record->updated_at->equalTo($record->created_at)) {
-            return '-';
-        }
-
-        return $this->formatDataTableDate($record->updated_at);
+        return '<span class="block whitespace-nowrap text-xs font-medium text-gray-700">' . e($actor) . '</span>'
+            . '<span class="block whitespace-nowrap text-[11px] text-gray-400">' . e($this->formatDataTableDate($date)) . '</span>';
     }
 
     private function subjectCell(?string $subjectName, ?string $other, ?array $subjectIds = null, ?string $modelClass = null): string

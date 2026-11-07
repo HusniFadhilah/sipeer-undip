@@ -35,7 +35,7 @@ class EmailBodyFormatter
     public function toPlainText(string $html): string
     {
         $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $html);
-        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote)>/i', "\n", $withLineBreaks ?? $html);
+        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote|h[1-6])>/i', "\n", $withLineBreaks ?? $html);
         $text = html_entity_decode(strip_tags($withLineBreaks ?? $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return trim(preg_replace("/\n{3,}/", "\n\n", $text) ?? $text);
@@ -57,7 +57,12 @@ class EmailBodyFormatter
         }
 
         $config = \HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p,div,br,strong,b,em,i,u,ul,ol,li,blockquote,a[href|title]');
+        $config->set('HTML.Allowed', 'p[style],div[style],span[style],br,strong,b,em,i,u,s,strike,ul,ol,li,blockquote[style],h1[style],h2[style],h3[style],a[href|title|style],img[src|alt|width|height|style]');
+        $config->set('CSS.AllowedProperties', [
+            'background-color', 'color', 'font-family', 'font-size', 'font-style',
+            'font-weight', 'line-height', 'text-align', 'text-decoration',
+            'vertical-align',
+        ]);
         $config->set('URI.AllowedSchemes', [
             'http' => true,
             'https' => true,

@@ -310,3 +310,15 @@ whenReady(() => {
     initBulkTables();
     window.dispatchEvent(new CustomEvent('sipeer:ready'));
 });
+
+if (document.getElementById('email-body-editor')) {
+    import('./newsletter-editor.js').catch((error) => {
+        console.error('Newsletter editor could not be loaded.', error);
+    });
+}
+
+if (document.getElementById('newsletter-header-editor')) {
+    import('./newsletter-template-editor.js').catch((error) => {
+        console.error('Newsletter template editor could not be loaded.', error);
+    });
+}

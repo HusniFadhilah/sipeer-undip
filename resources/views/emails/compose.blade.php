@@ -7,16 +7,17 @@
 .ec-quick-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:999px; font-size:.72rem; font-weight:700; cursor:pointer; border:none; transition:all .13s; }
 .ec-var-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:5px; font-size:.72rem; font-family:monospace; font-weight:600; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; cursor:pointer; transition:background .1s; user-select:none; }
 .ec-var-chip:hover { background:#e2e8f0; }
-.ec-editor-toolbar { display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:7px; border:1px solid #e2e8f0; border-bottom:0; border-radius:8px 8px 0 0; background:#f8fafc; }
-.ec-editor-btn { min-width:32px; height:30px; padding:3px 8px; border:1px solid transparent; border-radius:6px; background:#fff; color:#334155; font-size:.78rem; cursor:pointer; }
-.ec-editor-btn:hover,.ec-editor-btn.is-active { border-color:#fed7aa; background:#fff4ed; color:#c2410c; }
-.ec-editor-help { margin-left:auto; color:#94a3b8; font-size:.7rem; }
-.ec-editor-area { min-height:340px; max-height:600px; overflow:auto; border-radius:0 0 8px 8px; font-family:inherit; font-size:.9rem; line-height:1.65; white-space:pre-wrap; }
-.ec-editor-area:focus { border-color:#F37021; box-shadow:0 0 0 3px rgba(243,112,33,.1); outline:none; }
-.ec-editor-area p { margin:0 0 10px; }
-.ec-editor-area ul,.ec-editor-area ol { margin:0 0 10px 22px; }
-.ec-editor-area blockquote { margin:10px 0; padding-left:12px; border-left:3px solid #F37021; color:#64748b; }
-.ec-editor-invalid { border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.1) !important; }
+#email-editor-toolbar.ql-toolbar.ql-snow { border:1px solid #e2e8f0; border-radius:8px 8px 0 0; background:#f8fafc; }
+#email-editor-toolbar .ql-formats { margin-right:9px; }
+#email-editor-toolbar .ql-picker.ql-header { width:112px; }
+#email-editor-toolbar .ql-picker.ql-font { width:132px; }
+#email-editor-toolbar .ql-picker.ql-size { width:76px; }
+#email-body-editor.ql-container.ql-snow { border:1px solid #e2e8f0; border-top:0; border-radius:0 0 8px 8px; font-family:inherit; font-size:.9rem; }
+#email-body-editor .ql-editor { min-height:340px; max-height:600px; overflow-y:auto; line-height:1.65; }
+#email-body-editor .ql-editor img { max-width:100%; height:auto; }
+#email-body-editor .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
+.ec-editor-invalid .ql-editor { border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.1) !important; }
+.ec-editor-status { min-height:1rem; color:#64748b; font-size:.72rem; }
 .recip-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
 .recip-badge-ac { background:#dbeafe; color:#1d4ed8; }
 .recip-badge-em { background:#fff7ed; color:#c2410c; }
@@ -155,20 +156,29 @@
 
                         <div>
                             <label class="ec-label" for="sender-account">{{ __('sender.account') }}</label>
-                            <select name="sender_account_id" id="sender-account" class="ec-input mb-3">
-                                <option value="">{{ __('sender.automatic') }}</option>
-                                @foreach($senderAccounts as $savedSender)
-                                    <option value="{{ $savedSender->id }}" data-from-name="{{ $savedSender->from_name }}"
-                                        @selected((string) old('sender_account_id', $template?->sender_account_id) === (string) $savedSender->id)>
-                                        {{ $savedSender->label }} — {{ $savedSender->from_address }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="flex items-stretch gap-2">
+                                <select name="sender_account_id" id="sender-account" class="ec-input min-w-0 flex-1">
+                                    <option value="">{{ __('sender.automatic') }}</option>
+                                    @foreach($senderAccounts as $savedSender)
+                                        <option value="{{ $savedSender->id }}" data-from-name="{{ $savedSender->from_name }}"
+                                            @selected((string) old('sender_account_id', $template?->sender_account_id) === (string) $savedSender->id)>
+                                            {{ $savedSender->label }} — {{ $savedSender->from_address }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @if(Auth::user()->isSuperAdmin())
+                                    <a href="{{ route('newsletter-senders.index') }}"
+                                        class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                                        style="background-color:#F37021"
+                                        aria-label="{{ __('sender.manage') }}" title="{{ __('sender.manage') }}">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.651-1.651a2.1 2.1 0 013 2.97L9.823 17.496a4.2 4.2 0 01-1.772 1.05l-3.734 1.185 1.185-3.734a4.2 4.2 0 011.05-1.772L16.862 4.487z" />
+                                        </svg>
+                                    </a>
+                                @endif
+                            </div>
                             <p id="custom-sender-required" class="hidden text-xs text-orange-700 bg-orange-50 rounded-lg px-3 py-2 mb-2">{{ __('app.newsletter_custom_sender_required') }}</p>
                             @error('sender_account_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                            @if(Auth::user()->isSuperAdmin())
-                                <a href="{{ route('newsletter-senders.index') }}" class="text-sm text-orange-600">{{ __('sender.manage') }}</a>
-                            @endif
                             <label class="ec-label mt-3" for="email-from-name">{{ __('app.newsletter_from_name') }}</label>
                             <input type="text" name="from_name" id="email-from-name" maxlength="255"
                                 value="{{ old('from_name', $template?->from_name ?: config('newsletter.default_from_name', 'Universitas Diponegoro')) }}"
@@ -214,19 +224,49 @@
                                     <button type="button" class="ec-var-chip" data-var="{type}" title="{{ __('app.newsletter_var_type_title') }}">{type}</button>
                                 </div>
                             </div>
-                            <div id="email-editor-toolbar" class="ec-editor-toolbar hidden" role="toolbar" aria-label="{{ __('app.newsletter_editor_toolbar') }}">
-                                <button type="button" class="ec-editor-btn" data-editor-command="bold" title="{{ __('app.newsletter_editor_bold') }}" aria-label="{{ __('app.newsletter_editor_bold') }}"><strong>B</strong></button>
-                                <button type="button" class="ec-editor-btn" data-editor-command="italic" title="{{ __('app.newsletter_editor_italic') }}" aria-label="{{ __('app.newsletter_editor_italic') }}"><em>I</em></button>
-                                <button type="button" class="ec-editor-btn" data-editor-command="underline" title="{{ __('app.newsletter_editor_underline') }}" aria-label="{{ __('app.newsletter_editor_underline') }}"><u>U</u></button>
-                                <span class="h-5 border-l border-gray-200 mx-1"></span>
-                                <button type="button" class="ec-editor-btn" data-editor-command="insertUnorderedList" title="{{ __('app.newsletter_editor_bullets') }}" aria-label="{{ __('app.newsletter_editor_bullets') }}">• List</button>
-                                <button type="button" class="ec-editor-btn" data-editor-command="insertOrderedList" title="{{ __('app.newsletter_editor_numbered') }}" aria-label="{{ __('app.newsletter_editor_numbered') }}">1. List</button>
-                                <button type="button" class="ec-editor-btn" data-editor-command="formatBlock" data-editor-value="blockquote" title="{{ __('app.newsletter_editor_quote') }}" aria-label="{{ __('app.newsletter_editor_quote') }}">❝</button>
-                                <button type="button" id="email-editor-link" class="ec-editor-btn" title="{{ __('app.newsletter_editor_link') }}" aria-label="{{ __('app.newsletter_editor_link') }}">↗ {{ __('app.newsletter_editor_link') }}</button>
-                                <button type="button" class="ec-editor-btn" data-editor-command="removeFormat" title="{{ __('app.newsletter_editor_clear') }}" aria-label="{{ __('app.newsletter_editor_clear') }}">Tx</button>
-                                <span class="ec-editor-help">{{ __('app.newsletter_editor_help') }}</span>
+                            <div id="email-editor-toolbar" class="ql-toolbar ql-snow hidden" role="toolbar" aria-label="{{ __('app.newsletter_editor_toolbar') }}">
+                                <span class="ql-formats">
+                                    <select class="ql-font" aria-label="{{ __('newsletter_template.font_family') }}">
+                                        <option value="Arial" selected>Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option>
+                                    </select>
+                                    <select class="ql-size" aria-label="{{ __('newsletter_template.font_size') }}">
+                                        <option value="10px">10</option><option value="12px">12</option><option value="14px" selected>14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option>
+                                    </select>
+                                </span>
+                                <span class="ql-formats">
+                                    <select class="ql-header" aria-label="{{ __('app.newsletter_editor_heading') }}">
+                                        <option selected></option>
+                                        <option value="1">{{ __('app.newsletter_editor_heading') }} 1</option>
+                                        <option value="2">{{ __('app.newsletter_editor_heading') }} 2</option>
+                                        <option value="3">{{ __('app.newsletter_editor_heading') }} 3</option>
+                                    </select>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-bold" aria-label="{{ __('app.newsletter_editor_bold') }}"></button>
+                                    <button type="button" class="ql-italic" aria-label="{{ __('app.newsletter_editor_italic') }}"></button>
+                                    <button type="button" class="ql-underline" aria-label="{{ __('app.newsletter_editor_underline') }}"></button>
+                                    <button type="button" class="ql-strike" aria-label="{{ __('app.newsletter_editor_strike') }}"></button>
+                                    <select class="ql-color" aria-label="Warna teks"><option selected></option><option value="#0f172a"></option><option value="#334155"></option><option value="#f37021"></option><option value="#2563eb"></option><option value="#15803d"></option><option value="#dc2626"></option></select>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-list" value="ordered" aria-label="{{ __('app.newsletter_editor_numbered') }}"></button>
+                                    <button type="button" class="ql-list" value="bullet" aria-label="{{ __('app.newsletter_editor_bullets') }}"></button>
+                                    <button type="button" class="ql-blockquote" aria-label="{{ __('app.newsletter_editor_quote') }}"></button>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-link" aria-label="{{ __('app.newsletter_editor_link') }}"></button>
+                                    <button type="button" class="ql-image" aria-label="{{ __('app.newsletter_editor_image') }}"></button>
+                                    <button type="button" class="ql-clean" aria-label="{{ __('app.newsletter_editor_clear') }}"></button>
+                                </span>
                             </div>
-                            <div id="email-body-editor" class="ec-input ec-editor-area hidden" contenteditable="true" role="textbox" aria-multiline="true" aria-label="{{ __('app.newsletter_body') }}"></div>
+                            <div id="email-body-editor" class="hidden" role="textbox" aria-multiline="true" aria-label="{{ __('app.newsletter_body') }}"
+                                data-placeholder="{{ __('app.newsletter_body_placeholder') }}"
+                                data-upload-url="{{ route('emails.editor-images.store') }}"
+                                data-image-uploading="{{ __('app.newsletter_editor_uploading_image') }}"
+                                data-image-error="{{ __('app.newsletter_editor_image_error') }}"
+                                data-image-alt-prompt="{{ __('app.newsletter_editor_image_alt_prompt') }}"></div>
+                            <input type="file" id="email-editor-image-upload" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp">
+                            <p id="email-editor-image-status" class="ec-editor-status" role="status" aria-live="polite"></p>
                             <textarea name="body" id="email-body" rows="14"
                                 placeholder="{{ __('app.newsletter_body_placeholder') }}"
                                 class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" required>{{ old('body', $template?->body) }}</textarea>
@@ -234,6 +274,45 @@
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror
+                        </div>
+
+                        {{-- Open tracking and custom recipient responses --}}
+                        <div class="border-t border-gray-100 pt-4 space-y-4">
+                            <label class="flex items-start gap-2 text-sm font-semibold text-gray-700">
+                                <input type="hidden" name="open_tracking_enabled" value="0">
+                                <input type="checkbox" name="open_tracking_enabled" value="1" @checked($openTrackingEnabled)
+                                    class="mt-0.5 rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                                <span>
+                                    {{ __('app.newsletter_track_opens') }}
+                                    <span class="block mt-1 text-xs font-normal text-gray-500">{{ __('app.newsletter_track_opens_hint') }}</span>
+                                </span>
+                            </label>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+                                <h3 class="text-sm font-bold text-gray-700">{{ __('app.newsletter_response_settings') }}</h3>
+                                <div>
+                                    <label class="ec-label" for="response-type">{{ __('app.newsletter_response_type') }}</label>
+                                    <select id="response-type" name="response_type" class="ec-input">
+                                        <option value="none" @selected($responseType === 'none')>{{ __('app.newsletter_response_none') }}</option>
+                                        <option value="yes_no" @selected($responseType === 'yes_no')>{{ __('app.newsletter_response_yes_no_type') }}</option>
+                                        <option value="options" @selected($responseType === 'options')>{{ __('app.newsletter_response_options_type') }}</option>
+                                        <option value="message" @selected($responseType === 'message')>{{ __('app.newsletter_response_message_type') }}</option>
+                                    </select>
+                                </div>
+                                <div id="response-question-wrap" class="{{ $responseType === 'none' ? 'hidden' : '' }}">
+                                    <label class="ec-label" for="response-question">{{ __('app.newsletter_response_question') }}</label>
+                                    <input id="response-question" name="response_question" value="{{ $responseQuestion }}"
+                                        placeholder="{{ __('app.newsletter_response_question_hint') }}" class="ec-input" maxlength="500">
+                                    @error('response_question')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                </div>
+                                <div id="response-options-wrap" class="{{ $responseType === 'options' ? '' : 'hidden' }}">
+                                    <label class="ec-label" for="response-options">{{ __('app.newsletter_response_options') }}</label>
+                                    <textarea id="response-options" name="response_options" rows="4" class="ec-input resize-y"
+                                        placeholder="{{ __('app.newsletter_response_option_example') }}" @disabled($responseType !== 'options')>{{ $responseOptionsText }}</textarea>
+                                    <p class="mt-1 text-xs text-gray-500">{{ __('app.newsletter_response_options_hint') }}</p>
+                                    @error('response_options')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Actions --}}
@@ -353,11 +432,9 @@
             confirmButton: @json(__('app.newsletter_send_confirm_button')),
             cancelButton: @json(__('app.btn_cancel')),
             sendingButton: @json(__('app.newsletter_sending_button')),
-            editorLinkPrompt: @json(__('app.newsletter_editor_link_prompt')),
-            editorSelectLinkText: @json(__('app.newsletter_editor_select_link_text')),
-            editorInvalidLink: @json(__('app.newsletter_editor_invalid_link')),
         };
         const initialBodyHtml = @json($initialBodyHtml);
+        window.SIPEER_NEWSLETTER_INITIAL_BODY_HTML = initialBodyHtml;
 
         // Init select2
         if ($) {
@@ -427,73 +504,46 @@
             updateCount();
         });
 
-        // Built-in contenteditable editor: no third-party key or CDN.
-        const editor = document.getElementById('email-body-editor');
+        // Quill is loaded only on this page; the textarea stays as a safe fallback.
+        const editorContainer = document.getElementById('email-body-editor');
         const bodyField = document.getElementById('email-body');
         const editorToolbar = document.getElementById('email-editor-toolbar');
         const emptyBodyError = document.getElementById('email-editor-empty-error');
-        let editorEnabled = false;
-
-        if (editor && bodyField && editorToolbar && typeof document.execCommand === 'function') {
-            editor.innerHTML = initialBodyHtml;
-            editor.classList.remove('hidden');
-            editorToolbar.classList.remove('hidden');
-            bodyField.classList.add('hidden');
-            bodyField.removeAttribute('required');
-            editorEnabled = true;
-        }
+        let quill = null;
 
         function syncBodyField() {
-            if (!editorEnabled) return;
-            bodyField.value = editor.innerText.replace(/\u00a0/g, ' ').trim() ? editor.innerHTML : '';
+            if (!quill) return;
+            const html = quill.getSemanticHTML();
+            const hasText = quill.getText().trim().length > 0;
+            const hasImage = Boolean(quill.root.querySelector('img'));
+            bodyField.value = hasText || hasImage ? html : '';
             if (bodyField.value) emptyBodyError.classList.add('hidden');
         }
 
-        // Keep preview/form state in sync even before the editor is first changed.
-        syncBodyField();
-
-        editor?.addEventListener('input', syncBodyField);
-        editorToolbar?.querySelectorAll('[data-editor-command]').forEach(button => {
-            button.addEventListener('mousedown', event => event.preventDefault());
-            button.addEventListener('click', () => {
-                editor.focus();
-                document.execCommand(button.dataset.editorCommand, false, button.dataset.editorValue || null);
+        window.addEventListener('newsletter-editor:ready', event => {
+            quill = event.detail.quill;
+            editorContainer.classList.remove('hidden');
+            editorToolbar.classList.remove('hidden');
+            bodyField.classList.add('hidden');
+            bodyField.removeAttribute('required');
+            quill.root.addEventListener('blur', () => {
                 syncBodyField();
+                if (!document.getElementById('preview-frame').classList.contains('hidden')) loadPreview('preview-frame');
             });
-        });
-
-        const linkButton = document.getElementById('email-editor-link');
-        linkButton?.addEventListener('mousedown', event => event.preventDefault());
-        linkButton?.addEventListener('click', () => {
-            const selection = window.getSelection();
-            if (!selection || selection.isCollapsed || !editor.contains(selection.anchorNode)) {
-                editor.focus();
-                Swal.fire({ icon: 'info', text: newsletterText.editorSelectLinkText });
-                return;
-            }
-            const range = selection.getRangeAt(0).cloneRange();
-            const url = window.prompt(newsletterText.editorLinkPrompt, 'https://');
-            if (!url) return;
-            const trimmedUrl = url.trim();
-            if (!/^(https?:\/\/|mailto:)/i.test(trimmedUrl)) {
-                Swal.fire({ icon: 'warning', text: newsletterText.editorInvalidLink });
-                return;
-            }
-            editor.focus();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            document.execCommand('createLink', false, trimmedUrl);
             syncBodyField();
         });
+        window.addEventListener('newsletter-editor:change', syncBodyField);
 
         // Variable chips insert at the active editor/textarea caret.
         document.querySelectorAll('.ec-var-chip').forEach(chip => {
             chip.addEventListener('mousedown', event => event.preventDefault());
             chip.addEventListener('click', () => {
                 const val = chip.dataset.var;
-                if (editorEnabled) {
-                    editor.focus();
-                    document.execCommand('insertText', false, val);
+                if (quill) {
+                    const range = quill.getSelection(true);
+                    const index = range?.index ?? Math.max(0, quill.getLength() - 1);
+                    quill.insertText(index, val, 'user');
+                    quill.setSelection(index + val.length, 0, 'silent');
                     syncBodyField();
                     return;
                 }
@@ -504,6 +554,24 @@
                 bodyField.focus();
             });
         });
+
+        const responseTypeField = document.getElementById('response-type');
+        const responseQuestionWrap = document.getElementById('response-question-wrap');
+        const responseQuestionField = document.getElementById('response-question');
+        const responseOptionsWrap = document.getElementById('response-options-wrap');
+        const responseOptionsField = document.getElementById('response-options');
+        function updateResponseFields() {
+            const type = responseTypeField.value;
+            const enabled = type !== 'none';
+            const customOptions = type === 'options';
+            responseQuestionWrap.classList.toggle('hidden', !enabled);
+            responseQuestionField.required = enabled;
+            responseOptionsWrap.classList.toggle('hidden', !customOptions);
+            responseOptionsField.disabled = !customOptions;
+            responseOptionsField.required = customOptions;
+        }
+        responseTypeField.addEventListener('change', updateResponseFields);
+        updateResponseFields();
 
         // Preview loader
         let previewDebounce;
@@ -520,6 +588,9 @@
             const from_name = document.getElementById('email-from-name').value;
             const sender_account_id = document.getElementById('sender-account').value;
             const type = document.querySelector('#recipient-select option:checked')?.dataset.type || 'academic';
+            const response_type = responseTypeField.value;
+            const response_question = responseQuestionField.value;
+            const response_options = responseOptionsField.value;
             const url = '{{ route('emails.preview.post') }}';
             const csrfToken = document.querySelector('#email-form input[name="_token"]')?.value || '';
 
@@ -538,7 +609,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type }),
+                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type, response_type, response_question, response_options }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');
@@ -557,10 +628,10 @@
                 });
         }
 
-        // Auto-refresh preview on body blur
-        (editorEnabled ? editor : bodyField).addEventListener('blur', () => {
+        // Auto-refresh preview when using the textarea fallback.
+        bodyField.addEventListener('blur', () => {
             syncBodyField();
-            if (!document.getElementById('preview-frame').classList.contains('hidden')) {
+            if (!quill && !document.getElementById('preview-frame').classList.contains('hidden')) {
                 loadPreview('preview-frame');
             }
         });
@@ -588,10 +659,10 @@
             if (!bodyField.value.trim()) {
                 e.preventDefault();
                 emptyBodyError.classList.remove('hidden');
-                if (editorEnabled) { editor.classList.add('ec-editor-invalid'); editor.focus(); }
+                if (quill) { editorContainer.classList.add('ec-editor-invalid'); quill.focus(); }
                 return;
             }
-            editor?.classList.remove('ec-editor-invalid');
+            editorContainer.classList.remove('ec-editor-invalid');
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
             const manualCount = manualEmails().length;

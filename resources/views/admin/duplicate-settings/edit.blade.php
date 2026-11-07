@@ -1,4 +1,5 @@
 <x-app-layout :title="__('admin.duplicate_settings_title')">
+    <style>[x-cloak] { display: none !important; }</style>
     <div class="max-w-xl space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="px-4 py-4 border-b border-gray-200">
@@ -22,7 +23,7 @@
                     @error('enabled')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
+                <div x-show="enabled" x-cloak>
                     <label
                         class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.duplicate_year_gap_label') }}</label>
                     <input type="number" name="year_gap" min="1" value="{{ old('year_gap', $yearGap) }}"

@@ -373,7 +373,7 @@
                 </div>
             </details>
 
-            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-input-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('downloads.*') || request()->routeIs('collection-targets.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-input-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('downloads.*') || request()->routeIs('collection-targets.*') ? 'open' : '' }}>
+            <details class="sidebar-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-input-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('downloads.*') || request()->routeIs('collection-targets.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-input-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('survey-links.*') || request()->routeIs('downloads.*') || request()->routeIs('collection-targets.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'open' : '' }}>
                 <summary data-tip="{{ __('app.nav_settings') }}">
                     <span class="sidebar-link sidebar-dropdown-toggle">
                         <span class="sidebar-dropdown-label">
@@ -387,6 +387,7 @@
                     <a href="{{ route('audit-logs.index') }}" class="sidebar-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                     @if(Auth::user()->isSuperAdmin())
                     <a href="{{ route('newsletter-senders.index') }}" class="sidebar-sublink {{ request()->routeIs('newsletter-senders.*') ? 'active' : '' }}">{{ __('sender.title') }}</a>
+                    <a href="{{ route('newsletter-email-template.edit') }}" class="sidebar-sublink {{ request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}">{{ __('newsletter_template.title') }}</a>
                     <a href="{{ route('import-column-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
                     <a href="{{ route('data-input-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('data-input-settings.*') ? 'active' : '' }}">{{ __('app.nav_data_input_settings') }}</a>
                     <a href="{{ route('duplicate-settings.edit') }}" class="sidebar-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>

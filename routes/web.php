@@ -5,6 +5,7 @@ use App\Http\Controllers\AcademicJobTitleController;
 use App\Http\Controllers\CollectionTargetController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\NewsletterEngagementController;
 use App\Http\Controllers\EmployerIndustryController;
 use App\Http\Controllers\ImportSettingController;
 use App\Http\Controllers\PublicSurveyController;
@@ -41,6 +42,23 @@ Route::get('/locale/{locale}', function (string $locale) {
     }
     return back();
 })->name('locale.switch');
+
+// Public newsletter engagement links are protected by unguessable recipient tokens.
+Route::get('/newsletter/open/{token}', [NewsletterEngagementController::class, 'open'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:120,1')
+    ->name('newsletter.open');
+Route::get('/newsletter/respond/{token}', [NewsletterEngagementController::class, 'responseForm'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:30,1')
+    ->name('newsletter.response');
+Route::post('/newsletter/respond/{token}', [NewsletterEngagementController::class, 'submitResponse'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:10,1')
+    ->name('newsletter.response.submit');
+Route::get('/newsletter/images/{filename}', [NewsletterEngagementController::class, 'image'])
+    ->where('filename', '[A-Fa-f0-9-]+\.(?:jpg|png|gif|webp)')
+    ->name('newsletter.image');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -122,6 +140,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/admin/newsletter-senders', [\App\Http\Controllers\NewsletterSenderController::class, 'store'])->name('newsletter-senders.store');
         Route::get('/admin/newsletter-senders/{newsletterSender}/edit', [\App\Http\Controllers\NewsletterSenderController::class, 'edit'])->name('newsletter-senders.edit');
         Route::put('/admin/newsletter-senders/{newsletterSender}', [\App\Http\Controllers\NewsletterSenderController::class, 'update'])->name('newsletter-senders.update');
+        Route::get('/admin/newsletter-email-template', [\App\Http\Controllers\NewsletterEmailTemplateController::class, 'edit'])->name('newsletter-email-template.edit');
+        Route::put('/admin/newsletter-email-template', [\App\Http\Controllers\NewsletterEmailTemplateController::class, 'update'])->name('newsletter-email-template.update');
         // Unified file & download management
         Route::get('/admin/downloads', [DownloadController::class, 'index'])->name('downloads.index');
         Route::get('/admin/downloads/create', [DownloadController::class, 'create'])->name('downloads.create');
@@ -217,9 +237,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
         Route::post('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview.post');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
+        Route::post('/emails/editor-images', [EmailController::class, 'uploadEditorImage'])->name('emails.editor-images.store');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
         Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');
         Route::post('/emails/{emailCampaign}/retry', [EmailController::class, 'retryFailed'])->name('emails.retry');
+        Route::post('/emails/{emailCampaign}/cancel', [EmailController::class, 'cancel'])->name('emails.cancel');
+        Route::delete('/emails/{emailCampaign}', [EmailController::class, 'destroy'])->name('emails.destroy');
         Route::get('/emails/{emailCampaign}/attachments/{attachment}', [EmailController::class, 'downloadAttachment'])->name('emails.attachments.download');
     });
 

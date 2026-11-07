@@ -43,6 +43,18 @@ return [
     'source_faculty'            => 'Fakultas Sumber',
     'created_at'                => 'Dibuat',
     'updated_at'                => 'Diperbarui',
+    'created_by'                => 'Dibuat oleh',
+    'updated_by'                => 'Diperbarui oleh',
+    'data_source'               => 'Asal Data',
+    'all_data_sources'          => 'Semua Asal Data',
+    'unknown_person'            => 'Tidak diketahui',
+    'data_sources'              => [
+        'excel_import'       => 'Impor Excel',
+        'survey_nomination'  => 'Form Nominasi',
+        'survey_self'        => 'Form Isi Sendiri',
+        'web_manual'         => 'Input Web',
+        'unknown'            => 'Belum Terlacak',
+    ],
 
     // Flash messages
     'created'                   => 'Data peer berhasil ditambahkan.',

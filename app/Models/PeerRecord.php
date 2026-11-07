@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Builder;
 
 class PeerRecord extends Model
 {
+    public const DATA_SOURCES = [
+        'excel_import',
+        'survey_nomination',
+        'survey_self',
+        'web_manual',
+        'unknown',
+    ];
+
     protected $fillable = [
         'faculty_id', 'source_faculty_id', 'year', 'peer_type',
         'title', 'first_name', 'last_name', 'full_name',
@@ -17,7 +25,7 @@ class PeerRecord extends Model
         'email', 'country', 'territory', 'phone',
         'status', 'notes', 'faculty_contact_person', 'revision_note',
         'submitter_name', 'submitter_email',
-        'upload_batch_id', 'created_by', 'updated_by',
+        'upload_batch_id', 'data_source', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
@@ -58,6 +66,38 @@ class PeerRecord extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function dataSourceLabel(): string
+    {
+        $source = in_array($this->data_source, self::DATA_SOURCES, true)
+            ? $this->data_source
+            : 'unknown';
+
+        return __('peer.data_sources.' . $source);
+    }
+
+    public function createdByDisplayName(): string
+    {
+        return $this->createdBy?->name
+            ?: $this->submitter_name
+            ?: $this->submitter_email
+            ?: __('peer.unknown_person');
+    }
+
+    public function hasBeenUpdated(): bool
+    {
+        if (!$this->updated_at || !$this->created_at) {
+            return false;
+        }
+
+        return !$this->updated_at->equalTo($this->created_at)
+            || ($this->updated_by !== null && $this->updated_by != $this->created_by);
+    }
+
+    public function updatedByDisplayName(): string
+    {
+        return $this->updatedBy?->name ?: __('peer.unknown_person');
     }
 
     public function scopeForFaculty(Builder $query, int $facultyId): Builder

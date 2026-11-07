@@ -10,6 +10,8 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
+use App\Services\EmailBodyFormatter;
+use App\Services\NewsletterEmailTemplateSettings;
 
 class PeerNotificationMail extends Mailable
 {
@@ -23,6 +25,20 @@ class PeerNotificationMail extends Mailable
 
     public string $recipientName;
 
+    public array $templateSettings;
+
+    public string $headerHtml;
+
+    public string $footerHtml;
+
+    public string $headerText;
+
+    public string $footerText;
+
+    public string $badgeText;
+
+    public string $greetingText;
+
     /** @var array<int, array{path: string, name: string, mime: ?string}> */
     public array $attachmentFiles;
 
@@ -33,17 +49,40 @@ class PeerNotificationMail extends Mailable
         array $attachmentFiles = [],
         public ?string $fromAddress = null,
         public ?string $fromName = null,
+        public ?string $trackingUrl = null,
+        public ?string $responseUrl = null,
+        public string $responseType = 'none',
+        public ?string $responseQuestion = null,
+        public array $responseOptions = [],
+        public bool $responsePreview = false,
     ) {
         $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
         $this->emailBody = (string) $emailBody;
-        $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $this->emailBody);
-        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote)>/i', "\n", $withLineBreaks ?? $this->emailBody);
+        $bodyForText = preg_replace('/<img\b[^>]*>/i', '[Gambar]', $this->emailBody) ?? $this->emailBody;
+        $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $bodyForText);
+        $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote|h[1-6])>/i', "\n", $withLineBreaks ?? $bodyForText);
         $plainText = html_entity_decode(strip_tags($withLineBreaks ?? $this->emailBody), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $this->emailBodyText = trim(preg_replace("/\n{3,}/", "\n\n", $plainText) ?? $plainText);
         $this->recipientName = trim((string) $recipientName);
         $this->attachmentFiles = $attachmentFiles;
         $this->fromAddress = $fromAddress ?: config('mail.from.address');
         $this->fromName = trim((string) $fromName) ?: config('mail.from.name');
+
+        $this->templateSettings = app(NewsletterEmailTemplateSettings::class)->current();
+        $tokens = [
+            '{year}' => date('Y'),
+            '{from_address}' => htmlspecialchars($this->fromAddress, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            '{name}' => htmlspecialchars($this->recipientName ?: 'Bapak/Ibu', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        ];
+        $formatter = app(EmailBodyFormatter::class);
+        $this->headerHtml = $formatter->format(strtr($this->templateSettings['header_html'], $tokens));
+        $this->footerHtml = $formatter->format(strtr($this->templateSettings['footer_html'], $tokens));
+        $this->headerText = $formatter->toPlainText($this->headerHtml);
+        $this->footerText = $formatter->toPlainText($this->footerHtml);
+        $this->badgeText = (string) $this->templateSettings['badge_text'];
+        $this->greetingText = strtr((string) $this->templateSettings['greeting_template'], [
+            '{name}' => $this->recipientName ?: 'Bapak/Ibu',
+        ]);
     }
 
     public function attachments(): array

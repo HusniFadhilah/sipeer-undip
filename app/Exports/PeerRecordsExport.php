@@ -17,13 +17,14 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
 
     public function query()
     {
-        return PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy'])
+        return PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy', 'updatedBy'])
             ->when($this->filters['year'] ?? null, fn($q) => $q->where('year', $this->filters['year']))
             ->when($this->filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $this->filters['faculty_id']))
             ->when($this->filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $this->filters['peer_type']))
             ->when($this->filters['broad_subject_id'] ?? null, fn($q) => $q->where('broad_subject_id', $this->filters['broad_subject_id']))
             ->when($this->filters['specific_subject_id'] ?? null, fn($q) => $q->where('specific_subject_id', $this->filters['specific_subject_id']))
             ->when($this->filters['status'] ?? null, fn($q) => $q->where('status', $this->filters['status']))
+            ->when($this->filters['data_source'] ?? null, fn($q) => $q->where('data_source', $this->filters['data_source']))
             ->when(!$this->user->isAdmin(), fn($q) => $q->where('faculty_id', $this->user->faculty_id));
     }
 
@@ -36,7 +37,7 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             'Country', 'Territory', 'Email',
             'Broad Subject', 'Broad Subject Other', 'Specific Subject', 'Specific Subject Other', 'Phone',
             'Status', 'Notes', 'Revision Note',
-            'Created By', 'Created At', 'Updated At',
+            'Data Source', 'Created By', 'Created At', 'Updated By', 'Updated At',
         ];
     }
 
@@ -64,9 +65,11 @@ class PeerRecordsExport implements FromQuery, WithHeadings, WithMapping, ShouldA
             ucfirst(str_replace('_', ' ', $record->status)),
             $record->notes,
             $record->revision_note,
-            $record->createdBy?->name,
+            $record->dataSourceLabel(),
+            $record->createdByDisplayName(),
             $record->created_at?->format('Y-m-d H:i:s'),
-            $record->updated_at?->format('Y-m-d H:i:s'),
+            $record->hasBeenUpdated() ? $record->updatedByDisplayName() : '',
+            $record->hasBeenUpdated() ? $record->updated_at?->format('Y-m-d H:i:s') : '',
         ];
     }
 }

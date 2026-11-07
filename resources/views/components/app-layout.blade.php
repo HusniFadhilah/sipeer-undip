@@ -360,7 +360,7 @@ window.SIPEER_I18N = {
             </div>
         </details>
 
-        <details class="sp-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') ? 'open' : '' }}>
+        <details class="sp-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'open' : '' }}>
             <summary>
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
@@ -374,6 +374,7 @@ window.SIPEER_I18N = {
                 <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                 @if(Auth::user()->isSuperAdmin())
                 <a href="{{ route('newsletter-senders.index') }}" class="sp-sublink {{ request()->routeIs('newsletter-senders.*') ? 'active' : '' }}">{{ __('sender.title') }}</a>
+                <a href="{{ route('newsletter-email-template.edit') }}" class="sp-sublink {{ request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}">{{ __('newsletter_template.title') }}</a>
                 <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
                 <a href="{{ route('duplicate-settings.edit') }}" class="sp-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
                 <a href="{{ route('banned-email-settings.edit') }}" class="sp-sublink {{ request()->routeIs('banned-email-settings.*') ? 'active' : '' }}">{{ __('app.nav_banned_email_settings') }}</a>
