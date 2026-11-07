@@ -8,6 +8,8 @@
 .status-sent { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0; }
 .status-failed { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#fef2f2;color:#dc2626;border:1px solid #fecaca; }
 .status-pending { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0; }
+.status-processing { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe; }
+.status-cancelled { display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:700;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1; }
 .ratio-bar { height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden; }
 .ratio-fill { height:100%;border-radius:999px;transition:width .5s ease; }
 .preview-spinner { width:18px;height:18px;border:2.5px solid #fed7aa;border-top-color:#F37021;border-radius:50%;animation:spin .65s linear infinite; }
@@ -26,6 +28,7 @@
                 </div>
                 <div>
                     <h2 class="text-base font-bold text-gray-800">{{ $emailCampaign->subject }}</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ __('app.newsletter_from_name') }}: {{ $emailCampaign->from_name ?: config('mail.from.name') }}</p>
                     <p class="text-xs text-gray-400 mt-0.5">
                         {{ __('app.newsletter_by') }} {{ $emailCampaign->creator?->name ?? '—' }} &bull;
                         {{ ($emailCampaign->sent_at ?? $emailCampaign->created_at)->format('d M Y, H:i') }}
@@ -33,6 +36,14 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
+                @if($emailCampaign->status === 'sending')
+                <form method="POST" action="{{ route('emails.cancel', $emailCampaign) }}" data-confirm-text="{{ __('app.newsletter_cancel_confirm') }}" onsubmit="return window.confirm(this.dataset.confirmText)">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 transition-colors">
+                        {{ __('app.newsletter_cancel_button') }}
+                    </button>
+                </form>
+                @endif
                 {{-- Retry button: hanya tampil jika ada yang gagal dan tidak sedang sending --}}
                 @if($emailCampaign->failed_count > 0 && $emailCampaign->status !== 'sending')
                 <form id="retry-form" method="POST" action="{{ route('emails.retry', $emailCampaign) }}">
@@ -68,17 +79,19 @@
             <span>{!! __('app.newsletter_retried', ['count' => '<strong>'.session('retried').'</strong>']) !!}</span>
         </div>
         @endif
+        @if($emailCampaign->status === 'sending')
+        <p class="text-xs text-slate-500">{{ __('app.newsletter_cancel_help') }}</p>
+        @endif
 
         {{-- Stats cards --}}
         @php
             $total   = $emailCampaign->recipient_count;
             $sent    = $emailCampaign->sent_count;
             $failed  = $emailCampaign->failed_count;
-            $pending = $total - $sent - $failed;
-            $pending = max(0, $pending);
+            $pending = $pendingCount;
             $sentPct = $total > 0 ? round($sent / $total * 100) : 0;
         @endphp
-        <div class="grid grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
             <div class="stat-card flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#f1f5f9;">
                     <svg class="w-4.5 h-4.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
@@ -115,7 +128,66 @@
                     <div class="stat-lbl">{{ __('app.status_pending') }}</div>
                 </div>
             </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#f1f5f9;">
+                    <svg class="w-4.5 h-4.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </div>
+                <div>
+                    <div id="stat-cancelled" class="stat-val text-slate-600">{{ $cancelledCount }}</div>
+                    <div class="stat-lbl">{{ __('app.newsletter_cancelled_count') }}</div>
+                </div>
+            </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#eff6ff;">
+                    <svg class="w-4.5 h-4.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+                </div>
+                <div>
+                    <div id="stat-opened" class="stat-val text-blue-700">{{ $openedCount }}</div>
+                    <div id="stat-open-rate" class="stat-lbl">
+                        @if($emailCampaign->open_tracking_enabled)
+                            {{ __('app.newsletter_opened') }} ({{ $openRate }}%)
+                        @else
+                            {{ __('app.newsletter_tracking_disabled') }}
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:#f5f3ff;">
+                    <svg class="w-4.5 h-4.5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-9 8 3-3h11a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14z"/></svg>
+                </div>
+                <div>
+                    <div id="stat-responded" class="stat-val text-violet-700">{{ $respondedCount }}</div>
+                    <div id="stat-response-rate" class="stat-lbl">{{ __('app.newsletter_responded') }} ({{ $responseRate }}%)</div>
+                </div>
+            </div>
         </div>
+        @if($emailCampaign->response_type !== 'none')
+        <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{{ __('app.newsletter_response_results') }}</div>
+            <p class="text-sm font-semibold text-gray-700 mb-2">{{ $emailCampaign->response_question }}</p>
+            @if($responseBreakdown->isNotEmpty())
+                <div class="flex flex-wrap gap-2">
+                    @foreach($responseBreakdown as $result)
+                        @php
+                            $responseLabel = $emailCampaign->response_type === 'yes_no'
+                                ? ($result->response_value === 'yes' ? __('app.newsletter_response_yes') : __('app.newsletter_response_no'))
+                                : ($result->response_value ?: __('app.newsletter_response_message'));
+                        @endphp
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs text-violet-800">
+                            {{ $responseLabel }}
+                            <strong>{{ $result->total }}</strong>
+                        </span>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-xs text-gray-400">{{ __('app.newsletter_response_none_yet') }}</p>
+            @endif
+        </div>
+        @endif
+        @if($emailCampaign->open_tracking_enabled)
+            <p class="-mt-2 text-xs text-gray-400">{{ __('app.newsletter_open_tracking_note') }}</p>
+        @endif
 
         {{-- Progress bar + status --}}
         @if($total > 0)
@@ -128,6 +200,7 @@
                         @elseif($emailCampaign->status === 'completed') {{ __('app.status_completed') }}
                         @elseif($emailCampaign->status === 'partial_failed') {{ __('app.newsletter_completed_with_failed') }}
                         @elseif($emailCampaign->status === 'failed') {{ __('app.newsletter_failed_all') }}
+                        @elseif($emailCampaign->status === 'cancelled') {{ __('app.status_cancelled') }}
                         @else {{ $emailCampaign->status }}
                         @endif
                     </span>
@@ -196,6 +269,8 @@
                                 <th class="text-left px-4 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_recipients') }}</th>
                                 <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_type') }}</th>
                                 <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.status') }}</th>
+                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_opened') }}</th>
+                                <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_responded') }}</th>
                                 <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_time') }}</th>
                             </tr>
                         </thead>
@@ -215,7 +290,7 @@
                                     @elseif($recipient->peer_type === 'employer')
                                         <span class="peer-badge-em">Employer</span>
                                     @else
-                                        <span class="text-gray-400 text-xs">—</span>
+                                        <span class="text-gray-500 text-xs">{{ __('app.newsletter_manual') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 text-center">
@@ -229,8 +304,37 @@
                                             <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                             {{ __('app.status_failed') }}
                                         </span>
+                                    @elseif($recipient->status === 'processing')
+                                        <span class="status-processing">{{ __('app.status_sending') }}</span>
+                                    @elseif($recipient->status === 'cancelled')
+                                        <span class="status-cancelled">{{ __('app.status_cancelled') }}</span>
                                     @else
                                         <span class="status-pending">{{ __('app.status_pending') }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-3 text-center text-xs whitespace-nowrap">
+                                    @if($recipient->opened_at)
+                                        <span class="font-medium text-blue-700">{{ $recipient->opened_at->format('d M Y, H:i') }}</span>
+                                    @elseif($emailCampaign->open_tracking_enabled)
+                                        <span class="text-gray-400">{{ __('app.newsletter_not_opened') }}</span>
+                                    @else
+                                        <span class="text-gray-300">—</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-3 text-xs min-w-48">
+                                    @if($recipient->responded_at)
+                                        @php
+                                            $responseLabel = $emailCampaign->response_type === 'yes_no'
+                                                ? ($recipient->response_value === 'yes' ? __('app.newsletter_response_yes') : __('app.newsletter_response_no'))
+                                                : ($recipient->response_value ?: __('app.newsletter_response_message'));
+                                        @endphp
+                                        <div class="font-semibold text-violet-700">{{ $responseLabel }}</div>
+                                        @if($recipient->response_message)
+                                            <div class="mt-1 max-w-xs whitespace-pre-wrap text-gray-600">{{ Str::limit($recipient->response_message, 220) }}</div>
+                                        @endif
+                                        <div class="mt-1 text-gray-400">{{ $recipient->responded_at->format('d M Y, H:i') }}</div>
+                                    @else
+                                        <span class="text-gray-400">{{ __('app.newsletter_not_responded') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 text-xs text-gray-400 whitespace-nowrap">
@@ -258,13 +362,30 @@
             completed: @json(__('app.status_completed')),
             partialFailed: @json(__('app.newsletter_completed_with_failed')),
             failedAll: @json(__('app.newsletter_failed_all')),
+            opened: @json(__('app.newsletter_opened')),
+            responded: @json(__('app.newsletter_responded')),
         };
         // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
-        const previewUrl = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
+        const from_name = @json($emailCampaign->from_name ?: config('mail.from.name'));
+        const sender_account_id = @json($emailCampaign->sender_account_id ?? '');
+        const type = @json($recipients->first()?->peer_type ?? 'academic');
+        const response_type = @json($emailCampaign->response_type);
+        const response_question = @json($emailCampaign->response_question);
+        const response_options = @json(implode("\n", $emailCampaign->response_options ?? []));
+        const previewUrl = '{{ route('emails.preview.post') }}';
+        const csrfToken = '{{ csrf_token() }}';
 
-        fetch(previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        fetch(previewUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: new URLSearchParams({ subject, body, from_name, sender_account_id, type, response_type, response_question, response_options }),
+        })
             .then(r => r.text())
             .then(html => {
                 const frame = document.getElementById('email-preview-frame');
@@ -286,13 +407,23 @@
         function updateUI(data) {
             const sent    = data.sent_count;
             const failed  = data.failed_count;
-            const pending = data.pending_count;
+            const pending = Number(data.pending_count || 0) + Number(data.processing_count || 0);
             const pct     = total > 0 ? Math.round(sent / total * 100) : 0;
 
             document.getElementById('stat-sent').textContent    = sent;
             document.getElementById('stat-failed').textContent  = failed;
             document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-cancelled').textContent = Number(data.cancelled_count || 0);
             document.getElementById('stat-sent-pct').textContent = `${newsletterText.sent} (${pct}%)`;
+            const opened = Number(data.opened_count || 0);
+            const responded = Number(data.responded_count || 0);
+            const engagementBase = Number(data.sent_count || 0);
+            document.getElementById('stat-opened').textContent = opened;
+            document.getElementById('stat-responded').textContent = responded;
+            if ({{ $emailCampaign->open_tracking_enabled ? 'true' : 'false' }}) {
+                document.getElementById('stat-open-rate').textContent = `${newsletterText.opened} (${engagementBase ? Math.round(opened / engagementBase * 100) : 0}%)`;
+            }
+            document.getElementById('stat-response-rate').textContent = `${newsletterText.responded} (${engagementBase ? Math.round(responded / engagementBase * 100) : 0}%)`;
 
             const fill = document.getElementById('progress-fill');
             if (fill) {
@@ -310,6 +441,7 @@
                 completed:      newsletterText.completed,
                 partial_failed: newsletterText.partialFailed,
                 failed:         newsletterText.failedAll,
+                cancelled:      @json(__('app.status_cancelled')),
             };
             if (label) label.textContent = statusMap[data.status] ?? data.status;
             if (dot) {
@@ -317,13 +449,17 @@
             }
 
             if (data.status !== 'sending') {
+                const wasSending = isSending;
                 stopPolling();
                 document.getElementById('reload-table-btn')?.classList.remove('hidden');
+                if (wasSending) {
+                    window.setTimeout(() => window.location.reload(), 500);
+                }
             }
         }
 
         function poll() {
-            fetch(progressUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            fetch(progressUrl, { cache: 'no-store', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(r => r.json())
                 .then(data => {
                     updateUI(data);

@@ -182,6 +182,7 @@ class PublicSurveyController extends Controller
                 'status'           => 'submitted',
                 'submitter_name'   => $submitterName,
                 'submitter_email'  => $submitterEmail,
+                'data_source'      => $isSelf ? 'survey_self' : 'survey_nomination',
                 'created_by'       => null,
                 'updated_by'       => null,
             ];
@@ -247,6 +248,7 @@ class PublicSurveyController extends Controller
                 'status'                 => 'submitted',
                 'submitter_name'         => $submitterName,
                 'submitter_email'        => $submitterEmail,
+                'data_source'            => $isSelf ? 'survey_self' : 'survey_nomination',
                 'created_by'             => null,
                 'updated_by'             => null,
             ];

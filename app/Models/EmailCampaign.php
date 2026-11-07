@@ -9,7 +9,15 @@ class EmailCampaign extends Model
 {
     protected $fillable = [
         'subject',
+        'subject_prefix',
         'body',
+        'footer_language',
+        'from_name',
+        'sender_account_id',
+        'open_tracking_enabled',
+        'response_type',
+        'response_question',
+        'response_options',
         'status',
         'recipient_count',
         'sent_count',
@@ -20,6 +28,8 @@ class EmailCampaign extends Model
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'open_tracking_enabled' => 'boolean',
+        'response_options' => 'array',
     ];
 
     protected static function booted(): void

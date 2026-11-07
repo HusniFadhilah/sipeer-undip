@@ -1,5 +1,17 @@
 <?php
 
+$newsletterSmtp = static fn (string $prefix): array => [
+    'transport' => 'smtp',
+    'scheme' => 'smtp',
+    'host' => env($prefix . '_HOST', 'smtp.office365.com'),
+    'port' => env($prefix . '_PORT', 587),
+    'username' => env($prefix . '_USERNAME'),
+    'password' => env($prefix . '_PASSWORD'),
+    'require_tls' => true,
+    'timeout' => env('MAIL_TIMEOUT', 10),
+    'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+];
+
 return [
 
     /*
@@ -36,6 +48,9 @@ return [
     */
 
     'mailers' => [
+
+        'newsletter_academic' => $newsletterSmtp('NEWSLETTER_ACADEMIC'),
+        'newsletter_employer' => $newsletterSmtp('NEWSLETTER_EMPLOYER'),
 
         'smtp' => [
             'transport' => 'smtp',

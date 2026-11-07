@@ -7,6 +7,17 @@
 .ec-quick-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:999px; font-size:.72rem; font-weight:700; cursor:pointer; border:none; transition:all .13s; }
 .ec-var-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:5px; font-size:.72rem; font-family:monospace; font-weight:600; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; cursor:pointer; transition:background .1s; user-select:none; }
 .ec-var-chip:hover { background:#e2e8f0; }
+#email-editor-toolbar.ql-toolbar.ql-snow { border:1px solid #e2e8f0; border-radius:8px 8px 0 0; background:#f8fafc; }
+#email-editor-toolbar .ql-formats { margin-right:9px; }
+#email-editor-toolbar .ql-picker.ql-header { width:112px; }
+#email-editor-toolbar .ql-picker.ql-font { width:132px; }
+#email-editor-toolbar .ql-picker.ql-size { width:76px; }
+#email-body-editor.ql-container.ql-snow { border:1px solid #e2e8f0; border-top:0; border-radius:0 0 8px 8px; font-family:inherit; font-size:.9rem; }
+#email-body-editor .ql-editor { min-height:340px; max-height:600px; overflow-y:auto; line-height:1.65; }
+#email-body-editor .ql-editor img { max-width:100%; height:auto; }
+#email-body-editor .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
+.ec-editor-invalid .ql-editor { border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.1) !important; }
+.ec-editor-status { min-height:1rem; color:#64748b; font-size:.72rem; }
 .recip-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
 .recip-badge-ac { background:#dbeafe; color:#1d4ed8; }
 .recip-badge-em { background:#fff7ed; color:#c2410c; }
@@ -27,7 +38,7 @@
                 </div>
                 <div>
                     <h2 class="text-base font-bold text-gray-800">{{ __('app.newsletter_compose_title') }}</h2>
-                    <p class="text-xs text-gray-400 mt-0.5">{{ __('app.newsletter_from') }}: <span class="font-mono text-gray-500">{{ config('mail.from.address') }}</span></p>
+                    <p class="text-xs text-gray-400 mt-0.5">{{ __('app.newsletter_sender_by_type') }}</p>
                 </div>
             </div>
             <a href="{{ route('emails.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">
@@ -88,6 +99,9 @@
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m4-14h1m4 0h1m-6 4h1m4 0h1"/></svg>
                                         <span id="cnt-em">0</span> Employer
                                     </span>
+                                    <span id="sel-badge-custom" class="recip-badge bg-gray-100 text-gray-600 hidden">
+                                        <span id="cnt-custom">0</span> {{ __('app.newsletter_manual_badge') }}
+                                    </span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -110,7 +124,7 @@
                             data-placeholder="{{ __('app.newsletter_recipient_placeholder') }}">
                             <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
                                 @foreach($academicEmails as $r)
-                                <option value="{{ $r->id }}" data-type="academic"
+                                <option value="{{ $r->id }}" data-type="academic" data-email="{{ $r->email }}"
                                     {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' ('.$r->institution.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
@@ -118,7 +132,7 @@
                             </optgroup>
                             <optgroup label="Employer Peer ({{ $employerEmails->count() }})">
                                 @foreach($employerEmails as $r)
-                                <option value="{{ $r->id }}" data-type="employer"
+                                <option value="{{ $r->id }}" data-type="employer" data-email="{{ $r->email }}"
                                     {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' ('.$r->company.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
@@ -128,16 +142,71 @@
                         @error('recipient_ids')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
+                        <div class="mt-4">
+                            <label for="custom-recipient-emails" class="ec-label">{{ __('app.newsletter_custom_emails') }}</label>
+                            <textarea name="custom_emails" id="custom-recipient-emails" rows="3" maxlength="50000"
+                                class="ec-input" placeholder="{{ __('app.newsletter_custom_emails_placeholder') }}">{{ old('custom_emails') }}</textarea>
+                            <p class="text-xs text-gray-500 mt-1">{{ __('app.newsletter_custom_emails_hint') }}</p>
+                            @error('custom_emails')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Subject + Body --}}
                     <div class="ec-card p-5 space-y-4">
 
+                        <div>
+                            <label class="ec-label" for="sender-account">{{ __('sender.account') }}</label>
+                            <div class="flex items-stretch gap-2">
+                                <select name="sender_account_id" id="sender-account" class="ec-input min-w-0 flex-1">
+                                    <option value="">{{ __('sender.automatic') }}</option>
+                                    @foreach($senderAccounts as $savedSender)
+                                        <option value="{{ $savedSender->id }}" data-from-name="{{ $savedSender->from_name }}"
+                                            @selected((string) old('sender_account_id', $template?->sender_account_id) === (string) $savedSender->id)>
+                                            {{ $savedSender->label }} — {{ $savedSender->from_address }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @if(Auth::user()->isSuperAdmin())
+                                    <a href="{{ route('newsletter-senders.index') }}"
+                                        class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                                        style="background-color:#F37021"
+                                        aria-label="{{ __('sender.manage') }}" title="{{ __('sender.manage') }}">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.651-1.651a2.1 2.1 0 013 2.97L9.823 17.496a4.2 4.2 0 01-1.772 1.05l-3.734 1.185 1.185-3.734a4.2 4.2 0 011.05-1.772L16.862 4.487z" />
+                                        </svg>
+                                    </a>
+                                @endif
+                            </div>
+                            <p id="custom-sender-required" class="hidden text-xs text-orange-700 bg-orange-50 rounded-lg px-3 py-2 mb-2">{{ __('app.newsletter_custom_sender_required') }}</p>
+                            @error('sender_account_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                            <label class="ec-label mt-3" for="email-from-name">{{ __('app.newsletter_from_name') }}</label>
+                            <input type="text" name="from_name" id="email-from-name" maxlength="255"
+                                value="{{ old('from_name', $template?->from_name ?: config('newsletter.default_from_name', 'Universitas Diponegoro')) }}"
+                                class="ec-input" required>
+                            @error('from_name')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                            <p class="text-xs text-gray-500 mt-2">{{ __('app.newsletter_sender_by_type') }}</p>
+                            @foreach($senderAddresses as $type => $address)
+                                <p class="text-xs text-gray-500">{{ ucfirst($type) }} Peer: <span class="font-mono">{{ $address }}</span></p>
+                            @endforeach
+                            @error('sender')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
+
                         {{-- Subject --}}
+                        <div>
+                            <label class="ec-label" for="email-subject-prefix">{{ __('app.newsletter_subject_prefix') }}</label>
+                            <input type="text" name="subject_prefix" id="email-subject-prefix" maxlength="100"
+                                value="{{ $templateSubjectPrefix }}"
+                                placeholder="{{ __('app.newsletter_subject_prefix_placeholder') }}"
+                                class="ec-input">
+                            <p class="text-xs text-gray-500 mt-1">{{ __('app.newsletter_subject_prefix_hint') }}</p>
+                            @error('subject_prefix')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                         <div>
                             <label class="ec-label" for="email-subject">{{ __('app.newsletter_subject_email') }}</label>
                             <input type="text" name="subject" id="email-subject"
-                                value="{{ old('subject', $template?->subject) }}"
+                                value="{{ $templateSubject }}"
                                 placeholder="{{ __('app.newsletter_subject_placeholder') }}"
                                 class="ec-input" required>
                             @error('subject')
@@ -148,21 +217,102 @@
                         {{-- Body --}}
                         <div>
                             <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                                <label class="ec-label mb-0" for="email-body">{{ __('app.newsletter_body') }}</label>
+                                <label class="ec-label mb-0">{{ __('app.newsletter_body') }}</label>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs text-gray-400">{{ __('app.newsletter_variables') }}</span>
                                     <button type="button" class="ec-var-chip" data-var="{name}" title="{{ __('app.newsletter_var_name_title') }}">{name}</button>
                                     <button type="button" class="ec-var-chip" data-var="{type}" title="{{ __('app.newsletter_var_type_title') }}">{type}</button>
                                 </div>
                             </div>
-                            <textarea name="body" id="email-body" rows="16"
+                            <div id="email-editor-toolbar" class="ql-toolbar ql-snow hidden" role="toolbar" aria-label="{{ __('app.newsletter_editor_toolbar') }}">
+                                <span class="ql-formats">
+                                    <select class="ql-font" aria-label="{{ __('newsletter_template.font_family') }}">
+                                        <option value="Arial" selected>Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option>
+                                    </select>
+                                    <select class="ql-size" aria-label="{{ __('newsletter_template.font_size') }}">
+                                        <option value="10px">10</option><option value="12px">12</option><option value="14px" selected>14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option>
+                                    </select>
+                                </span>
+                                <span class="ql-formats">
+                                    <select class="ql-header" aria-label="{{ __('app.newsletter_editor_heading') }}">
+                                        <option selected></option>
+                                        <option value="1">{{ __('app.newsletter_editor_heading') }} 1</option>
+                                        <option value="2">{{ __('app.newsletter_editor_heading') }} 2</option>
+                                        <option value="3">{{ __('app.newsletter_editor_heading') }} 3</option>
+                                    </select>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-bold" aria-label="{{ __('app.newsletter_editor_bold') }}"></button>
+                                    <button type="button" class="ql-italic" aria-label="{{ __('app.newsletter_editor_italic') }}"></button>
+                                    <button type="button" class="ql-underline" aria-label="{{ __('app.newsletter_editor_underline') }}"></button>
+                                    <button type="button" class="ql-strike" aria-label="{{ __('app.newsletter_editor_strike') }}"></button>
+                                    <select class="ql-color" aria-label="Warna teks"><option selected></option><option value="#0f172a"></option><option value="#334155"></option><option value="#f37021"></option><option value="#2563eb"></option><option value="#15803d"></option><option value="#dc2626"></option></select>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-list" value="ordered" aria-label="{{ __('app.newsletter_editor_numbered') }}"></button>
+                                    <button type="button" class="ql-list" value="bullet" aria-label="{{ __('app.newsletter_editor_bullets') }}"></button>
+                                    <button type="button" class="ql-blockquote" aria-label="{{ __('app.newsletter_editor_quote') }}"></button>
+                                </span>
+                                <span class="ql-formats">
+                                    <button type="button" class="ql-link" aria-label="{{ __('app.newsletter_editor_link') }}"></button>
+                                    <button type="button" class="ql-image" aria-label="{{ __('app.newsletter_editor_image') }}"></button>
+                                    <button type="button" class="ql-clean" aria-label="{{ __('app.newsletter_editor_clear') }}"></button>
+                                </span>
+                            </div>
+                            <div id="email-body-editor" class="hidden" role="textbox" aria-multiline="true" aria-label="{{ __('app.newsletter_body') }}"
+                                data-placeholder="{{ __('app.newsletter_body_placeholder') }}"
+                                data-upload-url="{{ route('emails.editor-images.store') }}"
+                                data-image-uploading="{{ __('app.newsletter_editor_uploading_image') }}"
+                                data-image-error="{{ __('app.newsletter_editor_image_error') }}"
+                                data-image-alt-prompt="{{ __('app.newsletter_editor_image_alt_prompt') }}"></div>
+                            <input type="file" id="email-editor-image-upload" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp">
+                            <p id="email-editor-image-status" class="ec-editor-status" role="status" aria-live="polite"></p>
+                            <textarea name="body" id="email-body" rows="14"
                                 placeholder="{{ __('app.newsletter_body_placeholder') }}"
-                                class="ec-input resize-y"
-                                style="font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:.82rem;line-height:1.65;"
-                                required>{{ old('body', $template?->body) }}</textarea>
+                                class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" required>{{ old('body', $template?->body) }}</textarea>
+                            <p id="email-editor-empty-error" class="hidden text-xs text-red-500 mt-1">{{ __('app.newsletter_body_required') }}</p>
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror
+                        </div>
+
+                        {{-- Open tracking and custom recipient responses --}}
+                        <div class="border-t border-gray-100 pt-4 space-y-4">
+                            <label class="flex items-start gap-2 text-sm font-semibold text-gray-700">
+                                <input type="hidden" name="open_tracking_enabled" value="0">
+                                <input type="checkbox" name="open_tracking_enabled" value="1" @checked($openTrackingEnabled)
+                                    class="mt-0.5 rounded border-gray-300 text-orange-500 focus:ring-orange-400">
+                                <span>
+                                    {{ __('app.newsletter_track_opens') }}
+                                    <span class="block mt-1 text-xs font-normal text-gray-500">{{ __('app.newsletter_track_opens_hint') }}</span>
+                                </span>
+                            </label>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+                                <h3 class="text-sm font-bold text-gray-700">{{ __('app.newsletter_response_settings') }}</h3>
+                                <div>
+                                    <label class="ec-label" for="response-type">{{ __('app.newsletter_response_type') }}</label>
+                                    <select id="response-type" name="response_type" class="ec-input">
+                                        <option value="none" @selected($responseType === 'none')>{{ __('app.newsletter_response_none') }}</option>
+                                        <option value="yes_no" @selected($responseType === 'yes_no')>{{ __('app.newsletter_response_yes_no_type') }}</option>
+                                        <option value="options" @selected($responseType === 'options')>{{ __('app.newsletter_response_options_type') }}</option>
+                                        <option value="message" @selected($responseType === 'message')>{{ __('app.newsletter_response_message_type') }}</option>
+                                    </select>
+                                </div>
+                                <div id="response-question-wrap" class="{{ $responseType === 'none' ? 'hidden' : '' }}">
+                                    <label class="ec-label" for="response-question">{{ __('app.newsletter_response_question') }}</label>
+                                    <input id="response-question" name="response_question" value="{{ $responseQuestion }}"
+                                        placeholder="{{ __('app.newsletter_response_question_hint') }}" class="ec-input" maxlength="500">
+                                    @error('response_question')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                </div>
+                                <div id="response-options-wrap" class="{{ $responseType === 'options' ? '' : 'hidden' }}">
+                                    <label class="ec-label" for="response-options">{{ __('app.newsletter_response_options') }}</label>
+                                    <textarea id="response-options" name="response_options" rows="4" class="ec-input resize-y"
+                                        placeholder="{{ __('app.newsletter_response_option_example') }}" @disabled($responseType !== 'options')>{{ $responseOptionsText }}</textarea>
+                                    <p class="mt-1 text-xs text-gray-500">{{ __('app.newsletter_response_options_hint') }}</p>
+                                    @error('response_options')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Actions --}}
@@ -275,6 +425,7 @@
             recipientPlaceholder: @json(__('app.newsletter_recipient_placeholder')),
             noRecipientSelected: @json(__('app.newsletter_no_recipient_selected')),
             recipientSelected: @json(__('app.newsletter_recipient_selected', ['count' => ':count'])),
+            manualBreakdown: @json(__('app.newsletter_manual_breakdown', ['count' => ':count'])),
             withoutSubject: @json(__('app.newsletter_without_subject')),
             confirmTitle: @json(__('app.newsletter_send_confirm_title')),
             confirmHtml: @json(__('app.newsletter_send_confirm_html', ['count' => ':count', 'breakdown' => ':breakdown'])),
@@ -282,6 +433,8 @@
             cancelButton: @json(__('app.btn_cancel')),
             sendingButton: @json(__('app.newsletter_sending_button')),
         };
+        const initialBodyHtml = @json($initialBodyHtml);
+        window.SIPEER_NEWSLETTER_INITIAL_BODY_HTML = initialBodyHtml;
 
         // Init select2
         if ($) {
@@ -294,10 +447,24 @@
             $('#recipient-select').on('change', updateCount);
         }
 
+        function manualEmails() {
+            const field = document.getElementById('custom-recipient-emails');
+            const selected = new Set(Array.from(document.getElementById('recipient-select').selectedOptions)
+                .map(option => (option.dataset.email || '').trim().toLowerCase()));
+            const unique = new Map();
+            (field.value.match(/[^,;\s]+/g) || []).forEach(value => {
+                const email = value.trim();
+                const key = email.toLowerCase();
+                if (email && !selected.has(key) && !unique.has(key)) unique.set(key, email);
+            });
+            return Array.from(unique.values());
+        }
+
         function updateCount() {
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
-            const total = opts.length;
+            const manualCount = manualEmails().length;
+            const total = opts.length + manualCount;
             const ac = opts.filter(o => o.dataset.type === 'academic').length;
             const em = opts.filter(o => o.dataset.type === 'employer').length;
 
@@ -311,7 +478,14 @@
             else badgeAc.classList.add('hidden');
             if (em > 0) { badgeEm.classList.remove('hidden'); document.getElementById('cnt-em').textContent = em; }
             else badgeEm.classList.add('hidden');
+            const badgeCustom = document.getElementById('sel-badge-custom');
+            if (manualCount > 0) { badgeCustom.classList.remove('hidden'); document.getElementById('cnt-custom').textContent = manualCount; }
+            else badgeCustom.classList.add('hidden');
+            document.getElementById('custom-sender-required').classList.toggle('hidden', manualCount === 0 || document.getElementById('sender-account').value !== '');
         }
+
+        document.getElementById('custom-recipient-emails').addEventListener('input', updateCount);
+        document.getElementById('sender-account').addEventListener('change', updateCount);
 
         // Quick-select buttons
         document.getElementById('btn-select-academic').addEventListener('click', () => {
@@ -326,27 +500,99 @@
         });
         document.getElementById('btn-clear-all').addEventListener('click', () => {
             if ($) $('#recipient-select').val(null).trigger('change');
+            document.getElementById('custom-recipient-emails').value = '';
+            updateCount();
         });
 
-        // Variable chips insert into textarea
+        // Quill is loaded only on this page; the textarea stays as a safe fallback.
+        const editorContainer = document.getElementById('email-body-editor');
+        const bodyField = document.getElementById('email-body');
+        const editorToolbar = document.getElementById('email-editor-toolbar');
+        const emptyBodyError = document.getElementById('email-editor-empty-error');
+        let quill = null;
+
+        function syncBodyField() {
+            if (!quill) return;
+            const html = quill.getSemanticHTML();
+            const hasText = quill.getText().trim().length > 0;
+            const hasImage = Boolean(quill.root.querySelector('img'));
+            bodyField.value = hasText || hasImage ? html : '';
+            if (bodyField.value) emptyBodyError.classList.add('hidden');
+        }
+
+        window.addEventListener('newsletter-editor:ready', event => {
+            quill = event.detail.quill;
+            editorContainer.classList.remove('hidden');
+            editorToolbar.classList.remove('hidden');
+            bodyField.classList.add('hidden');
+            bodyField.removeAttribute('required');
+            quill.root.addEventListener('blur', () => {
+                syncBodyField();
+                if (!document.getElementById('preview-frame').classList.contains('hidden')) loadPreview('preview-frame');
+            });
+            syncBodyField();
+        });
+        window.addEventListener('newsletter-editor:change', syncBodyField);
+
+        // Variable chips insert at the active editor/textarea caret.
         document.querySelectorAll('.ec-var-chip').forEach(chip => {
+            chip.addEventListener('mousedown', event => event.preventDefault());
             chip.addEventListener('click', () => {
-                const textarea = document.getElementById('email-body');
                 const val = chip.dataset.var;
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                textarea.value = textarea.value.slice(0, start) + val + textarea.value.slice(end);
-                textarea.selectionStart = textarea.selectionEnd = start + val.length;
-                textarea.focus();
+                if (quill) {
+                    const range = quill.getSelection(true);
+                    const index = range?.index ?? Math.max(0, quill.getLength() - 1);
+                    quill.insertText(index, val, 'user');
+                    quill.setSelection(index + val.length, 0, 'silent');
+                    syncBodyField();
+                    return;
+                }
+                const start = bodyField.selectionStart;
+                const end = bodyField.selectionEnd;
+                bodyField.value = bodyField.value.slice(0, start) + val + bodyField.value.slice(end);
+                bodyField.selectionStart = bodyField.selectionEnd = start + val.length;
+                bodyField.focus();
             });
         });
 
+        const responseTypeField = document.getElementById('response-type');
+        const responseQuestionWrap = document.getElementById('response-question-wrap');
+        const responseQuestionField = document.getElementById('response-question');
+        const responseOptionsWrap = document.getElementById('response-options-wrap');
+        const responseOptionsField = document.getElementById('response-options');
+        function updateResponseFields() {
+            const type = responseTypeField.value;
+            const enabled = type !== 'none';
+            const customOptions = type === 'options';
+            responseQuestionWrap.classList.toggle('hidden', !enabled);
+            responseQuestionField.required = enabled;
+            responseOptionsWrap.classList.toggle('hidden', !customOptions);
+            responseOptionsField.disabled = !customOptions;
+            responseOptionsField.required = customOptions;
+        }
+        responseTypeField.addEventListener('change', updateResponseFields);
+        updateResponseFields();
+
         // Preview loader
         let previewDebounce;
+        function composedSubjectText() {
+            const prefix = document.getElementById('email-subject-prefix').value.trim();
+            const subject = document.getElementById('email-subject').value.trim() || newsletterText.withoutSubject;
+            return prefix ? `${prefix} ${subject}` : subject;
+        }
+
         function loadPreview(frameId, showSidePanel = false) {
             const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
+            const subject_prefix = document.getElementById('email-subject-prefix').value;
             const body = document.getElementById('email-body').value || '';
-            const url = '{{ route('emails.preview') }}?' + new URLSearchParams({ subject, body });
+            const from_name = document.getElementById('email-from-name').value;
+            const sender_account_id = document.getElementById('sender-account').value;
+            const type = document.querySelector('#recipient-select option:checked')?.dataset.type || 'academic';
+            const response_type = responseTypeField.value;
+            const response_question = responseQuestionField.value;
+            const response_options = responseOptionsField.value;
+            const url = '{{ route('emails.preview.post') }}';
+            const csrfToken = document.querySelector('#email-form input[name="_token"]')?.value || '';
 
             if (showSidePanel) {
                 document.getElementById('preview-placeholder').style.display = 'none';
@@ -356,8 +602,19 @@
                 loading.classList.remove('hidden');
             }
 
-            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(r => r.text())
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type, response_type, response_question, response_options }),
+            })
+                .then(r => {
+                    if (!r.ok) throw new Error('Preview request failed');
+                    return r.text();
+                })
                 .then(html => {
                     const frame = document.getElementById(frameId);
                     frame.srcdoc = html;
@@ -371,9 +628,10 @@
                 });
         }
 
-        // Auto-refresh preview on body blur
-        document.getElementById('email-body').addEventListener('blur', () => {
-            if (!document.getElementById('preview-frame').classList.contains('hidden')) {
+        // Auto-refresh preview when using the textarea fallback.
+        bodyField.addEventListener('blur', () => {
+            syncBodyField();
+            if (!quill && !document.getElementById('preview-frame').classList.contains('hidden')) {
                 loadPreview('preview-frame');
             }
         });
@@ -383,7 +641,7 @@
 
         // Preview modal
         document.getElementById('btn-preview').addEventListener('click', () => {
-            const subject = document.getElementById('email-subject').value || newsletterText.withoutSubject;
+            const subject = composedSubjectText();
             document.getElementById('modal-preview-subject').textContent = subject;
             loadPreview('modal-preview-frame');
             document.getElementById('preview-modal').classList.remove('hidden');
@@ -397,16 +655,33 @@
 
         // Confirm before send
         document.getElementById('email-form').addEventListener('submit', function(e) {
+            syncBodyField();
+            if (!bodyField.value.trim()) {
+                e.preventDefault();
+                emptyBodyError.classList.remove('hidden');
+                if (quill) { editorContainer.classList.add('ec-editor-invalid'); quill.focus(); }
+                return;
+            }
+            editorContainer.classList.remove('ec-editor-invalid');
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
-            const total = opts.length;
+            const manualCount = manualEmails().length;
+            const total = opts.length + manualCount;
             if (total === 0) { e.preventDefault(); return; }
+
+            const senderAccount = document.getElementById('sender-account');
+            if (manualCount > 0 && senderAccount.value === '') {
+                e.preventDefault();
+                document.getElementById('custom-sender-required').classList.remove('hidden');
+                senderAccount.focus();
+                return;
+            }
 
             e.preventDefault();
             const form = this;
             const ac = opts.filter(o => o.dataset.type === 'academic').length;
             const em = opts.filter(o => o.dataset.type === 'employer').length;
-            const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : ''].filter(Boolean).join(', ');
+            const breakdown = [ac ? `${ac} Academic` : '', em ? `${em} Employer` : '', manualCount ? newsletterText.manualBreakdown.replace(':count', manualCount) : ''].filter(Boolean).join(', ');
 
             Swal.fire({
                 title: newsletterText.confirmTitle,
@@ -461,6 +736,11 @@
 
         addAttachmentBtn.addEventListener('click', addAttachmentRow);
         addAttachmentRow();
+        const senderAccountSelect = document.getElementById('sender-account');
+        const defaultSenderName = document.getElementById('email-from-name').value;
+        senderAccountSelect.addEventListener('change', () => {
+            document.getElementById('email-from-name').value = senderAccountSelect.selectedOptions[0]?.dataset.fromName || defaultSenderName;
+        });
     })();
     </script>
 </x-app-layout>

@@ -43,6 +43,18 @@ return [
     'source_faculty'            => 'Source Faculty',
     'created_at'                => 'Created',
     'updated_at'                => 'Updated',
+    'created_by'                => 'Created By',
+    'updated_by'                => 'Updated By',
+    'data_source'               => 'Data Source',
+    'all_data_sources'          => 'All Data Sources',
+    'unknown_person'            => 'Unknown',
+    'data_sources'              => [
+        'excel_import'       => 'Excel Import',
+        'survey_nomination'  => 'Nomination Form',
+        'survey_self'        => 'Self-Submitted Form',
+        'web_manual'         => 'Manual Web Entry',
+        'unknown'            => 'Untracked',
+    ],
 
     // Flash messages
     'created'                   => 'Peer record created successfully.',

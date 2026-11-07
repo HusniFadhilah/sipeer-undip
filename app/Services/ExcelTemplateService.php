@@ -51,7 +51,10 @@ class ExcelTemplateService
             ImportColumnSetting::contextFor($peerType, 'excel')
         );
         $isRequired = fn(string $key): bool => (bool) ($requiredMap[$key] ?? true);
-        $titleLastColumn = $peerType === 'employer' ? self::EMPLOYER_LAST_COLUMN : self::ACADEMIC_LAST_COLUMN;
+        $isExport = $records !== null;
+        $titleLastColumn = $peerType === 'employer'
+            ? ($isExport ? 'Y' : self::EMPLOYER_LAST_COLUMN)
+            : ($isExport ? 'X' : self::ACADEMIC_LAST_COLUMN);
 
         $book = new Spreadsheet();
         $book->getProperties()
@@ -198,7 +201,6 @@ class ExcelTemplateService
         $ws->getTabColor()->setRGB('F37021');
         $ws->getDefaultRowDimension()->setRowHeight(20);
 
-        $isExport = $records !== null;
         $peerTypeLabel = ucfirst($peerType) . ' Peer';
         $documentLabel = $isExport
             ? __('excel_template.template_export_label', ['label' => $peerTypeLabel])
@@ -269,7 +271,7 @@ class ExcelTemplateService
                 'S' => [__('peer.position') . $otherSuffix,  false, 26],
                 'T' => [__('peer.industry') . $otherSuffix,  false, 26],
             ];
-            $titleLastColumn = self::EMPLOYER_LAST_COLUMN;
+            $titleLastColumn = $isExport ? 'Y' : self::EMPLOYER_LAST_COLUMN;
         } else {
             $columns = [
                 'A' => [__('peer.year'),              $isRequired('year'),             10],
@@ -292,7 +294,23 @@ class ExcelTemplateService
                 'R' => [__('peer.faculty_contact_person'), false,   22],
                 'S' => [__('peer.job_title') . $otherSuffix, false, 26],
             ];
-            $titleLastColumn = self::ACADEMIC_LAST_COLUMN;
+            $titleLastColumn = $isExport ? 'X' : self::ACADEMIC_LAST_COLUMN;
+        }
+
+        if ($isExport) {
+            $auditColumnStart = $peerType === 'employer' ? 21 : 20;
+            $auditColumns = [
+                __('peer.data_source'),
+                __('peer.created_by'),
+                __('peer.created_at'),
+                __('peer.updated_by'),
+                __('peer.updated_at'),
+            ];
+
+            foreach ($auditColumns as $offset => $label) {
+                $column = Coordinate::stringFromColumnIndex($auditColumnStart + $offset);
+                $columns[$column] = [$label, false, $offset === 0 ? 24 : 22];
+            }
         }
 
         // ── Draw header row ────────────────────────────────
@@ -459,6 +477,18 @@ class ExcelTemplateService
                         $record->job_title_other,
                     ];
                 }
+
+                if ($isExport) {
+                    array_push(
+                        $rowData,
+                        $record->dataSourceLabel(),
+                        $record->createdByDisplayName(),
+                        $record->created_at?->format('Y-m-d H:i:s'),
+                        $record->hasBeenUpdated() ? $record->updatedByDisplayName() : '',
+                        $record->hasBeenUpdated() ? $record->updated_at?->format('Y-m-d H:i:s') : ''
+                    );
+                }
+
                 $ws->fromArray($rowData, null, "A{$row}");
 
                 if ($row % 2 === 0) {

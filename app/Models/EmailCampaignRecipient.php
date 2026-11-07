@@ -8,6 +8,7 @@ class EmailCampaignRecipient extends Model
 {
     protected $fillable = [
         'email_campaign_id',
+        'sender_account_id',
         'peer_record_id',
         'peer_type',
         'recipient_name',
@@ -15,10 +16,17 @@ class EmailCampaignRecipient extends Model
         'status',
         'error_message',
         'sent_at',
+        'tracking_token',
+        'opened_at',
+        'responded_at',
+        'response_value',
+        'response_message',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'opened_at' => 'datetime',
+        'responded_at' => 'datetime',
     ];
 
     public function campaign()

@@ -4,6 +4,7 @@
 .campaign-status-partial_failed { display:inline-flex;align-items:center;gap:4px;background:#fffbeb;color:#d97706;border:1px solid #fde68a;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
 .campaign-status-failed       { display:inline-flex;align-items:center;gap:4px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
 .campaign-status-sending      { display:inline-flex;align-items:center;gap:4px;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
+.campaign-status-cancelled    { display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
 .campaign-status-default      { display:inline-flex;align-items:center;gap:4px;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;font-size:.7rem;font-weight:700;padding:2px 10px; }
 .sent-bar { height:4px;border-radius:999px;background:#e2e8f0;overflow:hidden;width:56px; }
 .sent-fill { height:100%;border-radius:999px;background:#16a34a; }
@@ -38,6 +39,7 @@
                 <option value="partial_failed">{{ __('app.status_partial_failed') }}</option>
                 <option value="failed">{{ __('app.status_failed') }}</option>
                 <option value="sending">{{ __('app.status_sending') }}</option>
+                <option value="cancelled">{{ __('app.status_cancelled') }}</option>
             </select>
             <button type="button" id="filter-reset"
                 class="inline-flex items-center justify-center text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg px-3 py-2">
@@ -57,6 +59,9 @@
                             <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_recipients') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_sent') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_failed') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_cancelled_count') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_opened') }}</th>
+                            <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_responded') }}</th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_time') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide" data-dt-orderable="false" data-dt-searchable="false">{{ __('app.actions') }}</th>
                         </tr>
@@ -64,13 +69,14 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($campaigns as $campaign)
                         @php
-                            $statusKey = in_array($campaign->status, ['completed','partial_failed','failed','sending']) ? $campaign->status : 'default';
+                            $statusKey = in_array($campaign->status, ['completed','partial_failed','failed','sending','cancelled']) ? $campaign->status : 'default';
                             $sentPct = $campaign->recipient_count > 0 ? ($campaign->sent_count / $campaign->recipient_count * 100) : 0;
                             $statusLabel = match($campaign->status) {
                                 'completed'      => __('app.status_completed'),
                                 'partial_failed' => __('app.status_partial_failed'),
                                 'failed'         => __('app.status_failed'),
                                 'sending'        => __('app.status_sending_dots'),
+                                'cancelled'      => __('app.status_cancelled'),
                                 default          => $campaign->status ?? '—',
                             };
                         @endphp
@@ -81,7 +87,7 @@
                             <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
                                 {{ $campaign->creator?->name ?? '—' }}
                             </td>
-                            <td class="px-3 py-3 text-center" data-order="{{ $campaign->status }}">
+                            <td class="px-3 py-3 text-center" data-order="{{ $campaign->status }}" data-search="{{ $campaign->status }}">
                                 <span class="campaign-status-{{ $statusKey }}">
                                     @if($campaign->status === 'completed')
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
@@ -105,6 +111,19 @@
                                 </div>
                             </td>
                             <td class="px-3 py-3 text-center font-mono font-semibold {{ $campaign->failed_count > 0 ? 'text-red-600' : 'text-gray-300' }}">{{ $campaign->failed_count }}</td>
+                            <td class="px-3 py-3 text-center font-mono font-semibold {{ $campaign->cancelled_count > 0 ? 'text-slate-600' : 'text-gray-300' }}">{{ $campaign->cancelled_count }}</td>
+                            <td class="px-3 py-3 text-center whitespace-nowrap" data-order="{{ $campaign->opened_count }}">
+                                @if($campaign->open_tracking_enabled)
+                                    <span class="font-mono font-semibold text-blue-700">{{ $campaign->opened_count }}</span>
+                                    <span class="text-xs text-gray-400">({{ $campaign->sent_count ? round($campaign->opened_count / $campaign->sent_count * 100) : 0 }}%)</span>
+                                @else
+                                    <span class="text-gray-300">—</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-3 text-center whitespace-nowrap" data-order="{{ $campaign->responded_count }}">
+                                <span class="font-mono font-semibold text-violet-700">{{ $campaign->responded_count }}</span>
+                                <span class="text-xs text-gray-400">({{ $campaign->sent_count ? round($campaign->responded_count / $campaign->sent_count * 100) : 0 }}%)</span>
+                            </td>
                             <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap" data-order="{{ ($campaign->sent_at ?? $campaign->created_at)->timestamp }}">
                                 {{ ($campaign->sent_at ?? $campaign->created_at)->format('d M Y') }}<br>
                                 <span class="text-gray-400">{{ ($campaign->sent_at ?? $campaign->created_at)->format('H:i') }}</span>
@@ -121,6 +140,16 @@
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                         {{ __('app.newsletter_resend') }}
                                     </a>
+                                    @if($campaign->status !== 'sending' && $campaign->processing_count === 0)
+                                    <form method="POST" action="{{ route('emails.destroy', $campaign) }}" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" onclick="swalDelete(this.closest('form'), @json(__('app.newsletter_delete_confirm')))"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+                                            {{ __('app.newsletter_delete') }}
+                                        </button>
+                                    </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
