@@ -403,4 +403,13 @@ Route::get('/{locale}/{any}', function (string $locale, string $any) {
     return redirect('/' . $any . ($qs ? '?' . $qs : ''));
 })->where(['locale' => 'id|en', 'any' => '.*']);
 
+// Route::get('migrateseed', function () {
+//         Illuminate\Support\Facades\Artisan::call(
+//         'migrate',
+//         array(
+//             '--path' => 'database/migrations/2026_11_06_000004_create_newsletter_sender_accounts.php'
+//         )
+//     );
+// });
+
 require __DIR__.'/auth.php';
