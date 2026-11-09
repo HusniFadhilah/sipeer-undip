@@ -135,7 +135,7 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
     overflow-x:hidden;
 }
 #sp-topbar {
-    position:sticky; top:0; z-index:30;
+    position:sticky; top:0; z-index:2000;
     background:#fff; border-bottom:1px solid #e5e9f0;
     height:58px; padding:0 24px;
     display:flex; align-items:center; justify-content:space-between;
