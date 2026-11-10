@@ -119,7 +119,7 @@
                                 </button>
                             </div>
                         </div>
-                        <select name="recipient_ids[]" id="recipient-select" multiple
+                        <select name="recipient_ids[]" id="recipient-select" multiple data-filter-multiple
                             class="w-full border border-gray-300 rounded-lg text-sm"
                             data-placeholder="{{ __('app.newsletter_recipient_placeholder') }}">
                             <optgroup label="Academic Peer ({{ $academicEmails->count() }})">

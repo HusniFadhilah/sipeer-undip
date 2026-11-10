@@ -1,6 +1,13 @@
 <x-app-layout :title="__('sender.title')">
     <div class="space-y-5 max-w-5xl">
         <div>
+            <a href="{{ route('admin.dashboard') }}"
+                class="mb-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-600 shadow-sm transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-offset-2">
+                <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7M8 12h13" />
+                </svg>
+                {{ __('app.lbl_back') }}
+            </a>
             <h2 class="text-xl font-bold">{{ __('sender.title') }}</h2>
             <p class="text-sm text-gray-500 mt-1">{{ __('sender.description') }}</p>
         </div>
