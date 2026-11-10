@@ -96,7 +96,7 @@ class EmailController extends Controller
         $responseOptionsText = old('response_options', implode("\n", $template?->response_options ?? []));
         $openTrackingEnabled = (bool) old('open_tracking_enabled', true);
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
