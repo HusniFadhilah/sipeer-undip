@@ -79,6 +79,12 @@
             <span>{!! __('app.newsletter_retried', ['count' => '<strong>'.session('retried').'</strong>']) !!}</span>
         </div>
         @endif
+        @if(session('added_recipient'))
+        <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-green-800">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>{{ __('app.newsletter_add_recipient_success', ['email' => session('added_recipient')]) }}</span>
+        </div>
+        @endif
         @if($emailCampaign->status === 'sending')
         <p class="text-xs text-slate-500">{{ __('app.newsletter_cancel_help') }}</p>
         @endif
@@ -256,6 +262,13 @@
                         <span class="text-sm font-semibold text-gray-700">{{ __('app.newsletter_recipient_list') }}</span>
                         <div class="flex items-center gap-2">
                             <span class="text-xs text-gray-400">{{ __('app.newsletter_total_recipients', ['count' => $recipients->total()]) }}</span>
+                            @if($emailCampaign->status !== 'sending' && $pendingCount === 0 && $senderAccounts->isNotEmpty())
+                            <button type="button" id="open-add-recipient-modal"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>
+                                {{ __('app.newsletter_add_recipient') }}
+                            </button>
+                            @endif
                             <button id="reload-table-btn" onclick="location.reload()"
                                 class="hidden text-xs text-blue-600 hover:underline flex items-center gap-1">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -353,8 +366,91 @@
         </div>
     </div>
 
+    @if($senderAccounts->isEmpty())
+    <p class="-mt-2 text-xs text-gray-400">{{ __('app.newsletter_add_recipient_sender_missing') }}</p>
+    @endif
+
+    {{-- Add one additional recipient to this existing campaign. --}}
+    <div id="add-recipient-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center overflow-y-auto bg-slate-900/50 p-4" style="z-index:1000;" aria-hidden="true">
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="add-recipient-modal-title">
+            <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
+                <div>
+                    <h3 id="add-recipient-modal-title" class="text-lg font-bold text-slate-800">{{ __('app.newsletter_add_recipient_title') }}</h3>
+                    <p class="mt-1 text-sm text-slate-500">{{ __('app.newsletter_add_recipient_help') }}</p>
+                </div>
+                <button type="button" data-close-add-recipient-modal aria-label="{{ __('app.newsletter_add_recipient_cancel') }}" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ route('emails.recipients.store', $emailCampaign) }}" class="space-y-4 px-6 py-5">
+                @csrf
+                @error('campaign')
+                <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ $message }}</div>
+                @enderror
+                <div>
+                    <label for="recipient_name" class="mb-1.5 block text-sm font-medium text-slate-700">{{ __('app.newsletter_add_recipient_name') }}</label>
+                    <input id="recipient_name" name="recipient_name" type="text" maxlength="255" value="{{ old('recipient_name') }}"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                    @error('recipient_name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="recipient_email" class="mb-1.5 block text-sm font-medium text-slate-700">{{ __('app.newsletter_add_recipient_email') }}</label>
+                    <input id="recipient_email" name="recipient_email" type="email" maxlength="255" required value="{{ old('recipient_email') }}" autocomplete="email"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                    @error('recipient_email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="sender_account_id" class="mb-1.5 block text-sm font-medium text-slate-700">{{ __('app.newsletter_add_recipient_sender') }}</label>
+                    <select id="sender_account_id" name="sender_account_id" required
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                        @foreach($senderAccounts as $senderAccount)
+                        <option value="{{ $senderAccount->id }}" @selected((string) old('sender_account_id', $defaultSenderAccountId) === (string) $senderAccount->id)>
+                            {{ $senderAccount->label }} &lt;{{ $senderAccount->from_address }}&gt;
+                        </option>
+                        @endforeach
+                    </select>
+                    @error('sender_account_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+                    <button type="button" data-close-add-recipient-modal class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">{{ __('app.newsletter_add_recipient_cancel') }}</button>
+                    <button type="submit" class="rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2">{{ __('app.newsletter_add_recipient_submit') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
     (() => {
+        // ── Add recipient modal ──────────────────────────────────────
+        const addRecipientModal = document.getElementById('add-recipient-modal');
+        const addRecipientOpenButton = document.getElementById('open-add-recipient-modal');
+        const closeAddRecipientModal = () => {
+            if (!addRecipientModal) return;
+            addRecipientModal.classList.add('hidden');
+            addRecipientModal.classList.remove('flex');
+            addRecipientModal.setAttribute('aria-hidden', 'true');
+        };
+        const openAddRecipientModal = () => {
+            if (!addRecipientModal) return;
+            addRecipientModal.classList.remove('hidden');
+            addRecipientModal.classList.add('flex');
+            addRecipientModal.setAttribute('aria-hidden', 'false');
+            window.setTimeout(() => document.getElementById('recipient_email')?.focus(), 0);
+        };
+        addRecipientOpenButton?.addEventListener('click', openAddRecipientModal);
+        addRecipientModal?.querySelectorAll('[data-close-add-recipient-modal]').forEach(button => {
+            button.addEventListener('click', closeAddRecipientModal);
+        });
+        addRecipientModal?.addEventListener('click', event => {
+            if (event.target === addRecipientModal) closeAddRecipientModal();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeAddRecipientModal();
+        });
+        @if($errors->has('campaign') || $errors->has('recipient_name') || $errors->has('recipient_email') || $errors->has('sender_account_id'))
+        openAddRecipientModal();
+        @endif
+
         const newsletterText = {
             previewUnavailable: @json(__('app.newsletter_preview_unavailable')),
             sent: @json(__('app.newsletter_sent')),

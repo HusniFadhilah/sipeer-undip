@@ -347,6 +347,13 @@ class EmailController extends Controller
     public function show(EmailCampaign $emailCampaign)
     {
         $emailCampaign->load('creator', 'attachments');
+        $senderAccounts = NewsletterSenderAccount::query()
+            ->where('is_active', true)
+            ->orderBy('label')
+            ->get(['id', 'label', 'from_address']);
+        $defaultSenderAccountId = $senderAccounts->contains('id', $emailCampaign->sender_account_id)
+            ? $emailCampaign->sender_account_id
+            : $senderAccounts->first()?->id;
 
         $openedCount = $emailCampaign->recipients()->whereNotNull('opened_at')->count();
         $respondedCount = $emailCampaign->recipients()->whereNotNull('responded_at')->count();
@@ -367,7 +374,74 @@ class EmailController extends Controller
             ->orderBy('recipient_name')
             ->paginate(50);
 
-        return view('emails.show', compact('emailCampaign', 'recipients', 'openedCount', 'respondedCount', 'cancelledCount', 'pendingCount', 'openRate', 'responseRate', 'responseBreakdown'));
+        return view('emails.show', compact('emailCampaign', 'recipients', 'openedCount', 'respondedCount', 'cancelledCount', 'pendingCount', 'openRate', 'responseRate', 'responseBreakdown', 'senderAccounts', 'defaultSenderAccountId'));
+    }
+
+    public function addRecipient(Request $request, EmailCampaign $emailCampaign)
+    {
+        $validated = $request->validate([
+            'recipient_name' => ['nullable', 'string', 'max:255'],
+            'recipient_email' => ['required', 'email:rfc', 'max:255'],
+            'sender_account_id' => ['required', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
+        ], [
+            'recipient_email.required' => __('app.newsletter_add_recipient_email_required'),
+            'recipient_email.email' => __('app.newsletter_add_recipient_email_invalid'),
+            'sender_account_id.required' => __('app.newsletter_custom_sender_required'),
+            'sender_account_id.exists' => __('app.newsletter_custom_sender_required'),
+        ]);
+
+        $email = mb_strtolower(trim($validated['recipient_email']));
+        $name = trim((string) ($validated['recipient_name'] ?? ''));
+
+        $recipient = DB::transaction(function () use ($emailCampaign, $email, $name, $validated) {
+            $campaign = EmailCampaign::query()
+                ->whereKey($emailCampaign->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($campaign->status === 'sending' || $campaign->recipients()->whereIn('status', ['pending', 'processing'])->exists()) {
+                throw ValidationException::withMessages([
+                    'campaign' => __('app.newsletter_add_recipient_campaign_sending'),
+                ]);
+            }
+
+            $alreadyAdded = $campaign->recipients()
+                ->whereRaw('LOWER(recipient_email) = ?', [$email])
+                ->exists();
+            if ($alreadyAdded) {
+                throw ValidationException::withMessages([
+                    'recipient_email' => __('app.newsletter_add_recipient_duplicate'),
+                ]);
+            }
+
+            $recipient = EmailCampaignRecipient::create([
+                'email_campaign_id' => $campaign->id,
+                'sender_account_id' => (int) $validated['sender_account_id'],
+                'peer_record_id' => null,
+                'peer_type' => null,
+                'recipient_name' => $name !== '' ? $name : null,
+                'recipient_email' => $email,
+                'status' => 'pending',
+                'tracking_token' => Str::random(64),
+            ]);
+
+            $campaign->update([
+                'recipient_count' => $campaign->recipients()->count(),
+                'status' => 'sending',
+            ]);
+
+            AuditLogService::log('add_newsletter_recipient', 'EmailCampaign', $campaign->id, [
+                'recipient_id' => $recipient->id,
+                'sender_account_id' => (int) $validated['sender_account_id'],
+            ]);
+
+            return $recipient;
+        });
+
+        SendPeerEmailJob::dispatch($recipient, $emailCampaign->subject, $emailCampaign->body);
+
+        return redirect()->route('emails.show', $emailCampaign)
+            ->with('added_recipient', $email);
     }
 
     public function progress(EmailCampaign $emailCampaign)

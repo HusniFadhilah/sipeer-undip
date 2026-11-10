@@ -239,6 +239,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
         Route::post('/emails/editor-images', [EmailController::class, 'uploadEditorImage'])->name('emails.editor-images.store');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
+        Route::post('/emails/{emailCampaign}/recipients', [EmailController::class, 'addRecipient'])->name('emails.recipients.store');
         Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');
         Route::post('/emails/{emailCampaign}/retry', [EmailController::class, 'retryFailed'])->name('emails.retry');
         Route::post('/emails/{emailCampaign}/cancel', [EmailController::class, 'cancel'])->name('emails.cancel');
