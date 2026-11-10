@@ -168,7 +168,7 @@
                                 </select>
                                 @if(Auth::user()->isSuperAdmin())
                                     <a href="{{ route('newsletter-senders.index') }}"
-                                        class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-orange-300"
+                                        class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-orange-300 px-2"
                                         style="background-color:#F37021"
                                         aria-label="{{ __('sender.manage') }}" title="{{ __('sender.manage') }}">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
