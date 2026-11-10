@@ -83,7 +83,11 @@ class EmailController extends Controller
             $savedSubjectPrefix !== '' ? $savedSubjectPrefix : config('newsletter.default_subject_prefix', '[DIPONEGORO]')
         );
 
-        $initialBody = $request->session()->getOldInput('body', $template?->body ?? '');
+        $defaultGreeting = '<p>' . e(__('app.newsletter_default_greeting')) . '</p><p><br></p>';
+        $defaultBody = is_string($template?->body) && trim($template->body) !== ''
+            ? $template->body
+            : $defaultGreeting;
+        $initialBody = $request->session()->getOldInput('body', $defaultBody);
         $initialBodyHtml = $bodyFormatter->formatForEditor((string) $initialBody);
         $senderAddresses = app(NewsletterSender::class)->addresses();
         $senderAccounts = NewsletterSenderAccount::where('is_active', true)->orderBy('label')->get(['id', 'label', 'from_address', 'from_name']);

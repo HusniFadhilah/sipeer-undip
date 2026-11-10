@@ -1,8 +1,5 @@
 {{ $headerText }}
 
-{{ $badgeText }}
-{{ $greetingText }}
-
 {{ $emailBodyText }}
 
 @if($responseUrl && $responseType !== 'none')

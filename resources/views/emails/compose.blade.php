@@ -269,7 +269,7 @@
                             <p id="email-editor-image-status" class="ec-editor-status" role="status" aria-live="polite"></p>
                             <textarea name="body" id="email-body" rows="14"
                                 placeholder="{{ __('app.newsletter_body_placeholder') }}"
-                                class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" required>{{ old('body', $template?->body) }}</textarea>
+                                class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" required>{{ old('body', $initialBody) }}</textarea>
                             <p id="email-editor-empty-error" class="hidden text-xs text-red-500 mt-1">{{ __('app.newsletter_body_required') }}</p>
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>

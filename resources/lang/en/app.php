@@ -213,6 +213,7 @@ return [
     'newsletter_subject_prefix_hint'    => 'This is placed before the email subject. Example: [Action required]: Email subject.',
     'newsletter_subject_prefix_too_long' => 'The prefix and subject together cannot exceed 255 characters.',
     'newsletter_body'                   => 'Email Body',
+    'newsletter_default_greeting'       => 'Dear Sir/Madam,',
     'newsletter_variables'              => 'Variables:',
     'newsletter_var_name_title'         => 'Recipient name',
     'newsletter_var_type_title'         => 'Peer type (Academic/Employer)',

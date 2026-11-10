@@ -36,23 +36,6 @@
             @method('PUT')
 
             <section class="nt-card space-y-4">
-                <h3 class="font-bold text-slate-800">{{ __('newsletter_template.text_section') }}</h3>
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div>
-                        <label class="nt-label" for="badge-text">{{ __('newsletter_template.badge_text') }}</label>
-                        <input id="badge-text" name="badge_text" class="nt-input" maxlength="100" value="{{ old('badge_text', $templateSettings['badge_text']) }}">
-                        @error('badge_text')<p class="nt-help text-red-600">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label class="nt-label" for="greeting-template">{{ __('newsletter_template.greeting_template') }}</label>
-                        <input id="greeting-template" name="greeting_template" class="nt-input" maxlength="255" required value="{{ old('greeting_template', $templateSettings['greeting_template']) }}">
-                        <p class="nt-help">{{ __('newsletter_template.greeting_hint') }}</p>
-                        @error('greeting_template')<p class="nt-help text-red-600">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-            </section>
-
-            <section class="nt-card space-y-4">
                 <div>
                     <h3 class="font-bold text-slate-800">{{ __('newsletter_template.header_section') }}</h3>
                     <p class="nt-help">{{ __('newsletter_template.header_hint') }}</p>
@@ -147,7 +130,6 @@
                     </div>
                     <div><label class="nt-label" for="body-font-size">{{ __('newsletter_template.body_font_size') }}</label><input class="nt-input" id="body-font-size" name="body_font_size" type="number" min="10" max="24" required value="{{ old('body_font_size', $templateSettings['body_font_size']) }}"></div>
                     <div><label class="nt-label" for="body-text-color">{{ __('newsletter_template.body_text_color') }}</label><input class="nt-color" id="body-text-color" name="body_text_color" type="color" value="{{ old('body_text_color', $templateSettings['body_text_color']) }}"></div>
-                    <div><label class="nt-label" for="greeting-font-size">{{ __('newsletter_template.greeting_font_size') }}</label><input class="nt-input" id="greeting-font-size" name="greeting_font_size" type="number" min="10" max="28" required value="{{ old('greeting_font_size', $templateSettings['greeting_font_size']) }}"></div>
                     <div><label class="nt-label" for="accent-color">{{ __('newsletter_template.accent_color') }}</label><input class="nt-color" id="accent-color" name="accent_color" type="color" value="{{ old('accent_color', $templateSettings['accent_color']) }}"></div>
                 </div>
             </section>

@@ -213,6 +213,7 @@ return [
     'newsletter_subject_prefix_hint'    => 'Awalan ini akan diletakkan sebelum subjek email. Contoh: [Tindakan diperlukan]: Subjek email.',
     'newsletter_subject_prefix_too_long' => 'Awalan dan subjek jika digabung tidak boleh lebih dari 255 karakter.',
     'newsletter_body'                   => 'Isi Email',
+    'newsletter_default_greeting'       => 'Yth. Bapak/Ibu,',
     'newsletter_variables'              => 'Variabel:',
     'newsletter_var_name_title'         => 'Nama penerima',
     'newsletter_var_type_title'         => 'Tipe peer (Academic/Employer)',

@@ -35,10 +35,6 @@ class PeerNotificationMail extends Mailable
 
     public string $footerText;
 
-    public string $badgeText;
-
-    public string $greetingText;
-
     /** @var array<int, array{path: string, name: string, mime: ?string}> */
     public array $attachmentFiles;
 
@@ -81,10 +77,6 @@ class PeerNotificationMail extends Mailable
         $this->footerHtml = $formatter->format(strtr($this->templateSettings['footer_html_' . $footerLanguage], $tokens));
         $this->headerText = $formatter->toPlainText($this->headerHtml);
         $this->footerText = $formatter->toPlainText($this->footerHtml);
-        $this->badgeText = (string) $this->templateSettings['badge_text'];
-        $this->greetingText = strtr((string) $this->templateSettings['greeting_template'], [
-            '{name}' => $this->recipientName ?: 'Bapak/Ibu',
-        ]);
     }
 
     public function attachments(): array

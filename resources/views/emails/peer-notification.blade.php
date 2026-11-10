@@ -33,7 +33,6 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
     background: #ffffff;
     padding: 36px 32px;
 }
-.greeting { font-size: {{ (int) $templateSettings['greeting_font_size'] }}px; font-weight: 600; color: #1e293b; margin-bottom: 20px; }
 .email-body { font-family: {{ $templateSettings['body_font_stack'] }}; font-size: {{ (int) $templateSettings['body_font_size'] }}px; line-height: 1.75; color: {{ $templateSettings['body_text_color'] }}; word-break: break-word; }
 .email-body p { margin: 0 0 12px; }
 .email-body ul, .email-body ol { margin: 0 0 12px 22px; }
@@ -56,17 +55,6 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
     line-height: 1.6;
 }
 .footer a { color: {{ $templateSettings['accent_color'] }}; text-decoration: none; }
-.badge {
-    display: inline-block;
-    background: #fff4ed;
-    color: {{ $templateSettings['accent_color'] }};
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 99px;
-    border: 1px solid {{ $templateSettings['accent_color'] }};
-    margin-bottom: 20px;
-}
 </style>
 </head>
 <body>
@@ -89,12 +77,6 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
     </div>
     <div class="accent-bar" style="background:{{ $templateSettings['accent_color'] }};"></div>
     <div class="body-card">
-        @if($badgeText !== '')
-            <div class="badge" style="color:{{ $templateSettings['accent_color'] }};border-color:{{ $templateSettings['accent_color'] }};">{{ $badgeText }}</div>
-        @endif
-        <div class="greeting">
-            {{ $greetingText }}
-        </div>
         <div class="email-body">{!! $emailBody !!}</div>
         @if(($responseUrl || $responsePreview) && $responseType !== 'none')
             <div style="margin-top:24px;padding:20px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">
