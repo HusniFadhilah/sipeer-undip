@@ -14,43 +14,6 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v6
 
-      - name: Build deployment source list
-        id: sources
-        shell: bash
-        run: |
-          files=$(git ls-files \
-            | grep -Ev '^(\.github/|\.vscode/|public/assets/plugins/|public/gs/|vendor/|node_modules/|bootstrap/cache/|storage/|\.env$)' \
-            | grep -Fvx \
-              -e 'database/migrations/0001_01_01_000000_create_users_table.php' \
-              -e 'database/migrations/0001_01_01_000001_create_cache_table.php' \
-              -e 'database/migrations/0001_01_01_000002_create_jobs_table.php' \
-              -e 'database/migrations/2026_06_04_045310_create_faculties_table.php' \
-              -e 'database/migrations/2026_06_04_045311_create_broad_subjects_table.php' \
-              -e 'database/migrations/2026_06_04_045312_create_specific_subjects_table.php' \
-              -e 'database/migrations/2026_06_04_045313_create_peer_records_table.php' \
-              -e 'database/migrations/2026_06_04_045313_create_upload_batches_table.php' \
-              -e 'database/migrations/2026_06_04_045314_create_audit_logs_table.php' \
-              -e 'database/migrations/2026_06_04_045315_create_import_column_settings_table.php' \
-              -e 'database/migrations/2026_06_06_000001_create_countries_table.php' \
-              -e 'database/migrations/2026_06_06_000002_create_territories_table.php' \
-              -e 'database/migrations/2026_06_11_000001_create_faculty_downloads_table.php' \
-              -e 'database/migrations/2026_06_17_000001_create_employer_positions_table.php' \
-              -e 'database/migrations/2026_06_17_000001_create_survey_links_table.php' \
-              -e 'database/migrations/2026_06_17_000003_create_employer_industries_table.php' \
-              -e 'database/migrations/2026_06_17_000005_create_academic_job_titles_table.php' \
-              -e 'database/migrations/2026_06_19_000002_create_email_campaigns_tables.php' \
-              -e 'database/migrations/2026_06_29_000001_create_collection_targets_table.php' \
-              -e 'database/migrations/2026_07_07_150921_create_app_settings_table.php' \
-              -e 'database/migrations/2026_07_08_000002_create_email_campaign_attachments_table.php' \
-            | paste -sd, -)
-
-          if [ -z "$files" ]; then
-            echo "No deployable files found." >&2
-            exit 1
-          fi
-
-          echo "files=$files" >> "$GITHUB_OUTPUT"
-
       - name: Sync files using SFTP
         uses: appleboy/scp-action@v1
         with:
@@ -58,7 +21,8 @@ jobs:
           username: ${{ secrets.SFTP_DOLTINUKU_USERNAME }}
           password: ${{ secrets.SFTP_DOLTINUKU_PASSWORD }}
           port: 22
-          source: ${{ steps.sources.outputs.files }}
+          source: "."
           target: "/home/doltinuku/sipeer"
           overwrite: true
           rm: false
+          exclude: '["vendor/**", ".vscode/**", "public/assets/plugins/**", "public/gs/**", ".git/**", "node_modules/**"]'

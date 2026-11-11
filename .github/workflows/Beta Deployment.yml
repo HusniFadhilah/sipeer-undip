@@ -32,7 +32,6 @@ jobs:
             --exclude-glob 'node_modules/**' \
             --exclude-glob 'vendor/**' \
             --exclude-glob 'storage/**' \
-            --exclude-glob 'bootstrap/cache/**' \
             --exclude-glob '.env' \
             ./ /home/ubuntu/sipeer/
 
