@@ -45,6 +45,10 @@ return [
     'nav_survey_links'      => 'Survey Links',
     'nav_collection_targets' => 'Collection Targets',
     'nav_reset_data'        => 'Reset Data',
+    'settings_group_admin'  => 'Administration',
+    'settings_group_email'  => 'Email & Newsletter',
+    'settings_group_data'   => 'Data & Imports',
+    'settings_group_collection' => 'Collection',
 
     // Topbar / user dropdown
     'validation_failed'     => 'Validation Failed',

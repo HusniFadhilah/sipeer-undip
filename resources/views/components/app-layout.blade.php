@@ -116,6 +116,16 @@ html, body { margin:0; padding:0; height:100%; background:#f0f4f8; }
 .sp-sublink.danger:hover { background:rgba(239,68,68,.12); color:#fca5a5; }
 .sp-sublink.danger.active { background:rgba(239,68,68,.2); color:#fca5a5; }
 .sp-sublink.danger.active::before { background:#ef4444; }
+.sp-settings-group { margin:1px 0; }
+.sp-settings-group > summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:6px; cursor:pointer; list-style:none; }
+.sp-settings-group > summary::-webkit-details-marker { display:none; }
+.sp-settings-group-label { color:rgba(100,116,139,.92); font-size:.64rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; transition:color .15s; }
+.sp-settings-group-chevron { width:12px; height:12px; flex-shrink:0; color:#a0a9b8; transition:transform .15s; }
+.sp-settings-group[open] > summary .sp-settings-group-chevron { transform:rotate(180deg); }
+.sp-settings-group > summary:hover .sp-settings-group-label,
+.sp-settings-group.active > summary .sp-settings-group-label { color:#F37021; }
+.sp-settings-group-menu { display:grid; gap:1px; margin:0 0 4px 4px; padding-left:6px; border-left:1px solid #e5e7eb; }
+.sp-settings-group-menu .sp-sublink { padding:6px 8px; font-size:.73rem; }
 
 .sp-footer { flex-shrink:0; padding:8px; border-top:1px solid rgba(255,255,255,.07); }
 .sp-logout-btn {
@@ -360,7 +370,18 @@ window.SIPEER_I18N = {
             </div>
         </details>
 
-        <details class="sp-dropdown {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}" {{ request()->routeIs('audit-logs.*') || request()->routeIs('import-column-settings.*') || request()->routeIs('data-reset.*') || request()->routeIs('newsletter-senders.*') || request()->routeIs('newsletter-email-template.*') ? 'open' : '' }}>
+        @php
+            $settingsActive = request()->routeIs(
+                'audit-logs.*', 'import-column-settings.*', 'data-input-settings.*', 'duplicate-settings.*',
+                'banned-email-settings.*', 'data-reset.*', 'survey-links.*', 'downloads.*',
+                'collection-targets.*', 'newsletter-senders.*', 'newsletter-email-template.*'
+            );
+            $settingsAdminActive = request()->routeIs('audit-logs.*', 'data-reset.*');
+            $settingsEmailActive = request()->routeIs('newsletter-senders.*', 'newsletter-email-template.*', 'duplicate-settings.*', 'banned-email-settings.*');
+            $settingsDataActive = request()->routeIs('import-column-settings.*', 'data-input-settings.*', 'downloads.*');
+            $settingsCollectionActive = request()->routeIs('survey-links.*', 'collection-targets.*');
+        @endphp
+        <details class="sp-dropdown {{ $settingsActive ? 'active' : '' }}" {{ $settingsActive ? 'open' : '' }}>
             <summary>
                 <span class="sp-link sp-dropdown-toggle">
                     <span class="sp-dropdown-label">
@@ -371,15 +392,56 @@ window.SIPEER_I18N = {
                 </span>
             </summary>
             <div class="sp-dropdown-menu">
-                <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
                 @if(Auth::user()->isSuperAdmin())
-                <a href="{{ route('newsletter-senders.index') }}" class="sp-sublink {{ request()->routeIs('newsletter-senders.*') ? 'active' : '' }}">{{ __('sender.title') }}</a>
-                <a href="{{ route('newsletter-email-template.edit') }}" class="sp-sublink {{ request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}">{{ __('newsletter_template.title') }}</a>
-                <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
-                <a href="{{ route('duplicate-settings.edit') }}" class="sp-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
-                <a href="{{ route('banned-email-settings.edit') }}" class="sp-sublink {{ request()->routeIs('banned-email-settings.*') ? 'active' : '' }}">{{ __('app.nav_banned_email_settings') }}</a>
-                <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
+                    <details class="sp-settings-group {{ $settingsEmailActive ? 'active' : '' }}" {{ $settingsEmailActive ? 'open' : '' }}>
+                        <summary>
+                            <span class="sp-settings-group-label">{{ __('app.settings_group_email') }}</span>
+                            <svg class="sp-settings-group-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
+                        <div class="sp-settings-group-menu">
+                            <a href="{{ route('newsletter-senders.index') }}" class="sp-sublink {{ request()->routeIs('newsletter-senders.*') ? 'active' : '' }}">{{ __('sender.title') }}</a>
+                            <a href="{{ route('newsletter-email-template.edit') }}" class="sp-sublink {{ request()->routeIs('newsletter-email-template.*') ? 'active' : '' }}">{{ __('newsletter_template.title') }}</a>
+                            <a href="{{ route('duplicate-settings.edit') }}" class="sp-sublink {{ request()->routeIs('duplicate-settings.*') ? 'active' : '' }}">{{ __('app.nav_duplicate_settings') }}</a>
+                            <a href="{{ route('banned-email-settings.edit') }}" class="sp-sublink {{ request()->routeIs('banned-email-settings.*') ? 'active' : '' }}">{{ __('app.nav_banned_email_settings') }}</a>
+                        </div>
+                    </details>
+
+                    <details class="sp-settings-group {{ $settingsDataActive ? 'active' : '' }}" {{ $settingsDataActive ? 'open' : '' }}>
+                        <summary>
+                            <span class="sp-settings-group-label">{{ __('app.settings_group_data') }}</span>
+                            <svg class="sp-settings-group-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
+                        <div class="sp-settings-group-menu">
+                            <a href="{{ route('import-column-settings.edit') }}" class="sp-sublink {{ request()->routeIs('import-column-settings.*') ? 'active' : '' }}">{{ __('app.nav_import_settings') }}</a>
+                            <a href="{{ route('data-input-settings.edit') }}" class="sp-sublink {{ request()->routeIs('data-input-settings.*') ? 'active' : '' }}">{{ __('app.nav_data_input_settings') }}</a>
+                            <a href="{{ route('downloads.index') }}" class="sp-sublink {{ request()->routeIs('downloads.*') ? 'active' : '' }}">{{ __('app.nav_files_downloads') }}</a>
+                        </div>
+                    </details>
+
+                    <details class="sp-settings-group {{ $settingsCollectionActive ? 'active' : '' }}" {{ $settingsCollectionActive ? 'open' : '' }}>
+                        <summary>
+                            <span class="sp-settings-group-label">{{ __('app.settings_group_collection') }}</span>
+                            <svg class="sp-settings-group-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
+                        <div class="sp-settings-group-menu">
+                            <a href="{{ route('survey-links.index') }}" class="sp-sublink {{ request()->routeIs('survey-links.*') ? 'active' : '' }}">{{ __('app.nav_survey_links') }}</a>
+                            <a href="{{ route('collection-targets.index') }}" class="sp-sublink {{ request()->routeIs('collection-targets.*') ? 'active' : '' }}">{{ __('app.nav_collection_targets') }}</a>
+                        </div>
+                    </details>
                 @endif
+
+                <details class="sp-settings-group {{ $settingsAdminActive ? 'active' : '' }}" {{ $settingsAdminActive ? 'open' : '' }}>
+                    <summary>
+                        <span class="sp-settings-group-label">{{ __('app.settings_group_admin') }}</span>
+                        <svg class="sp-settings-group-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <div class="sp-settings-group-menu">
+                        <a href="{{ route('audit-logs.index') }}" class="sp-sublink {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">{{ __('app.nav_audit_log') }}</a>
+                        @if(Auth::user()->isSuperAdmin())
+                            <a href="{{ route('data-reset.index') }}" class="sp-sublink danger {{ request()->routeIs('data-reset.*') ? 'active' : '' }}">{{ __('app.nav_reset_data') }}</a>
+                        @endif
+                    </div>
+                </details>
             </div>
         </details>
         @endif

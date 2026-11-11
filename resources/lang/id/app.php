@@ -45,6 +45,10 @@ return [
     'nav_survey_links'      => 'Link Survey',
     'nav_collection_targets' => 'Target Pengumpulan',
     'nav_reset_data'        => 'Reset Data',
+    'settings_group_admin'  => 'Administrasi',
+    'settings_group_email'  => 'Email & Newsletter',
+    'settings_group_data'   => 'Data & Impor',
+    'settings_group_collection' => 'Pengumpulan',
 
     // Topbar / user dropdown
     'validation_failed'     => 'Validasi Gagal',
