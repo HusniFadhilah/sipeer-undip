@@ -12,7 +12,11 @@
         .nt-editor .ql-editor { min-height:150px; max-height:360px; overflow-y:auto; line-height:1.55; }
         .nt-editor .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
         .nt-editor .ql-editor img { max-width:100%; height:auto; }
-        .nt-preview-strip { border-radius:8px; padding:12px 16px; margin-bottom:10px; color:#fff; }
+        .nt-preview-strip { max-width:620px; border-radius:8px; margin-bottom:10px; color:#fff; overflow:hidden; min-height:56px; }
+        .nt-preview-strip p { margin:0; }
+        .nt-preview-strip img { display:block; max-width:100%; height:auto; }
+        .nt-preview-strip img[src*="sipeer-email-header.png"] { width:100%; }
+        .nt-preview-strip:not(:has(img)) { padding:16px; }
         .nt-color { width:100%; height:40px; border:1px solid #cbd5e1; border-radius:8px; padding:4px; background:#fff; }
     </style>
 
@@ -40,8 +44,8 @@
                     <h3 class="font-bold text-slate-800">{{ __('newsletter_template.header_section') }}</h3>
                     <p class="nt-help">{{ __('newsletter_template.header_hint') }}</p>
                 </div>
-                <div class="nt-preview-strip" style="background:{{ $templateSettings['header_background'] }};color:{{ $templateSettings['header_text_color'] }}">
-                    <strong>Header email</strong>
+                <div id="newsletter-header-preview" class="nt-preview-strip" style="background:{{ $templateSettings['header_background'] }};color:{{ $templateSettings['header_text_color'] }}">
+                    {!! $templateSettings['header_html'] !!}
                 </div>
                 <label class="nt-label" for="newsletter-header-editor">{{ __('newsletter_template.header_content') }}</label>
                 <div id="newsletter-header-toolbar" class="nt-toolbar ql-toolbar ql-snow" role="toolbar" aria-label="{{ __('newsletter_template.editor_toolbar') }}">
@@ -67,7 +71,7 @@
                         <button type="button" class="ql-clean" aria-label="Clear formatting"></button>
                     </span>
                 </div>
-                <div id="newsletter-header-editor" class="nt-editor" data-toolbar="#newsletter-header-toolbar" data-field="#newsletter-header-html" data-upload-url="{{ route('emails.editor-images.store') }}" data-image-uploading="{{ __('newsletter_template.uploading') }}" data-image-error="{{ __('newsletter_template.upload_error') }}" data-image-alt="{{ __('newsletter_template.image_alt') }}"></div>
+                <div id="newsletter-header-editor" class="nt-editor" data-toolbar="#newsletter-header-toolbar" data-field="#newsletter-header-html" data-preview="#newsletter-header-preview" data-upload-url="{{ route('emails.editor-images.store') }}" data-image-uploading="{{ __('newsletter_template.uploading') }}" data-image-error="{{ __('newsletter_template.upload_error') }}" data-image-alt="{{ __('newsletter_template.image_alt') }}"></div>
                 <textarea id="newsletter-header-html" name="header_html" class="hidden">{{ old('header_html', $templateSettings['header_html']) }}</textarea>
                 @error('header_html')<p class="nt-help text-red-600">{{ $message }}</p>@enderror
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

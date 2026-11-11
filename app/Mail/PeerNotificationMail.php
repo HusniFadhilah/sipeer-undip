@@ -72,7 +72,13 @@ class PeerNotificationMail extends Mailable
             '{name}' => htmlspecialchars($this->recipientName ?: 'Bapak/Ibu', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         ];
         $formatter = app(EmailBodyFormatter::class);
-        $this->headerHtml = $formatter->format(strtr($this->templateSettings['header_html'], $tokens));
+        $headerHtml = $formatter->format(strtr($this->templateSettings['header_html'], $tokens));
+        $headerImageUrl = htmlspecialchars(asset('images/sipeer-email-header.png'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $this->headerHtml = preg_replace_callback(
+            '/(\bsrc=["\'])(?:https?:\/\/[^\/"\']+)?\/images\/sipeer-email-header\.png(["\'])/i',
+            fn (array $matches) => $matches[1] . $headerImageUrl . $matches[2],
+            $headerHtml,
+        ) ?? $headerHtml;
         $footerLanguage = in_array($this->footerLanguage, ['id', 'en'], true) ? $this->footerLanguage : 'id';
         $this->footerHtml = $formatter->format(strtr($this->templateSettings['footer_html_' . $footerLanguage], $tokens));
         $this->headerText = $formatter->toPlainText($this->headerHtml);

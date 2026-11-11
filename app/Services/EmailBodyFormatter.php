@@ -34,6 +34,13 @@ class EmailBodyFormatter
 
     public function toPlainText(string $html): string
     {
+        $html = preg_replace_callback('/<img\b[^>]*>/i', function (array $matches): string {
+            if (preg_match('/\balt\s*=\s*(["\'])(.*?)\1/i', $matches[0], $altMatch)) {
+                return $altMatch[2];
+            }
+
+            return '';
+        }, $html) ?? $html;
         $withLineBreaks = preg_replace('/<br\s*\/?\s*>/i', "\n", $html);
         $withLineBreaks = preg_replace('/<\/(?:p|div|li|blockquote|h[1-6])>/i', "\n", $withLineBreaks ?? $html);
         $text = html_entity_decode(strip_tags($withLineBreaks ?? $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');

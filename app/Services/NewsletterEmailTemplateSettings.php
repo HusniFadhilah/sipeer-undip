@@ -16,10 +16,16 @@ class NewsletterEmailTemplateSettings
 
     private const KEY_PREFIX = 'newsletter_email_template_';
 
+    public const DEFAULT_HEADER_HTML = '<p><img src="/images/sipeer-email-header.png" width="620" alt="Universitas Diponegoro"></p>';
+
+    public const DEFAULT_FOOTER_HTML_ID = '<p>Email ini dikirim secara otomatis oleh Kantor Reputasi - RPGC, Universitas Diponegoro.</p>';
+
+    public const DEFAULT_FOOTER_HTML_EN = '<p>This email was sent automatically by Reputation Office - RPGC, Universitas Diponegoro.</p>';
+
     private const DEFAULTS = [
-        'header_html' => '<p style="margin:0;font-size:18px;font-weight:bold">SIPEER UNDIP</p><p style="margin:3px 0 0;font-size:11px;color:#dbeafe">Sistem Informasi Academic &amp; Employer Peer - Universitas Diponegoro</p>',
-        'footer_html_id' => '<p>Email ini dikirim secara otomatis oleh Directorate of Reputation, Partnerships, and Global Connectivity Universitas Diponegoro (UNDIP)</p>',
-        'footer_html_en' => '<p>This email is sent automatically by the Directorate of Reputation, Partnerships, and Global Connectivity, Universitas Diponegoro (UNDIP).</p>',
+        'header_html' => self::DEFAULT_HEADER_HTML,
+        'footer_html_id' => self::DEFAULT_FOOTER_HTML_ID,
+        'footer_html_en' => self::DEFAULT_FOOTER_HTML_EN,
         'header_background' => '#002060',
         'header_text_color' => '#ffffff',
         'accent_color' => '#F37021',

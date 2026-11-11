@@ -11,23 +11,13 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
 .header {
     background: {{ $templateSettings['header_background'] }};
     color: {{ $templateSettings['header_text_color'] }};
-    padding: 24px 32px;
+    padding: 0;
     border-radius: 12px 12px 0 0;
-    display: flex;
-    align-items: center;
+    overflow: hidden;
 }
-.header-logo {
-    width: 56px; height: 56px;
-    background: #ffffff;
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    padding: 7px;
-    flex-shrink: 0;
-}
-.header-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.header-copy { padding-left: 20px; }
-.header-title { color: #fff; font-size: 18px; font-weight: 700; line-height: 1.2; }
-.header-sub { color: rgba(255,255,255,0.65); font-size: 11px; margin-top: 3px; line-height: 1.4; }
+.header p { margin: 0; }
+.header img { display: block; max-width: 100%; height: auto; margin: 0; }
+.header img[src*="sipeer-email-header.png"] { width: 100%; }
 .accent-bar { height: 4px; background: {{ $templateSettings['accent_color'] }}; }
 .body-card {
     background: #ffffff;
@@ -58,22 +48,9 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
 </style>
 </head>
 <body>
-@php
-    $logoPath = public_path('images/logo-undip.png');
-    $logoSrc = asset('images/logo-undip.png');
-
-    if (isset($message) && is_file($logoPath)) {
-        $logoSrc = $message->embed($logoPath) ?: $logoSrc;
-    }
-@endphp
 <div class="wrapper">
     <div class="header" style="background:{{ $templateSettings['header_background'] }};color:{{ $templateSettings['header_text_color'] }};">
-        <div class="header-logo">
-            <img src="{{ $logoSrc }}" width="46" height="46" alt="Logo Universitas Diponegoro">
-        </div>
-        <div class="header-copy">
-            {!! $headerHtml !!}
-        </div>
+        {!! $headerHtml !!}
     </div>
     <div class="accent-bar" style="background:{{ $templateSettings['accent_color'] }};"></div>
     <div class="body-card">

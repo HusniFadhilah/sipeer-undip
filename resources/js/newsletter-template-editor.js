@@ -24,6 +24,10 @@ let activeEditor = null;
 
 function syncEditor(editor) {
     editor.field.value = editor.quill.root.innerHTML;
+    const preview = editor.root.dataset.preview
+        ? document.querySelector(editor.root.dataset.preview)
+        : null;
+    if (preview) preview.innerHTML = editor.quill.root.innerHTML;
 }
 
 function reportUploadError(editor) {
@@ -116,6 +120,14 @@ document.querySelectorAll('.nt-editor').forEach((root) => {
         if (pastedText) quill.insertText(index, pastedText, 'user');
         uploadImage(editor, file, index + pastedText.length);
     }, true);
+});
+
+const headerPreview = document.getElementById('newsletter-header-preview');
+document.getElementById('header-background')?.addEventListener('input', (event) => {
+    if (headerPreview) headerPreview.style.backgroundColor = event.currentTarget.value;
+});
+document.getElementById('header-text-color')?.addEventListener('input', (event) => {
+    if (headerPreview) headerPreview.style.color = event.currentTarget.value;
 });
 
 fileInput?.addEventListener('change', () => {
