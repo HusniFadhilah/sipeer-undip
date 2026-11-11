@@ -24,6 +24,7 @@ class PeerImportPreviewService
     private array $validBroads  = [];   // display list for error hints
     private array $requiredMap  = [];
     private array $emailRules = [];
+    private ?PeerDuplicateChecker $duplicateChecker = null;
     private array $specByBroad  = [];   // broadId → [lower(name) => SpecificSubject]
 
     private function loadMasterData(string $peerType): void
@@ -360,40 +361,54 @@ class PeerImportPreviewService
             if (empty($errors)) {
                 $identityKey = $this->peerIdentityKey($data);
 
-                if ($identityKey !== null && isset($seenIdentities[$identityKey])) {
+                $identityConflict = $identityKey !== null
+                    ? $this->findConflictingBatchEntry($seenIdentities[$identityKey] ?? [], (int) $data['year'])
+                    : null;
+                if ($identityConflict !== null) {
                     $errors[] = __('peer.duplicate_identity_file', [
                         'type' => __('peer.' . $data['peer_type'] . '_peer'),
                         'name' => $this->peerIdentityName($data),
                         'email' => $data['email'],
-                        'row' => $seenIdentities[$identityKey],
+                        'row' => $identityConflict['row'],
                     ]);
                 }
 
                 if ($identityKey !== null) {
-                    $seenIdentities[$identityKey] ??= $excelRow;
+                    $seenIdentities[$identityKey][] = [
+                        'row' => $excelRow,
+                        'year' => (int) $data['year'],
+                    ];
                 }
 
                 $emailKey = $this->peerEmailKey($data);
-                if ($emailKey !== null && isset($seenEmails[$emailKey])) {
+                $emailConflict = $emailKey !== null
+                    ? $this->findConflictingBatchEntry($seenEmails[$emailKey] ?? [], (int) $data['year'])
+                    : null;
+                if ($emailConflict !== null) {
                     $errors[] = __('peer.duplicate_email_row', [
                         'email' => $data['email'],
                     ]);
                 }
 
                 if ($emailKey !== null) {
-                    $seenEmails[$emailKey] ??= $excelRow;
+                    $seenEmails[$emailKey][] = [
+                        'row' => $excelRow,
+                        'year' => (int) $data['year'],
+                    ];
                 }
 
-                if ($this->existingPeerEmailExists($data)) {
+                $existingEmailConflict = $this->existingPeerEmailExists($data);
+                if ($existingEmailConflict) {
                     $errors[] = __('peer.duplicate_email', [
-                        'type' => __('peer.' . $data['peer_type'] . '_peer'),
+                        'type' => __('peer.' . $existingEmailConflict->peer_type . '_peer'),
                         'email' => $data['email'],
                     ]);
                 }
 
-                if ($this->existingPeerIdentityExists($data)) {
+                $existingIdentityConflict = $this->existingPeerIdentityExists($data);
+                if ($existingIdentityConflict) {
                     $errors[] = __('peer.duplicate_identity_import', [
-                        'type' => __('peer.' . $data['peer_type'] . '_peer'),
+                        'type' => __('peer.' . $existingIdentityConflict->peer_type . '_peer'),
                         'name' => $this->peerIdentityName($data),
                         'email' => $data['email'],
                     ]);
@@ -423,37 +438,37 @@ class PeerImportPreviewService
         ];
     }
 
-    private function existingPeerIdentityExists(array $data): bool
+    private function existingPeerIdentityExists(array $data): ?PeerRecord
     {
         if ($this->peerIdentityKey($data) === null) {
-            return false;
+            return null;
         }
 
-        return (new PeerDuplicateChecker())->findConflictingIdentity(
+        return $this->duplicateChecker()->findConflictingIdentity(
             $data['peer_type'],
             $data['first_name'] ?? '',
             $data['last_name'] ?? null,
             $data['email'] ?? '',
             isset($data['year']) ? (int) $data['year'] : null
-        ) !== null;
+        );
     }
 
-    private function existingPeerEmailExists(array $data): bool
+    private function existingPeerEmailExists(array $data): ?PeerRecord
     {
         if ($this->peerEmailKey($data) === null) {
-            return false;
+            return null;
         }
 
-        return (new PeerDuplicateChecker())->findConflictingEmail(
+        return $this->duplicateChecker()->findConflictingEmail(
             $data['peer_type'],
             $data['email'] ?? '',
             isset($data['year']) ? (int) $data['year'] : null
-        ) !== null;
+        );
     }
 
     private function peerEmailKey(array $data): ?string
     {
-        if (!app(PeerDuplicateChecker::class)->isEnabled()
+        if (!$this->duplicateChecker()->isEnabled()
             || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;
         }
@@ -464,9 +479,26 @@ class PeerImportPreviewService
         ]);
     }
 
+    private function findConflictingBatchEntry(array $entries, ?int $year): ?array
+    {
+        $checker = $this->duplicateChecker();
+        foreach ($entries as $entry) {
+            if ($checker->conflictsWithinYears($year, $entry['year'] ?? null)) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    private function duplicateChecker(): PeerDuplicateChecker
+    {
+        return $this->duplicateChecker ??= app(PeerDuplicateChecker::class);
+    }
+
     private function peerIdentityKey(array $data): ?string
     {
-        if (!app(PeerDuplicateChecker::class)->isEnabled()
+        if (!$this->duplicateChecker()->isEnabled()
             || $this->normalizeIdentityPart($data['first_name'] ?? '') === ''
             || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;

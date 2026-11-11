@@ -386,7 +386,7 @@ class PublicSurveyController extends Controller
 
         throw ValidationException::withMessages([
             'email' => [__('peer.duplicate_identity', [
-                'type' => __('peer.' . $peerType . '_peer'),
+                'type' => __('peer.' . $conflict->peer_type . '_peer'),
                 'name' => trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')),
                 'email' => $data['email'],
             ])],
@@ -411,7 +411,7 @@ class PublicSurveyController extends Controller
 
         throw ValidationException::withMessages([
             'email' => [__('peer.duplicate_email', [
-                'type' => __('peer.' . $peerType . '_peer'),
+                'type' => __('peer.' . $conflict->peer_type . '_peer'),
                 'email' => $data['email'],
             ])],
         ]);

@@ -16,12 +16,15 @@ use App\Rules\BannedEmailKeyword;
 use App\Rules\InstitutionalEmail;
 use App\Services\AuditLogService;
 use App\Services\ImportSettingService;
+use App\Services\PeerDuplicateChecker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PeerRecordController extends Controller
 {
+    private ?PeerDuplicateChecker $duplicateChecker = null;
+
     public function index(Request $request, string $peerType)
     {
         $this->validatePeerType($peerType);
@@ -458,23 +461,27 @@ class PeerRecordController extends Controller
 
             $identityKey = $this->peerIdentityKey($recordData);
             if ($identityKey !== null) {
-                if (isset($seenIdentities[$identityKey])) {
+                $identityConflict = $this->findConflictingBatchEntry(
+                    $seenIdentities[$identityKey] ?? [],
+                    (int) $recordData['year']
+                );
+                if ($identityConflict !== null) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
                         "rows.$index.email" => [__('peer.duplicate_identity_row', [
                             'type' => __('peer.' . $peerType . '_peer'),
                             'name' => $this->peerIdentityName($recordData),
                             'email' => $recordData['email'],
-                            'row' => $seenIdentities[$identityKey] + 1,
+                            'row' => $identityConflict['row'] + 1,
                         ])],
                     ]);
                 }
 
-                $seenIdentities[$identityKey] = $index;
+                $seenIdentities[$identityKey][] = ['row' => $index, 'year' => (int) $recordData['year']];
             }
 
             $emailKey = $this->peerEmailKey($recordData, $peerType);
             if ($emailKey !== null) {
-                if (isset($seenEmails[$emailKey])) {
+                if ($this->findConflictingBatchEntry($seenEmails[$emailKey] ?? [], (int) $recordData['year']) !== null) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
                         "rows.$index.email" => [__('peer.duplicate_email_row', [
                             'email' => $recordData['email'],
@@ -482,7 +489,7 @@ class PeerRecordController extends Controller
                     ]);
                 }
 
-                $seenEmails[$emailKey] = $index;
+                $seenEmails[$emailKey][] = ['row' => $index, 'year' => (int) $recordData['year']];
             }
 
             $this->ensureUniquePeerEmail($recordData, $peerType, null, "rows.$index.email");
@@ -750,29 +757,33 @@ class PeerRecordController extends Controller
 
                 $identityKey = $this->peerIdentityKey($recordData);
                 if ($identityKey !== null) {
-                    if (isset($seenIdentities[$identityKey])) {
+                    $identityConflict = $this->findConflictingBatchEntry(
+                        $seenIdentities[$identityKey] ?? [],
+                        (int) $recordData['year']
+                    );
+                    if ($identityConflict !== null) {
                         throw \Illuminate\Validation\ValidationException::withMessages([
                             "rows.$index.email" => [__('peer.duplicate_identity_row', [
                                 'type' => __('peer.' . $peerType . '_peer'),
                                 'name' => $this->peerIdentityName($recordData),
                                 'email' => $recordData['email'],
-                                'row' => $seenIdentities[$identityKey] + 1,
+                                'row' => $identityConflict['row'] + 1,
                             ])],
                         ]);
                     }
-                    $seenIdentities[$identityKey] = $index;
+                    $seenIdentities[$identityKey][] = ['row' => $index, 'year' => (int) $recordData['year']];
                 }
 
                 $emailKey = $this->peerEmailKey($recordData, $peerType);
                 if ($emailKey !== null) {
-                    if (isset($seenEmails[$emailKey])) {
+                    if ($this->findConflictingBatchEntry($seenEmails[$emailKey] ?? [], (int) $recordData['year']) !== null) {
                         throw \Illuminate\Validation\ValidationException::withMessages([
                             "rows.$index.email" => [__('peer.duplicate_email_row', [
                                 'email' => $recordData['email'],
                             ])],
                         ]);
                     }
-                    $seenEmails[$emailKey] = $index;
+                    $seenEmails[$emailKey][] = ['row' => $index, 'year' => (int) $recordData['year']];
                 }
 
                 $this->ensureUniquePeerEmail($recordData, $peerType, $record, "rows.$index.email");
@@ -1498,7 +1509,7 @@ class PeerRecordController extends Controller
             return;
         }
 
-        $conflict = app(\App\Services\PeerDuplicateChecker::class)->findConflictingIdentity(
+        $conflict = $this->duplicateChecker()->findConflictingIdentity(
             $peerType,
             $data['first_name'] ?? '',
             $data['last_name'] ?? null,
@@ -1513,7 +1524,7 @@ class PeerRecordController extends Controller
 
         throw \Illuminate\Validation\ValidationException::withMessages([
             $field => [__('peer.duplicate_identity', [
-                'type' => __('peer.' . $peerType . '_peer'),
+                'type' => __('peer.' . $conflict->peer_type . '_peer'),
                 'name' => $this->peerIdentityName($data),
                 'email' => $data['email'],
             ])],
@@ -1526,7 +1537,7 @@ class PeerRecordController extends Controller
             return;
         }
 
-        $conflict = app(\App\Services\PeerDuplicateChecker::class)->findConflictingEmail(
+        $conflict = $this->duplicateChecker()->findConflictingEmail(
             $peerType,
             $data['email'] ?? '',
             isset($data['year']) ? (int) $data['year'] : null,
@@ -1539,7 +1550,7 @@ class PeerRecordController extends Controller
 
         throw \Illuminate\Validation\ValidationException::withMessages([
             $field => [__('peer.duplicate_email', [
-                'type' => __('peer.' . $peerType . '_peer'),
+                'type' => __('peer.' . $conflict->peer_type . '_peer'),
                 'email' => $data['email'],
             ])],
         ]);
@@ -1547,7 +1558,7 @@ class PeerRecordController extends Controller
 
     private function peerEmailKey(array $data, string $peerType): ?string
     {
-        if (!app(\App\Services\PeerDuplicateChecker::class)->isEnabled()
+        if (!$this->duplicateChecker()->isEnabled()
             || $this->normalizeIdentityPart($data['email'] ?? '') === '') {
             return null;
         }
@@ -1558,6 +1569,23 @@ class PeerRecordController extends Controller
         ]);
     }
 
+    private function findConflictingBatchEntry(array $entries, ?int $year): ?array
+    {
+        $checker = $this->duplicateChecker();
+        foreach ($entries as $entry) {
+            if ($checker->conflictsWithinYears($year, $entry['year'] ?? null)) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    private function duplicateChecker(): PeerDuplicateChecker
+    {
+        return $this->duplicateChecker ??= app(PeerDuplicateChecker::class);
+    }
+
     private function hasCompletePeerIdentity(array $data): bool
     {
         return $this->normalizeIdentityPart($data['first_name'] ?? '') !== ''
@@ -1566,7 +1594,7 @@ class PeerRecordController extends Controller
 
     private function peerIdentityKey(array $data): ?string
     {
-        if (!app(\App\Services\PeerDuplicateChecker::class)->isEnabled()
+        if (!$this->duplicateChecker()->isEnabled()
             || !$this->hasCompletePeerIdentity($data)) {
             return null;
         }
