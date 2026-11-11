@@ -9,6 +9,8 @@ use App\Models\ImportColumnSetting;
 use App\Models\PeerRecord;
 use App\Models\SpecificSubject;
 use App\Rules\InstitutionalEmail;
+use App\Rules\BannedEmailKeyword;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
@@ -21,10 +23,12 @@ class PeerImportPreviewService
     private array $facultyByCode= [];   // lower(code) → Faculty
     private array $validBroads  = [];   // display list for error hints
     private array $requiredMap  = [];
+    private array $emailRules = [];
     private array $specByBroad  = [];   // broadId → [lower(name) => SpecificSubject]
 
     private function loadMasterData(string $peerType): void
     {
+        $this->emailRules = [];
         $this->requiredMap = ImportColumnSetting::requiredMap(
             ImportColumnSetting::contextFor($peerType, 'excel')
         );
@@ -271,8 +275,15 @@ class PeerImportPreviewService
                     $warnings[] = "Kolom Email: format '{$emailVal}' tidak valid (diabaikan saat import).";
                 }
                 $data['email'] = '';
-            } elseif ($emailVal && !InstitutionalEmail::isInstitutional($emailVal)) {
-                $errors[] = "Kolom Email: gunakan email institusi, bukan email publik seperti Gmail/Yahoo/Outlook.";
+            } elseif ($emailVal) {
+                $this->emailRules[$currentPeerType] ??= [
+                    new InstitutionalEmail($currentPeerType),
+                    new BannedEmailKeyword($currentPeerType),
+                ];
+                $emailValidator = Validator::make(['email' => $emailVal], ['email' => $this->emailRules[$currentPeerType]]);
+                foreach ($emailValidator->errors()->get('email') as $message) {
+                    $errors[] = 'Kolom Email: ' . $message;
+                }
             }
 
             // ── Faculty ──────────────────────────────────────

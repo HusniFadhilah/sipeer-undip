@@ -81,7 +81,7 @@ return [
     'broad_other_required'      => 'Bidang umum lainnya wajib diisi.',
     'specific_other_required'   => 'Bidang spesifik lainnya wajib diisi.',
     'institutional_email_required' => 'Email harus menggunakan email institusi, bukan email publik seperti Gmail, Yahoo, Hotmail, atau Outlook.',
-    'banned_email_keyword'      => 'Email tidak boleh mengandung email ":word". Gunakan email institusi lain.',
+    'banned_email_keyword'      => 'Email tidak boleh mengandung kata ":word". Gunakan alamat email lain.',
     'duplicate_email'           => 'Email :email sudah terdaftar sebagai :type di sistem.',
     'duplicate_email_row'       => 'Email :email sudah digunakan pada baris lain di form ini.',
     'checking_email'            => 'Memeriksa email...',

@@ -227,12 +227,12 @@ return [
     'duplicate_year_gap_hint'       => 'Example: set to 2, an email entered in 2021 can only be entered again starting 2023.',
     'duplicate_settings_updated'    => 'Duplicate email settings saved successfully.',
 
-    'banned_email_settings_title'      => 'Banned Email Keyword Settings',
-    'banned_email_settings_desc'       => 'Peer emails (whether self-filled or nominated by someone else) containing any of the words below will be rejected by the system.',
+    'banned_email_settings_title' => 'Peer Email Settings',
+    'banned_email_settings_desc' => 'Configure institutional email requirements and banned keywords separately for Academic and Employer peers. Applies to Excel imports, manual entry, self submissions, and nominations by others.',
     'banned_email_keywords_label'      => 'Banned Keywords',
     'banned_email_keywords_placeholder' => 'e.g. undip',
     'banned_email_keywords_hint'       => 'Separate with commas for multiple words, e.g. undip,diponegoro. Leave blank to disable this restriction.',
-    'banned_email_settings_updated'    => 'Banned email keyword settings saved successfully.',
+    'banned_email_settings_updated' => 'Academic and Employer email settings saved successfully.',
     'import_required_columns'       => 'Required Columns by Input Method',
     'data_stats_title'              => 'Current Data Statistics',
     'data_reset_title'              => 'Data Reset Form',
@@ -379,4 +379,7 @@ return [
     'export_data_title'             => 'Export Data :label Peer — SIPEER UNDIP',
     'export_pdf_title'              => 'Export PDF - SIPEER UNDIP',
     'no_data_found'                 => 'No data found',
+    'institutional_email_required_label' => 'Require an institutional email address',
+    'institutional_email_required_hint' => 'Turn off to allow noninstitutional addresses such as Gmail, Yahoo, or Outlook. A valid email format is still required.',
+    'email_policy_independent_hint' => 'Banned keywords still apply when noninstitutional addresses are allowed. Leave the keyword list empty to disable keyword restrictions for that peer type.',
 ];

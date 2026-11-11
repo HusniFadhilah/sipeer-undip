@@ -227,12 +227,12 @@ return [
     'duplicate_year_gap_hint'       => 'Contoh: diisi 2, email yang diinput tahun 2021 baru boleh diinput ulang mulai tahun 2023.',
     'duplicate_settings_updated'    => 'Pengaturan duplikat email berhasil disimpan.',
 
-    'banned_email_settings_title'      => 'Pengaturan Kata Dihindari di Email',
-    'banned_email_settings_desc'       => 'Email peer (baik diisi sendiri maupun dinominasikan orang lain) yang mengandung salah satu kata berikut akan ditolak sistem.',
+    'banned_email_settings_title' => 'Pengaturan Email Peer',
+    'banned_email_settings_desc' => 'Atur kewajiban email institusi dan kata yang dihindari untuk Academic dan Employer secara terpisah. Berlaku pada impor Excel, input manual, formulir mandiri, dan formulir nominasi orang lain.',
     'banned_email_keywords_label'      => 'Kata Dihindari',
     'banned_email_keywords_placeholder' => 'contoh: undip',
     'banned_email_keywords_hint'       => 'Pisahkan dengan koma untuk lebih dari satu kata, contoh: undip,diponegoro. Kosongkan untuk menonaktifkan pembatasan ini.',
-    'banned_email_settings_updated'    => 'Pengaturan kata dihindari email berhasil disimpan.',
+    'banned_email_settings_updated' => 'Pengaturan email Academic dan Employer berhasil disimpan.',
     'import_required_columns'       => 'Kolom Wajib per Metode Input',
     'data_stats_title'              => 'Statistik Data Saat Ini',
     'data_reset_title'              => 'Form Reset Data',
@@ -379,4 +379,7 @@ return [
     'export_data_title'             => 'Data Ekspor :label Peer — SIPEER UNDIP',
     'export_pdf_title'              => 'Export PDF - SIPEER UNDIP',
     'no_data_found'                 => 'Tidak ada data ditemukan',
+    'institutional_email_required_label' => 'Wajib menggunakan email institusi',
+    'institutional_email_required_hint' => 'Nonaktifkan agar email noninstitusi seperti Gmail, Yahoo, atau Outlook diperbolehkan. Format email tetap harus valid.',
+    'email_policy_independent_hint' => 'Daftar kata yang dihindari tetap berlaku saat email noninstitusi diperbolehkan. Kosongkan daftar untuk menonaktifkan pembatasan kata pada jenis peer tersebut.',
 ];

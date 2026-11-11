@@ -2,11 +2,28 @@
 
 namespace App\Rules;
 
+use App\Models\AppSetting;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class InstitutionalEmail implements ValidationRule
 {
+    private bool $required;
+
+    public function __construct(?string $peerType = null)
+    {
+        $this->required = self::isRequiredFor($peerType);
+    }
+
+    public static function isRequiredFor(?string $peerType): bool
+    {
+        if (!in_array($peerType, ['academic', 'employer'], true)) {
+            return true;
+        }
+
+        return AppSetting::get('institutional_email_required_' . $peerType, '1') !== '0';
+    }
+
     private const PUBLIC_DOMAINS = [
         'gmail.com',
         'googlemail.com',
@@ -41,7 +58,7 @@ class InstitutionalEmail implements ValidationRule
             return;
         }
 
-        if (!self::isInstitutional((string) $value)) {
+        if ($this->required && !self::isInstitutional((string) $value)) {
             $fail(__('peer.institutional_email_required'));
         }
     }

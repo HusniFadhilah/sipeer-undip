@@ -90,7 +90,7 @@ class PublicSurveyController extends Controller
             'title'      => $r('title').'|string|max:255',
             'first_name' => $r('first_name').'|string|max:255',
             'last_name'  => $r('last_name').'|string|max:255',
-            'email'      => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
+            'email'      => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
             'country'    => $r('country').'|string|max:100',
             'phone'      => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
         ];

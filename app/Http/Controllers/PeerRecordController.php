@@ -298,7 +298,7 @@ class PeerRecordController extends Controller
             'rows.*.first_name'             => $r('first_name') . '|string|max:255',
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
-            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
             'rows.*.phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
@@ -595,7 +595,7 @@ class PeerRecordController extends Controller
             'rows.*.first_name'             => $r('first_name') . '|string|max:255',
             'rows.*.last_name'              => $r('last_name') . '|string|max:255',
             'rows.*.country'                => $r('country') . '|string|max:100',
-            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
+            'rows.*.email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
             'rows.*.phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'rows.*.faculty_contact_person' => $r('faculty_contact_person') . '|string|max:255',
             'rows.*.broad_subject_id'       => [
@@ -1370,6 +1370,10 @@ class PeerRecordController extends Controller
 
     private function validatePeerData(Request $request, string $peerType, $user, ?PeerRecord $existing = null): array
     {
+        if ($existing && $existing->peer_type !== $peerType) {
+            abort(404);
+        }
+
         $reqMap = ImportColumnSetting::requiredMap(
             ImportColumnSetting::contextFor($peerType, 'internal')
         );
@@ -1382,11 +1386,11 @@ class PeerRecordController extends Controller
 
         $baseRules = [
             'year'                   => 'required|integer|digits:4',
-            'peer_type'              => 'required|in:academic,employer',
+            'peer_type'              => 'required|in:' . $peerType,
             'title'                  => $r('title') . '|string|max:255',
             'first_name'             => $r('first_name') . '|string|max:255',
             'last_name'              => $r('last_name') . '|string|max:255',
-            'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail, new BannedEmailKeyword],
+            'email'                  => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
             'country'                => $r('country') . '|string|max:100',
             'phone'                  => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
             'notes'                  => $r('notes') . '|string',

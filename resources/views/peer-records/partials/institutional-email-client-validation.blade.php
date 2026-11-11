@@ -14,7 +14,14 @@
         'tutanota.com', 'tuta.com',
     ]);
     const institutionalMessage = @json(__('peer.institutional_email_required'));
-    const bannedKeywords = @json(\App\Rules\BannedEmailKeyword::keywords());
+    const institutionalRequired = {
+        academic: @json(\App\Rules\InstitutionalEmail::isRequiredFor('academic')),
+        employer: @json(\App\Rules\InstitutionalEmail::isRequiredFor('employer')),
+    };
+    const bannedKeywordsByType = {
+        academic: @json(\App\Rules\BannedEmailKeyword::keywords('academic')),
+        employer: @json(\App\Rules\BannedEmailKeyword::keywords('employer')),
+    };
     const bannedKeywordTemplate = @json(__('peer.banned_email_keyword', ['word' => ':word']));
     const duplicateEmailTemplate = @json(__('peer.duplicate_email', ['type' => ':type', 'email' => ':email']));
     const duplicateRowTemplate = @json(__('peer.duplicate_email_row', ['email' => ':email']));
@@ -45,10 +52,10 @@
         return false;
     };
 
-    const matchedBannedKeyword = (email) => {
+    const matchedBannedKeyword = (email, peerType) => {
         const value = String(email || '').trim().toLowerCase();
         if (!value) return null;
-        return bannedKeywords.find((keyword) => keyword && value.includes(keyword)) || null;
+        return (bannedKeywordsByType[peerType] || []).find((keyword) => keyword && value.includes(keyword)) || null;
     };
 
     const errorClass = (input) => input.classList.contains('pub-input')
@@ -120,7 +127,7 @@
         if (!input?.matches?.(selector)) return true;
 
         const domain = emailDomain(input.value);
-        const invalid = Boolean(input.value.trim()) && isPublicDomain(domain);
+        const invalid = (institutionalRequired[peerTypeFor(input)] ?? true) && Boolean(input.value.trim()) && isPublicDomain(domain);
         if (invalid) {
             setMessage(input, institutionalMessage);
         }
@@ -131,7 +138,7 @@
     const validateBannedKeyword = (input) => {
         if (!input?.matches?.(selector)) return true;
 
-        const keyword = matchedBannedKeyword(input.value);
+        const keyword = matchedBannedKeyword(input.value, peerTypeFor(input));
         if (keyword) {
             setMessage(input, duplicateMessage(bannedKeywordTemplate, { word: keyword }));
             return false;
