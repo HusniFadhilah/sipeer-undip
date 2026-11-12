@@ -1,4 +1,64 @@
 <x-app-layout :title="__('peer.peer_list', ['type' => __('peer.' . $peerType . '_peer')])">
+    @php
+        // Both peer types share these column positions; long descriptions get more room.
+        $peerColumnWidths = [44, 112, 108, 104, 144, 144, 208, 192, 224, 120, 248, 208, 280, 152, 208, 120, 128, 216, 216, 224];
+        $peerColumnWidthTotal = array_sum($peerColumnWidths);
+    @endphp
+    <style>
+        #peer-records-table {
+            table-layout: fixed;
+            width: 100% !important;
+            min-width: 170rem;
+        }
+        @foreach ($peerColumnWidths as $columnIndex => $columnWidth)
+        #peer-records-table colgroup > col:nth-child({{ $columnIndex + 1 }}),
+        #peer-records-table thead > tr:first-child > th:nth-child({{ $columnIndex + 1 }}) {
+            width: {{ round($columnWidth / $peerColumnWidthTotal * 100, 4) }}% !important;
+        }
+        @endforeach
+        #peer-records-table > thead > tr > th,
+        #peer-records-table > tbody > tr > td {
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            vertical-align: top;
+        }
+        #peer-records-table > tbody > tr > td {
+            line-height: 1.55;
+        }
+        #peer-records-table > thead > tr > th {
+            overflow-wrap: normal;
+        }
+        #peer-records-table > tbody > tr > td .whitespace-nowrap,
+        #peer-records-table > tbody > tr > td.truncate,
+        #peer-records-table > tbody > tr > td .truncate {
+            white-space: normal !important;
+            max-width: none;
+            overflow: visible;
+            text-overflow: clip;
+        }
+        #peer-records-table > thead > tr:first-child > th:first-child,
+        #peer-records-table > tbody > tr > td:first-child {
+            padding-left: 0.4rem !important;
+            padding-right: 0.4rem !important;
+            text-align: center;
+        }
+        #peer-records-table > thead > tr:first-child > th:nth-child(2),
+        #peer-records-table > tbody > tr > td:nth-child(2) {
+            white-space: nowrap !important;
+        }
+        #peer-records-table > tbody > tr > td:last-child > div {
+            flex-wrap: wrap;
+            row-gap: 0.4rem;
+        }
+        #peer-records-table > tbody > tr > td:last-child select {
+            max-width: 100%;
+        }
+        #peer-records-table .dt-column-filter {
+            min-width: 0;
+            box-sizing: border-box;
+        }
+    </style>
     <div class="space-y-4">
         <!-- Header Actions -->
         <div class="flex items-center justify-between flex-wrap gap-3">
