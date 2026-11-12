@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Do not serve files that are still being uploaded by the deployment job.
+    RewriteRule (^|/)\.lftp-upload-.*\.tmp$ - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
