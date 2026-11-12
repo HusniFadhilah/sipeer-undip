@@ -148,5 +148,7 @@ return [
     'preview_validation_result' => 'Validation Results',
     'preview_ready'             => 'Ready to import',
     'preview_empty'             => '(empty)',
+    'preview_attention'         => 'Attention',
+    'preview_partial_fix_hint'  => 'There are only :count valid data rows available for import. You may import the valid rows or fix the problematic rows according to the notes in the last column of the Excel file. Make sure all required columns are filled and dropdown choices match the template, then upload the file again.',
     'preview_fix_hint'          => 'Re-open the Excel file, fix the problematic rows according to the error notes in the last column, then re-upload. Make sure required columns are filled and dropdown columns are selected from the list in the template.',
 ];

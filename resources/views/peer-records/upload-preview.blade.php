@@ -290,7 +290,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span><strong>{{ __('peer.preview_errors') }}:</strong> {{ __('peer.preview_fix_hint') }}</span>
+                <span><strong>{{ $batch->valid_rows > 0 ? __('peer.preview_attention') : __('peer.preview_errors') }}:</strong>
+                    @if ($batch->valid_rows > 0)
+                        {{ __('peer.preview_partial_fix_hint', ['count' => $batch->valid_rows]) }}
+                    @else
+                        {{ __('peer.preview_fix_hint') }}
+                    @endif
+                </span>
             </div>
         @endif
     </div>

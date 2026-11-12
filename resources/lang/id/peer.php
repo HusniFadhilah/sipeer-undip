@@ -148,5 +148,7 @@ return [
     'preview_validation_result' => 'Hasil Validasi',
     'preview_ready'             => 'Siap diimpor',
     'preview_empty'             => '(kosong)',
+    'preview_attention'         => 'Perhatian',
+    'preview_partial_fix_hint'  => 'Hanya terdapat :count baris data valid yang dapat diimpor; silakan lanjutkan impor data valid atau perbaiki baris yang bermasalah sesuai keterangan pada kolom terakhir file Excel. Pastikan seluruh kolom wajib terisi dan pilihan dropdown sesuai templat, lalu unggah kembali file tersebut.',
     'preview_fix_hint'          => 'Buka kembali file Excel, perbaiki baris yang bermasalah sesuai keterangan di kolom terakhir, lalu unggah ulang. Pastikan kolom wajib diisi dan kolom dropdown dipilih dari daftar yang tersedia di templat.',
 ];
