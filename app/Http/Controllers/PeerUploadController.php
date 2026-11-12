@@ -96,7 +96,19 @@ class PeerUploadController extends Controller
 
         $request->validate([
             'batch_id' => 'required|exists:upload_batches,id',
+            'use_selected_rows' => 'sometimes|accepted',
+            'selected_rows' => 'sometimes|array',
+            'selected_rows.*' => 'required|integer|min:1|distinct',
         ]);
+
+        $usesSelectedRows = $request->boolean('use_selected_rows');
+        $selectedRows = $usesSelectedRows
+            ? array_map('intval', $request->input('selected_rows', []))
+            : null;
+
+        if ($usesSelectedRows && empty($selectedRows)) {
+            return back()->with('error', __('peer.no_import_rows_selected'));
+        }
 
         $batch = UploadBatch::findOrFail($request->batch_id);
 
@@ -111,9 +123,24 @@ class PeerUploadController extends Controller
             $this->rejectUnreadableImportFile($exception, $batch->original_filename);
         }
 
+        $validRowsByNumber = collect($preview['rows'])
+            ->filter(fn (array $row) => $row['valid'])
+            ->keyBy(fn (array $row) => (int) $row['row']);
+
+        if ($selectedRows !== null) {
+            foreach ($selectedRows as $rowNumber) {
+                if (!$validRowsByNumber->has($rowNumber)) {
+                    throw ValidationException::withMessages([
+                        'selected_rows' => __('peer.invalid_selected_rows'),
+                    ]);
+                }
+            }
+        }
+
         $imported = 0;
         foreach ($preview['rows'] as $row) {
             if (!$row['valid']) continue;
+            if ($selectedRows !== null && !in_array((int) $row['row'], $selectedRows, true)) continue;
 
             $facultyId = $user->isFaculty() ? $user->faculty_id : ($row['data']['faculty_id'] ?? null);
 

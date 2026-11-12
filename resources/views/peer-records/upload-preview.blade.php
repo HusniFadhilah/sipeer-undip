@@ -58,6 +58,26 @@
             white-space: nowrap;
         }
 
+        .import-row-checkbox,
+        .import-select-all {
+            width: 16px;
+            height: 16px;
+            accent-color: #f97316;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        .import-selection-count {
+            color: #64748b;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .js-preview-import:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+        }
+
         /* Row colors beat DataTables .odd/.even striping */
         table.dataTable tbody tr.row-valid,
         table.dataTable tbody tr.row-valid.odd,
@@ -228,21 +248,31 @@
             {{-- Primary actions --}}
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 @if ($batch->valid_rows > 0)
-                    <form method="POST" action="{{ route('peer-records.upload.import', $peerType) }}"
-                        style="display:contents;">
+                    <form id="peer-import-form-{{ $batch->id }}" method="POST"
+                        action="{{ route('peer-records.upload.import', $peerType) }}" style="display:contents;">
                         @csrf
                         <input type="hidden" name="batch_id" value="{{ $batch->id }}">
+                        <input type="hidden" name="use_selected_rows" value="1">
+                        @foreach ($rows as $row)
+                            @if ($row['valid'])
+                                <input type="hidden" name="selected_rows[]" value="{{ $row['row'] }}"
+                                    data-selected-import-row="{{ $row['row'] }}">
+                            @endif
+                        @endforeach
                         <button type="button" class="prev-btn prev-btn-success js-preview-import"
                             data-confirm-title="{{ __('peer.confirm_import') }}"
-                            data-confirm-text="{{ __('peer.import_valid_only') }}"
+                            data-confirm-text="{{ __('peer.import_selected_confirm', ['count' => '__COUNT__']) }}"
                             data-confirm-button="{{ __('app.btn_import') }}" data-confirm-color="#16a34a">
                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            {{ __('peer.preview_import_btn', ['count' => $batch->valid_rows]) }}
+                            <span class="js-import-button-label">{{ __('peer.preview_import_selected_btn', ['count' => $batch->valid_rows]) }}</span>
                         </button>
                     </form>
+                    <span class="import-selection-count js-import-selection-count"
+                        data-selected-template="{{ __('peer.preview_selected_count', ['selected' => '__SELECTED__', 'total' => '__TOTAL__']) }}"
+                        data-valid-count="{{ $batch->valid_rows }}">{{ __('peer.preview_selected_count', ['selected' => $batch->valid_rows, 'total' => $batch->valid_rows]) }}</span>
                 @else
                     <span
                         style="display:inline-flex; align-items:center; gap:7px; padding:9px 16px; background:#fee2e2; color:#b91c1c; border-radius:8px; font-size:.82rem; font-weight:600;">
@@ -322,6 +352,10 @@
                 style="width:100%;">
                 <thead>
                     <tr>
+                        <th style="width:42px; text-align:center;" data-dt-searchable="false" data-dt-orderable="false">
+                            <input type="checkbox" class="import-select-all js-import-select-all"
+                                aria-label="{{ __('peer.select_all_valid_rows') }}" checked>
+                        </th>
                         <th style="width:50px; text-align:center;" data-dt-searchable="false">
                             {{ __('peer.preview_row') }}</th>
                         <th style="width:96px; text-align:center;" data-dt-searchable="false">{{ __('peer.status') }}
@@ -369,6 +403,13 @@
                             $ssIsOther = !$ssId && !empty($row['data']['specific_subject_other']);
                         @endphp
                         <tr class="{{ $rowClass }}">
+                            <td style="text-align:center;">
+                                @if ($row['valid'])
+                                    <input type="checkbox" class="import-row-checkbox js-import-row-checkbox"
+                                        value="{{ $row['row'] }}" data-import-row="{{ $row['row'] }}" checked
+                                        aria-label="{{ __('peer.select_import_row', ['row' => $row['row']]) }}">
+                                @endif
+                            </td>
                             <td
                                 style="text-align:center; font-weight:700; font-size:.72rem; color:#64748b; font-family:monospace;">
                                 {{ $row['row'] }}
@@ -541,6 +582,71 @@
     </div>
 
     <script>
+        (function() {
+            var form = document.getElementById('peer-import-form-{{ $batch->id }}');
+            var table = document.querySelector('.js-data-table');
+            if (!form || !table) return;
+
+            var selectedInputs = Array.from(form.querySelectorAll('[data-selected-import-row]'));
+            var selectedRows = new Set(selectedInputs.map(function(input) { return String(input.value); }));
+            var validCount = Number(document.querySelector('.js-import-selection-count')?.dataset.validCount || 0);
+            var selectAll = document.querySelector('.js-import-select-all');
+            var countLabel = document.querySelector('.js-import-selection-count');
+            var importButton = form.querySelector('.js-preview-import');
+            var buttonLabel = form.querySelector('.js-import-button-label');
+            var confirmTemplate = importButton ? importButton.dataset.confirmText : '';
+
+            function syncSelection() {
+                var selectedCount = selectedRows.size;
+                selectedInputs.forEach(function(input) {
+                    input.disabled = !selectedRows.has(String(input.value));
+                });
+                table.querySelectorAll('.js-import-row-checkbox').forEach(function(checkbox) {
+                    checkbox.checked = selectedRows.has(String(checkbox.value));
+                });
+                if (selectAll) {
+                    selectAll.checked = validCount > 0 && selectedCount === validCount;
+                    selectAll.indeterminate = selectedCount > 0 && selectedCount < validCount;
+                }
+                if (countLabel) {
+                    countLabel.textContent = countLabel.dataset.selectedTemplate
+                        .replace('__SELECTED__', selectedCount)
+                        .replace('__TOTAL__', validCount);
+                }
+                if (buttonLabel) {
+                    buttonLabel.textContent = @json(__('peer.preview_import_selected_btn', ['count' => '__COUNT__']))
+                        .replace('__COUNT__', selectedCount);
+                }
+                if (importButton) {
+                    importButton.disabled = selectedCount === 0;
+                    importButton.dataset.confirmText = confirmTemplate.replace('__COUNT__', selectedCount);
+                }
+            }
+
+            table.addEventListener('change', function(event) {
+                var checkbox = event.target.closest('.js-import-row-checkbox');
+                if (!checkbox) return;
+
+                if (checkbox.checked) selectedRows.add(String(checkbox.value));
+                else selectedRows.delete(String(checkbox.value));
+                syncSelection();
+            });
+
+            if (selectAll) {
+                selectAll.addEventListener('change', function() {
+                    if (selectAll.checked) selectedInputs.forEach(function(input) { selectedRows.add(String(input.value)); });
+                    else selectedRows.clear();
+                    syncSelection();
+                });
+            }
+
+            if (window.MutationObserver) {
+                new MutationObserver(syncSelection).observe(table.querySelector('tbody'), { childList: true, subtree: true });
+            }
+
+            syncSelection();
+        })();
+
         document.addEventListener('click', function(event) {
             var button = event.target.closest('.js-preview-import');
 
