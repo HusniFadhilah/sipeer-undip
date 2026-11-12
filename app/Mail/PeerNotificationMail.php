@@ -12,6 +12,7 @@ use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 use App\Services\EmailBodyFormatter;
 use App\Services\NewsletterEmailTemplateSettings;
+use Symfony\Component\Mime\Email;
 
 class PeerNotificationMail extends Mailable
 {
@@ -81,8 +82,27 @@ class PeerNotificationMail extends Mailable
         ) ?? $headerHtml;
         $footerLanguage = in_array($this->footerLanguage, ['id', 'en'], true) ? $this->footerLanguage : 'id';
         $this->footerHtml = $formatter->format(strtr($this->templateSettings['footer_html_' . $footerLanguage], $tokens));
+        $this->footerLanguage = $footerLanguage;
+        $this->locale($footerLanguage);
         $this->headerText = $formatter->toPlainText($this->headerHtml);
         $this->footerText = $formatter->toPlainText($this->footerHtml);
+    }
+
+    public function build(): static
+    {
+        // Embed at send time so browser previews keep their public image URL.
+        return $this->withSymfonyMessage(function (Email $message): void {
+            $html = $message->getHtmlBody();
+            $imagePath = public_path('images/sipeer-email-header.png');
+            $pattern = '/(\bsrc=["\'])(?:https?:\/\/[^\/"\']+)?\/images\/sipeer-email-header\.png(["\'])/i';
+
+            if ($html === null || !is_readable($imagePath) || !preg_match($pattern, $html)) {
+                return;
+            }
+
+            $message->embedFromPath($imagePath, 'sipeer-email-header.png', 'image/png');
+            $message->html(preg_replace($pattern, '$1cid:sipeer-email-header.png$2', $html) ?? $html);
+        });
     }
 
     public function attachments(): array

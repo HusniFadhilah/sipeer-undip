@@ -11,6 +11,7 @@ use App\Models\PeerRecord;
 use App\Models\NewsletterSenderAccount;
 use App\Services\AuditLogService;
 use App\Services\EmailBodyFormatter;
+use App\Services\LibreTranslateClient;
 use App\Services\NewsletterSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -94,9 +95,11 @@ class EmailController extends Controller
         $responseType = old('response_type', $template?->response_type ?? 'none');
         $responseQuestion = old('response_question', $template?->response_question ?? '');
         $responseOptionsText = old('response_options', implode("\n", $template?->response_options ?? []));
+        $emailLanguage = old('email_language', $template?->footer_language ?? app()->getLocale());
+        $emailLanguage = in_array($emailLanguage, ['id', 'en'], true) ? $emailLanguage : 'id';
         $openTrackingEnabled = (bool) old('open_tracking_enabled', true);
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'emailLanguage', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
@@ -105,6 +108,7 @@ class EmailController extends Controller
             'subject_prefix' => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')],
+            'email_language' => ['nullable', Rule::in(['id', 'en'])],
         ]);
         $subjectPrefix = trim((string) $request->input('subject_prefix', ''));
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
@@ -131,9 +135,43 @@ class EmailController extends Controller
             responseQuestion: $request->input('response_question'),
             responseOptions: $responseOptions,
             responsePreview: $responseType !== 'none',
-            footerLanguage: app()->getLocale(),
+            footerLanguage: in_array($request->input('email_language'), ['id', 'en'], true) ? $request->input('email_language') : app()->getLocale(),
         );
         return response($mailable->render())->header('Content-Type', 'text/html');
+    }
+
+    public function translate(Request $request, LibreTranslateClient $translator)
+    {
+        $validated = $request->validate([
+            'source' => ['required', Rule::in(['id', 'en'])],
+            'target' => ['required', Rule::in(['id', 'en'])],
+            'items' => ['required', 'array', 'min:1', 'max:5'],
+            'items.*.key' => ['required', Rule::in(['subject_prefix', 'subject', 'body', 'response_question', 'response_options'])],
+            'items.*.text' => ['required', 'string', 'max:100000'],
+            'items.*.format' => ['required', Rule::in(['text', 'html'])],
+        ]);
+
+        if ($validated['source'] === $validated['target']) {
+            return response()->json(['error' => __('app.newsletter_translation_same_language')], 422);
+        }
+
+        try {
+            $translations = [];
+            foreach ($validated['items'] as $item) {
+                $translations[$item['key']] = $translator->translate(
+                    $item['text'],
+                    $validated['source'],
+                    $validated['target'],
+                    $item['format'],
+                );
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return response()->json(['error' => __('app.newsletter_translation_failed')], 502);
+        }
+
+        return response()->json(['translations' => $translations]);
     }
 
     public function uploadEditorImage(Request $request)
@@ -165,6 +203,7 @@ class EmailController extends Controller
     {
         $request->validate([
             'subject'           => 'required|string|max:255',
+            'email_language'    => ['required', Rule::in(['id', 'en'])],
             'subject_prefix'    => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
@@ -273,7 +312,7 @@ class EmailController extends Controller
             'subject'         => $fullSubject,
             'subject_prefix'  => $subjectPrefix !== '' ? $subjectPrefix : null,
             'body'            => $body,
-            'footer_language' => in_array(app()->getLocale(), ['id', 'en'], true) ? app()->getLocale() : 'id',
+            'footer_language' => $request->input('email_language'),
             'from_name'       => trim($request->input('from_name')),
             'sender_account_id' => $request->input('sender_account_id'),
             'open_tracking_enabled' => $request->boolean('open_tracking_enabled', true),

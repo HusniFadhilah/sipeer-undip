@@ -1112,7 +1112,7 @@
         #adb-page-loader {
             position: fixed;
             inset: 0;
-            z-index: 9000;
+            z-index: 11000;
             background: rgba(248, 250, 252, .9);
             display: flex;
             align-items: center;

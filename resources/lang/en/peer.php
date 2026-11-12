@@ -53,7 +53,7 @@ return [
         'survey_nomination'  => 'Nomination Form',
         'survey_self'        => 'Self-Submitted Form',
         'web_manual'         => 'Manual Web Entry',
-        'unknown'            => 'Untracked',
+        'unknown'            => '',
     ],
 
     // Flash messages

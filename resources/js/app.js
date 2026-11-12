@@ -126,6 +126,9 @@ const initDataTables = () => {
                 zeroRecords: _i18n.zeroRecords || 'No records found.',
             },
             orderCellsTop: true,
+            order: table.dataset.dtOrderColumn !== undefined
+                ? [[Number(table.dataset.dtOrderColumn), table.dataset.dtOrderDirection === 'asc' ? 'asc' : 'desc']]
+                : undefined,
             pageLength: Number(table.dataset.dtPageLength || 10),
             processing: serverSide,
             responsive: false,

@@ -236,6 +236,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emails/compose', [EmailController::class, 'compose'])->name('emails.compose');
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
         Route::post('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview.post');
+        Route::post('/emails/translate', [EmailController::class, 'translate'])->middleware('throttle:10,1')->name('emails.translate');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
         Route::post('/emails/editor-images', [EmailController::class, 'uploadEditorImage'])->name('emails.editor-images.store');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');

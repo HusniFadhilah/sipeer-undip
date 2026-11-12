@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ $footerLanguage }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack'] }}; font-size: {{ (int) $templateSettings['body_font_size'] }}px; color: {{ $templateSettings['body_text_color'] }}; }
-.wrapper { max-width: 620px; margin: 32px auto; }
+.wrapper { max-width: 620px; margin: 24px auto; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.08); overflow: hidden; background: #ffffff; }
 .header {
     background: {{ $templateSettings['header_background'] }};
     color: {{ $templateSettings['header_text_color'] }};
@@ -48,7 +48,7 @@ body { background: #f0f4f8; font-family: {{ $templateSettings['body_font_stack']
 </style>
 </head>
 <body>
-<div class="wrapper">
+<div class="wrapper" style="max-width:620px;margin:24px auto;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.08);overflow:hidden;background:#ffffff;">
     <div class="header" style="background:{{ $templateSettings['header_background'] }};color:{{ $templateSettings['header_text_color'] }};">
         {!! $headerHtml !!}
     </div>

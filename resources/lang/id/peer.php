@@ -53,7 +53,7 @@ return [
         'survey_nomination'  => 'Form Nominasi',
         'survey_self'        => 'Form Isi Sendiri',
         'web_manual'         => 'Input Web',
-        'unknown'            => 'Belum Terlacak',
+        'unknown'            => '',
     ],
 
     // Flash messages

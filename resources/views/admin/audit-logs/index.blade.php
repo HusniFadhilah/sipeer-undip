@@ -21,7 +21,7 @@
                 <h3 class="font-semibold text-gray-800">{{ __('admin.audit_log') }}</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-sm js-data-table" data-dt-page-length="25">
+                <table class="w-full text-sm js-data-table" data-dt-page-length="25" data-dt-server-side="true" data-dt-ajax="{{ route('audit-logs.index') }}" data-dt-order-column="{{ Auth::user()->isSuperAdmin() ? 1 : 0 }}" data-dt-order-direction="desc">
                     <thead class="bg-gray-50">
                         <tr>
                             @if(Auth::user()->isSuperAdmin())
@@ -39,34 +39,7 @@
                             @endif
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($logs as $log)
-                        <tr class="hover:bg-gray-50">
-                            @if(Auth::user()->isSuperAdmin())
-                            <td class="px-4 py-2">
-                                <input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="{{ $log->id }}">
-                            </td>
-                            @endif
-                            <td class="px-4 py-2 text-xs text-gray-500">{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
-                            <td class="px-4 py-2">{{ $log->user?->name ?? 'System' }}</td>
-                            <td class="px-4 py-2 font-mono text-xs text-sipeer">{{ $log->action }}</td>
-                            <td class="px-4 py-2 text-xs text-gray-500">{{ $log->entity_type }}#{{ $log->entity_id }}</td>
-                            <td class="px-4 py-2 text-xs font-mono text-gray-400">{{ $log->ip_address }}</td>
-                            @if(Auth::user()->isSuperAdmin())
-                            <td class="px-4 py-2">
-                                <div class="flex items-center justify-center">
-                                    <form method="POST" action="{{ route('audit-logs.destroy', $log) }}" class="inline">
-                                        @csrf @method('DELETE')
-                                        <button type="button" onclick="swalDelete(this.closest('form'), 'Log aktivitas ini akan dihapus permanen.')" class="text-red-500 hover:text-red-700 p-1" title="{{ __('app.btn_delete') }}">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                            @endif
-                        </tr>
-                        @endforeach
-                    </tbody>
+                    <tbody class="divide-y divide-gray-100"></tbody>
                 </table>
             </div>
         </div>
@@ -90,7 +63,9 @@
         function syncVisibleCheckboxes() {
             const checkboxes = document.querySelectorAll('.row-checkbox');
             checkboxes.forEach(cb => cb.checked = selectedIds.has(cb.dataset.id));
-            selectAllCb.checked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            selectAllCb.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+            selectAllCb.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
         }
 
         function populateIds(containerId) {
@@ -117,6 +92,11 @@
                 this.checked ? selectedIds.add(cb.dataset.id) : selectedIds.delete(cb.dataset.id);
             });
             updateBar();
+        });
+
+        table.addEventListener('click', function (event) {
+            const button = event.target.closest('.js-audit-delete');
+            if (button) swalDelete(button.closest('form'), button.dataset.confirmText);
         });
 
         table.addEventListener('change', function (e) {

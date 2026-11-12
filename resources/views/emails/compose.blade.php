@@ -8,14 +8,37 @@
 .ec-var-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:5px; font-size:.72rem; font-family:monospace; font-weight:600; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; cursor:pointer; transition:background .1s; user-select:none; }
 .ec-var-chip:hover { background:#e2e8f0; }
 #email-editor-toolbar.ql-toolbar.ql-snow { border:1px solid #e2e8f0; border-radius:8px 8px 0 0; background:#f8fafc; }
-#email-editor-toolbar .ql-formats { margin-right:9px; }
-#email-editor-toolbar .ql-picker.ql-header { width:112px; }
-#email-editor-toolbar .ql-picker.ql-font { width:132px; }
-#email-editor-toolbar .ql-picker.ql-size { width:76px; }
+#email-editor-toolbar.ql-toolbar.ql-snow:not(.hidden) {
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
+    padding:8px 10px; overflow:visible; position:relative; z-index:20; font-family:inherit;
+}
+#email-editor-toolbar .ql-formats { display:inline-flex; flex:0 0 auto; align-items:center; gap:3px; margin:0; vertical-align:middle; white-space:nowrap; }
+#email-editor-toolbar .ql-picker { float:none; flex:0 0 auto; height:34px; }
+#email-editor-toolbar .ql-picker.ql-header { width:106px; }
+#email-editor-toolbar .ql-picker.ql-font { width:140px; }
+#email-editor-toolbar .ql-picker.ql-size { width:72px; }
+#email-editor-toolbar .ql-picker-label { display:inline-flex; align-items:center; border:1px solid #dbe3ef; border-radius:7px; height:34px; line-height:32px; padding:0 20px 0 9px; }
+#email-editor-toolbar .ql-picker.ql-color .ql-picker-label { padding:2px 4px; }
+#email-editor-toolbar .ql-picker-label svg { right:3px; }
+#email-editor-toolbar .ql-picker.ql-color .ql-picker-label svg { right:4px; }
+#email-editor-toolbar.ql-toolbar button { display:inline-flex; float:none; align-items:center; justify-content:center; width:32px; height:32px; padding:6px; border-radius:6px; }
+#email-editor-toolbar.ql-toolbar button:hover { background:#fff7ed; }
+#email-editor-toolbar .ql-picker-options {
+    z-index:100; max-height:260px; overflow:auto; border:1px solid #dbe3ef !important;
+    border-radius:8px; background:#fff; box-shadow:0 10px 24px rgba(15,23,42,.16);
+}
+#email-editor-toolbar .ql-picker.ql-color .ql-picker-options { left:auto; right:0; width:152px; }
+#email-editor-toolbar .ql-picker.ql-expanded .ql-picker-label { border-color:#F37021; color:#334155; background:#fff; }
+#email-editor-toolbar .ql-picker.ql-expanded .ql-picker-options { z-index:100; }
 #email-body-editor.ql-container.ql-snow { border:1px solid #e2e8f0; border-top:0; border-radius:0 0 8px 8px; font-family:inherit; font-size:.9rem; }
 #email-body-editor .ql-editor { min-height:340px; max-height:600px; overflow-y:auto; line-height:1.65; }
 #email-body-editor .ql-editor img { max-width:100%; height:auto; }
 #email-body-editor .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
+@media (max-width:640px) {
+    #email-editor-toolbar.ql-toolbar.ql-snow:not(.hidden) { gap:6px; padding:8px; }
+    #email-editor-toolbar .ql-picker.ql-font { width:128px; }
+    #email-editor-toolbar .ql-picker.ql-header { width:98px; }
+}
 .ec-editor-invalid .ql-editor { border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.1) !important; }
 .ec-editor-status { min-height:1rem; color:#64748b; font-size:.72rem; }
 .recip-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
@@ -189,6 +212,16 @@
                                 <p class="text-xs text-gray-500">{{ ucfirst($type) }} Peer: <span class="font-mono">{{ $address }}</span></p>
                             @endforeach
                             @error('sender')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                            <label class="ec-label" for="email-language">{{ __('app.newsletter_email_language') }}</label>
+                            <select id="email-language" name="email_language" class="ec-input">
+                                <option value="id" @selected($emailLanguage === 'id')>{{ __('app.newsletter_language_id') }}</option>
+                                <option value="en" @selected($emailLanguage === 'en')>{{ __('app.newsletter_language_en') }}</option>
+                            </select>
+                            <p class="mt-2 text-xs text-gray-500">{{ __('app.newsletter_translation_hint') }}</p>
+                            <p id="email-translation-status" class="mt-2 text-xs text-blue-700" role="status" aria-live="polite"></p>
                         </div>
 
                         {{-- Subject --}}
@@ -432,6 +465,11 @@
             confirmButton: @json(__('app.newsletter_send_confirm_button')),
             cancelButton: @json(__('app.btn_cancel')),
             sendingButton: @json(__('app.newsletter_sending_button')),
+            translationLoading: @json(__('app.newsletter_translation_loading')),
+            translationDone: @json(__('app.newsletter_translation_done')),
+            translationFailed: @json(__('app.newsletter_translation_failed')),
+            languageEnglish: @json(__('app.newsletter_language_en')),
+            languageIndonesian: @json(__('app.newsletter_language_id')),
         };
         const initialBodyHtml = @json($initialBodyHtml);
         window.SIPEER_NEWSLETTER_INITIAL_BODY_HTML = initialBodyHtml;
@@ -573,6 +611,115 @@
         responseTypeField.addEventListener('change', updateResponseFields);
         updateResponseFields();
 
+        // Selecting a different email language translates the current draft and caches both versions.
+        const emailLanguageField = document.getElementById('email-language');
+        const translationStatus = document.getElementById('email-translation-status');
+        const languageDrafts = new Map();
+        let activeLanguage = emailLanguageField.value;
+        let applyingLanguageDraft = false;
+        let translationPending = false;
+
+        function readEmailDraft() {
+            syncBodyField();
+            return {
+                subject_prefix: document.getElementById('email-subject-prefix').value,
+                subject: document.getElementById('email-subject').value,
+                body: bodyField.value,
+                response_question: responseQuestionField.value,
+                response_options: responseOptionsField.value,
+            };
+        }
+
+        function saveActiveEmailDraft() {
+            if (!applyingLanguageDraft) languageDrafts.set(activeLanguage, readEmailDraft());
+        }
+
+        function applyEmailDraft(draft) {
+            applyingLanguageDraft = true;
+            document.getElementById('email-subject-prefix').value = draft.subject_prefix ?? '';
+            document.getElementById('email-subject').value = draft.subject ?? '';
+            bodyField.value = draft.body ?? '';
+            if (quill) {
+                quill.clipboard.dangerouslyPasteHTML(bodyField.value, 'api');
+                syncBodyField();
+            }
+            responseQuestionField.value = draft.response_question ?? '';
+            responseOptionsField.value = draft.response_options ?? '';
+            applyingLanguageDraft = false;
+        }
+
+        languageDrafts.set(activeLanguage, readEmailDraft());
+        [
+            document.getElementById('email-subject-prefix'),
+            document.getElementById('email-subject'),
+            responseQuestionField,
+            responseOptionsField,
+            bodyField,
+        ].forEach(field => field.addEventListener('input', saveActiveEmailDraft));
+        window.addEventListener('newsletter-editor:change', saveActiveEmailDraft);
+
+        emailLanguageField.addEventListener('change', async () => {
+            const targetLanguage = emailLanguageField.value;
+            const sourceLanguage = activeLanguage;
+            const sourceDraft = readEmailDraft();
+            languageDrafts.set(sourceLanguage, sourceDraft);
+
+            if (languageDrafts.has(targetLanguage)) {
+                applyEmailDraft(languageDrafts.get(targetLanguage));
+                activeLanguage = targetLanguage;
+                saveActiveEmailDraft();
+                translationStatus.textContent = '';
+                return;
+            }
+
+            const formats = { subject_prefix: 'text', subject: 'text', body: 'html', response_question: 'text', response_options: 'text' };
+            const items = Object.entries(sourceDraft)
+                .filter(([, text]) => text.trim() !== '')
+                .map(([key, text]) => ({ key, text, format: formats[key] }));
+
+            if (items.length === 0) {
+                activeLanguage = targetLanguage;
+                languageDrafts.set(targetLanguage, sourceDraft);
+                translationStatus.textContent = '';
+                return;
+            }
+
+            translationPending = true;
+            emailLanguageField.disabled = true;
+            translationStatus.textContent = newsletterText.translationLoading;
+
+            try {
+                const response = await fetch('{{ route('emails.translate') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('#email-form input[name="_token"]')?.value || '',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ source: sourceLanguage, target: targetLanguage, items }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.translations) throw new Error(result.error || 'Translation failed');
+
+                const translatedDraft = { ...sourceDraft, ...result.translations };
+                applyEmailDraft(translatedDraft);
+                activeLanguage = targetLanguage;
+                languageDrafts.set(targetLanguage, translatedDraft);
+                const languageName = targetLanguage === 'en' ? newsletterText.languageEnglish : newsletterText.languageIndonesian;
+                translationStatus.textContent = newsletterText.translationDone.replace(':language', languageName);
+                if (!document.getElementById('preview-frame').classList.contains('hidden')) loadPreview('preview-frame');
+                if (!document.getElementById('preview-modal').classList.contains('hidden')) loadPreview('modal-preview-frame');
+            } catch (error) {
+                emailLanguageField.value = sourceLanguage;
+                applyEmailDraft(sourceDraft);
+                translationStatus.textContent = newsletterText.translationFailed;
+            } finally {
+                translationPending = false;
+                emailLanguageField.disabled = false;
+            }
+        });
+
         // Preview loader
         let previewDebounce;
         function composedSubjectText() {
@@ -609,7 +756,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type, response_type, response_question, response_options }),
+                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type, response_type, response_question, response_options, email_language: emailLanguageField.value }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');
@@ -655,6 +802,10 @@
 
         // Confirm before send
         document.getElementById('email-form').addEventListener('submit', function(e) {
+            if (translationPending) {
+                e.preventDefault();
+                return;
+            }
             syncBodyField();
             if (!bodyField.value.trim()) {
                 e.preventDefault();

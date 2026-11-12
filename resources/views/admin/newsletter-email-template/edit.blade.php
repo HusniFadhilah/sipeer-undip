@@ -4,10 +4,22 @@
         .nt-label { display:block; font-size:.82rem; font-weight:700; color:#334155; margin-bottom:6px; }
         .nt-input { width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:9px 11px; font-size:.9rem; color:#1e293b; background:#fff; }
         .nt-help { color:#64748b; font-size:.76rem; line-height:1.45; margin-top:6px; }
-        .nt-toolbar.ql-toolbar.ql-snow { border:1px solid #e2e8f0; border-radius:8px 8px 0 0; background:#f8fafc; }
-        .nt-toolbar .ql-formats { margin-right:8px; }
-        .nt-toolbar .ql-picker.ql-font { width:132px; }
-        .nt-toolbar .ql-picker.ql-size { width:76px; }
+        .nt-toolbar.ql-toolbar.ql-snow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px 8px 0 0; background:#f8fafc; overflow:visible; position:relative; z-index:20; font-family:inherit; }
+        .nt-toolbar .ql-formats { display:inline-flex; flex:0 0 auto; align-items:center; gap:3px; margin:0; vertical-align:middle; white-space:nowrap; }
+        .nt-toolbar .ql-picker { float:none; flex:0 0 auto; height:34px; }
+        .nt-toolbar .ql-picker.ql-font { width:140px; }
+        .nt-toolbar .ql-picker.ql-size { width:72px; }
+        .nt-toolbar .ql-picker-label { display:inline-flex; align-items:center; border:1px solid #dbe3ef; border-radius:7px; height:34px; line-height:32px; padding:0 20px 0 9px; }
+        .nt-toolbar .ql-picker.ql-color .ql-picker-label { padding:2px 4px; }
+        .nt-toolbar .ql-picker-label svg { right:3px; }
+        .nt-toolbar .ql-picker.ql-color .ql-picker-label svg { right:4px; }
+        .nt-toolbar.ql-toolbar button { display:inline-flex; float:none; align-items:center; justify-content:center; width:32px; height:32px; padding:6px; border-radius:6px; }
+        .nt-toolbar.ql-toolbar button:hover { background:#fff7ed; }
+        .nt-toolbar .ql-picker-options { z-index:100; max-height:260px; overflow:auto; border:1px solid #dbe3ef !important; border-radius:8px; background:#fff; box-shadow:0 10px 24px rgba(15,23,42,.16); }
+        .nt-toolbar .ql-picker.ql-color .ql-picker-options { left:auto; right:0; width:152px; }
+        .nt-toolbar .ql-picker.ql-expanded .ql-picker-label { border-color:#F37021; color:#334155; background:#fff; }
+        .nt-toolbar .ql-picker.ql-expanded .ql-picker-options { z-index:100; }
+        @media (max-width:640px) { .nt-toolbar.ql-toolbar.ql-snow { gap:6px; padding:8px; } .nt-toolbar .ql-picker.ql-font { width:128px; } }
         .nt-editor.ql-container.ql-snow { border:1px solid #e2e8f0; border-top:0; border-radius:0 0 8px 8px; font-family:Arial, sans-serif; font-size:14px; }
         .nt-editor .ql-editor { min-height:150px; max-height:360px; overflow-y:auto; line-height:1.55; }
         .nt-editor .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
