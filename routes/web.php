@@ -414,4 +414,12 @@ Route::get('/{locale}/{any}', function (string $locale, string $any) {
 //     );
 // });
 
+// Route::get('clearcache', function () {
+//     Illuminate\Support\Facades\Artisan::call('cache:clear');
+//     Illuminate\Support\Facades\Artisan::call('route:clear');
+//     Illuminate\Support\Facades\Artisan::call('view:clear');
+//     Illuminate\Support\Facades\Artisan::call('config:clear');
+//     Illuminate\Support\Facades\Artisan::call('config:cache');
+// });
+
 require __DIR__.'/auth.php';

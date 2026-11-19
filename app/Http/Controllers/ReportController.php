@@ -61,6 +61,9 @@ class ReportController extends Controller
 
     public function export(Request $request)
     {
+        ini_set('memory_limit', '512M');
+        set_time_limit(300);
+
         $user = Auth::user();
         $filters = $request->only([
             'year',
@@ -93,7 +96,7 @@ class ReportController extends Controller
 
         AuditLogService::log('export_data', 'PeerRecord', null, $filters);
 
-        $records = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy', 'updatedBy'])
+        $recordsQuery = PeerRecord::with(['faculty', 'broadSubject', 'specificSubject', 'createdBy', 'updatedBy'])
             ->when($filters['year'] ?? null, fn($q) => $q->where('year', $filters['year']))
             ->when($filters['faculty_id'] ?? null, fn($q) => $q->where('faculty_id', $filters['faculty_id']))
             ->when($filters['peer_type'] ?? null, fn($q) => $q->where('peer_type', $filters['peer_type']))
@@ -107,22 +110,27 @@ class ReportController extends Controller
             ->when(!$user->isAdmin(), fn($q) => $q->where('faculty_id', $user->faculty_id))
             ->orderBy('year')
             ->orderBy('peer_type')
-            ->orderBy('institution')
-            ->get();
+            ->orderBy('institution');
+
+        $recordsForType = fn (string $type) => (clone $recordsQuery)
+            ->where('peer_type', $type)
+            ->lazy(250);
 
         if (in_array($peerType, ['academic', 'employer'], true)) {
-            $spreadsheet = app(ExcelTemplateService::class)->generate($peerType, $records);
+            $spreadsheet = app(ExcelTemplateService::class)->generate($peerType, $recordsForType($peerType));
         } else {
-            $academicRecs = $records->where('peer_type', 'academic');
-            $employerRecs = $records->where('peer_type', 'employer');
+            $hasAcademic = (clone $recordsQuery)->where('peer_type', 'academic')->exists();
+            $hasEmployer = (clone $recordsQuery)->where('peer_type', 'employer')->exists();
 
-            if ($academicRecs->isEmpty()) {
-                $spreadsheet = app(ExcelTemplateService::class)->generate('employer', $records);
-            } elseif ($employerRecs->isEmpty()) {
-                $spreadsheet = app(ExcelTemplateService::class)->generate('academic', $records);
+            if (!$hasAcademic && !$hasEmployer) {
+                $spreadsheet = app(ExcelTemplateService::class)->generate('employer', collect());
+            } elseif (!$hasAcademic) {
+                $spreadsheet = app(ExcelTemplateService::class)->generate('employer', $recordsForType('employer'));
+            } elseif (!$hasEmployer) {
+                $spreadsheet = app(ExcelTemplateService::class)->generate('academic', $recordsForType('academic'));
             } else {
-                $academicBook = app(ExcelTemplateService::class)->generate('academic', $academicRecs);
-                $employerBook = app(ExcelTemplateService::class)->generate('employer', $employerRecs);
+                $academicBook = app(ExcelTemplateService::class)->generate('academic', $recordsForType('academic'));
+                $employerBook = app(ExcelTemplateService::class)->generate('employer', $recordsForType('employer'));
                 $academicBook->getSheetByName('Template')->setTitle('Academic');
                 $employerSheet = clone $employerBook->getSheetByName('Template');
                 $employerSheet->setTitle('Employer');

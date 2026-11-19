@@ -990,7 +990,10 @@ class ExcelTemplateService
         // Default cell lock is "inherit" (= locked once sheet protection is on),
         // so only the input range needs explicit unlocking.
         $editableStartRow = $records === null ? self::DATA_START_ROW : self::EXPORT_DATA_START_ROW;
-        $unlockRange = "A{$editableStartRow}:XFD{$lastRow}";
+        $editableEndRow = max(self::MAX_ROW, $lastDataRow ?? $editableStartRow);
+        // Limit the unlocked cells to the actual table columns. Styling through XFD
+        // creates millions of styled cells and makes XLSX generation consume excessive memory.
+        $unlockRange = "A{$editableStartRow}:{$titleLastColumn}{$editableEndRow}";
         $ws->getStyle($unlockRange)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
 
         $ws->getProtection()->setSheet(true);
