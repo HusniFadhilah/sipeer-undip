@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\SendPeerEmailJob;
 use App\Mail\PeerNotificationMail;
 use App\Models\EmailCampaign;
+use App\Models\EmailCampaignAttachment;
 use App\Models\EmailCampaignRecipient;
 use App\Models\PeerRecord;
 use App\Models\User;
@@ -14,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class NewsletterSenderTest extends TestCase
@@ -140,6 +142,123 @@ class NewsletterSenderTest extends TestCase
             return true;
         });
         Mail::assertSent(PeerNotificationMail::class, fn ($mail) => $mail->fromName === 'Saved Name' && $mail->mailer === 'newsletter_employer');
+    }
+
+    public function test_bulk_retry_only_queues_failed_recipients_from_selected_campaigns(): void
+    {
+        Queue::fake();
+
+        $failedCampaign = EmailCampaign::create([
+            'subject' => 'Campaign with failure',
+            'body' => 'Hello',
+            'status' => 'partial_failed',
+            'recipient_count' => 2,
+            'sent_count' => 1,
+            'failed_count' => 1,
+        ]);
+        $failed = $this->recipient($failedCampaign, 'academic');
+        $failed->update(['status' => 'failed']);
+        $sent = $this->recipient($failedCampaign, 'academic');
+        $sent->update(['status' => 'sent']);
+
+        $completedCampaign = EmailCampaign::create([
+            'subject' => 'Already sent',
+            'body' => 'Hello',
+            'status' => 'completed',
+            'recipient_count' => 1,
+            'sent_count' => 1,
+        ]);
+        $alreadySent = $this->recipient($completedCampaign, 'employer');
+        $alreadySent->update(['status' => 'sent']);
+
+        $this->actingAs($this->admin())
+            ->post(route('emails.bulk-retry-failed'), [
+                'campaign_ids' => [$failedCampaign->id, $completedCampaign->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('email_campaigns', ['id' => $failedCampaign->id, 'status' => 'sending']);
+        $this->assertDatabaseHas('email_campaign_recipients', ['id' => $failed->id, 'status' => 'pending']);
+        $this->assertDatabaseHas('email_campaign_recipients', ['id' => $sent->id, 'status' => 'sent']);
+        $this->assertDatabaseHas('email_campaign_recipients', ['id' => $alreadySent->id, 'status' => 'sent']);
+        Queue::assertPushed(SendPeerEmailJob::class, 1);
+    }
+
+    public function test_bulk_resend_creates_a_new_campaign_and_keeps_shared_attachments_until_last_history_is_deleted(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+        Storage::disk('local')->put('email-attachments/notice.pdf', 'attachment contents');
+
+        $campaign = EmailCampaign::create([
+            'subject' => 'Original newsletter',
+            'subject_prefix' => '[UNDIP]',
+            'body' => '<p>Hello {name}</p>',
+            'status' => 'completed',
+            'recipient_count' => 1,
+            'sent_count' => 1,
+        ]);
+        $originalRecipient = $this->recipient($campaign, 'academic');
+        $originalRecipient->update([
+            'status' => 'sent',
+            'tracking_token' => 'original-tracking-token',
+            'sent_at' => now(),
+        ]);
+        EmailCampaignAttachment::create([
+            'email_campaign_id' => $campaign->id,
+            'original_filename' => 'notice.pdf',
+            'stored_filename' => 'notice.pdf',
+            'file_size' => 19,
+            'mime_type' => 'application/pdf',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post(route('emails.bulk-resend'), ['campaign_ids' => [$campaign->id]])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('email_campaigns', ['id' => $campaign->id, 'status' => 'completed', 'sent_count' => 1]);
+        $resend = EmailCampaign::query()->where('id', '!=', $campaign->id)->firstOrFail();
+        $this->assertSame('[UNDIP]', $resend->subject_prefix);
+        $this->assertSame('sending', $resend->status);
+        $resendRecipient = $resend->recipients()->firstOrFail();
+        $this->assertSame('pending', $resendRecipient->status);
+        $this->assertSame($originalRecipient->recipient_email, $resendRecipient->recipient_email);
+        $this->assertNotSame('original-tracking-token', $resendRecipient->tracking_token);
+        $this->assertSame('notice.pdf', $resend->attachments()->firstOrFail()->stored_filename);
+        Queue::assertPushed(SendPeerEmailJob::class, 1);
+
+        $campaign->delete();
+        Storage::disk('local')->assertExists('email-attachments/notice.pdf');
+        $resend->delete();
+        Storage::disk('local')->assertMissing('email-attachments/notice.pdf');
+    }
+
+    public function test_bulk_delete_removes_finished_campaigns_and_skips_campaigns_still_sending(): void
+    {
+        $finished = EmailCampaign::create([
+            'subject' => 'Finished campaign',
+            'body' => 'Hello',
+            'status' => 'completed',
+            'recipient_count' => 0,
+        ]);
+        $sending = EmailCampaign::create([
+            'subject' => 'Sending campaign',
+            'body' => 'Hello',
+            'status' => 'sending',
+            'recipient_count' => 1,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('emails.bulk-destroy'), [
+                'campaign_ids' => [$finished->id, $sending->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('email_campaigns', ['id' => $finished->id]);
+        $this->assertDatabaseHas('email_campaigns', ['id' => $sending->id, 'status' => 'sending']);
     }
 
     public function test_accounts_have_independent_rate_limits_and_a_fixed_retry_deadline(): void

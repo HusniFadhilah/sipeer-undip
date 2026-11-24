@@ -29,6 +29,13 @@
             </a>
         </div>
 
+        @if(session('success'))
+            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
+        @endif
+
         {{-- Filters --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
             <input type="text" id="filter-subject" placeholder="{{ __('app.newsletter_search_subject') }}"
@@ -47,12 +54,36 @@
             </button>
         </div>
 
+        <div id="campaign-bulk-bar" class="hidden items-center justify-between flex-wrap gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3">
+            <span class="text-sm font-semibold text-orange-800"><span id="campaign-selected-count">0</span> {{ __('app.items_selected_suffix') }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <form id="campaign-bulk-resend-form" method="POST" action="{{ route('emails.bulk-resend') }}">
+                    @csrf
+                    <div data-campaign-id-inputs></div>
+                    <button type="button" id="campaign-bulk-resend" class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">{{ __('app.newsletter_bulk_resend_button') }}</button>
+                </form>
+                <form id="campaign-bulk-retry-form" method="POST" action="{{ route('emails.bulk-retry-failed') }}">
+                    @csrf
+                    <div data-campaign-id-inputs></div>
+                    <button type="button" id="campaign-bulk-retry" class="rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600">{{ __('app.newsletter_bulk_retry_button') }}</button>
+                </form>
+                <form id="campaign-bulk-delete-form" method="POST" action="{{ route('emails.bulk-destroy') }}">
+                    @csrf
+                    @method('DELETE')
+                    <div data-campaign-id-inputs></div>
+                    <button type="button" id="campaign-bulk-delete" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700">{{ __('app.newsletter_bulk_delete_button') }}</button>
+                </form>
+                <button type="button" id="campaign-selection-clear" class="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">{{ __('app.btn_cancel_selection') }}</button>
+            </div>
+        </div>
+
         {{-- Table --}}
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div class="overflow-x-auto">
-                <table id="campaigns-table" class="w-full text-sm js-data-table" data-dt-page-length="25">
+                <table id="campaigns-table" class="w-full text-sm js-data-table" data-dt-page-length="25" data-dt-order-column="10" data-dt-order-direction="desc">
                     <thead>
                         <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+                            <th class="px-3 py-3 text-center" data-dt-orderable="false" data-dt-searchable="false"><input id="campaign-select-all" type="checkbox" aria-label="{{ __('app.select_all') }}" class="rounded border-gray-300 text-orange-500 focus:ring-orange-400"></th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_subject') }}</th>
                             <th class="text-left px-4 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.newsletter_by') }}</th>
                             <th class="text-center px-3 py-3 font-semibold text-gray-600 text-xs uppercase tracking-wide">{{ __('app.status') }}</th>
@@ -81,6 +112,7 @@
                             };
                         @endphp
                         <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-3 py-3 text-center"><input type="checkbox" class="campaign-row-select rounded border-gray-300 text-orange-500 focus:ring-orange-400" value="{{ $campaign->id }}" aria-label="{{ __('app.newsletter_select_campaign', ['subject' => $campaign->subject]) }}"></td>
                             <td class="px-4 py-3 max-w-xs">
                                 <div class="font-semibold text-gray-800 truncate">{{ $campaign->subject }}</div>
                             </td>
@@ -174,12 +206,12 @@
             const dt = $('#campaigns-table').DataTable(); // returns existing instance
 
             subjectInput.addEventListener('input', function () {
-                dt.column(0).search(this.value).draw();
+                dt.column(1).search(this.value).draw();
             });
 
             statusSelect.addEventListener('change', function () {
-                // search status text column (index 2); use empty string to clear
-                dt.column(2).search(this.value).draw();
+                // Status is column 3 because the first column contains selection checkboxes.
+                dt.column(3).search(this.value).draw();
             });
 
             resetBtn.addEventListener('click', function () {
@@ -188,6 +220,81 @@
                 dt.search('').columns().search('').draw();
             });
         }, { once: true });
+    })();
+
+    (() => {
+        const table = document.getElementById('campaigns-table');
+        const bar = document.getElementById('campaign-bulk-bar');
+        const selectAll = document.getElementById('campaign-select-all');
+        const selectedCount = document.getElementById('campaign-selected-count');
+        const selected = new Set();
+        if (!table || !bar || !selectAll) return;
+
+        const visibleRows = () => Array.from(table.querySelectorAll('.campaign-row-select'));
+        const update = () => {
+            bar.classList.toggle('hidden', selected.size === 0);
+            bar.classList.toggle('flex', selected.size > 0);
+            selectedCount.textContent = String(selected.size);
+            const rows = visibleRows();
+            const checked = rows.filter((input) => input.checked).length;
+            selectAll.checked = rows.length > 0 && checked === rows.length;
+            selectAll.indeterminate = checked > 0 && checked < rows.length;
+        };
+        const syncVisibleRows = () => {
+            visibleRows().forEach((input) => { input.checked = selected.has(input.value); });
+            update();
+        };
+        const addIdsToForm = (form) => {
+            const holder = form.querySelector('[data-campaign-id-inputs]');
+            holder.replaceChildren();
+            selected.forEach((id) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'campaign_ids[]';
+                input.value = id;
+                holder.appendChild(input);
+            });
+        };
+
+        table.addEventListener('change', (event) => {
+            if (event.target.matches('.campaign-row-select')) {
+                event.target.checked ? selected.add(event.target.value) : selected.delete(event.target.value);
+                update();
+            }
+        });
+        selectAll.addEventListener('change', () => {
+            visibleRows().forEach((input) => {
+                input.checked = selectAll.checked;
+                selectAll.checked ? selected.add(input.value) : selected.delete(input.value);
+            });
+            update();
+        });
+        table.addEventListener('sipeer:datatable-draw', syncVisibleRows);
+        document.getElementById('campaign-selection-clear').addEventListener('click', () => {
+            selected.clear();
+            syncVisibleRows();
+        });
+
+        document.getElementById('campaign-bulk-retry').addEventListener('click', () => {
+            if (!selected.size) return;
+            const form = document.getElementById('campaign-bulk-retry-form');
+            addIdsToForm(form);
+            swalConfirm(form, @json(__('app.newsletter_bulk_retry_title')), @json(__('app.newsletter_bulk_retry_confirm')), @json(__('app.newsletter_bulk_retry_button')), '#F37021');
+        });
+        document.getElementById('campaign-bulk-resend').addEventListener('click', () => {
+            if (!selected.size) return;
+            const form = document.getElementById('campaign-bulk-resend-form');
+            addIdsToForm(form);
+            swalConfirm(form, @json(__('app.newsletter_bulk_resend_title')), @json(__('app.newsletter_bulk_resend_confirm')), @json(__('app.newsletter_bulk_resend_button')), '#2563eb');
+        });
+        document.getElementById('campaign-bulk-delete').addEventListener('click', () => {
+            if (!selected.size) return;
+            const form = document.getElementById('campaign-bulk-delete-form');
+            addIdsToForm(form);
+            swalConfirm(form, @json(__('app.newsletter_bulk_delete_title')), @json(__('app.newsletter_bulk_delete_confirm')), @json(__('app.newsletter_bulk_delete_button')), '#dc2626');
+        });
+
+        syncVisibleRows();
     })();
     </script>
 </x-app-layout>

@@ -6,6 +6,7 @@ use App\Mail\PeerNotificationMail;
 use App\Models\EmailCampaign;
 use App\Models\EmailCampaignRecipient;
 use App\Services\EmailBodyFormatter;
+use App\Services\LibreTranslateClient;
 use App\Services\NewsletterSender;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -91,12 +92,38 @@ class SendPeerEmailJob implements ShouldQueue
         }
 
         $this->recipient->refresh();
-        $recipientName = $this->recipient->recipient_name ?: 'Bapak/Ibu';
         $peerType = ucfirst($this->recipient->peer_type ?? '');
 
-        $renderedBody = $bodyFormatter->render($this->body, $recipientName, $peerType);
-
         $campaign = EmailCampaign::with('attachments')->find($this->recipient->email_campaign_id);
+        $emailLanguage = in_array($this->recipient->email_language, ['id', 'en'], true)
+            ? $this->recipient->email_language
+            : ($campaign?->footer_language ?? 'id');
+        $sourceLanguage = in_array($campaign?->footer_language, ['id', 'en'], true)
+            ? $campaign->footer_language
+            : 'id';
+        $emailSubject = $this->subject;
+        $emailBody = $this->body;
+        $nameFallback = trim((string) $campaign?->recipient_name_fallback)
+            ?: __('app.newsletter_default_recipient_name', [], $sourceLanguage);
+        $responseQuestion = $campaign?->response_question;
+        $responseOptions = $campaign?->response_options ?? [];
+
+        if ($emailLanguage !== $sourceLanguage) {
+            $translator = app(LibreTranslateClient::class);
+            $emailSubject = $translator->translate($emailSubject, $sourceLanguage, $emailLanguage);
+            $emailBody = $translator->translate($emailBody, $sourceLanguage, $emailLanguage, 'html');
+            $nameFallback = $translator->translate($nameFallback, $sourceLanguage, $emailLanguage);
+            if (is_string($responseQuestion) && trim($responseQuestion) !== '') {
+                $responseQuestion = $translator->translate($responseQuestion, $sourceLanguage, $emailLanguage);
+            }
+            $responseOptions = array_map(
+                fn ($option) => $translator->translate((string) $option, $sourceLanguage, $emailLanguage),
+                $responseOptions,
+            );
+        }
+
+        $recipientName = trim((string) $this->recipient->recipient_name) ?: $nameFallback;
+        $renderedBody = $bodyFormatter->render($emailBody, $recipientName, $peerType);
 
         $trackingUrl = $campaign?->open_tracking_enabled && $this->recipient->tracking_token
             ? route('newsletter.open', $this->recipient->tracking_token)
@@ -123,7 +150,7 @@ class SendPeerEmailJob implements ShouldQueue
         Mail::mailer($sender['mailer'])
             ->to($this->recipient->recipient_email, $this->recipient->recipient_name ?: null)
             ->send(new PeerNotificationMail(
-                emailSubject: $this->subject,
+                emailSubject: $emailSubject,
                 emailBody: $renderedBody,
                 recipientName: $recipientName,
                 attachmentFiles: $attachmentFiles,
@@ -132,9 +159,9 @@ class SendPeerEmailJob implements ShouldQueue
                 trackingUrl: $trackingUrl,
                 responseUrl: $responseUrl,
                 responseType: $campaign?->response_type ?? 'none',
-                responseQuestion: $campaign?->response_question,
-                responseOptions: $campaign?->response_options ?? [],
-                footerLanguage: $campaign?->footer_language ?? 'id',
+                responseQuestion: $responseQuestion,
+                responseOptions: $responseOptions,
+                footerLanguage: $emailLanguage,
             ));
 
         $this->recipient->update([

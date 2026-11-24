@@ -224,6 +224,14 @@
                             <p id="email-translation-status" class="mt-2 text-xs text-blue-700" role="status" aria-live="polite"></p>
                         </div>
 
+                        <div>
+                            <label class="ec-label" for="recipient-name-fallback">{{ __('app.newsletter_recipient_name_fallback') }}</label>
+                            <input type="text" name="recipient_name_fallback" id="recipient-name-fallback" maxlength="255"
+                                value="{{ $recipientNameFallback }}" class="ec-input" required>
+                            <p class="text-xs text-gray-500 mt-1">{{ __('app.newsletter_recipient_name_fallback_hint') }}</p>
+                            @error('recipient_name_fallback')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
+
                         {{-- Subject --}}
                         <div>
                             <label class="ec-label" for="email-subject-prefix">{{ __('app.newsletter_subject_prefix') }}</label>
@@ -624,6 +632,7 @@
             return {
                 subject_prefix: document.getElementById('email-subject-prefix').value,
                 subject: document.getElementById('email-subject').value,
+                recipient_name_fallback: document.getElementById('recipient-name-fallback').value,
                 body: bodyField.value,
                 response_question: responseQuestionField.value,
                 response_options: responseOptionsField.value,
@@ -638,6 +647,7 @@
             applyingLanguageDraft = true;
             document.getElementById('email-subject-prefix').value = draft.subject_prefix ?? '';
             document.getElementById('email-subject').value = draft.subject ?? '';
+            document.getElementById('recipient-name-fallback').value = draft.recipient_name_fallback ?? '';
             bodyField.value = draft.body ?? '';
             if (quill) {
                 quill.clipboard.dangerouslyPasteHTML(bodyField.value, 'api');
@@ -652,6 +662,7 @@
         [
             document.getElementById('email-subject-prefix'),
             document.getElementById('email-subject'),
+            document.getElementById('recipient-name-fallback'),
             responseQuestionField,
             responseOptionsField,
             bodyField,
@@ -672,7 +683,7 @@
                 return;
             }
 
-            const formats = { subject_prefix: 'text', subject: 'text', body: 'html', response_question: 'text', response_options: 'text' };
+            const formats = { subject_prefix: 'text', subject: 'text', recipient_name_fallback: 'text', body: 'html', response_question: 'text', response_options: 'text' };
             const items = Object.entries(sourceDraft)
                 .filter(([, text]) => text.trim() !== '')
                 .map(([key, text]) => ({ key, text, format: formats[key] }));
@@ -733,6 +744,7 @@
             const subject_prefix = document.getElementById('email-subject-prefix').value;
             const body = document.getElementById('email-body').value || '';
             const from_name = document.getElementById('email-from-name').value;
+            const recipient_name_fallback = document.getElementById('recipient-name-fallback').value;
             const sender_account_id = document.getElementById('sender-account').value;
             const type = document.querySelector('#recipient-select option:checked')?.dataset.type || 'academic';
             const response_type = responseTypeField.value;
@@ -756,7 +768,7 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, subject_prefix, body, from_name, sender_account_id, type, response_type, response_question, response_options, email_language: emailLanguageField.value }),
+                body: new URLSearchParams({ subject, subject_prefix, body, from_name, recipient_name_fallback, sender_account_id, type, response_type, response_question, response_options, email_language: emailLanguageField.value }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');

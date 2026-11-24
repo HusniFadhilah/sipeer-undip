@@ -43,6 +43,186 @@ class EmailController extends Controller
         return view('emails.index', compact('campaigns'));
     }
 
+    public function bulkRetryFailed(Request $request)
+    {
+        $campaignIds = $request->validate([
+            'campaign_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'campaign_ids.*' => ['required', 'integer', 'distinct', 'exists:email_campaigns,id'],
+        ])['campaign_ids'];
+        sort($campaignIds, SORT_NUMERIC);
+
+        $queued = collect();
+        $retriedCampaigns = 0;
+        $skippedCampaigns = 0;
+
+        DB::transaction(function () use ($campaignIds, $queued, &$retriedCampaigns, &$skippedCampaigns) {
+            foreach ($campaignIds as $campaignId) {
+                $campaign = EmailCampaign::query()->whereKey($campaignId)->lockForUpdate()->firstOrFail();
+                $hasProcessingRecipient = $campaign->recipients()->where('status', 'processing')->exists();
+
+                if ($campaign->status === 'sending' || $hasProcessingRecipient) {
+                    $skippedCampaigns++;
+                    continue;
+                }
+
+                $failedRecipients = $campaign->recipients()
+                    ->where('status', 'failed')
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($failedRecipients->isEmpty()) {
+                    $skippedCampaigns++;
+                    continue;
+                }
+
+                $campaign->update(['status' => 'sending', 'failed_count' => 0]);
+
+                foreach ($failedRecipients as $recipient) {
+                    $recipient->update(['status' => 'pending', 'error_message' => null]);
+                    $queued->push([$recipient, $campaign->subject, $campaign->body]);
+                }
+
+                AuditLogService::log('bulk_retry_newsletter_campaign', 'EmailCampaign', $campaign->id, [
+                    'recipient_count' => $failedRecipients->count(),
+                ]);
+
+                $retriedCampaigns++;
+            }
+        });
+
+        foreach ($queued as [$recipient, $subject, $body]) {
+            SendPeerEmailJob::dispatch($recipient, $subject, $body);
+        }
+
+        return back()->with('success', __('app.newsletter_bulk_retried', [
+            'campaigns' => $retriedCampaigns,
+            'recipients' => $queued->count(),
+            'skipped' => $skippedCampaigns,
+        ]));
+    }
+
+    public function bulkResend(Request $request)
+    {
+        $campaignIds = $request->validate([
+            'campaign_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'campaign_ids.*' => ['required', 'integer', 'distinct', 'exists:email_campaigns,id'],
+        ])['campaign_ids'];
+        sort($campaignIds, SORT_NUMERIC);
+
+        $queued = collect();
+        $resentCampaigns = 0;
+        $skippedCampaigns = 0;
+
+        DB::transaction(function () use ($campaignIds, $queued, &$resentCampaigns, &$skippedCampaigns) {
+            foreach ($campaignIds as $campaignId) {
+                $campaign = EmailCampaign::query()
+                    ->with(['recipients', 'attachments'])
+                    ->whereKey($campaignId)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($campaign->status === 'sending'
+                    || $campaign->recipients->contains(fn ($recipient) => $recipient->status === 'processing')
+                    || $campaign->recipients->isEmpty()) {
+                    $skippedCampaigns++;
+                    continue;
+                }
+
+                $resend = $campaign->replicate();
+                $resend->forceFill([
+                    'status' => 'sending',
+                    'recipient_count' => $campaign->recipients->count(),
+                    'sent_count' => 0,
+                    'failed_count' => 0,
+                    'created_by' => Auth::id(),
+                    'sent_at' => null,
+                ]);
+                $resend->save();
+
+                foreach ($campaign->attachments as $attachment) {
+                    $copy = $attachment->replicate();
+                    $copy->forceFill(['email_campaign_id' => $resend->id]);
+                    $copy->save();
+                }
+
+                foreach ($campaign->recipients as $recipient) {
+                    $copy = $recipient->replicate();
+                    $copy->forceFill([
+                        'email_campaign_id' => $resend->id,
+                        'status' => 'pending',
+                        'error_message' => null,
+                        'sent_at' => null,
+                        'tracking_token' => Str::random(64),
+                        'opened_at' => null,
+                        'responded_at' => null,
+                        'response_value' => null,
+                        'response_message' => null,
+                    ]);
+                    $copy->save();
+                    $queued->push([$copy, $resend->subject, $resend->body]);
+                }
+
+                AuditLogService::log('bulk_resend_newsletter_campaign', 'EmailCampaign', $resend->id, [
+                    'source_campaign_id' => $campaign->id,
+                    'recipient_count' => $campaign->recipients->count(),
+                ]);
+
+                $resentCampaigns++;
+            }
+        });
+
+        foreach ($queued as [$recipient, $subject, $body]) {
+            SendPeerEmailJob::dispatch($recipient, $subject, $body);
+        }
+
+        return back()->with('success', __('app.newsletter_bulk_resent', [
+            'campaigns' => $resentCampaigns,
+            'recipients' => $queued->count(),
+            'skipped' => $skippedCampaigns,
+        ]));
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $campaignIds = $request->validate([
+            'campaign_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'campaign_ids.*' => ['required', 'integer', 'distinct', 'exists:email_campaigns,id'],
+        ])['campaign_ids'];
+        sort($campaignIds, SORT_NUMERIC);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($campaignIds as $campaignId) {
+            $wasDeleted = DB::transaction(function () use ($campaignId) {
+                $campaign = EmailCampaign::query()->whereKey($campaignId)->lockForUpdate()->firstOrFail();
+                $hasProcessingRecipient = $campaign->recipients()->where('status', 'processing')->exists();
+
+                if ($campaign->status === 'sending' || $hasProcessingRecipient) {
+                    return false;
+                }
+
+                AuditLogService::log('delete_newsletter_campaign', 'EmailCampaign', $campaign->id, [
+                    'recipient_count' => $campaign->recipient_count,
+                    'sent_count' => $campaign->sent_count,
+                    'failed_count' => $campaign->failed_count,
+                    'bulk' => true,
+                ]);
+
+                $campaign->delete();
+
+                return true;
+            });
+
+            $wasDeleted ? $deleted++ : $skipped++;
+        }
+
+        return back()->with('success', __('app.newsletter_bulk_deleted', [
+            'deleted' => $deleted,
+            'skipped' => $skipped,
+        ]));
+    }
+
     public function compose(Request $request, EmailBodyFormatter $bodyFormatter)
     {
         $academicEmails = PeerRecord::whereNotNull('email')
@@ -97,9 +277,10 @@ class EmailController extends Controller
         $responseOptionsText = old('response_options', implode("\n", $template?->response_options ?? []));
         $emailLanguage = old('email_language', $template?->footer_language ?? app()->getLocale());
         $emailLanguage = in_array($emailLanguage, ['id', 'en'], true) ? $emailLanguage : 'id';
+        $recipientNameFallback = old('recipient_name_fallback', __('app.newsletter_default_recipient_name', [], $emailLanguage));
         $openTrackingEnabled = (bool) old('open_tracking_enabled', true);
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'emailLanguage', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'emailLanguage', 'recipientNameFallback', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
@@ -109,12 +290,17 @@ class EmailController extends Controller
             'from_name' => ['nullable', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')],
             'email_language' => ['nullable', Rule::in(['id', 'en'])],
+            'recipient_name_fallback' => ['nullable', 'string', 'max:255'],
         ]);
         $subjectPrefix = trim((string) $request->input('subject_prefix', ''));
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
         $subject = $subjectPrefix !== '' ? $subjectPrefix . ' ' . $subject : $subject;
         $body = (string) ($request->input('body') ?? '');
-        $recipientName = trim((string) ($request->input('name') ?? '')) ?: 'Bapak/Ibu';
+        $previewLanguage = in_array($request->input('email_language'), ['id', 'en'], true)
+            ? $request->input('email_language')
+            : app()->getLocale();
+        $recipientName = trim((string) ($request->input('name') ?? $request->input('recipient_name_fallback') ?? ''))
+            ?: __('app.newsletter_default_recipient_name', [], $previewLanguage);
         $peerType = trim((string) ($request->input('type') ?? ''));
         $responseType = in_array($request->input('response_type'), ['yes_no', 'options', 'message'], true)
             ? $request->input('response_type')
@@ -135,7 +321,7 @@ class EmailController extends Controller
             responseQuestion: $request->input('response_question'),
             responseOptions: $responseOptions,
             responsePreview: $responseType !== 'none',
-            footerLanguage: in_array($request->input('email_language'), ['id', 'en'], true) ? $request->input('email_language') : app()->getLocale(),
+            footerLanguage: $previewLanguage,
         );
         return response($mailable->render())->header('Content-Type', 'text/html');
     }
@@ -145,8 +331,8 @@ class EmailController extends Controller
         $validated = $request->validate([
             'source' => ['required', Rule::in(['id', 'en'])],
             'target' => ['required', Rule::in(['id', 'en'])],
-            'items' => ['required', 'array', 'min:1', 'max:5'],
-            'items.*.key' => ['required', Rule::in(['subject_prefix', 'subject', 'body', 'response_question', 'response_options'])],
+            'items' => ['required', 'array', 'min:1', 'max:6'],
+            'items.*.key' => ['required', Rule::in(['subject_prefix', 'subject', 'body', 'response_question', 'response_options', 'recipient_name_fallback'])],
             'items.*.text' => ['required', 'string', 'max:100000'],
             'items.*.format' => ['required', Rule::in(['text', 'html'])],
         ]);
@@ -204,6 +390,7 @@ class EmailController extends Controller
         $request->validate([
             'subject'           => 'required|string|max:255',
             'email_language'    => ['required', Rule::in(['id', 'en'])],
+            'recipient_name_fallback' => ['required', 'string', 'max:255'],
             'subject_prefix'    => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
@@ -312,6 +499,7 @@ class EmailController extends Controller
             'subject'         => $fullSubject,
             'subject_prefix'  => $subjectPrefix !== '' ? $subjectPrefix : null,
             'body'            => $body,
+            'recipient_name_fallback' => trim((string) $request->input('recipient_name_fallback')),
             'footer_language' => $request->input('email_language'),
             'from_name'       => trim($request->input('from_name')),
             'sender_account_id' => $request->input('sender_account_id'),
@@ -340,7 +528,9 @@ class EmailController extends Controller
         }
 
         foreach ($records as $record) {
-            $recipientName = $record->full_name ?: trim($record->first_name . ' ' . $record->last_name) ?: 'Bapak/Ibu';
+            $recipientName = trim((string) $record->full_name)
+                ?: trim($record->first_name . ' ' . $record->last_name)
+                ?: null;
 
             $log = EmailCampaignRecipient::create([
                 'email_campaign_id' => $campaign->id,
@@ -422,6 +612,7 @@ class EmailController extends Controller
             'recipient_name' => ['nullable', 'string', 'max:255'],
             'recipient_email' => ['required', 'email:rfc', 'max:255'],
             'sender_account_id' => ['required', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
+            'email_language' => ['required', Rule::in(['id', 'en'])],
         ], [
             'recipient_email.required' => __('app.newsletter_add_recipient_email_required'),
             'recipient_email.email' => __('app.newsletter_add_recipient_email_invalid'),
@@ -460,6 +651,7 @@ class EmailController extends Controller
                 'peer_type' => null,
                 'recipient_name' => $name !== '' ? $name : null,
                 'recipient_email' => $email,
+                'email_language' => $validated['email_language'],
                 'status' => 'pending',
                 'tracking_token' => Str::random(64),
             ]);
@@ -472,6 +664,7 @@ class EmailController extends Controller
             AuditLogService::log('add_newsletter_recipient', 'EmailCampaign', $campaign->id, [
                 'recipient_id' => $recipient->id,
                 'sender_account_id' => (int) $validated['sender_account_id'],
+                'email_language' => $validated['email_language'],
             ]);
 
             return $recipient;
@@ -481,6 +674,55 @@ class EmailController extends Controller
 
         return redirect()->route('emails.show', $emailCampaign)
             ->with('added_recipient', $email);
+    }
+
+    public function destroyRecipient(EmailCampaign $emailCampaign, EmailCampaignRecipient $recipient)
+    {
+        abort_unless((int) $recipient->email_campaign_id === (int) $emailCampaign->id, 404);
+
+        $deletedEmail = DB::transaction(function () use ($emailCampaign, $recipient) {
+            $campaign = EmailCampaign::query()
+                ->whereKey($emailCampaign->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+            $lockedRecipient = EmailCampaignRecipient::query()
+                ->where('email_campaign_id', $campaign->id)
+                ->whereKey($recipient->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $hasActiveRecipients = $campaign->recipients()
+                ->whereIn('status', ['pending', 'processing'])
+                ->exists();
+            if ($campaign->status === 'sending' || $hasActiveRecipients) {
+                return null;
+            }
+
+            $email = $lockedRecipient->recipient_email;
+            $recipientId = $lockedRecipient->id;
+            $lockedRecipient->delete();
+
+            $campaign->update([
+                'recipient_count' => $campaign->recipients()->count(),
+                'sent_count' => $campaign->recipients()->where('status', 'sent')->count(),
+                'failed_count' => $campaign->recipients()->where('status', 'failed')->count(),
+            ]);
+
+            AuditLogService::log('delete_newsletter_recipient', 'EmailCampaign', $campaign->id, [
+                'recipient_id' => $recipientId,
+                'recipient_email' => $email,
+            ]);
+
+            return $email;
+        });
+
+        if ($deletedEmail === null) {
+            return redirect()->route('emails.show', $emailCampaign)
+                ->with('recipient_delete_error', __('app.newsletter_delete_recipient_active_blocked'));
+        }
+
+        return redirect()->route('emails.show', $emailCampaign)
+            ->with('deleted_recipient', $deletedEmail);
     }
 
     public function progress(EmailCampaign $emailCampaign)

@@ -17,6 +17,7 @@ use App\Rules\InstitutionalEmail;
 use App\Services\ImportSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PublicSurveyController extends Controller
@@ -79,6 +80,13 @@ class PublicSurveyController extends Controller
         $formType = $link->form_type ?? 'nominate';
         $isSelf   = $formType === 'self';
 
+        $this->sanitizePlainTextInputs($request, [
+            'title', 'first_name', 'last_name', 'submitter_first_name', 'submitter_last_name',
+            'country', 'phone', 'position', 'position_other', 'industry', 'industry_other', 'company',
+            'job_title', 'job_title_other', 'department', 'institution', 'territory',
+            'broad_subject_other', 'specific_subject_other',
+        ]);
+
         $reqMap = ImportColumnSetting::requiredMap(
             ImportColumnSetting::contextFor($peerType, $isSelf ? 'survey_self' : 'survey_nomination')
         );
@@ -86,49 +94,56 @@ class PublicSurveyController extends Controller
 
         $commonRules = [
             'consent'    => 'required|accepted',
-            'faculty_id' => 'required|exists:faculties,id',
+            'faculty_id' => ['bail', 'required', 'integer', Rule::exists('faculties', 'id')->where('is_active', true)],
             'title'      => $r('title').'|string|max:255',
             'first_name' => $r('first_name').'|string|max:255',
             'last_name'  => $r('last_name').'|string|max:255',
-            'email'      => ['bail', $r('email'), 'email', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
-            'country'    => $r('country').'|string|max:100',
+            'email'      => ['bail', $r('email'), 'string', 'email:rfc', 'max:255', new InstitutionalEmail($peerType), new BannedEmailKeyword($peerType)],
+            'country'    => ['bail', $r('country'), 'string', 'max:100', Rule::in(Country::where('is_active', true)->pluck('name')->all())],
             'phone'      => [$r('phone'), 'string', 'max:20', 'regex:/^\+?[0-9]{5,20}$/'],
         ];
 
         if (!$isSelf) {
             $commonRules['submitter_first_name'] = 'required|string|max:255';
             $commonRules['submitter_last_name']  = 'required|string|max:255';
-            $commonRules['submitter_email']      = 'required|email|max:255';
+            $commonRules['submitter_email']      = 'required|string|email:rfc|max:255';
         }
 
         if ($peerType === 'employer') {
+            $allowedPositions = EmployerPosition::where('is_active', true)->pluck('name')->push('Other')->all();
+            $allowedIndustries = EmployerIndustry::where('is_active', true)->pluck('name')->push('Other')->all();
             $rules = array_merge($commonRules, [
-                'position'       => $r('position').'|string|max:255',
+                'position'       => [$r('position'), 'string', 'max:255', Rule::in($allowedPositions)],
                 'position_other' => 'required_if:position,Other|nullable|string|max:255',
-                'industry'       => $r('industry').'|string|max:255',
+                'industry'       => [$r('industry'), 'string', 'max:255', Rule::in($allowedIndustries)],
                 'industry_other' => 'required_if:industry,Other|nullable|string|max:255',
                 'company'        => $r('company').'|string|max:255',
             ]);
         } else {
+            $allowedJobTitles = AcademicJobTitle::where('is_active', true)->pluck('name')->push('Other')->all();
             $rules = array_merge($commonRules, [
-                'job_title'              => $r('job_title').'|string|max:255',
+                'job_title'              => [$r('job_title'), 'string', 'max:255', Rule::in($allowedJobTitles)],
                 'job_title_other'        => 'required_if:job_title,Other|nullable|string|max:255',
                 'department'             => $r('department').'|string|max:255',
                 'institution'            => $r('institution').'|string|max:255',
                 'territory'              => $r('territory').'|string|max:100',
                 'broad_subject_id'       => [
+                    'bail',
                     ($reqMap['broad_subject'] ?? true) ? 'required' : 'nullable',
+                    'string',
                     function ($attr, $value, $fail) {
                         if (!$value || $value === '__other') return;
-                        if (!BroadSubject::whereKey($value)->exists()) $fail('Broad subject tidak valid.');
+                        if (!BroadSubject::ofType('academic')->where('is_active', true)->whereKey($value)->exists()) $fail('Broad subject tidak valid.');
                     },
                 ],
                 'broad_subject_other'    => 'required_if:broad_subject_id,__other|nullable|string|max:255',
                 'specific_subject_id'    => [
+                    'bail',
                     ($reqMap['specific_subject'] ?? true) ? 'required' : 'nullable',
+                    'string',
                     function ($attr, $value, $fail) {
                         if (!$value || $value === '__other') return;
-                        if (!SpecificSubject::whereKey($value)->exists()) $fail('Specific subject tidak valid.');
+                        if (!SpecificSubject::ofType('academic')->where('is_active', true)->whereKey($value)->exists()) $fail('Specific subject tidak valid.');
                     },
                 ],
                 'specific_subject_other' => 'required_if:specific_subject_id,__other|nullable|string|max:255',
@@ -203,19 +218,26 @@ class PublicSurveyController extends Controller
                 $specificSubjectOther = trim($validated['specific_subject_other'] ?? '');
                 $specificSubjectId    = null;
             } elseif ($specificSubjectId === '__other') {
+                if (!$broadSubjectId) {
+                    throw ValidationException::withMessages([
+                        'broad_subject_id' => 'Pilih broad subject yang valid terlebih dahulu.',
+                    ]);
+                }
                 $specificSubjectOther = trim($validated['specific_subject_other'] ?? '');
                 $specificSubjectId    = null;
                 $broadSubjectId       = (int) $broadSubjectId;
-            } elseif ($broadSubjectId && $specificSubjectId) {
-                $broadSubjectId    = (int) $broadSubjectId;
-                $specificSubjectId = (int) $specificSubjectId;
-
-                $specific = SpecificSubject::find($specificSubjectId);
-                if (!$specific || $specific->broad_subject_id != $broadSubjectId) {
+            } elseif ($specificSubjectId) {
+                $specific = SpecificSubject::ofType('academic')
+                    ->where('is_active', true)
+                    ->whereKey($specificSubjectId)
+                    ->first();
+                if (!$broadSubjectId || !$specific || (int) $specific->broad_subject_id !== (int) $broadSubjectId) {
                     throw ValidationException::withMessages([
                         'specific_subject_id' => 'Specific subject tidak sesuai dengan broad subject.',
                     ]);
                 }
+                $broadSubjectId    = (int) $broadSubjectId;
+                $specificSubjectId = (int) $specificSubjectId;
             }
 
             $jobTitleVal   = $validated['job_title'] ?? null;
@@ -420,5 +442,21 @@ class PublicSurveyController extends Controller
     private function normalizeIdentityPart(?string $value): string
     {
         return mb_strtolower(trim((string) $value));
+    }
+
+    private function sanitizePlainTextInputs(Request $request, array $fields): void
+    {
+        $sanitized = [];
+        foreach ($fields as $field) {
+            $value = $request->input($field);
+            if (! is_string($value)) {
+                continue;
+            }
+
+            $value = strip_tags($value);
+            $sanitized[$field] = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value) ?? $value;
+        }
+
+        $request->merge($sanitized);
     }
 }

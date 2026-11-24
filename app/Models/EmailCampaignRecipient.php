@@ -13,6 +13,7 @@ class EmailCampaignRecipient extends Model
         'peer_type',
         'recipient_name',
         'recipient_email',
+        'email_language',
         'status',
         'error_message',
         'sent_at',

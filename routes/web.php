@@ -138,8 +138,12 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:super_admin'])->group(function () {
         Route::get('/admin/newsletter-senders', [\App\Http\Controllers\NewsletterSenderController::class, 'index'])->name('newsletter-senders.index');
         Route::post('/admin/newsletter-senders', [\App\Http\Controllers\NewsletterSenderController::class, 'store'])->name('newsletter-senders.store');
+        Route::get('/admin/newsletter-senders/bulk-edit', [\App\Http\Controllers\NewsletterSenderController::class, 'bulkEdit'])->name('newsletter-senders.bulk-edit');
+        Route::put('/admin/newsletter-senders/bulk', [\App\Http\Controllers\NewsletterSenderController::class, 'bulkUpdate'])->name('newsletter-senders.bulk-update');
+        Route::delete('/admin/newsletter-senders/bulk', [\App\Http\Controllers\NewsletterSenderController::class, 'bulkDestroy'])->name('newsletter-senders.bulk-destroy');
         Route::get('/admin/newsletter-senders/{newsletterSender}/edit', [\App\Http\Controllers\NewsletterSenderController::class, 'edit'])->name('newsletter-senders.edit');
         Route::put('/admin/newsletter-senders/{newsletterSender}', [\App\Http\Controllers\NewsletterSenderController::class, 'update'])->name('newsletter-senders.update');
+        Route::delete('/admin/newsletter-senders/{newsletterSender}', [\App\Http\Controllers\NewsletterSenderController::class, 'destroy'])->name('newsletter-senders.destroy');
         Route::get('/admin/newsletter-email-template', [\App\Http\Controllers\NewsletterEmailTemplateController::class, 'edit'])->name('newsletter-email-template.edit');
         Route::put('/admin/newsletter-email-template', [\App\Http\Controllers\NewsletterEmailTemplateController::class, 'update'])->name('newsletter-email-template.update');
         // Unified file & download management
@@ -233,6 +237,9 @@ Route::middleware(['auth'])->group(function () {
     // Email blast (admin only)
     Route::middleware(['role:admin,super_admin'])->group(function () {
         Route::get('/emails', [EmailController::class, 'index'])->name('emails.index');
+        Route::post('/emails/bulk-retry-failed', [EmailController::class, 'bulkRetryFailed'])->name('emails.bulk-retry-failed');
+        Route::post('/emails/bulk-resend', [EmailController::class, 'bulkResend'])->name('emails.bulk-resend');
+        Route::delete('/emails/bulk', [EmailController::class, 'bulkDestroy'])->name('emails.bulk-destroy');
         Route::get('/emails/compose', [EmailController::class, 'compose'])->name('emails.compose');
         Route::get('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview');
         Route::post('/emails/preview', [EmailController::class, 'preview'])->name('emails.preview.post');
@@ -241,6 +248,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/emails/editor-images', [EmailController::class, 'uploadEditorImage'])->name('emails.editor-images.store');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
         Route::post('/emails/{emailCampaign}/recipients', [EmailController::class, 'addRecipient'])->name('emails.recipients.store');
+        Route::delete('/emails/{emailCampaign}/recipients/{recipient}', [EmailController::class, 'destroyRecipient'])->name('emails.recipients.destroy');
         Route::get('/emails/{emailCampaign}/progress', [EmailController::class, 'progress'])->name('emails.progress');
         Route::post('/emails/{emailCampaign}/retry', [EmailController::class, 'retryFailed'])->name('emails.retry');
         Route::post('/emails/{emailCampaign}/cancel', [EmailController::class, 'cancel'])->name('emails.cancel');
@@ -317,12 +325,20 @@ Route::middleware(['auth'])->group(function () {
 // Clean URL aliases — must come before the generic {token} route
 Route::get('/qs/{peerType}-peer-form', [PublicSurveyController::class, 'showByType'])
     ->where('peerType', 'academic|employer')
+    ->middleware('throttle:120,1')
     ->name('public.survey.by-type');
 Route::post('/qs/{peerType}-peer-form', [PublicSurveyController::class, 'storeByType'])
     ->where('peerType', 'academic|employer')
+    ->middleware('throttle:30,1')
     ->name('public.survey.by-type.store');
-Route::get('/qs/{token}', [PublicSurveyController::class, 'show'])->name('public.survey.show');
-Route::post('/qs/{token}', [PublicSurveyController::class, 'store'])->name('public.survey.store');
+Route::get('/qs/{token}', [PublicSurveyController::class, 'show'])
+    ->where('token', '[A-Za-z0-9]{32}')
+    ->middleware('throttle:120,1')
+    ->name('public.survey.show');
+Route::post('/qs/{token}', [PublicSurveyController::class, 'store'])
+    ->where('token', '[A-Za-z0-9]{32}')
+    ->middleware('throttle:30,1')
+    ->name('public.survey.store');
 Route::get('/qs-thank-you', fn() => view('public.survey-success'))->name('public.survey.success');
 // Legacy URL — redirects to first active academic survey link
 Route::get('/qs-academic-survey-consent-form', function () {

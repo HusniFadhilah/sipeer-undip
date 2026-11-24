@@ -59,14 +59,21 @@ class NewsletterEngagementController extends Controller
         $campaign = $recipient->campaign;
         abort_if(! $campaign || $campaign->response_type === 'none', 404);
 
+        $message = $request->input('response_message');
+        if (is_string($message)) {
+            $message = strip_tags($message);
+            $message = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $message) ?? $message;
+            $request->merge(['response_message' => $message]);
+        }
+
         $rules = [
             'response_message' => [$campaign->response_type === 'message' ? 'required' : 'nullable', 'string', 'max:10000'],
         ];
 
         if ($campaign->response_type === 'yes_no') {
-            $rules['response_value'] = ['required', Rule::in(['yes', 'no'])];
+            $rules['response_value'] = ['bail', 'required', 'string', Rule::in(['yes', 'no'])];
         } elseif ($campaign->response_type === 'options') {
-            $rules['response_value'] = ['required', Rule::in($campaign->response_options ?? [])];
+            $rules['response_value'] = ['bail', 'required', 'string', Rule::in($campaign->response_options ?? [])];
         }
 
         $validated = $request->validate($rules, [

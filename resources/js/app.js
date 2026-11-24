@@ -43,8 +43,9 @@ const initSelect2 = () => {
 
     const _i18n = window.SIPEER_I18N || {};
 
-    // Exclude DataTables-generated selects (.dt-container select)
-    $('select:not([data-select2="false"])').not('.dt-container select').each(function () {
+    // Quill consumes its toolbar selects to build its own picker UI. Select2
+    // wrapping those controls leaves the editor pickers with empty choices.
+    $('select:not([data-select2="false"])').not('.dt-container select, .ql-toolbar select').each(function () {
         const $select = $(this);
 
         if ($select.hasClass('select2-hidden-accessible')) {
@@ -52,9 +53,19 @@ const initSelect2 = () => {
         }
 
         const hasEmptyOption = $select.find('option[value=""]').length > 0;
+        const isRequired = $select.prop('required');
+        const isMultiple = $select.prop('multiple');
+
+        // Give optional single selects the empty value Select2 needs for its
+        // clear button. Keep required fields non-clearable.
+        if (!hasEmptyOption && !isRequired && !isMultiple) {
+            $select.prepend(new Option('', '', false, false));
+        } else if (hasEmptyOption && !isMultiple) {
+            $select.find('option[value=""]').first().prependTo($select);
+        }
 
         $select.select2({
-            allowClear: hasEmptyOption,
+            allowClear: !isRequired && (hasEmptyOption || isMultiple),
             dropdownAutoWidth: false,
             placeholder: $select.find('option[value=""]').first().text() || _i18n.selectPlaceholder || 'Select',
             width: '100%',

@@ -85,6 +85,17 @@
             <span>{{ __('app.newsletter_add_recipient_success', ['email' => session('added_recipient')]) }}</span>
         </div>
         @endif
+        @if(session('deleted_recipient'))
+        <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-green-800">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>{{ __('app.newsletter_delete_recipient_success', ['email' => session('deleted_recipient')]) }}</span>
+        </div>
+        @endif
+        @if(session('recipient_delete_error'))
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800" role="alert">
+            {{ session('recipient_delete_error') }}
+        </div>
+        @endif
         @if($emailCampaign->status === 'sending')
         <p class="text-xs text-slate-500">{{ __('app.newsletter_cancel_help') }}</p>
         @endif
@@ -285,6 +296,7 @@
                                 <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_opened') }}</th>
                                 <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_responded') }}</th>
                                 <th class="text-left px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.newsletter_time') }}</th>
+                                <th class="text-center px-3 py-2.5 font-semibold text-gray-500 text-xs uppercase tracking-wide">{{ __('app.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50">
@@ -353,6 +365,21 @@
                                 <td class="px-3 py-3 text-xs text-gray-400 whitespace-nowrap">
                                     {{ $recipient->sent_at?->format('d M, H:i') ?? '—' }}
                                 </td>
+                                <td class="px-3 py-3 text-center">
+                                    @if($emailCampaign->status !== 'sending' && $pendingCount === 0)
+                                    <form method="POST" action="{{ route('emails.recipients.destroy', [$emailCampaign, $recipient]) }}"
+                                        data-confirm-text="{{ __('app.newsletter_delete_recipient_confirm', ['email' => $recipient->recipient_email]) }}"
+                                        onsubmit="return window.confirm(this.dataset.confirmText)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-300" aria-label="{{ __('app.newsletter_delete_recipient') }}" title="{{ __('app.newsletter_delete_recipient') }}">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                    @else
+                                    <span class="text-xs text-gray-300">—</span>
+                                    @endif
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -398,6 +425,16 @@
                     <input id="recipient_email" name="recipient_email" type="email" maxlength="255" required value="{{ old('recipient_email') }}" autocomplete="email"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
                     @error('recipient_email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="email_language" class="mb-1.5 block text-sm font-medium text-slate-700">{{ __('app.newsletter_add_recipient_language') }}</label>
+                    <select id="email_language" name="email_language" required
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
+                        <option value="id" @selected(old('email_language', $emailCampaign->footer_language ?? 'id') === 'id')>{{ __('app.newsletter_language_id') }}</option>
+                        <option value="en" @selected(old('email_language', $emailCampaign->footer_language ?? 'id') === 'en')>{{ __('app.newsletter_language_en') }}</option>
+                    </select>
+                    <p class="mt-1 text-xs text-slate-500">{{ __('app.newsletter_add_recipient_language_help') }}</p>
+                    @error('email_language')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="sender_account_id" class="mb-1.5 block text-sm font-medium text-slate-700">{{ __('app.newsletter_add_recipient_sender') }}</label>
@@ -447,7 +484,7 @@
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') closeAddRecipientModal();
         });
-        @if($errors->has('campaign') || $errors->has('recipient_name') || $errors->has('recipient_email') || $errors->has('sender_account_id'))
+        @if($errors->has('campaign') || $errors->has('recipient_name') || $errors->has('recipient_email') || $errors->has('sender_account_id') || $errors->has('email_language'))
         openAddRecipientModal();
         @endif
 
@@ -464,6 +501,7 @@
         // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
         const body    = @json($emailCampaign->body);
+        const recipient_name_fallback = @json($emailCampaign->recipient_name_fallback ?: __('app.newsletter_default_recipient_name', [], $emailCampaign->footer_language ?? 'id'));
         const from_name = @json($emailCampaign->from_name ?: config('mail.from.name'));
         const sender_account_id = @json($emailCampaign->sender_account_id ?? '');
         const type = @json($recipients->first()?->peer_type ?? 'academic');
@@ -480,7 +518,7 @@
                 'X-CSRF-TOKEN': csrfToken,
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: new URLSearchParams({ subject, body, from_name, sender_account_id, type, response_type, response_question, response_options }),
+            body: new URLSearchParams({ subject, body, recipient_name_fallback, from_name, sender_account_id, type, response_type, response_question, response_options, email_language: @json($emailCampaign->footer_language ?? 'id') }),
         })
             .then(r => r.text())
             .then(html => {

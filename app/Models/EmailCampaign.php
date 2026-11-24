@@ -12,6 +12,7 @@ class EmailCampaign extends Model
         'subject_prefix',
         'subject_prefix',
         'body',
+        'recipient_name_fallback',
         'footer_language',
         'from_name',
         'sender_account_id',
@@ -39,7 +40,14 @@ class EmailCampaign extends Model
     {
         static::deleting(function (EmailCampaign $campaign) {
             foreach ($campaign->attachments as $attachment) {
-                Storage::disk('local')->delete($attachment->storagePath());
+                $usedByAnotherCampaign = EmailCampaignAttachment::query()
+                    ->where('stored_filename', $attachment->stored_filename)
+                    ->where('email_campaign_id', '!=', $campaign->getKey())
+                    ->exists();
+
+                if (! $usedByAnotherCampaign) {
+                    Storage::disk('local')->delete($attachment->storagePath());
+                }
             }
         });
     }
