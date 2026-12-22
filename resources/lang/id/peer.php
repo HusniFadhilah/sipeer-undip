@@ -124,6 +124,9 @@ return [
     'bulk_select_all'           => 'Pilih semua',
     'bulk_delete'               => 'Hapus terpilih',
     'bulk_change_status'        => 'Ubah status',
+    'bulk_selection_capped_title' => 'Pilihan terlalu banyak',
+    'bulk_selection_capped_text'  => 'Anda memilih :count data. Hanya :max data pertama yang akan digunakan untuk tindakan ini. Lanjutkan?',
+    'bulk_selection_capped_confirm' => 'Ya, gunakan :max data pertama',
 
     // Upload
     'upload_instruction'        => 'Unggah file Excel (.xlsx, .xls, .csv) untuk impor data peer.',

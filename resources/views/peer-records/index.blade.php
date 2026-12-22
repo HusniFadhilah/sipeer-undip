@@ -612,15 +612,45 @@
                 selectAllCb.checked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
             }
 
-            function populateIds(containerId) {
+            // One CSV field instead of one ids[] input per row: thousands of inputs
+            // exceed PHP max_input_vars and are silently dropped.
+            const MAX_GET_IDS = 1000;
+
+            function populateIds(containerId, name = 'ids_csv', ids = Array.from(selectedIds)) {
                 const container = document.getElementById(containerId);
                 container.innerHTML = '';
-                selectedIds.forEach(id => {
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = 'ids[]';
-                    input.value = id;
-                    container.appendChild(input);
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = ids.join(',');
+                container.appendChild(input);
+            }
+
+            // GET hand-offs carry the ids in the URL: cap them, and ask before dropping any.
+            function submitGetHandoff(form, containerId) {
+                const ids = Array.from(selectedIds);
+                const submit = () => {
+                    populateIds(containerId, 'ids', ids.slice(0, MAX_GET_IDS));
+                    form.submit();
+                };
+                if (ids.length <= MAX_GET_IDS) {
+                    submit();
+                    return;
+                }
+                const capText = @json(__('peer.bulk_selection_capped_text'));
+                const capConfirm = @json(__('peer.bulk_selection_capped_confirm'));
+                Swal.fire({
+                    title: @json(__('peer.bulk_selection_capped_title')),
+                    text: capText.replace(':count', ids.length).replace(':max', MAX_GET_IDS),
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#F37021',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: capConfirm.replace(':max', MAX_GET_IDS),
+                    cancelButtonText: (window.SIPEER_I18N || {}).btnCancel || @json(__('app.btn_cancel')),
+                    reverseButtons: true
+                }).then(r => {
+                    if (r.isConfirmed) submit();
                 });
             }
 
@@ -675,12 +705,14 @@
                 populateIds('bulk-ids-status');
             });
 
-            document.getElementById('bulk-email-form')?.addEventListener('submit', function() {
-                populateIds('bulk-ids-email');
+            document.getElementById('bulk-email-form')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitGetHandoff(this, 'bulk-ids-email');
             });
 
-            document.getElementById('bulk-edit-form')?.addEventListener('submit', function() {
-                populateIds('bulk-ids-edit');
+            document.getElementById('bulk-edit-form')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitGetHandoff(this, 'bulk-ids-edit');
             });
         })();
     </script>

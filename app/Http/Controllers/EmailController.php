@@ -242,8 +242,11 @@ class EmailController extends Controller
             ->orderBy('full_name')
             ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type', 'faculty_id', 'company']);
 
-        $selectedIds = collect($request->input('recipient_ids', $request->input('ids', [])))
-            ->filter()
+        // Bulk hand-offs pass the selection as a CSV string (`ids=1,2,3`); arrays still work.
+        $rawSelectedIds = $request->input('recipient_ids', $request->input('ids', []));
+        $selectedIds = collect(is_array($rawSelectedIds) ? $rawSelectedIds : explode(',', (string) $rawSelectedIds))
+            ->map(fn ($id) => is_string($id) ? trim($id) : $id)
+            ->filter(fn ($id) => is_scalar($id) && ctype_digit((string) $id) && (int) $id > 0)
             ->map(fn($id) => (int) $id)
             ->unique()
             ->values()

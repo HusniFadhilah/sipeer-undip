@@ -515,6 +515,7 @@ class PeerRecordController extends Controller
         $this->ensureFeatureEnabled("internal_{$peerType}_multiple");
         $user = Auth::user();
 
+        $this->mergeIdList($request);
         $request->validate([
             'ids' => 'required|array|min:1',
             'ids.*' => 'integer|exists:peer_records,id',
@@ -804,6 +805,7 @@ class PeerRecordController extends Controller
         $this->validatePeerType($peerType);
         $user = Auth::user();
 
+        $this->mergeIdList($request);
         $request->validate([
             'ids' => 'required|array|min:1',
             'ids.*' => 'integer|exists:peer_records,id',
@@ -833,6 +835,7 @@ class PeerRecordController extends Controller
             ? 'submitted'
             : 'validated,need_revision,locked,draft,submitted';
 
+        $this->mergeIdList($request);
         $request->validate([
             'ids' => 'required|array|min:1',
             'ids.*' => 'integer|exists:peer_records,id',
@@ -1246,6 +1249,28 @@ class PeerRecordController extends Controller
             }
         }
         return $attributes;
+    }
+
+    /**
+     * Bulk forms send the selection as one CSV field (`ids_csv`, or a CSV `ids`
+     * query string for GET hand-offs) because thousands of ids[] inputs exceed
+     * PHP max_input_vars. Merge every source into `ids` before validation.
+     */
+    private function mergeIdList(Request $request): void
+    {
+        $raw = $request->input('ids', []);
+        $values = array_merge(
+            is_array($raw) ? $raw : explode(',', (string) $raw),
+            explode(',', (string) $request->input('ids_csv', '')),
+        );
+
+        $request->merge(['ids' => collect($values)
+            ->map(fn ($id) => is_string($id) ? trim($id) : $id)
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->map(fn ($id) => is_scalar($id) && ctype_digit((string) $id) ? (int) $id : $id)
+            ->unique()
+            ->values()
+            ->all()]);
     }
 
     private function ensureFeatureEnabled(string $key): void

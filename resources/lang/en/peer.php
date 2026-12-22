@@ -124,6 +124,9 @@ return [
     'bulk_select_all'           => 'Select all',
     'bulk_delete'               => 'Delete selected',
     'bulk_change_status'        => 'Change status',
+    'bulk_selection_capped_title' => 'Too many records selected',
+    'bulk_selection_capped_text'  => 'You selected :count records. Only the first :max will be used for this action. Continue?',
+    'bulk_selection_capped_confirm' => 'Yes, use the first :max',
 
     // Upload
     'upload_instruction'        => 'Upload an Excel file (.xlsx, .xls, .csv) to import peer records.',
