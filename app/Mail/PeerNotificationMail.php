@@ -11,6 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 use App\Services\EmailBodyFormatter;
+use App\Services\NewsletterBlockRenderer;
 use App\Services\NewsletterEmailTemplateSettings;
 use Symfony\Component\Mime\Email;
 
@@ -53,6 +54,7 @@ class PeerNotificationMail extends Mailable
         public array $responseOptions = [],
         public bool $responsePreview = false,
         public string $footerLanguage = 'id',
+        public string $layoutMode = 'rich',
     ) {
         $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
         $this->emailBody = (string) $emailBody;
@@ -67,6 +69,21 @@ class PeerNotificationMail extends Mailable
         $this->fromName = trim((string) $fromName) ?: config('mail.from.name');
 
         $this->templateSettings = app(NewsletterEmailTemplateSettings::class)->current();
+        $footerLanguage = in_array($this->footerLanguage, ['id', 'en'], true) ? $this->footerLanguage : 'id';
+        $this->footerLanguage = $footerLanguage;
+        $this->locale($footerLanguage);
+
+        if ($this->layoutMode === 'blocks') {
+            // Block layouts bring their own header/footer: no global chrome.
+            $this->headerHtml = '';
+            $this->footerHtml = '';
+            $this->headerText = '';
+            $this->footerText = '';
+            $this->emailBody = $this->injectResponseBox($this->emailBody);
+
+            return;
+        }
+
         $tokens = [
             '{year}' => date('Y'),
             '{from_address}' => htmlspecialchars($this->fromAddress, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
@@ -80,12 +97,43 @@ class PeerNotificationMail extends Mailable
             fn (array $matches) => $matches[1] . $headerImageUrl . $matches[2],
             $headerHtml,
         ) ?? $headerHtml;
-        $footerLanguage = in_array($this->footerLanguage, ['id', 'en'], true) ? $this->footerLanguage : 'id';
         $this->footerHtml = $formatter->format(strtr($this->templateSettings['footer_html_' . $footerLanguage], $tokens));
-        $this->footerLanguage = $footerLanguage;
-        $this->locale($footerLanguage);
         $this->headerText = $formatter->toPlainText($this->headerHtml);
         $this->footerText = $formatter->toPlainText($this->footerHtml);
+    }
+
+    /**
+     * Swap the response marker for the response box (or drop it when responses
+     * are off); append the box when responses are on but no marker was placed.
+     */
+    private function injectResponseBox(string $html): string
+    {
+        $marker = NewsletterBlockRenderer::RESPONSE_MARKER;
+        $box = '';
+
+        if ($this->responseType !== 'none' && ($this->responseUrl || $this->responsePreview)) {
+            $previousLocale = app()->getLocale();
+            app()->setLocale($this->footerLanguage);
+            try {
+                $box = '<div style="padding:0 32px 24px;">'
+                    . view('emails.partials.response-box', [
+                        'responseUrl' => $this->responseUrl,
+                        'responsePreview' => $this->responsePreview,
+                        'responseType' => $this->responseType,
+                        'responseQuestion' => $this->responseQuestion,
+                        'responseOptions' => $this->responseOptions,
+                    ])->render()
+                    . '</div>';
+            } finally {
+                app()->setLocale($previousLocale);
+            }
+        }
+
+        if (str_contains($html, $marker)) {
+            return str_replace($marker, $box, $html);
+        }
+
+        return $html . $box;
     }
 
     public function build(): static

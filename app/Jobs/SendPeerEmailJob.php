@@ -7,6 +7,7 @@ use App\Models\EmailCampaign;
 use App\Models\EmailCampaignRecipient;
 use App\Services\EmailBodyFormatter;
 use App\Services\LibreTranslateClient;
+use App\Services\NewsletterBlockRenderer;
 use App\Services\NewsletterSender;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -107,11 +108,24 @@ class SendPeerEmailJob implements ShouldQueue
             ?: __('app.newsletter_default_recipient_name', [], $sourceLanguage);
         $responseQuestion = $campaign?->response_question;
         $responseOptions = $campaign?->response_options ?? [];
+        $isBlocks = $campaign?->layout_mode === 'blocks';
 
         if ($emailLanguage !== $sourceLanguage) {
             $translator = app(LibreTranslateClient::class);
             $emailSubject = $translator->translate($emailSubject, $sourceLanguage, $emailLanguage);
-            $emailBody = $translator->translate($emailBody, $sourceLanguage, $emailLanguage, 'html');
+            if ($isBlocks) {
+                // Translate each side of the response marker on its own so the
+                // translator can never alter or drop the marker.
+                $emailBody = implode(
+                    NewsletterBlockRenderer::RESPONSE_MARKER,
+                    array_map(
+                        fn (string $part) => $translator->translate($part, $sourceLanguage, $emailLanguage, 'html'),
+                        explode(NewsletterBlockRenderer::RESPONSE_MARKER, $emailBody),
+                    ),
+                );
+            } else {
+                $emailBody = $translator->translate($emailBody, $sourceLanguage, $emailLanguage, 'html');
+            }
             $nameFallback = $translator->translate($nameFallback, $sourceLanguage, $emailLanguage);
             if (is_string($responseQuestion) && trim($responseQuestion) !== '') {
                 $responseQuestion = $translator->translate($responseQuestion, $sourceLanguage, $emailLanguage);
@@ -123,7 +137,10 @@ class SendPeerEmailJob implements ShouldQueue
         }
 
         $recipientName = trim((string) $this->recipient->recipient_name) ?: $nameFallback;
-        $renderedBody = $bodyFormatter->render($emailBody, $recipientName, $peerType);
+        // Block layouts are server-rendered trusted HTML (tables): never purify.
+        $renderedBody = $isBlocks
+            ? $bodyFormatter->renderTrusted($emailBody, $recipientName, $peerType)
+            : $bodyFormatter->render($emailBody, $recipientName, $peerType);
 
         $trackingUrl = $campaign?->open_tracking_enabled && $this->recipient->tracking_token
             ? route('newsletter.open', $this->recipient->tracking_token)
@@ -162,6 +179,7 @@ class SendPeerEmailJob implements ShouldQueue
                 responseQuestion: $responseQuestion,
                 responseOptions: $responseOptions,
                 footerLanguage: $emailLanguage,
+                layoutMode: $isBlocks ? 'blocks' : 'rich',
             ));
 
         $this->recipient->update([
