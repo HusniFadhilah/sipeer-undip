@@ -20,6 +20,9 @@ class EmailCampaign extends Model
         'response_type',
         'response_question',
         'response_options',
+        'layout_mode',
+        'newsletter_template_id',
+        'layout_blocks',
         'status',
         'recipient_count',
         'sent_count',
@@ -32,6 +35,7 @@ class EmailCampaign extends Model
         'sent_at' => 'datetime',
         'open_tracking_enabled' => 'boolean',
         'response_options' => 'array',
+        'layout_blocks' => 'array',
         'open_tracking_enabled' => 'boolean',
         'response_options' => 'array',
     ];
