@@ -118,11 +118,17 @@ class PeerRecordController extends Controller
             ->take($length)
             ->get();
 
+        // Resolve multi-subject names once per page instead of one query per cell.
+        $subjectNames = [
+            BroadSubject::class => $this->subjectNameMap(BroadSubject::class, $records->pluck('broad_subject_ids')),
+            SpecificSubject::class => $this->subjectNameMap(SpecificSubject::class, $records->pluck('specific_subject_ids')),
+        ];
+
         return response()->json([
             'draw' => (int) $request->input('draw'),
             'recordsTotal' => $recordsTotal,
             'recordsFiltered' => $recordsFiltered,
-            'data' => $records->map(fn(PeerRecord $record) => $this->peerRecordDataTableRow($record, $peerType, $user))->all(),
+            'data' => $records->map(fn(PeerRecord $record) => $this->peerRecordDataTableRow($record, $peerType, $user, $subjectNames))->all(),
         ]);
     }
 
@@ -1087,7 +1093,7 @@ class PeerRecordController extends Controller
         ];
     }
 
-    private function peerRecordDataTableRow(PeerRecord $record, string $peerType, $user): array
+    private function peerRecordDataTableRow(PeerRecord $record, string $peerType, $user, array $subjectNames): array
     {
         $row = [
             '<input type="checkbox" class="row-checkbox rounded border-gray-300 cursor-pointer" data-id="' . $record->id . '">',
@@ -1106,8 +1112,8 @@ class PeerRecordController extends Controller
                 e($record->company),
                 e($record->country),
                 e($record->email),
-                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, BroadSubject::class),
-                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, SpecificSubject::class),
+                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, $subjectNames[BroadSubject::class]),
+                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, $subjectNames[SpecificSubject::class]),
                 e($record->phone),
             );
         } else {
@@ -1118,8 +1124,8 @@ class PeerRecordController extends Controller
                 e($record->institution),
                 '<span class="whitespace-nowrap">' . e($record->country) . '</span>',
                 e($record->email),
-                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, BroadSubject::class),
-                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, SpecificSubject::class),
+                $this->subjectCell($record->broadSubject?->name, $record->broad_subject_other, $record->broad_subject_ids, $subjectNames[BroadSubject::class]),
+                $this->subjectCell($record->specificSubject?->name, $record->specific_subject_other, $record->specific_subject_ids, $subjectNames[SpecificSubject::class]),
                 e($record->phone),
             );
         }
@@ -1148,16 +1154,46 @@ class PeerRecordController extends Controller
             . '<span class="block whitespace-nowrap text-[11px] text-gray-400">' . e($this->formatDataTableDate($date)) . '</span>';
     }
 
-    private function subjectCell(?string $subjectName, ?string $other, ?array $subjectIds = null, ?string $modelClass = null): string
+    /**
+     * id => name for every subject referenced on the page, in display order
+     * (sort_order, then id).
+     *
+     * @return array<int, string>
+     */
+    private function subjectNameMap(string $modelClass, $idLists): array
+    {
+        $ids = collect($idLists)
+            ->filter(fn ($ids) => is_array($ids) && $ids !== [])
+            ->flatten()
+            ->filter(fn ($id) => is_int($id) || (is_string($id) && ctype_digit($id)))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $modelClass::query()
+            ->whereIn('id', $ids)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->pluck('name', 'id')
+            ->all();
+    }
+
+    /** @param array<int, string> $subjectNameMap names for the page, from subjectNameMap() */
+    private function subjectCell(?string $subjectName, ?string $other, ?array $subjectIds, array $subjectNameMap): string
     {
         $names = [];
 
-        if ($subjectIds && $modelClass) {
-            $names = $modelClass::query()
-                ->whereIn('id', $subjectIds)
-                ->orderBy('sort_order')
-                ->pluck('name')
-                ->all();
+        if ($subjectIds) {
+            $wanted = array_flip(array_map('intval', array_filter(
+                $subjectIds,
+                fn ($id) => is_int($id) || (is_string($id) && ctype_digit($id))
+            )));
+            $names = array_values(array_intersect_key($subjectNameMap, $wanted));
         } elseif ($subjectName) {
             $names[] = $subjectName;
         }
