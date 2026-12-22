@@ -141,6 +141,9 @@ const initDataTables = () => {
                 ? [[Number(table.dataset.dtOrderColumn), table.dataset.dtOrderDirection === 'asc' ? 'asc' : 'desc']]
                 : undefined,
             pageLength: Number(table.dataset.dtPageLength || 10),
+            lengthMenu: table.dataset.dtLengthMenu
+                ? table.dataset.dtLengthMenu.split(',').map(Number).filter(Boolean)
+                : undefined,
             processing: serverSide,
             responsive: false,
             serverSide,

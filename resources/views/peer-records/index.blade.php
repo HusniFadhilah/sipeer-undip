@@ -264,7 +264,7 @@
                 <span class="text-sm text-gray-500">{{ $recordsCount }} {{ __('app.records_found') }}</span>
             </div>
             <div class="overflow-x-auto">
-                <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25"
+                <table id="peer-records-table" class="w-full text-sm js-data-table" data-dt-page-length="25" data-dt-length-menu="10,25,50,100,500,1000,5000"
                     data-dt-server-side="true"
                     data-dt-ajax="{{ route('peer-records.datatable', array_merge([$peerType], $dataTableQuery)) }}">
                     <thead class="bg-gray-50">

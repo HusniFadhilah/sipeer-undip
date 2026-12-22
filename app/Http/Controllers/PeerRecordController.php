@@ -111,7 +111,7 @@ class PeerRecordController extends Controller
 
         $start = max((int) $request->input('start', 0), 0);
         $length = (int) $request->input('length', 25);
-        $length = $length > 0 ? min($length, 100) : 25;
+        $length = $length > 0 ? min($length, 5000) : 25;
 
         $records = $filteredQuery
             ->skip($start)
