@@ -257,6 +257,55 @@ class NewsletterBlocksComposeTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_campaign_page_previews_blocks_campaign_through_blocks_path(): void
+    {
+        $layout = ['blocks' => $this->blocks(), 'style' => ['font' => 'Georgia', 'page_background' => '#eeeeee']];
+        $campaign = EmailCampaign::create([
+            'subject' => 'Blocks', 'body' => '<table><tr><td>RENDERED-BODY</td></tr></table>', 'recipient_count' => 0,
+            'layout_mode' => 'blocks', 'layout_blocks' => $layout, 'status' => 'completed',
+        ]);
+
+        $expected = json_encode([
+            'layout_mode' => 'blocks',
+            'blocks_json' => json_encode($layout['blocks']),
+            'style_json' => json_encode($layout['style']),
+        ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+        $this->actingAs($this->admin())->get(route('emails.show', $campaign))
+            ->assertOk()
+            ->assertSee('const previewLayout = ' . $expected . ';', false)
+            ->assertDontSee('RENDERED-BODY', false);
+    }
+
+    public function test_campaign_page_previews_rich_campaign_unchanged(): void
+    {
+        $campaign = EmailCampaign::create([
+            'subject' => 'Rich', 'body' => '<p>RICH-BODY</p>', 'recipient_count' => 0, 'status' => 'completed',
+        ]);
+
+        $this->actingAs($this->admin())->get(route('emails.show', $campaign))
+            ->assertOk()
+            ->assertSee('const body    = ' . json_encode('<p>RICH-BODY</p>', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . ';', false)
+            ->assertDontSee('const previewLayout', false);
+    }
+
+    public function test_compose_from_blocks_campaign_seeds_rich_editor_with_default_greeting(): void
+    {
+        $campaign = EmailCampaign::create([
+            'subject' => 'Old', 'body' => '<table><tr><td>FLATTENED-BLOCKS</td></tr></table>', 'recipient_count' => 1,
+            'layout_mode' => 'blocks', 'layout_blocks' => ['blocks' => $this->blocks(), 'style' => []],
+        ]);
+        $greeting = '<p>' . e(__('app.newsletter_default_greeting')) . '</p><p><br></p>';
+
+        $this->actingAs($this->admin())->get(route('emails.compose', ['campaign_id' => $campaign->id]))
+            ->assertOk()
+            ->assertViewHas('initialBody', $greeting);
+
+        $rich = EmailCampaign::create(['subject' => 'Rich', 'body' => '<p>Rich body</p>', 'recipient_count' => 1]);
+        $this->actingAs($this->admin())->get(route('emails.compose', ['campaign_id' => $rich->id]))
+            ->assertViewHas('initialBody', '<p>Rich body</p>');
+    }
+
     public function test_compose_passes_initial_layout_for_block_campaign(): void
     {
         $template = NewsletterTemplate::query()->where('name', 'Standar')->firstOrFail();

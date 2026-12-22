@@ -500,7 +500,16 @@
         };
         // ── Email preview ────────────────────────────────────────────
         const subject = @json($emailCampaign->subject);
-        const body    = @json($emailCampaign->body);
+        @php
+            $previewBlocks = $emailCampaign->layout_mode === 'blocks' && is_array($emailCampaign->layout_blocks)
+                ? [
+                    'layout_mode' => 'blocks',
+                    'blocks_json' => json_encode($emailCampaign->layout_blocks['blocks'] ?? []),
+                    'style_json' => json_encode($emailCampaign->layout_blocks['style'] ?? []),
+                ]
+                : null;
+        @endphp
+        const body    = @json($previewBlocks ? '' : $emailCampaign->body);
         const recipient_name_fallback = @json($emailCampaign->recipient_name_fallback ?: __('app.newsletter_default_recipient_name', [], $emailCampaign->footer_language ?? 'id'));
         const from_name = @json($emailCampaign->from_name ?: config('mail.from.name'));
         const sender_account_id = @json($emailCampaign->sender_account_id ?? '');
@@ -510,6 +519,12 @@
         const response_options = @json(implode("\n", $emailCampaign->response_options ?? []));
         const previewUrl = '{{ route('emails.preview.post') }}';
         const csrfToken = '{{ csrf_token() }}';
+        const previewParams = { subject, body, recipient_name_fallback, from_name, sender_account_id, type, response_type, response_question, response_options, email_language: @json($emailCampaign->footer_language ?? 'id') };
+        @if($previewBlocks)
+        // Blocks campaigns re-render from their stored blocks (the rich path would strip the tables).
+        const previewLayout = @json($previewBlocks);
+        Object.assign(previewParams, previewLayout);
+        @endif
 
         fetch(previewUrl, {
             method: 'POST',
@@ -518,7 +533,7 @@
                 'X-CSRF-TOKEN': csrfToken,
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: new URLSearchParams({ subject, body, recipient_name_fallback, from_name, sender_account_id, type, response_type, response_question, response_options, email_language: @json($emailCampaign->footer_language ?? 'id') }),
+            body: new URLSearchParams(previewParams),
         })
             .then(r => r.text())
             .then(html => {

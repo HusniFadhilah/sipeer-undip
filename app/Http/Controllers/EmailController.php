@@ -268,7 +268,8 @@ class EmailController extends Controller
         );
 
         $defaultGreeting = '<p>' . e(__('app.newsletter_default_greeting')) . '</p><p><br></p>';
-        $defaultBody = is_string($template?->body) && trim($template->body) !== ''
+        // A blocks campaign's body is rendered tables: never seed the rich editor with it.
+        $defaultBody = $template?->layout_mode !== 'blocks' && is_string($template?->body) && trim($template->body) !== ''
             ? $template->body
             : $defaultGreeting;
         $initialBody = $request->session()->getOldInput('body', $defaultBody);
