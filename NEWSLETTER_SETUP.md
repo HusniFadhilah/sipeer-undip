@@ -29,6 +29,33 @@ kedua akun tersebut. Pengiriman dibatasi 25 pesan per menit per akun melalui
 queue; pesan yang menunggu batas laju dapat dicoba selama maksimal 24 jam.
 Kegagalan pengiriman dibatasi tiga exception per job.
 
+## Penyusun blok (mode "Susun blok")
+
+Bagian **Isi** pada `/emails/compose` memiliki dua mode: **Teks bebas** (editor
+teks seperti sebelumnya) dan **Susun blok**. Pada mode blok, email disusun dari
+blok Header, Teks, Gambar, Berita utama, Grid berita, Tombol, Garis pemisah,
+Footer, dan Respons. Blok dapat ditambah, diisi, dinaikkan/diturunkan, dan
+dihapus; setiap kolom gambar memiliki tombol **Unggah**. Bagian **Gaya
+tampilan** mengatur warna dan jenis huruf. Pratinjau di kanan diperbarui
+otomatis. Teks blok berupa teks polos (bukan HTML); `{name}` tetap dapat dipakai.
+Pergantian bahasa email pada mode blok tidak menerjemahkan isi blok.
+
+**Template:** pilih template (bawaan **Standar** dan **UNDIP Monthly**, atau
+template tersimpan) untuk menyalin isinya ke penyusun blok. Perubahan per edisi
+tidak mengubah template. **Simpan sebagai template** menyimpan susunan saat ini
+dengan nama baru; **Hapus template** hanya tersedia untuk template non-bawaan.
+
+**Kotak respons:** blok **Respons** menentukan posisi kotak respons penerima di
+email. Jenis respons tetap diatur pada **Pengaturan respons penerima**; jika
+jenisnya "Tanpa respons", blok Respons tidak menampilkan apa pun. Jika tidak ada blok
+Respons, kotak respons ditambahkan di akhir email.
+
+Blok dan gaya dikirim sebagai dua field JSON (`blocks_json`, `style_json`), bukan
+puluhan field form terpisah, agar tidak terpotong oleh batas PHP
+`max_input_vars` (sama seperti daftar penerima yang dikirim sebagai
+`recipient_ids_csv`). Isi email selalu dirender ulang di server dari blok yang
+sudah divalidasi.
+
 ## Konfigurasi server
 
 Isi variabel `NEWSLETTER_ACADEMIC_*` dan `NEWSLETTER_EMPLOYER_*` pada `.env`

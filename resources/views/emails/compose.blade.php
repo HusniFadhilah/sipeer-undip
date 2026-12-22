@@ -47,6 +47,27 @@
 .ec-preview-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; height:460px; color:#cbd5e1; }
 .ec-spinner { width:20px;height:20px;border:2.5px solid #fed7aa;border-top-color:#F37021;border-radius:50%;animation:spin .65s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
+.ec-mode-switch { display:inline-flex; padding:3px; border-radius:10px; background:#f1f5f9; border:1px solid #e2e8f0; gap:2px; }
+.ec-mode-switch button { padding:6px 14px; border-radius:8px; font-size:.78rem; font-weight:700; color:#475569; border:none; background:transparent; cursor:pointer; }
+.ec-mode-switch button[aria-pressed="true"] { background:#fff; color:#c2410c; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.ec-mode-switch button:focus-visible, .ec-btn-secondary:focus-visible, .ec-btn-danger:focus-visible, .ec-icon-btn:focus-visible, .ec-block-toggle:focus-visible { outline:2px solid #F37021; outline-offset:2px; }
+.ec-btn-secondary, .ec-btn-danger { display:inline-flex; align-items:center; gap:4px; padding:8px 12px; border-radius:8px; font-size:.78rem; font-weight:700; border:1px solid #e2e8f0; background:#fff; color:#334155; cursor:pointer; white-space:nowrap; }
+.ec-btn-secondary:hover { background:#fff7ed; border-color:#fed7aa; }
+.ec-btn-danger { color:#b91c1c; }
+.ec-btn-danger:hover:not(:disabled) { background:#fef2f2; border-color:#fecaca; }
+.ec-btn-secondary:disabled, .ec-btn-danger:disabled, .ec-icon-btn:disabled { opacity:.45; cursor:not-allowed; }
+.ec-block-card { border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
+.ec-block-head { display:flex; align-items:center; gap:6px; padding:6px 8px; }
+.ec-block-toggle { flex:1; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; padding:6px; border:none; background:transparent; border-radius:6px; cursor:pointer; font-size:.82rem; font-weight:700; color:#1e293b; }
+.ec-block-toggle .ec-block-summary { font-weight:400; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ec-block-toggle .ec-chevron { transition:transform .15s; color:#94a3b8; }
+.ec-block-toggle[aria-expanded="true"] .ec-chevron { transform:rotate(90deg); }
+.ec-icon-btn { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; border:1px solid #e2e8f0; background:#fff; color:#475569; cursor:pointer; font-size:.9rem; flex-shrink:0; }
+.ec-icon-btn:hover:not(:disabled) { background:#f8fafc; }
+.ec-icon-btn.ec-danger:hover:not(:disabled) { color:#b91c1c; background:#fef2f2; }
+.ec-block-body { border-top:1px solid #f1f5f9; padding:12px; }
+.ec-subcard { border:1px dashed #e2e8f0; border-radius:8px; padding:10px; background:#f8fafc; }
+.ec-color { width:44px; height:38px; padding:2px; border:1.5px solid #e2e8f0; border-radius:8px; background:#fff; cursor:pointer; }
 .result-sent { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 18px; }
 .result-fail { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 18px; }
 </style>
@@ -56,6 +77,12 @@
         $preselectedIds = $oldCsvIds->isNotEmpty()
             ? $oldCsvIds->all()
             : collect(old('recipient_ids', $selectedIds ?? []))->map(fn ($id) => (int) $id)->all();
+        // Block builder state: old input (after a failed send) wins over the reused campaign layout.
+        $layoutMode = old('layout_mode', $initialLayout ? 'blocks' : 'rich') === 'blocks' ? 'blocks' : 'rich';
+        $initialBlocksJson = (string) old('blocks_json', $initialLayout ? json_encode($initialLayout['layout_blocks']['blocks'] ?? []) : '');
+        $initialStyleJson = (string) old('style_json', $initialLayout ? json_encode($initialLayout['layout_blocks']['style'] ?? []) : '');
+        $initialTemplateId = (string) old('newsletter_template_id', $initialLayout['newsletter_template_id'] ?? '');
+        $isBlocksMode = $layoutMode === 'blocks';
     @endphp
     <div class="space-y-4">
 
@@ -264,8 +291,51 @@
                             @enderror
                         </div>
 
-                        {{-- Body --}}
+                        {{-- Body: free text (Quill) or block builder --}}
                         <div>
+                            <input type="hidden" name="layout_mode" id="layout-mode" value="{{ $layoutMode }}">
+                            <input type="hidden" name="blocks_json" id="blocks-json" value="{{ $initialBlocksJson }}" @disabled(! $isBlocksMode)>
+                            <input type="hidden" name="style_json" id="style-json" value="{{ $initialStyleJson }}" @disabled(! $isBlocksMode)>
+                            <input type="hidden" name="newsletter_template_id" id="newsletter-template-id" value="{{ $initialTemplateId }}" @disabled(! $isBlocksMode)>
+                            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                                <span class="ec-label mb-0" id="layout-mode-label">{{ __('newsletter_blocks.mode_label') }}</span>
+                                <div class="ec-mode-switch" role="group" aria-labelledby="layout-mode-label">
+                                    <button type="button" id="layout-mode-rich" data-mode="rich" aria-pressed="{{ $isBlocksMode ? 'false' : 'true' }}">{{ __('newsletter_blocks.mode_rich') }}</button>
+                                    <button type="button" id="layout-mode-blocks" data-mode="blocks" aria-pressed="{{ $isBlocksMode ? 'true' : 'false' }}">{{ __('newsletter_blocks.mode_blocks') }}</button>
+                                </div>
+                            </div>
+                            @error('blocks_json')<p class="text-xs text-red-500 mb-2">{{ $message }}</p>@enderror
+                            @error('newsletter_template_id')<p class="text-xs text-red-500 mb-2">{{ $message }}</p>@enderror
+
+                            {{-- Block builder --}}
+                            <div id="block-builder-section" class="space-y-4 {{ $isBlocksMode ? '' : 'hidden' }}">
+                                <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2">
+                                    <label class="ec-label" for="block-template-select">{{ __('newsletter_blocks.template_label') }}</label>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <select id="block-template-select" class="ec-input sm:flex-1 min-w-0" data-select2="false" aria-describedby="block-template-hint">
+                                            <option value="">{{ __('newsletter_blocks.template_placeholder') }}</option>
+                                            @foreach($newsletterTemplates as $newsletterTemplate)
+                                            <option value="{{ $newsletterTemplate->id }}" data-system="{{ $newsletterTemplate->is_system ? '1' : '0' }}">{{ $newsletterTemplate->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <div class="flex gap-2 flex-wrap">
+                                            <button type="button" id="btn-save-block-template" class="ec-btn-secondary">{{ __('newsletter_blocks.save_template') }}</button>
+                                            <button type="button" id="btn-delete-block-template" class="ec-btn-danger" disabled>{{ __('newsletter_blocks.delete_template') }}</button>
+                                        </div>
+                                    </div>
+                                    <p id="block-template-hint" class="text-xs text-gray-500">{{ __('newsletter_blocks.template_hint') }}</p>
+                                    <p id="block-template-status" class="ec-editor-status" role="status" aria-live="polite"></p>
+                                </div>
+                                <div id="block-builder" role="region" aria-label="{{ __('newsletter_blocks.builder_label') }}"
+                                    data-upload-url="{{ route('emails.editor-images.store') }}"
+                                    data-template-store-url="{{ route('emails.templates.store') }}"
+                                    data-template-destroy-url="{{ route('emails.templates.destroy', ['newsletterTemplate' => '__ID__']) }}"></div>
+                                <p id="block-builder-error" class="hidden text-xs text-red-500" role="alert">{{ __('newsletter_blocks.blocks_required') }}</p>
+                                <script type="application/json" id="newsletter-blocks-text">{!! json_encode(__('newsletter_blocks'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                            </div>
+
+                            {{-- Free text (Quill) --}}
+                            <div id="rich-editor-section" class="{{ $isBlocksMode ? 'hidden' : '' }}">
                             <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
                                 <label class="ec-label mb-0">{{ __('app.newsletter_body') }}</label>
                                 <div class="flex items-center gap-1.5">
@@ -319,11 +389,12 @@
                             <p id="email-editor-image-status" class="ec-editor-status" role="status" aria-live="polite"></p>
                             <textarea name="body" id="email-body" rows="14"
                                 placeholder="{{ __('app.newsletter_body_placeholder') }}"
-                                class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" required>{{ old('body', $initialBody) }}</textarea>
+                                class="ec-input resize-y" aria-label="{{ __('app.newsletter_body') }}" @required(! $isBlocksMode) @disabled($isBlocksMode)>{{ old('body', $initialBody) }}</textarea>
                             <p id="email-editor-empty-error" class="hidden text-xs text-red-500 mt-1">{{ __('app.newsletter_body_required') }}</p>
                             @error('body')
                                 <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror
+                            </div>
                         </div>
 
                         {{-- Open tracking and custom recipient responses --}}
@@ -577,6 +648,21 @@
         const emptyBodyError = document.getElementById('email-editor-empty-error');
         let quill = null;
 
+        // Block builder (newsletter-block-builder.js) owns the mode switch and writes these hidden fields.
+        const layoutModeField = document.getElementById('layout-mode');
+        const blocksJsonField = document.getElementById('blocks-json');
+        const styleJsonField = document.getElementById('style-json');
+        const blockBuilderError = document.getElementById('block-builder-error');
+        const isBlocksMode = () => layoutModeField.value === 'blocks';
+        function blockCount() {
+            try {
+                const blocks = JSON.parse(blocksJsonField.value || '[]');
+                return Array.isArray(blocks) ? blocks.length : 0;
+            } catch (error) {
+                return 0;
+            }
+        }
+
         function syncBodyField() {
             if (!quill) return;
             const html = quill.getSemanticHTML();
@@ -668,10 +754,13 @@
             document.getElementById('email-subject-prefix').value = draft.subject_prefix ?? '';
             document.getElementById('email-subject').value = draft.subject ?? '';
             document.getElementById('recipient-name-fallback').value = draft.recipient_name_fallback ?? '';
-            bodyField.value = draft.body ?? '';
-            if (quill) {
-                quill.clipboard.dangerouslyPasteHTML(bodyField.value, 'api');
-                syncBodyField();
+            // Blocks mode never translates the free-text body, so leave the editor untouched.
+            if (!isBlocksMode()) {
+                bodyField.value = draft.body ?? '';
+                if (quill) {
+                    quill.clipboard.dangerouslyPasteHTML(bodyField.value, 'api');
+                    syncBodyField();
+                }
             }
             responseQuestionField.value = draft.response_question ?? '';
             responseOptionsField.value = draft.response_options ?? '';
@@ -705,6 +794,7 @@
 
             const formats = { subject_prefix: 'text', subject: 'text', recipient_name_fallback: 'text', body: 'html', response_question: 'text', response_options: 'text' };
             const items = Object.entries(sourceDraft)
+                .filter(([key]) => !(key === 'body' && isBlocksMode()))
                 .filter(([, text]) => text.trim() !== '')
                 .map(([key, text]) => ({ key, text, format: formats[key] }));
 
@@ -788,7 +878,13 @@
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: new URLSearchParams({ subject, subject_prefix, body, from_name, recipient_name_fallback, sender_account_id, type, response_type, response_question, response_options, email_language: emailLanguageField.value }),
+                body: new URLSearchParams({
+                    subject, subject_prefix, body, from_name, recipient_name_fallback, sender_account_id, type,
+                    response_type, response_question, response_options, email_language: emailLanguageField.value,
+                    layout_mode: isBlocksMode() ? 'blocks' : 'rich',
+                    blocks_json: isBlocksMode() ? blocksJsonField.value : '',
+                    style_json: isBlocksMode() ? styleJsonField.value : '',
+                }),
             })
                 .then(r => {
                     if (!r.ok) throw new Error('Preview request failed');
@@ -799,6 +895,7 @@
                     frame.srcdoc = html;
                     if (frameId === 'preview-frame') {
                         document.getElementById('preview-loading').style.display = 'none';
+                        document.getElementById('preview-placeholder').style.display = 'none';
                         frame.classList.remove('hidden');
                     }
                 })
@@ -812,6 +909,28 @@
             syncBodyField();
             if (!quill && !document.getElementById('preview-frame').classList.contains('hidden')) {
                 loadPreview('preview-frame');
+            }
+        });
+
+        // Block builder edits refresh the preview after a short pause (400 ms debounce).
+        function refreshOpenPreviews() {
+            loadPreview('preview-frame');
+            if (!document.getElementById('preview-modal').classList.contains('hidden')) loadPreview('modal-preview-frame');
+        }
+        window.addEventListener('newsletter-blocks:change', () => {
+            if (!isBlocksMode()) return;
+            if (blockCount() > 0) blockBuilderError.classList.add('hidden');
+            clearTimeout(previewDebounce);
+            previewDebounce = setTimeout(refreshOpenPreviews, 400);
+        });
+        window.addEventListener('newsletter-blocks:mode', () => {
+            clearTimeout(previewDebounce);
+            emptyBodyError.classList.add('hidden');
+            blockBuilderError.classList.add('hidden');
+            editorContainer.classList.remove('ec-editor-invalid');
+            if (isBlocksMode() || !document.getElementById('preview-frame').classList.contains('hidden')) {
+                syncBodyField();
+                refreshOpenPreviews();
             }
         });
 
@@ -838,14 +957,25 @@
                 e.preventDefault();
                 return;
             }
-            syncBodyField();
-            if (!bodyField.value.trim()) {
-                e.preventDefault();
-                emptyBodyError.classList.remove('hidden');
-                if (quill) { editorContainer.classList.add('ec-editor-invalid'); quill.focus(); }
-                return;
+            if (isBlocksMode()) {
+                // Blocks mode: the body comes from the blocks, so require at least one block instead.
+                if (blockCount() === 0) {
+                    e.preventDefault();
+                    blockBuilderError.classList.remove('hidden');
+                    blockBuilderError.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    return;
+                }
+                blockBuilderError.classList.add('hidden');
+            } else {
+                syncBodyField();
+                if (!bodyField.value.trim()) {
+                    e.preventDefault();
+                    emptyBodyError.classList.remove('hidden');
+                    if (quill) { editorContainer.classList.add('ec-editor-invalid'); quill.focus(); }
+                    return;
+                }
+                editorContainer.classList.remove('ec-editor-invalid');
             }
-            editorContainer.classList.remove('ec-editor-invalid');
             const sel = document.getElementById('recipient-select');
             const opts = Array.from(sel.selectedOptions);
             const manualCount = manualEmails().length;

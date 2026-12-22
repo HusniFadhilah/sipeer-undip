@@ -192,6 +192,52 @@ class NewsletterBlocksComposeTest extends TestCase
             ->assertOk()->assertSee('UNDIP Monthly');
     }
 
+    public function test_compose_contains_block_builder_hooks(): void
+    {
+        $response = $this->actingAs($this->admin())->get(route('emails.compose'))->assertOk();
+
+        $response->assertSee('id="block-builder"', false);
+        $response->assertSee('name="layout_mode"', false);
+        $response->assertSee('name="blocks_json"', false);
+        $response->assertSee('name="style_json"', false);
+        $response->assertSee('name="newsletter_template_id"', false);
+        $response->assertSee('id="block-template-select"', false);
+        $response->assertSee('id="newsletter-blocks-text"', false);
+        foreach (['Standar', 'UNDIP Monthly'] as $name) {
+            $template = NewsletterTemplate::query()->where('name', $name)->firstOrFail();
+            $response->assertSee('<option value="' . $template->id . '" data-system="1">' . $name . '</option>', false);
+        }
+    }
+
+    public function test_compose_restores_block_mode_from_old_input(): void
+    {
+        $blocks = json_encode([['type' => 'text', 'text' => 'Restored text']]);
+
+        $this->actingAs($this->admin())
+            ->withSession(['_old_input' => ['layout_mode' => 'blocks', 'blocks_json' => $blocks, 'style_json' => '{}']])
+            ->get(route('emails.compose'))
+            ->assertOk()
+            ->assertSee('name="layout_mode" id="layout-mode" value="blocks"', false)
+            ->assertSee('Restored text', false);
+    }
+
+    public function test_send_blocks_over_limit_or_missing_returns_validation_error(): void
+    {
+        Queue::fake();
+        $tooMany = array_fill(0, 41, ['type' => 'text', 'text' => 'Hello']);
+
+        $this->actingAs($this->admin())->post(route('emails.send'), $this->payload(['blocks_json' => json_encode($tooMany)]))
+            ->assertSessionHasErrors('blocks_json');
+
+        $payload = $this->payload();
+        unset($payload['blocks_json']);
+        $this->actingAs($this->admin())->post(route('emails.send'), $payload)
+            ->assertSessionHasErrors('blocks_json');
+
+        $this->assertSame(0, EmailCampaign::count());
+        Queue::assertNothingPushed();
+    }
+
     public function test_compose_passes_initial_layout_for_block_campaign(): void
     {
         $template = NewsletterTemplate::query()->where('name', 'Standar')->firstOrFail();
