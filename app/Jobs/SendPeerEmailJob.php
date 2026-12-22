@@ -180,6 +180,7 @@ class SendPeerEmailJob implements ShouldQueue
                 responseOptions: $responseOptions,
                 footerLanguage: $emailLanguage,
                 layoutMode: $isBlocks ? 'blocks' : 'rich',
+                blockStyle: $isBlocks ? ($campaign->layout_blocks['style'] ?? []) : [],
             ));
 
         $this->recipient->update([

@@ -94,26 +94,41 @@ class NewsletterBlockRenderer
         $style = $this->normalizeStyle($style);
         $fontStack = NewsletterEmailTemplateSettings::FONT_FAMILIES[$style['font']];
 
-        $html = '<table role="presentation" width="690" cellpadding="0" cellspacing="0" border="0" align="center" '
+        // Each segment is a self-contained page table + content table. The response
+        // marker sits between segments at the top level of the document, so every
+        // part on either side of it is balanced HTML (it is translated separately).
+        $open = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            . 'style="background-color:' . $style['page_background'] . ';" bgcolor="' . $style['page_background'] . '">'
+            . '<tr><td align="center">'
+            . '<table role="presentation" width="690" cellpadding="0" cellspacing="0" border="0" align="center" '
             . 'style="width:100%;max-width:690px;background-color:' . $style['content_background'] . ';font-family:' . e($fontStack) . ';">';
+        $close = '</table></td></tr></table>';
 
+        $html = '';
+        $rows = '';
         foreach ($blocks as $block) {
             $type = $block['type'] ?? '';
             if (! in_array($type, self::TYPES, true)) {
                 continue;
             }
 
-            $html .= '<tr><td style="padding:0;">'
+            if ($type === 'response') {
+                $html .= ($rows !== '' ? $open . $rows . $close : '') . self::RESPONSE_MARKER;
+                $rows = '';
+
+                continue;
+            }
+
+            $rows .= '<tr><td style="padding:0;">'
                 . view('emails.blocks.' . $type, [
                     'b' => $block,
                     's' => $style,
                     'font' => $fontStack,
-                    'marker' => self::RESPONSE_MARKER,
                 ])->render()
                 . '</td></tr>';
         }
 
-        return $html . '</table>';
+        return $html . ($rows !== '' ? $open . $rows . $close : '');
     }
 
     public function hasResponseBlock(array $blocks): bool

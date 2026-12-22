@@ -304,6 +304,7 @@ class EmailController extends Controller
         ]);
         $isBlocks = $request->input('layout_mode') === 'blocks';
         $renderedBlocks = null;
+        $style = [];
         if ($isBlocks) {
             try {
                 [$blocks, $style] = $this->normalizeLayout($request);
@@ -345,6 +346,7 @@ class EmailController extends Controller
             responsePreview: $responseType !== 'none',
             footerLanguage: $previewLanguage,
             layoutMode: $isBlocks ? 'blocks' : 'rich',
+            blockStyle: $style,
         );
         return response($mailable->render())->header('Content-Type', 'text/html');
     }

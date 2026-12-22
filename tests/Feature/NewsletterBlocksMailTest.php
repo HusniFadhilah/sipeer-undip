@@ -153,6 +153,68 @@ class NewsletterBlocksMailTest extends TestCase
         }
     }
 
+    public function test_translator_receives_balanced_parts_for_rendered_templates(): void
+    {
+        $translator = new class extends LibreTranslateClient {
+            public array $htmlParts = [];
+
+            public function translate(string $text, string $source, string $target, string $format = 'text'): string
+            {
+                if ($format === 'html') {
+                    $this->htmlParts[] = $text;
+                }
+
+                return $text;
+            }
+        };
+        $this->app->instance(LibreTranslateClient::class, $translator);
+        $renderer = app(NewsletterBlockRenderer::class);
+        $template = \App\Services\NewsletterTemplateDefaults::all()[1];
+        $blocks = $renderer->normalize($template['blocks']);
+        $style = $renderer->normalizeStyle($template['style']);
+
+        $this->sendJob($this->blocksCampaign($renderer->render($blocks, $style), 'yes_no', [
+            'layout_blocks' => ['blocks' => $blocks, 'style' => $style],
+        ]), 'Jane', 'en');
+
+        $this->assertCount(2, $translator->htmlParts);
+        foreach ($translator->htmlParts as $part) {
+            foreach (['table', 'tr', 'td'] as $tag) {
+                $this->assertSame(
+                    preg_match_all('/<' . $tag . '\b/i', $part),
+                    preg_match_all('/<\/' . $tag . '>/i', $part),
+                    "Unbalanced <{$tag}> sent to the translator",
+                );
+            }
+        }
+    }
+
+    public function test_response_box_is_wrapped_in_campaign_style_at_marker(): void
+    {
+        $html = $this->sendJob($this->blocksCampaign('Alpha' . self::MARKER . 'Bravo', 'yes_no', [
+            'layout_blocks' => ['blocks' => [], 'style' => ['page_background' => '#eeeeee', 'content_background' => '#f1f1f1', 'font' => 'Georgia']],
+        ]));
+
+        $wrapper = strpos($html, 'bgcolor="#eeeeee"');
+        $this->assertNotFalse($wrapper);
+        $this->assertStringContainsString('background-color:#f1f1f1', $html);
+        $this->assertStringContainsString('font-family:Georgia, serif', $html);
+        $this->assertLessThan(strpos($html, '?choice=yes'), $wrapper);
+        $this->assertLessThan($wrapper, strpos($html, 'Alpha'));
+    }
+
+    public function test_appended_response_box_is_wrapped_with_default_style(): void
+    {
+        $html = $this->sendJob($this->blocksCampaign('<p>Only body</p>', 'yes_no'));
+
+        $wrapper = strpos($html, 'bgcolor="#f1f5f9"');
+        $this->assertNotFalse($wrapper);
+        $this->assertStringContainsString('background-color:#ffffff', $html);
+        $this->assertStringContainsString('font-family:Arial, Helvetica, sans-serif', $html);
+        $this->assertLessThan($wrapper, strpos($html, 'Only body'));
+        $this->assertLessThan(strpos($html, '?choice=yes'), $wrapper);
+    }
+
     public function test_recipient_name_html_is_escaped_in_blocks(): void
     {
         $html = $this->sendJob($this->blocksCampaign('<table><tr><td>Hi {name}</td></tr></table>'), '<b>X</b>');

@@ -55,6 +55,7 @@ class PeerNotificationMail extends Mailable
         public bool $responsePreview = false,
         public string $footerLanguage = 'id',
         public string $layoutMode = 'rich',
+        public array $blockStyle = [],
     ) {
         $this->emailSubject = trim((string) $emailSubject) ?: '(Tanpa Subjek)';
         $this->emailBody = (string) $emailBody;
@@ -115,15 +116,13 @@ class PeerNotificationMail extends Mailable
             $previousLocale = app()->getLocale();
             app()->setLocale($this->footerLanguage);
             try {
-                $box = '<div style="padding:0 32px 24px;">'
-                    . view('emails.partials.response-box', [
-                        'responseUrl' => $this->responseUrl,
-                        'responsePreview' => $this->responsePreview,
-                        'responseType' => $this->responseType,
-                        'responseQuestion' => $this->responseQuestion,
-                        'responseOptions' => $this->responseOptions,
-                    ])->render()
-                    . '</div>';
+                $box = $this->wrapResponseBox(view('emails.partials.response-box', [
+                    'responseUrl' => $this->responseUrl,
+                    'responsePreview' => $this->responsePreview,
+                    'responseType' => $this->responseType,
+                    'responseQuestion' => $this->responseQuestion,
+                    'responseOptions' => $this->responseOptions,
+                ])->render());
             } finally {
                 app()->setLocale($previousLocale);
             }
@@ -134,6 +133,25 @@ class PeerNotificationMail extends Mailable
         }
 
         return $html . $box;
+    }
+
+    /**
+     * Give the response box the same page/content table as the block segments,
+     * whether it replaces the marker or is appended at the end.
+     */
+    private function wrapResponseBox(string $box): string
+    {
+        $style = app(NewsletterBlockRenderer::class)->normalizeStyle($this->blockStyle);
+        $fontStack = NewsletterEmailTemplateSettings::FONT_FAMILIES[$style['font']];
+
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            . 'style="background-color:' . $style['page_background'] . ';" bgcolor="' . $style['page_background'] . '">'
+            . '<tr><td align="center">'
+            . '<table role="presentation" width="690" cellpadding="0" cellspacing="0" border="0" align="center" '
+            . 'style="width:100%;max-width:690px;background-color:' . $style['content_background'] . ';">'
+            . '<tr><td style="padding:0 32px 24px;font-family:' . e($fontStack) . ';">'
+            . $box
+            . '</td></tr></table></td></tr></table>';
     }
 
     public function build(): static

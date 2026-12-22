@@ -163,6 +163,25 @@ class NewsletterBlocksComposeTest extends TestCase
         ])->assertStatus(422)->assertJsonStructure(['error']);
     }
 
+    public function test_preview_wraps_response_box_in_posted_style(): void
+    {
+        $response = $this->actingAs($this->admin())->post(route('emails.preview.post'), [
+            'layout_mode' => 'blocks',
+            'subject' => 'Preview',
+            'blocks_json' => json_encode($this->blocks()),
+            'style_json' => json_encode(['page_background' => '#abcdef', 'content_background' => '#fedcba', 'font' => 'Verdana']),
+            'response_type' => 'yes_no',
+            'response_question' => 'Will you attend?',
+        ])->assertOk();
+
+        $html = $response->getContent();
+        // One page table for the rendered segment, one around the response box.
+        $this->assertSame(2, substr_count($html, 'bgcolor="#abcdef"'));
+        $box = strrpos($html, 'bgcolor="#abcdef"');
+        $this->assertLessThan(strpos($html, 'Will you attend?'), $box);
+        $this->assertStringContainsString('padding:0 32px 24px;font-family:Verdana, Geneva, sans-serif', $html);
+    }
+
     public function test_rich_send_still_requires_body(): void
     {
         Queue::fake();

@@ -133,6 +133,88 @@ class NewsletterBlockRendererTest extends TestCase
         $this->assertSame('Georgia', $this->renderer()->normalizeStyle(['font' => 'Georgia'])['font']);
     }
 
+    /**
+     * Each part must be a self-contained fragment: balanced table tags and a
+     * DOM round-trip that keeps the same number of tables.
+     */
+    private function assertBalancedFragment(string $part, string $label): void
+    {
+        foreach (['table', 'tr', 'td'] as $tag) {
+            $open = preg_match_all('/<' . $tag . '\b/i', $part);
+            $close = preg_match_all('/<\/' . $tag . '>/i', $part);
+            $this->assertSame($open, $close, "Unbalanced <{$tag}> in {$label}");
+        }
+
+        $tablesBefore = preg_match_all('/<table\b/i', $part);
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8"?><html><body>' . $part . '</body></html>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $this->assertSame($tablesBefore, $dom->getElementsByTagName('table')->length, "Table structure changed in {$label}");
+
+        // Every content table sits inside a page table: no orphaned rows at top level.
+        $body = $dom->getElementsByTagName('body')->item(0);
+        foreach ($body->childNodes as $child) {
+            if ($child instanceof \DOMElement) {
+                $this->assertSame('table', strtolower($child->tagName), "Top-level non-table element in {$label}");
+            }
+        }
+    }
+
+    public function test_seeded_templates_split_into_balanced_segments_around_marker(): void
+    {
+        $renderer = $this->renderer();
+
+        foreach (\App\Services\NewsletterTemplateDefaults::all() as $template) {
+            $html = $renderer->render($renderer->normalize($template['blocks']), $renderer->normalizeStyle($template['style']));
+            $parts = explode(NewsletterBlockRenderer::RESPONSE_MARKER, $html);
+
+            $this->assertCount(2, $parts, "{$template['name']} must contain the marker once");
+            foreach ($parts as $index => $part) {
+                $this->assertNotSame('', trim($part), "{$template['name']} part {$index} empty");
+                $this->assertBalancedFragment($part, "{$template['name']} part {$index}");
+            }
+        }
+    }
+
+    public function test_response_block_at_edges_or_absent_emits_no_empty_tables(): void
+    {
+        $first = $this->renderBlocks([['type' => 'response'], ['type' => 'text', 'text' => 'After']]);
+        $this->assertStringStartsWith(NewsletterBlockRenderer::RESPONSE_MARKER, $first);
+        [, $after] = explode(NewsletterBlockRenderer::RESPONSE_MARKER, $first);
+        $this->assertBalancedFragment($after, 'first:after');
+        $this->assertStringContainsString('After', $after);
+
+        $last = $this->renderBlocks([['type' => 'text', 'text' => 'Before'], ['type' => 'response']]);
+        $this->assertStringEndsWith(NewsletterBlockRenderer::RESPONSE_MARKER, $last);
+        [$before] = explode(NewsletterBlockRenderer::RESPONSE_MARKER, $last);
+        $this->assertBalancedFragment($before, 'last:before');
+
+        $absent = $this->renderBlocks([['type' => 'text', 'text' => 'Only']]);
+        $this->assertStringNotContainsString(NewsletterBlockRenderer::RESPONSE_MARKER, $absent);
+        $this->assertBalancedFragment($absent, 'absent');
+        $this->assertSame(1, substr_count($absent, 'max-width:690px'));
+
+        $only = $this->renderBlocks([['type' => 'response']]);
+        $this->assertSame(NewsletterBlockRenderer::RESPONSE_MARKER, $only);
+    }
+
+    public function test_page_background_wraps_each_segment(): void
+    {
+        $html = $this->renderBlocks(
+            [['type' => 'text', 'text' => 'A'], ['type' => 'response'], ['type' => 'text', 'text' => 'B']],
+            ['page_background' => '#EEEEEE', 'content_background' => '#f1f1f1'],
+        );
+
+        foreach (explode(NewsletterBlockRenderer::RESPONSE_MARKER, $html) as $part) {
+            $this->assertStringStartsWith('<table role="presentation" width="100%"', $part);
+            $this->assertStringContainsString('style="background-color:#eeeeee;" bgcolor="#eeeeee"', $part);
+            $this->assertStringContainsString('<td align="center">', $part);
+            $this->assertStringContainsString('background-color:#f1f1f1;', $part);
+        }
+    }
+
     public function test_text_is_split_into_paragraphs_and_limits_apply(): void
     {
         $html = $this->renderBlocks([
