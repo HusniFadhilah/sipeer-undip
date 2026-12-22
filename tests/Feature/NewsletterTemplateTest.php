@@ -60,6 +60,9 @@ class NewsletterTemplateTest extends TestCase
         $response = $this->actingAs($admin)->postJson(route('emails.templates.store'), $payload)->assertCreated();
         $template = NewsletterTemplate::query()->where('name', 'My Layout')->firstOrFail();
         $response->assertJson(['id' => $template->id, 'name' => 'My Layout']);
+        // The client keeps the server-normalized copy (deduped response block, validated style).
+        $this->assertSame($template->blocks, $response->json('blocks'));
+        $this->assertSame($template->style, $response->json('style'));
         $this->assertFalse($template->is_system);
         $this->assertSame($admin->id, $template->created_by);
         $this->assertSame(['header', 'response'], array_column($template->blocks, 'type'));

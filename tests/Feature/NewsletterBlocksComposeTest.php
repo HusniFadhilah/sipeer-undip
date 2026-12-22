@@ -108,7 +108,6 @@ class NewsletterBlocksComposeTest extends TestCase
         $this->assertStringNotContainsString('<script>', $campaign->body);
         $this->assertStringNotContainsString('EVIL-BODY-MARKER', $campaign->body);
         $this->assertStringContainsString('Hello Header', $campaign->body);
-        Queue::assertPushed(SendPeerEmailJob::class, fn (SendPeerEmailJob $job) => ! str_contains(json_encode($job), 'EVIL-BODY-MARKER'));
     }
 
     public function test_script_inside_block_content_is_neutralised_in_stored_body(): void

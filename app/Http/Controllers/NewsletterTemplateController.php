@@ -34,7 +34,12 @@ class NewsletterTemplateController extends Controller
             'created_by' => Auth::id(),
         ]);
 
-        return response()->json(['id' => $template->id, 'name' => $template->name], 201);
+        return response()->json([
+            'id' => $template->id,
+            'name' => $template->name,
+            'blocks' => $template->blocks,
+            'style' => $template->style,
+        ], 201);
     }
 
     public function destroy(NewsletterTemplate $newsletterTemplate): JsonResponse

@@ -48,6 +48,27 @@ class NewsletterBlockRendererTest extends TestCase
         $this->assertStringContainsString('https://undip.ac.id/x', $html);
     }
 
+    public function test_url_regressions_normalize_to_empty(): void
+    {
+        $renderer = $this->renderer();
+        $bad = [
+            'JAVASCRIPT:alert(1)',
+            ' javascript:alert(1)',
+            '//evil.example/x',
+            'data:text/html,x',
+            "java\tscript:alert(1)",
+            'http://exa mple.com',
+        ];
+
+        foreach ($bad as $url) {
+            $blocks = $renderer->normalize([['type' => 'button', 'label' => 'Go', 'link' => $url]]);
+            $this->assertSame('', $blocks[0]['link'], 'URL should be dropped: ' . json_encode($url));
+        }
+
+        $blocks = $renderer->normalize([['type' => 'button', 'label' => 'Go', 'link' => 'https://undip.ac.id/x']]);
+        $this->assertSame('https://undip.ac.id/x', $blocks[0]['link']);
+    }
+
     public function test_invalid_color_falls_back_to_default(): void
     {
         $blocks = $this->renderer()->normalize([

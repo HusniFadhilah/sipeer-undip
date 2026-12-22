@@ -19,6 +19,13 @@ const STYLE_COLORS = ['accent', 'title_color', 'body_color', 'page_background', 
 const URL_FIELDS = new Set(['logo_url', 'url', 'image_url', 'link']);
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
+// For the few APIs that take HTML strings (Swal.showValidationMessage).
+export function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[ch]);
+}
+
 export function defaultCard() {
     return { image_url: '', title: '', summary: '', link: '', link_label: '' };
 }
@@ -725,7 +732,14 @@ function initBlockBuilder(root) {
         if (!response.ok || !data.id) {
             throw new Error(data.errors?.name?.[0] || data.error || data.message || t('save_template_failed'));
         }
-        return { id: data.id, name: data.name, blocks: JSON.parse(blocksJson), style: JSON.parse(styleJson), is_system: false };
+        // Keep the server-normalized copy (what will actually be stored and rendered).
+        return {
+            id: data.id,
+            name: data.name,
+            blocks: Array.isArray(data.blocks) ? data.blocks : JSON.parse(blocksJson),
+            style: data.style && typeof data.style === 'object' ? data.style : JSON.parse(styleJson),
+            is_system: false,
+        };
     }
 
     function addSavedTemplate(template) {
@@ -780,7 +794,8 @@ function initBlockBuilder(root) {
                 try {
                     return await storeTemplate(value.trim());
                 } catch (error) {
-                    window.Swal.showValidationMessage(error.message);
+                    // showValidationMessage renders HTML: escape the server message.
+                    window.Swal.showValidationMessage(escapeHtml(error.message));
                     return false;
                 }
             },

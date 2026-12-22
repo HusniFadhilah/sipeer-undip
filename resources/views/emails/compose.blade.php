@@ -843,6 +843,7 @@
 
         // Preview loader
         let previewDebounce;
+        const previewControllers = {};
         function composedSubjectText() {
             const prefix = document.getElementById('email-subject-prefix').value.trim();
             const subject = document.getElementById('email-subject').value.trim() || newsletterText.withoutSubject;
@@ -871,8 +872,15 @@
                 loading.classList.remove('hidden');
             }
 
+            // A newer request for the same frame cancels the older one, so a slow
+            // earlier response can never overwrite a newer preview.
+            previewControllers[frameId]?.abort();
+            const controller = new AbortController();
+            previewControllers[frameId] = controller;
+
             fetch(url, {
                 method: 'POST',
+                signal: controller.signal,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
                     'X-CSRF-TOKEN': csrfToken,
@@ -891,6 +899,7 @@
                     return r.text();
                 })
                 .then(html => {
+                    if (previewControllers[frameId] !== controller) return;
                     const frame = document.getElementById(frameId);
                     frame.srcdoc = html;
                     if (frameId === 'preview-frame') {
@@ -900,6 +909,8 @@
                     }
                 })
                 .catch(() => {
+                    // An aborted (superseded) request leaves the UI to the newer one.
+                    if (controller.signal.aborted) return;
                     if (showSidePanel) document.getElementById('preview-loading').style.display = 'none';
                 });
         }
