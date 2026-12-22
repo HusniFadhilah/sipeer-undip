@@ -334,6 +334,12 @@ if (document.getElementById('email-body-editor')) {
     });
 }
 
+if (document.getElementById('block-builder')) {
+    import('./newsletter-block-builder.js').catch((error) => {
+        console.error('Newsletter block builder could not be loaded.', error);
+    });
+}
+
 if (document.getElementById('newsletter-header-editor')) {
     import('./newsletter-template-editor.js').catch((error) => {
         console.error('Newsletter template editor could not be loaded.', error);
