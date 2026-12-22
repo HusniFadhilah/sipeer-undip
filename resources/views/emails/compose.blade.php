@@ -51,6 +51,12 @@
 .result-fail { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:14px 18px; }
 </style>
 
+    @php
+        $oldCsvIds = collect(explode(',', (string) old('recipient_ids_csv', '')))->filter()->map(fn ($id) => (int) $id);
+        $preselectedIds = $oldCsvIds->isNotEmpty()
+            ? $oldCsvIds->all()
+            : collect(old('recipient_ids', $selectedIds ?? []))->map(fn ($id) => (int) $id)->all();
+    @endphp
     <div class="space-y-4">
 
         {{-- Header --}}
@@ -142,13 +148,14 @@
                                 </button>
                             </div>
                         </div>
+                        <input type="hidden" name="recipient_ids_csv" id="recipient-ids-csv" value="">
                         <select name="recipient_ids[]" id="recipient-select" multiple data-filter-multiple
                             class="w-full border border-gray-300 rounded-lg text-sm"
                             data-placeholder="{{ __('app.newsletter_recipient_placeholder') }}">
                             <optgroup label="Academic Peer ({{ $academicEmails->count() }})">
                                 @foreach($academicEmails as $r)
                                 <option value="{{ $r->id }}" data-type="academic" data-email="{{ $r->email }}"
-                                    {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
+                                    {{ in_array($r->id, $preselectedIds, true) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->institution ? ' ('.$r->institution.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
                                 @endforeach
@@ -156,7 +163,7 @@
                             <optgroup label="Employer Peer ({{ $employerEmails->count() }})">
                                 @foreach($employerEmails as $r)
                                 <option value="{{ $r->id }}" data-type="employer" data-email="{{ $r->email }}"
-                                    {{ in_array($r->id, old('recipient_ids', $selectedIds ?? [])) ? 'selected' : '' }}>
+                                    {{ in_array($r->id, $preselectedIds, true) ? 'selected' : '' }}>
                                     {{ $r->full_name ?: trim($r->first_name.' '.$r->last_name) ?: $r->email }} — {{ $r->email }}{{ $r->company ? ' ('.$r->company.')' : '' }}{{ $r->faculty ? ' ['.$r->faculty->code.']' : '' }}
                                 </option>
                                 @endforeach
@@ -461,7 +468,6 @@
 
     <script>
     (() => {
-        const $ = window.jQuery;
         const newsletterText = {
             recipientPlaceholder: @json(__('app.newsletter_recipient_placeholder')),
             noRecipientSelected: @json(__('app.newsletter_no_recipient_selected')),
@@ -482,15 +488,34 @@
         const initialBodyHtml = @json($initialBodyHtml);
         window.SIPEER_NEWSLETTER_INITIAL_BODY_HTML = initialBodyHtml;
 
-        // Init select2
-        if ($) {
-            $('#recipient-select').select2({
+        // app.js is a deferred module, so jQuery/select2 do not exist yet while this inline
+        // script is parsed. Wait for app.js' ready event before touching them.
+        const recipientSelect = document.getElementById('recipient-select');
+        function initRecipientSelect() {
+            const $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.select2) return;
+            const $select = $(recipientSelect);
+            if ($select.data('select2')) $select.select2('destroy');
+            $select.select2({
                 placeholder: newsletterText.recipientPlaceholder,
                 allowClear: true,
                 closeOnSelect: false,
                 width: '100%',
             });
-            $('#recipient-select').on('change', updateCount);
+            $select.off('change.newsletter').on('change.newsletter', updateCount);
+            updateCount();
+        }
+        if (window.jQuery?.fn?.select2) initRecipientSelect();
+        else window.addEventListener('sipeer:ready', initRecipientSelect, { once: true });
+
+        function selectRecipientsByType(type) {
+            Array.from(recipientSelect.options).forEach(option => {
+                if (option.dataset.type === type) option.selected = true;
+            });
+            // One change event after all options are marked: select2 re-renders once.
+            if (window.jQuery) window.jQuery(recipientSelect).trigger('change');
+            else recipientSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            updateCount();
         }
 
         function manualEmails() {
@@ -534,18 +559,11 @@
         document.getElementById('sender-account').addEventListener('change', updateCount);
 
         // Quick-select buttons
-        document.getElementById('btn-select-academic').addEventListener('click', () => {
-            const sel = document.getElementById('recipient-select');
-            const ids = Array.from(sel.options).filter(o => o.dataset.type === 'academic').map(o => o.value);
-            if ($) { const cur = $('#recipient-select').val() || []; $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change'); }
-        });
-        document.getElementById('btn-select-employer').addEventListener('click', () => {
-            const sel = document.getElementById('recipient-select');
-            const ids = Array.from(sel.options).filter(o => o.dataset.type === 'employer').map(o => o.value);
-            if ($) { const cur = $('#recipient-select').val() || []; $('#recipient-select').val([...new Set([...cur, ...ids])]).trigger('change'); }
-        });
+        document.getElementById('btn-select-academic').addEventListener('click', () => selectRecipientsByType('academic'));
+        document.getElementById('btn-select-employer').addEventListener('click', () => selectRecipientsByType('employer'));
         document.getElementById('btn-clear-all').addEventListener('click', () => {
-            if ($) $('#recipient-select').val(null).trigger('change');
+            Array.from(recipientSelect.options).forEach(option => { option.selected = false; });
+            if (window.jQuery) window.jQuery(recipientSelect).trigger('change');
             document.getElementById('custom-recipient-emails').value = '';
             updateCount();
         });
@@ -858,6 +876,10 @@
                 reverseButtons: true
             }).then(r => {
                 if (r.isConfirmed) {
+                    // Thousands of recipient_ids[] exceed PHP max_input_vars and get truncated,
+                    // so send the selection as one comma separated field instead.
+                    document.getElementById('recipient-ids-csv').value = opts.map(o => o.value).join(',');
+                    recipientSelect.disabled = true;
                     document.getElementById('btn-send').disabled = true;
                     document.getElementById('btn-send').innerHTML = '<div class="ec-spinner" style="border-color:#fff3;border-top-color:#fff;"></div> ' + newsletterText.sendingButton;
                     form.submit();

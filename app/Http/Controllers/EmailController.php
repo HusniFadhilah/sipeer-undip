@@ -387,6 +387,16 @@ class EmailController extends Controller
 
     public function send(Request $request, EmailBodyFormatter $bodyFormatter)
     {
+        // The compose form sends the selection as one CSV field because thousands of
+        // recipient_ids[] inputs exceed PHP max_input_vars. Merge both sources.
+        $request->merge(['recipient_ids' => collect((array) $request->input('recipient_ids', []))
+            ->merge(explode(',', (string) $request->input('recipient_ids_csv', '')))
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->map(fn ($id) => ctype_digit((string) $id) ? (int) $id : $id)
+            ->unique()
+            ->values()
+            ->all()]);
+
         $request->validate([
             'subject'           => 'required|string|max:255',
             'email_language'    => ['required', Rule::in(['id', 'en'])],
@@ -400,7 +410,7 @@ class EmailController extends Controller
             'response_question' => [Rule::requiredIf($request->input('response_type', 'none') !== 'none'), 'nullable', 'string', 'max:500'],
             'response_options'  => [Rule::requiredIf($request->input('response_type') === 'options'), 'nullable', 'string', 'max:1500'],
             'recipient_ids'     => 'nullable|array',
-            'recipient_ids.*'   => 'integer|exists:peer_records,id',
+            'recipient_ids.*'   => 'integer', // missing ids are dropped by the whereIn lookup below
             'custom_emails'     => 'nullable|string|max:50000',
             'attachments'       => 'nullable|array|max:' . self::MAX_ATTACHMENTS,
             'attachments.*'     => 'file|max:' . self::MAX_ATTACHMENT_KB . '|mimes:' . self::ALLOWED_ATTACHMENT_MIMES,
@@ -444,10 +454,13 @@ class EmailController extends Controller
             ]);
         }
 
-        $records = PeerRecord::whereIn('id', $request->input('recipient_ids', []) ?: [])
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
-            ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']);
+        $records = collect($request->input('recipient_ids', []) ?: [])
+            ->chunk(5000)
+            ->flatMap(fn ($chunk) => PeerRecord::whereIn('id', $chunk->all())
+                ->whereNotNull('email')
+                ->where('email', '!=', '')
+                ->get(['id', 'full_name', 'first_name', 'last_name', 'email', 'peer_type']))
+            ->values();
 
         $selectedEmailKeys = $records->pluck('email')->map(fn ($email) => mb_strtolower(trim($email)))->all();
         $customEmails = array_values(array_filter(
