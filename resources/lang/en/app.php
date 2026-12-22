@@ -357,6 +357,7 @@ return [
     'newsletter_manual'                  => 'Manual',
     'newsletter_subject_required'       => 'Email subject is required.',
     'newsletter_body_required'          => 'Email body is required.',
+    'newsletter_template_system_locked' => 'System templates cannot be deleted.',
     'newsletter_no_failed_recipient'    => 'There are no failed recipients.',
     'newsletter_bulk_resend_button'     => 'Resend to all recipients',
     'newsletter_bulk_resend_title'      => 'Resend selected campaigns?',

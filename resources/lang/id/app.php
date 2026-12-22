@@ -357,6 +357,7 @@ return [
     'newsletter_manual'                  => 'Manual',
     'newsletter_subject_required'       => 'Subjek email wajib diisi.',
     'newsletter_body_required'          => 'Isi email wajib diisi.',
+    'newsletter_template_system_locked' => 'Template sistem tidak dapat dihapus.',
     'newsletter_no_failed_recipient'    => 'Tidak ada penerima yang gagal.',
     'newsletter_bulk_resend_button'     => 'Kirim ulang semua penerima',
     'newsletter_bulk_resend_title'      => 'Kirim ulang kampanye terpilih?',

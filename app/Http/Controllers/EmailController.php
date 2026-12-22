@@ -9,9 +9,11 @@ use App\Models\EmailCampaignAttachment;
 use App\Models\EmailCampaignRecipient;
 use App\Models\PeerRecord;
 use App\Models\NewsletterSenderAccount;
+use App\Models\NewsletterTemplate;
 use App\Services\AuditLogService;
 use App\Services\EmailBodyFormatter;
 use App\Services\LibreTranslateClient;
+use App\Services\NewsletterBlockRenderer;
 use App\Services\NewsletterSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +23,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class EmailController extends Controller
 {
@@ -279,8 +282,12 @@ class EmailController extends Controller
         $emailLanguage = in_array($emailLanguage, ['id', 'en'], true) ? $emailLanguage : 'id';
         $recipientNameFallback = old('recipient_name_fallback', __('app.newsletter_default_recipient_name', [], $emailLanguage));
         $openTrackingEnabled = (bool) old('open_tracking_enabled', true);
+        $newsletterTemplates = NewsletterTemplate::ordered()->get(['id', 'name', 'blocks', 'style', 'is_system']);
+        $initialLayout = $template?->layout_mode === 'blocks'
+            ? ['layout_blocks' => $template->layout_blocks, 'newsletter_template_id' => $template->newsletter_template_id]
+            : null;
 
-        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'emailLanguage', 'recipientNameFallback', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix'));
+        return view('emails.compose', compact('academicEmails', 'employerEmails', 'selectedIds', 'template', 'templateAttachments', 'initialBody', 'initialBodyHtml', 'senderAddresses', 'senderAccounts', 'responseType', 'responseQuestion', 'responseOptionsText', 'emailLanguage', 'recipientNameFallback', 'openTrackingEnabled', 'templateSubject', 'templateSubjectPrefix', 'newsletterTemplates', 'initialLayout'));
     }
 
     public function preview(Request $request, EmailBodyFormatter $bodyFormatter)
@@ -291,7 +298,20 @@ class EmailController extends Controller
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')],
             'email_language' => ['nullable', Rule::in(['id', 'en'])],
             'recipient_name_fallback' => ['nullable', 'string', 'max:255'],
+            'layout_mode' => ['nullable', Rule::in(['rich', 'blocks'])],
+            'blocks_json' => ['nullable', 'string', 'max:500000'],
+            'style_json' => ['nullable', 'string', 'max:20000'],
         ]);
+        $isBlocks = $request->input('layout_mode') === 'blocks';
+        $renderedBlocks = null;
+        if ($isBlocks) {
+            try {
+                [$blocks, $style] = $this->normalizeLayout($request);
+            } catch (InvalidArgumentException $exception) {
+                return response()->json(['error' => $exception->getMessage()], 422);
+            }
+            $renderedBlocks = app(NewsletterBlockRenderer::class)->render($blocks, $style);
+        }
         $subjectPrefix = trim((string) $request->input('subject_prefix', ''));
         $subject = trim((string) ($request->input('subject') ?? '')) ?: __('app.newsletter_without_subject');
         $subject = $subjectPrefix !== '' ? $subjectPrefix . ' ' . $subject : $subject;
@@ -313,7 +333,9 @@ class EmailController extends Controller
 
         $mailable = new PeerNotificationMail(
             $subject,
-            $bodyFormatter->render($body, $recipientName, $peerType),
+            $isBlocks
+                ? $bodyFormatter->renderTrusted($renderedBlocks, $recipientName, $peerType)
+                : $bodyFormatter->render($body, $recipientName, $peerType),
             $recipientName,
             fromAddress: $senderAddress,
             fromName: $request->input('from_name'),
@@ -322,6 +344,7 @@ class EmailController extends Controller
             responseOptions: $responseOptions,
             responsePreview: $responseType !== 'none',
             footerLanguage: $previewLanguage,
+            layoutMode: $isBlocks ? 'blocks' : 'rich',
         );
         return response($mailable->render())->header('Content-Type', 'text/html');
     }
@@ -397,6 +420,8 @@ class EmailController extends Controller
             ->values()
             ->all()]);
 
+        $isBlocks = $request->input('layout_mode') === 'blocks';
+
         $request->validate([
             'subject'           => 'required|string|max:255',
             'email_language'    => ['required', Rule::in(['id', 'en'])],
@@ -404,7 +429,11 @@ class EmailController extends Controller
             'subject_prefix'    => ['nullable', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'from_name'         => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'],
             'sender_account_id' => ['nullable', 'integer', Rule::exists('newsletter_sender_accounts', 'id')->where('is_active', true)],
-            'body'              => 'required|string|max:100000',
+            'layout_mode'       => ['nullable', Rule::in(['rich', 'blocks'])],
+            'blocks_json'       => ['nullable', 'string', 'max:500000'],
+            'style_json'        => ['nullable', 'string', 'max:20000'],
+            'newsletter_template_id' => ['nullable', 'integer', Rule::exists('newsletter_templates', 'id')],
+            'body'              => [Rule::requiredIf(! $isBlocks), 'nullable', 'string', 'max:100000'],
             'open_tracking_enabled' => 'sometimes|boolean',
             'response_type'     => ['required', Rule::in(['none', 'yes_no', 'options', 'message'])],
             'response_question' => [Rule::requiredIf($request->input('response_type', 'none') !== 'none'), 'nullable', 'string', 'max:500'],
@@ -437,9 +466,22 @@ class EmailController extends Controller
 
         $customEmails = $this->normalizeCustomEmails((string) $request->input('custom_emails', ''));
 
-        $body = $bodyFormatter->format((string) $request->input('body'));
-        if (trim($bodyFormatter->toPlainText($body)) === '' && ! preg_match('/<img\b[^>]*\bsrc=/i', $body)) {
-            return back()->withErrors(['body' => __('app.newsletter_body_required')])->withInput();
+        $layoutBlocks = null;
+        if ($isBlocks) {
+            // The stored body is ALWAYS rendered server-side from normalized blocks.
+            // Any request-supplied `body` is ignored: the job sends this body unpurified.
+            try {
+                [$blocks, $style] = $this->normalizeLayout($request);
+            } catch (InvalidArgumentException $exception) {
+                throw ValidationException::withMessages(['blocks_json' => $exception->getMessage()]);
+            }
+            $body = app(NewsletterBlockRenderer::class)->render($blocks, $style);
+            $layoutBlocks = ['blocks' => $blocks, 'style' => $style];
+        } else {
+            $body = $bodyFormatter->format((string) $request->input('body'));
+            if (trim($bodyFormatter->toPlainText($body)) === '' && ! preg_match('/<img\b[^>]*\bsrc=/i', $body)) {
+                return back()->withErrors(['body' => __('app.newsletter_body_required')])->withInput();
+            }
         }
 
         $responseType = $request->string('response_type')->toString();
@@ -512,6 +554,9 @@ class EmailController extends Controller
             'subject'         => $fullSubject,
             'subject_prefix'  => $subjectPrefix !== '' ? $subjectPrefix : null,
             'body'            => $body,
+            'layout_mode'     => $isBlocks ? 'blocks' : 'rich',
+            'layout_blocks'   => $layoutBlocks,
+            'newsletter_template_id' => $isBlocks && $request->filled('newsletter_template_id') ? $request->integer('newsletter_template_id') : null,
             'recipient_name_fallback' => trim((string) $request->input('recipient_name_fallback')),
             'footer_language' => $request->input('email_language'),
             'from_name'       => trim($request->input('from_name')),
@@ -859,6 +904,22 @@ class EmailController extends Controller
         AuditLogService::log('download_newsletter_attachment', 'EmailCampaignAttachment', $attachment->id);
 
         return Storage::disk('local')->download($attachment->storagePath(), $attachment->original_filename);
+    }
+
+    /**
+     * Decode and normalize the block layout posted by the compose form.
+     *
+     * @return array{0: array<int, array<string, mixed>>, 1: array<string, string>}
+     *
+     * @throws InvalidArgumentException when the blocks are missing or invalid
+     */
+    private function normalizeLayout(Request $request): array
+    {
+        $renderer = app(NewsletterBlockRenderer::class);
+        $blocks = $renderer->normalize(json_decode((string) $request->input('blocks_json', ''), true));
+        $style = $renderer->normalizeStyle(json_decode((string) $request->input('style_json', ''), true));
+
+        return [$blocks, $style];
     }
 
     private function storeAttachment($file): string

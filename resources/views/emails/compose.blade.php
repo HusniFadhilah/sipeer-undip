@@ -106,6 +106,8 @@
         </div>
         @endif
 
+        <script type="application/json" id="newsletter-templates-data">{!! json_encode(['templates' => $newsletterTemplates, 'initial' => $initialLayout], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+
         <form method="POST" action="{{ route('emails.send') }}" id="email-form" enctype="multipart/form-data">
             @csrf
             <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">

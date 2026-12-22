@@ -6,6 +6,7 @@ use App\Http\Controllers\CollectionTargetController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\NewsletterEngagementController;
+use App\Http\Controllers\NewsletterTemplateController;
 use App\Http\Controllers\EmployerIndustryController;
 use App\Http\Controllers\ImportSettingController;
 use App\Http\Controllers\PublicSurveyController;
@@ -246,6 +247,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/emails/translate', [EmailController::class, 'translate'])->middleware('throttle:10,1')->name('emails.translate');
         Route::post('/emails/send', [EmailController::class, 'send'])->name('emails.send');
         Route::post('/emails/editor-images', [EmailController::class, 'uploadEditorImage'])->name('emails.editor-images.store');
+        Route::post('/emails/templates', [NewsletterTemplateController::class, 'store'])->name('emails.templates.store');
+        Route::delete('/emails/templates/{newsletterTemplate}', [NewsletterTemplateController::class, 'destroy'])->name('emails.templates.destroy');
         Route::get('/emails/{emailCampaign}', [EmailController::class, 'show'])->name('emails.show');
         Route::post('/emails/{emailCampaign}/recipients', [EmailController::class, 'addRecipient'])->name('emails.recipients.store');
         Route::delete('/emails/{emailCampaign}/recipients/{recipient}', [EmailController::class, 'destroyRecipient'])->name('emails.recipients.destroy');
