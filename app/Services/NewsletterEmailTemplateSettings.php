@@ -41,7 +41,8 @@ class NewsletterEmailTemplateSettings
         'footer_background' => '#f8fafc',
         'footer_text_color' => '#94a3b8',
         'footer_font_size' => '11',
-        'body_max_chars' => (string) self::DEFAULT_BODY_MAX_CHARS,
+        // Concatenation, not a (string) cast: casts are not allowed in constant expressions before PHP 8.5.
+        'body_max_chars' => '' . self::DEFAULT_BODY_MAX_CHARS,
     ];
 
     public function current(): array
