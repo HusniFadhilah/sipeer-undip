@@ -16,6 +16,12 @@ class NewsletterEmailTemplateSettings
 
     private const KEY_PREFIX = 'newsletter_email_template_';
 
+    public const DEFAULT_BODY_MAX_CHARS = 100000;
+
+    public const MIN_BODY_MAX_CHARS = 1000;
+
+    public const MAX_BODY_MAX_CHARS = 1000000;
+
     public const DEFAULT_HEADER_HTML = '<p><img src="/images/sipeer-email-header.png" width="620" alt="Universitas Diponegoro"></p>';
 
     public const DEFAULT_FOOTER_HTML_ID = '<p>Email ini dikirim secara otomatis oleh Kantor Reputasi - RPGC, Universitas Diponegoro.</p>';
@@ -35,6 +41,7 @@ class NewsletterEmailTemplateSettings
         'footer_background' => '#f8fafc',
         'footer_text_color' => '#94a3b8',
         'footer_font_size' => '11',
+        'body_max_chars' => (string) self::DEFAULT_BODY_MAX_CHARS,
     ];
 
     public function current(): array
@@ -56,6 +63,19 @@ class NewsletterEmailTemplateSettings
         $settings['body_font_stack'] = self::FONT_FAMILIES[$settings['body_font_family']] ?? self::FONT_FAMILIES['Arial'];
 
         return $settings;
+    }
+
+    /**
+     * Maximum characters (HTML included) of a free-text newsletter body.
+     * Super Admin configurable; falls back to the default when unset or out of range.
+     */
+    public function bodyMaxChars(): int
+    {
+        $value = (int) AppSetting::get(self::KEY_PREFIX . 'body_max_chars', (string) self::DEFAULT_BODY_MAX_CHARS);
+
+        return $value >= self::MIN_BODY_MAX_CHARS && $value <= self::MAX_BODY_MAX_CHARS
+            ? $value
+            : self::DEFAULT_BODY_MAX_CHARS;
     }
 
     public function save(array $settings): void

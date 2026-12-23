@@ -14,6 +14,7 @@ use App\Services\AuditLogService;
 use App\Services\EmailBodyFormatter;
 use App\Services\LibreTranslateClient;
 use App\Services\NewsletterBlockRenderer;
+use App\Services\NewsletterEmailTemplateSettings;
 use App\Services\NewsletterSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -362,7 +363,7 @@ class EmailController extends Controller
             'target' => ['required', Rule::in(['id', 'en'])],
             'items' => ['required', 'array', 'min:1', 'max:6'],
             'items.*.key' => ['required', Rule::in(['subject_prefix', 'subject', 'body', 'response_question', 'response_options', 'recipient_name_fallback'])],
-            'items.*.text' => ['required', 'string', 'max:100000'],
+            'items.*.text' => ['required', 'string', 'max:' . app(NewsletterEmailTemplateSettings::class)->bodyMaxChars()],
             'items.*.format' => ['required', Rule::in(['text', 'html'])],
         ]);
 
@@ -439,7 +440,7 @@ class EmailController extends Controller
             'blocks_json'       => ['nullable', 'string', 'max:500000'],
             'style_json'        => ['nullable', 'string', 'max:20000'],
             'newsletter_template_id' => ['nullable', 'integer', Rule::exists('newsletter_templates', 'id')],
-            'body'              => [Rule::requiredIf(! $isBlocks), 'nullable', 'string', 'max:100000'],
+            'body'              => [Rule::requiredIf(! $isBlocks), 'nullable', 'string', 'max:' . app(NewsletterEmailTemplateSettings::class)->bodyMaxChars()],
             'open_tracking_enabled' => 'sometimes|boolean',
             'response_type'     => ['required', Rule::in(['none', 'yes_no', 'options', 'message'])],
             'response_question' => [Rule::requiredIf($request->input('response_type', 'none') !== 'none'), 'nullable', 'string', 'max:500'],

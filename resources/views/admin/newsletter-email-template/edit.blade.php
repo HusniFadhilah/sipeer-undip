@@ -150,6 +150,15 @@
                 </div>
             </section>
 
+            <section class="nt-card space-y-4">
+                <h3 class="font-bold text-slate-800">{{ __('newsletter_template.limits_section') }}</h3>
+                <div class="max-w-xs">
+                    <label class="nt-label" for="body-max-chars">{{ __('newsletter_template.body_max_chars') }}</label>
+                    <input class="nt-input" id="body-max-chars" name="body_max_chars" type="number" min="{{ $bodyMaxMin }}" max="{{ $bodyMaxMax }}" step="1000" required value="{{ old('body_max_chars', $templateSettings['body_max_chars']) }}">
+                    <p class="nt-help">{{ __('newsletter_template.body_max_chars_hint', ['min' => number_format($bodyMaxMin, 0, ',', '.'), 'max' => number_format($bodyMaxMax, 0, ',', '.')]) }}</p>
+                </div>
+            </section>
+
             <input type="file" id="newsletter-template-image-upload" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp">
             <p id="newsletter-template-image-status" class="nt-help" role="status" aria-live="polite"></p>
             <p class="text-xs text-slate-500">{{ __('newsletter_template.editor_help') }}</p>

@@ -29,6 +29,9 @@ return [
     'uploading' => 'Mengunggah gambar...',
     'upload_error' => 'Gambar gagal diunggah. Gunakan JPG, PNG, GIF, atau WebP maksimal 5 MB.',
     'image_alt' => 'Masukkan teks alternatif untuk gambar (opsional)',
+    'limits_section' => 'Batas isi email',
+    'body_max_chars' => 'Batas karakter isi email (teks bebas)',
+    'body_max_chars_hint' => 'Jumlah karakter maksimum isi email, termasuk kode HTML dari editor. Rentang :min sampai :max. Gmail memotong email yang lebih dari sekitar 102 KB.',
     'save' => 'Simpan Template Email',
     'editor_help' => 'Editor Quill berjalan lokal dan tidak memerlukan API key.',
 ];

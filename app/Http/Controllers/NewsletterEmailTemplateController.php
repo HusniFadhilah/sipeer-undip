@@ -18,6 +18,8 @@ class NewsletterEmailTemplateController extends Controller
         return view('admin.newsletter-email-template.edit', [
             'templateSettings' => $settings->current(),
             'fontFamilies' => NewsletterEmailTemplateSettings::FONT_FAMILIES,
+            'bodyMaxMin' => NewsletterEmailTemplateSettings::MIN_BODY_MAX_CHARS,
+            'bodyMaxMax' => NewsletterEmailTemplateSettings::MAX_BODY_MAX_CHARS,
         ]);
     }
 
@@ -39,6 +41,7 @@ class NewsletterEmailTemplateController extends Controller
             'footer_background' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'footer_text_color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'footer_font_size' => ['required', 'integer', 'between:8,20'],
+            'body_max_chars' => ['required', 'integer', 'between:' . NewsletterEmailTemplateSettings::MIN_BODY_MAX_CHARS . ',' . NewsletterEmailTemplateSettings::MAX_BODY_MAX_CHARS],
         ]);
 
         $data['header_html'] = $formatter->format((string) ($data['header_html'] ?? ''));
@@ -50,6 +53,7 @@ class NewsletterEmailTemplateController extends Controller
             AuditLogService::log('update_newsletter_email_template', 'AppSetting', null, [
                 'body_font_family' => $data['body_font_family'],
                 'body_font_size' => (int) $data['body_font_size'],
+                'body_max_chars' => (int) $data['body_max_chars'],
                 'header_html_updated' => true,
                 'footer_html_id_updated' => true,
                 'footer_html_en_updated' => true,

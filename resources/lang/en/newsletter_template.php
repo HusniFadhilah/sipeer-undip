@@ -29,6 +29,9 @@ return [
     'uploading' => 'Uploading image...',
     'upload_error' => 'Image upload failed. Use JPG, PNG, GIF, or WebP up to 5 MB.',
     'image_alt' => 'Enter alternative text for the image (optional)',
+    'limits_section' => 'Email content limits',
+    'body_max_chars' => 'Email body character limit (free text)',
+    'body_max_chars_hint' => 'Maximum characters of the email body, including the HTML the editor produces. Range :min to :max. Gmail clips emails larger than about 102 KB.',
     'save' => 'Save Email Template',
     'editor_help' => 'Quill editor runs locally and does not require an API key.',
 ];
