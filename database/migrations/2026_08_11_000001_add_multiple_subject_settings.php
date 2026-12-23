@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('import_column_settings', 'allows_multiple')) {
+            return; // already present (added outside migrate); keep existing data
+        }
+
         Schema::table('import_column_settings', function (Blueprint $table) {
             $table->boolean('allows_multiple')->default(false)->after('is_required');
         });

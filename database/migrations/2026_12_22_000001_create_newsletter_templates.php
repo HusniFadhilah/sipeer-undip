@@ -10,6 +10,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Idempotent: never recreate the table or re-seed the system templates.
+        if (Schema::hasTable('newsletter_templates')) {
+            return;
+        }
+
         Schema::create('newsletter_templates', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();

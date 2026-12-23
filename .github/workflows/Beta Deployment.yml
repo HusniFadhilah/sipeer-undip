@@ -56,6 +56,28 @@ jobs:
           bye
           EOF
 
+      # Runs after the full mirror so the worker never restarts on half-uploaded code.
+      # The server watches this file (systemd sipeer-queue-restart.path) and then runs
+      # `php artisan queue:restart`; systemd brings the worker back up on the new code.
+      - name: Signal queue worker restart
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_SERVER: ${{ secrets.SFTP_SERVER }}
+        run: |
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) ${GITHUB_SHA}" > .deploy-stamp
+          lftp -u "$SFTP_USERNAME,$SFTP_PASSWORD" \
+            "sftp://$SFTP_SERVER:22" <<'EOF'
+          set cmd:fail-exit yes
+          set sftp:auto-confirm yes
+          set net:max-retries 3
+          set net:timeout 20
+          set xfer:use-temp-file yes
+          set xfer:temp-file-name .lftp-upload-*.tmp
+          put -O /home/ubuntu/sipeer .deploy-stamp
+          bye
+          EOF
+
       - name: Check application health
         run: |
           curl --fail --silent --show-error \

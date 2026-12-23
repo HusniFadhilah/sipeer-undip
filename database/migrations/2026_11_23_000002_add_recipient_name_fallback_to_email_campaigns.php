@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('email_campaigns', 'recipient_name_fallback')) {
+            return; // already present (added outside migrate); keep existing data
+        }
+
         Schema::table('email_campaigns', function (Blueprint $table) {
             $table->string('recipient_name_fallback', 255)->nullable()->after('body');
         });

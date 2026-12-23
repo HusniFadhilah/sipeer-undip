@@ -8,11 +8,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('email_campaigns', function (Blueprint $table) {
-            $table->string('layout_mode', 20)->default('rich');
-            $table->foreignId('newsletter_template_id')->nullable()->constrained('newsletter_templates')->nullOnDelete();
-            $table->json('layout_blocks')->nullable();
-        });
+        // Idempotent: add only the columns that are still missing.
+        if (! Schema::hasColumn('email_campaigns', 'layout_mode')) {
+            Schema::table('email_campaigns', function (Blueprint $table) {
+                $table->string('layout_mode', 20)->default('rich');
+            });
+        }
+        if (! Schema::hasColumn('email_campaigns', 'newsletter_template_id')) {
+            Schema::table('email_campaigns', function (Blueprint $table) {
+                $table->foreignId('newsletter_template_id')->nullable()->constrained('newsletter_templates')->nullOnDelete();
+            });
+        }
+        if (! Schema::hasColumn('email_campaigns', 'layout_blocks')) {
+            Schema::table('email_campaigns', function (Blueprint $table) {
+                $table->json('layout_blocks')->nullable();
+            });
+        }
     }
 
     public function down(): void

@@ -30,3 +30,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .tmp*
+
+# written by CI to trigger a queue worker restart
+/.deploy-stamp
