@@ -8,24 +8,30 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('email_campaigns', function (Blueprint $table) {
-            // Historical campaigns were sent before a tracking pixel was added.
-            $table->boolean('open_tracking_enabled')->default(false);
-            $table->string('response_type', 24)->default('none');
-            $table->text('response_question')->nullable();
-            $table->json('response_options')->nullable();
-        });
+        // Idempotent: skip a table that already has the tracking columns
+        // (added outside migrate) so existing data and indexes stay untouched.
+        if (! Schema::hasColumn('email_campaigns', 'open_tracking_enabled')) {
+            Schema::table('email_campaigns', function (Blueprint $table) {
+                // Historical campaigns were sent before a tracking pixel was added.
+                $table->boolean('open_tracking_enabled')->default(false);
+                $table->string('response_type', 24)->default('none');
+                $table->text('response_question')->nullable();
+                $table->json('response_options')->nullable();
+            });
+        }
 
-        Schema::table('email_campaign_recipients', function (Blueprint $table) {
-            $table->string('tracking_token', 64)->nullable()->unique();
-            $table->timestamp('opened_at')->nullable();
-            $table->timestamp('responded_at')->nullable();
-            $table->string('response_value', 191)->nullable();
-            $table->text('response_message')->nullable();
+        if (! Schema::hasColumn('email_campaign_recipients', 'tracking_token')) {
+            Schema::table('email_campaign_recipients', function (Blueprint $table) {
+                $table->string('tracking_token', 64)->nullable()->unique();
+                $table->timestamp('opened_at')->nullable();
+                $table->timestamp('responded_at')->nullable();
+                $table->string('response_value', 191)->nullable();
+                $table->text('response_message')->nullable();
 
-            $table->index('opened_at');
-            $table->index('responded_at');
-        });
+                $table->index('opened_at');
+                $table->index('responded_at');
+            });
+        }
     }
 
     public function down(): void

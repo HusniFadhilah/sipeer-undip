@@ -9,6 +9,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Idempotent: when the column already exists its values are live data.
+        // Skip the whole migration, including the backfill, so nothing is overwritten.
+        if (Schema::hasColumn('peer_records', 'data_source')) {
+            return;
+        }
+
         Schema::table('peer_records', function (Blueprint $table) {
             $table->string('data_source', 32)->default('unknown')->index()->after('upload_batch_id');
         });

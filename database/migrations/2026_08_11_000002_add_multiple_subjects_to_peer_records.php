@@ -8,10 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('peer_records', function (Blueprint $table) {
-            $table->json('broad_subject_ids')->nullable()->after('broad_subject_id');
-            $table->json('specific_subject_ids')->nullable()->after('specific_subject_id');
-        });
+        // Idempotent: some databases already received these columns outside migrate.
+        if (! Schema::hasColumn('peer_records', 'broad_subject_ids')) {
+            Schema::table('peer_records', function (Blueprint $table) {
+                $table->json('broad_subject_ids')->nullable()->after('broad_subject_id');
+            });
+        }
+        if (! Schema::hasColumn('peer_records', 'specific_subject_ids')) {
+            Schema::table('peer_records', function (Blueprint $table) {
+                $table->json('specific_subject_ids')->nullable()->after('specific_subject_id');
+            });
+        }
     }
 
     public function down(): void
