@@ -618,13 +618,15 @@
 
             const badgeAc = document.getElementById('sel-badge-ac');
             const badgeEm = document.getElementById('sel-badge-em');
-            if (ac > 0) { badgeAc.classList.remove('hidden'); document.getElementById('cnt-ac').textContent = ac; }
-            else badgeAc.classList.add('hidden');
-            if (em > 0) { badgeEm.classList.remove('hidden'); document.getElementById('cnt-em').textContent = em; }
-            else badgeEm.classList.add('hidden');
+            // Always write the count: the badges stay visible even with the hidden class,
+            // so a stale number would otherwise remain after Hapus / deselect.
+            document.getElementById('cnt-ac').textContent = ac;
+            badgeAc.classList.toggle('hidden', ac === 0);
+            document.getElementById('cnt-em').textContent = em;
+            badgeEm.classList.toggle('hidden', em === 0);
             const badgeCustom = document.getElementById('sel-badge-custom');
-            if (manualCount > 0) { badgeCustom.classList.remove('hidden'); document.getElementById('cnt-custom').textContent = manualCount; }
-            else badgeCustom.classList.add('hidden');
+            document.getElementById('cnt-custom').textContent = manualCount;
+            badgeCustom.classList.toggle('hidden', manualCount === 0);
             document.getElementById('custom-sender-required').classList.toggle('hidden', manualCount === 0 || document.getElementById('sender-account').value !== '');
         }
 
