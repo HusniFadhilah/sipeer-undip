@@ -17,7 +17,7 @@ class NewsletterTemplateTest extends TestCase
     {
         $renderer = app(NewsletterBlockRenderer::class);
 
-        foreach (['Standar', 'UNDIP Monthly'] as $name) {
+        foreach (['Standar', 'UNDIP Monthly', 'Season\'s Greetings'] as $name) {
             $template = NewsletterTemplate::query()->where('name', $name)->first();
 
             $this->assertNotNull($template, "Template $name missing.");
@@ -30,7 +30,39 @@ class NewsletterTemplateTest extends TestCase
         $html = $renderer->render($undip->blocks, $undip->style);
         $this->assertStringContainsString('Embrace the World with Knowledge', $html);
         $this->assertStringContainsString(NewsletterBlockRenderer::RESPONSE_MARKER, $html);
-        $this->assertSame(['Standar', 'UNDIP Monthly'], NewsletterTemplate::query()->ordered()->pluck('name')->all());
+        $this->assertSame(['Season\'s Greetings', 'Standar', 'UNDIP Monthly'], NewsletterTemplate::query()->ordered()->pluck('name')->all());
+    }
+
+    public function test_seasons_greetings_template_has_banner_headline_message_and_footer(): void
+    {
+        $renderer = app(NewsletterBlockRenderer::class);
+        $template = NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->firstOrFail();
+        $html = $renderer->render($template->blocks, $template->style);
+
+        $this->assertStringContainsString('HNY-2027.jpeg', $html);
+        $this->assertStringContainsString('Season’s Greetings from Universitas Diponegoro', $html);
+        $this->assertStringContainsString('Muladi Dome', $html);
+        $this->assertStringContainsString('www.undip.ac.id', $html);
+        $this->assertStringContainsString('https://www.instagram.com/undip.official/', $html);
+        $this->assertSame(1, substr_count($html, NewsletterBlockRenderer::RESPONSE_MARKER));
+        $this->assertSame('#aa961e', $template->style['title_color']);
+    }
+
+    public function test_seasons_greetings_migration_is_insert_only_and_idempotent(): void
+    {
+        $migration = require database_path('migrations/2026_12_23_000001_add_seasons_greetings_template.php');
+        $template = NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->firstOrFail();
+        $template->update(['blocks' => [['type' => 'divider']]]);
+
+        $migration->up();
+        $this->assertSame(1, NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->count());
+        $this->assertSame([['type' => 'divider']], $template->fresh()->blocks, 'existing row must not be overwritten');
+
+        $template->delete();
+        $migration->up();
+        $restored = NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->firstOrFail();
+        $this->assertTrue($restored->is_system);
+        $this->assertSame(1, NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->count());
     }
 
     public function test_campaign_layout_defaults_to_rich(): void

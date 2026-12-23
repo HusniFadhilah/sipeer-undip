@@ -11,7 +11,7 @@ class NewsletterTemplateDefaults
      */
     public static function all(): array
     {
-        return [self::standard(), self::undipMonthly()];
+        return [self::standard(), self::undipMonthly(), self::seasonsGreetings()];
     }
 
     private static function standard(): array
@@ -140,6 +140,63 @@ class NewsletterTemplateDefaults
                 'accent' => '#123b70',
                 'title_color' => '#aa961e',
                 'body_color' => '#334155',
+                'page_background' => '#eeeeee',
+                'content_background' => '#f1f1f1',
+                'font' => 'Arial',
+            ],
+        ];
+    }
+
+    private static function seasonsGreetings(): array
+    {
+        return [
+            'name' => 'Season\'s Greetings',
+            'blocks' => [
+                [
+                    'type' => 'image',
+                    'url' => 'https://global.undip.ac.id/wp-content/uploads/2026/12/HNY-2027.jpeg',
+                    'alt' => 'Happy New Year 2027 – Memayu Hayuning Bawana: In Harmony with Nature, for The Future. Greeting from Universitas Diponegoro.',
+                    'link' => '',
+                ],
+                [
+                    // A featured block with only a title renders as the gold headline.
+                    'type' => 'featured',
+                    'image_url' => '',
+                    'title' => 'Season’s Greetings from Universitas Diponegoro',
+                    'summary' => '',
+                    'link' => '',
+                    'button_label' => '',
+                ],
+                [
+                    'type' => 'text',
+                    'text' => "Dear colleagues and university partners,\n\n"
+                        . "As 2026 draws to a close, we send you our warmest wishes and thank you for your partnership throughout the year.\n\n"
+                        . 'The design of UNDIP’s Muladi Dome draws inspiration from the besek, a traditional Indonesian woven bamboo basket. '
+                        . "On festive occasions, gifts are often presented in a besek to friends and partners as a gesture of goodwill and appreciation.\n\n"
+                        . 'Just as strands of bamboo gain strength when woven together, our universities grow stronger when we share knowledge and bring our expertise together. '
+                        . "We value what we learn from one another and the opportunities we create together for our students, faculty, and the communities we serve.\n\n"
+                        . "May this festive season bring peace and joy to you and your loved ones. We look forward to continuing our collaboration and creating new opportunities together in 2027.\n\n"
+                        . "Warm regards,\nUniversitas Diponegoro (UNDIP)",
+                ],
+                ['type' => 'response'],
+                [
+                    'type' => 'footer',
+                    'text' => 'Universitas Diponegoro · Tembalang, Semarang, Indonesia · www.undip.ac.id',
+                    'socials' => [
+                        ['label' => 'Instagram', 'url' => 'https://www.instagram.com/undip.official/'],
+                        ['label' => 'Facebook', 'url' => 'https://www.facebook.com/undip.official/'],
+                        ['label' => 'TikTok', 'url' => 'https://www.tiktok.com/@undip.official'],
+                        ['label' => 'X', 'url' => 'https://x.com/undip'],
+                        ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@UndipTV'],
+                        ['label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/school/diponegoro-university-indonesia/home/'],
+                    ],
+                    'background' => '#14345f',
+                ],
+            ],
+            'style' => [
+                'accent' => '#14345f',
+                'title_color' => '#aa961e',
+                'body_color' => '#333333',
                 'page_background' => '#eeeeee',
                 'content_background' => '#f1f1f1',
                 'font' => 'Arial',
