@@ -131,6 +131,23 @@ class NewsletterBlockRenderer
         return $html . ($rows !== '' ? $open . $rows . $close : '');
     }
 
+    /**
+     * Escape text, then apply the tiny inline markup the Text block supports:
+     * ***bold italic***, **bold**, *italic*. A backslash escapes an asterisk (\*).
+     * Escaping runs first, so the only tags that can appear are the ones added here.
+     */
+    public static function inline(string $text): string
+    {
+        $html = e($text);
+        $html = str_replace('\*', "\x01", $html);
+
+        $html = preg_replace('/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/u', '<strong><em>$1</em></strong>', $html) ?? $html;
+        $html = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/u', '<strong>$1</strong>', $html) ?? $html;
+        $html = preg_replace('/(?<!\*)\*(?![\s*])(.+?)(?<![\s*])\*(?!\*)/u', '<em>$1</em>', $html) ?? $html;
+
+        return str_replace("\x01", '*', $html);
+    }
+
     public function hasResponseBlock(array $blocks): bool
     {
         foreach ($blocks as $block) {

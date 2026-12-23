@@ -253,4 +253,44 @@ class NewsletterBlockRendererTest extends TestCase
         $this->assertSame(1000, mb_strlen($blocks[1]['summary']));
         $this->assertCount(8, $blocks[2]['socials']);
     }
+
+    public function test_text_block_supports_bold_and_italic_markup(): void
+    {
+        $html = $this->renderBlocks([
+            ['type' => 'text', 'text' => "A **bold** and *italic* and ***both*** word.\n\n**Para** two"],
+        ]);
+
+        $this->assertStringContainsString('A <strong>bold</strong> and <em>italic</em> and <strong><em>both</em></strong> word.', $html);
+        $this->assertStringContainsString('<strong>Para</strong> two', $html);
+    }
+
+    public function test_text_markup_cannot_inject_html_or_attributes(): void
+    {
+        $html = $this->renderBlocks([
+            ['type' => 'text', 'text' => '**<img src=x onerror=alert(1)>** *<script>alert(1)</script>* **" onmouseover="x**'],
+        ]);
+
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringContainsString('<strong>&lt;img src=x onerror=alert(1)&gt;</strong>', $html);
+        $this->assertStringNotContainsString('<strong>"', $html);
+    }
+
+    public function test_text_markup_leaves_stray_asterisks_and_honours_escapes(): void
+    {
+        $this->assertSame('5 * 3 * 2', NewsletterBlockRenderer::inline('5 * 3 * 2'));
+        $this->assertSame('**open', NewsletterBlockRenderer::inline('**open'));
+        $this->assertSame('*literal* <em>x</em>', NewsletterBlockRenderer::inline('\\*literal\\* *x*'));
+        $this->assertSame('<strong>a <em>b</em> c</strong>', NewsletterBlockRenderer::inline('**a *b* c**'));
+    }
+
+    public function test_markup_does_not_apply_to_other_fields(): void
+    {
+        $html = $this->renderBlocks([
+            ['type' => 'featured', 'title' => '**T**', 'summary' => '**S**', 'link' => '', 'button_label' => ''],
+            ['type' => 'footer', 'text' => '**F**', 'socials' => []],
+        ]);
+
+        $this->assertStringNotContainsString('<strong>', $html);
+    }
 }

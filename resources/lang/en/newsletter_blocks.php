@@ -71,7 +71,9 @@ return [
         'social_url' => 'Link URL',
     ],
 
-    'text_hint' => 'Plain text. A blank line separates paragraphs. Use {name} for the recipient name.',
+    'text_hint' => 'Plain text. A blank line separates paragraphs. Use **bold** and *italic*; \\* for a literal asterisk. Use {name} for the recipient name.',
+    'format_bold' => 'Bold',
+    'format_italic' => 'Italic',
     'url_invalid' => 'Use a full URL starting with http:// or https://. Other URLs are ignored when sending.',
     'upload' => 'Upload',
     'upload_label' => 'Upload an image for :field',

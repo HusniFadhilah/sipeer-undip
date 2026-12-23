@@ -171,12 +171,12 @@ class NewsletterTemplateDefaults
                     'type' => 'text',
                     'text' => "Dear colleagues and university partners,\n\n"
                         . "As 2026 draws to a close, we send you our warmest wishes and thank you for your partnership throughout the year.\n\n"
-                        . 'The design of UNDIP’s Muladi Dome draws inspiration from the besek, a traditional Indonesian woven bamboo basket. '
-                        . "On festive occasions, gifts are often presented in a besek to friends and partners as a gesture of goodwill and appreciation.\n\n"
-                        . 'Just as strands of bamboo gain strength when woven together, our universities grow stronger when we share knowledge and bring our expertise together. '
-                        . "We value what we learn from one another and the opportunities we create together for our students, faculty, and the communities we serve.\n\n"
+                        . 'The design of UNDIP’s Muladi Dome draws inspiration from the *besek*, a traditional Indonesian woven bamboo basket. '
+                        . "On festive occasions, gifts are often presented in a *besek* to friends and partners as a gesture of goodwill and appreciation.\n\n"
+                        . '**Just as strands of bamboo gain strength when woven together, our universities grow stronger when we share knowledge and bring our expertise together. '
+                        . "We value what we learn from one another and the opportunities we create together for our students, faculty, and the communities we serve.**\n\n"
                         . "May this festive season bring peace and joy to you and your loved ones. We look forward to continuing our collaboration and creating new opportunities together in 2027.\n\n"
-                        . "Warm regards,\nUniversitas Diponegoro (UNDIP)",
+                        . "Warm regards,\n**Universitas Diponegoro (UNDIP)**",
                 ],
                 ['type' => 'response'],
                 [

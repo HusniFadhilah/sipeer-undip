@@ -249,7 +249,7 @@ function initBlockBuilder(root) {
 
     // ── Field builders ──────────────────────────────────────────
     function textField(container, target, key, label, options = {}) {
-        const { multiline = false, hint = '', upload = false, onInput = null, focusKey = '' } = options;
+        const { multiline = false, hint = '', upload = false, onInput = null, focusKey = '', format = false } = options;
         const wrap = el('div');
         const id = nextId('field');
         const labelNode = el('label', 'ec-label', label);
@@ -302,6 +302,30 @@ function initBlockBuilder(root) {
         });
 
         wrap.appendChild(labelNode);
+        if (format) {
+            const bar = el('div', 'flex gap-1 mb-1');
+            [['bold', '**', 'B', 'font-bold'], ['italic', '*', 'I', 'italic']].forEach(([name, mark, glyph, cls]) => {
+                const button = el('button', 'ec-btn-secondary', glyph);
+                button.type = 'button';
+                button.classList.add(cls);
+                button.setAttribute('aria-label', t('format_' + name));
+                button.title = t('format_' + name);
+                button.addEventListener('click', () => {
+                    const start = input.selectionStart ?? input.value.length;
+                    const end = input.selectionEnd ?? start;
+                    const picked = input.value.slice(start, end);
+                    const room = input.maxLength - input.value.length;
+                    if (room < mark.length * 2) return;
+                    input.value = input.value.slice(0, start) + mark + picked + mark + input.value.slice(end);
+                    const caret = picked ? end + mark.length * 2 : start + mark.length;
+                    input.focus();
+                    input.setSelectionRange(picked ? start : caret, caret);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+                bar.appendChild(button);
+            });
+            wrap.appendChild(bar);
+        }
         if (upload) {
             const row = el('div', 'flex gap-2');
             input.classList.add('min-w-0', 'flex-1');
@@ -429,7 +453,7 @@ function initBlockBuilder(root) {
                 colorField(container, block, 'background', t('fields.background'), '#123b70');
                 break;
             case 'text':
-                textField(container, block, 'text', t('fields.text'), { ...opts, multiline: true, hint: t('text_hint') });
+                textField(container, block, 'text', t('fields.text'), { ...opts, multiline: true, format: true, hint: t('text_hint') });
                 break;
             case 'image':
                 textField(container, block, 'url', t('fields.url'), { upload: true });

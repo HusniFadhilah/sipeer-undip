@@ -65,6 +65,36 @@ class NewsletterTemplateTest extends TestCase
         $this->assertSame(1, NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->count());
     }
 
+    public function test_seasons_greetings_renders_emphasis_and_format_migration_is_safe(): void
+    {
+        $migration = require database_path('migrations/2026_12_23_000002_format_seasons_greetings_template.php');
+        $migration->up(); // databases seeded before the markup existed get it here; a no-op otherwise
+
+        $renderer = app(NewsletterBlockRenderer::class);
+        $template = NewsletterTemplate::query()->where('name', 'Season\'s Greetings')->firstOrFail();
+        $html = $renderer->render($template->blocks, $template->style);
+        $this->assertStringContainsString('<em>besek</em>', $html);
+        $this->assertStringContainsString('<strong>Universitas Diponegoro (UNDIP)</strong>', $html);
+
+        // Old plain-text seed gets formatted, and nothing else in the row changes.
+        $blocks = $template->blocks;
+        $plain = str_replace('*', '', $blocks[2]['text']);
+        $blocks[2]['text'] = $plain;
+        $template->update(['blocks' => $blocks]);
+        $migration->up();
+        $fresh = $template->fresh();
+        $this->assertStringContainsString('*besek*', $fresh->blocks[2]['text']);
+        $this->assertSame($blocks[0], $fresh->blocks[0]);
+        $this->assertSame($blocks[4], $fresh->blocks[4]);
+
+        // Already-formatted or customised text is left alone.
+        $blocks = $fresh->blocks;
+        $blocks[2]['text'] = 'My *own* text';
+        $template->update(['blocks' => $blocks]);
+        $migration->up();
+        $this->assertSame('My *own* text', $template->fresh()->blocks[2]['text']);
+    }
+
     public function test_campaign_layout_defaults_to_rich(): void
     {
         $campaign = EmailCampaign::create(['subject' => 'Hello', 'body' => 'Body', 'recipient_count' => 1]);

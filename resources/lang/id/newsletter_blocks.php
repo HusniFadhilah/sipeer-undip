@@ -71,7 +71,9 @@ return [
         'social_url' => 'URL tautan',
     ],
 
-    'text_hint' => 'Teks polos. Baris kosong memisahkan paragraf. Gunakan {name} untuk nama penerima.',
+    'text_hint' => 'Teks polos. Baris kosong memisahkan paragraf. Gunakan **tebal** dan *miring*; \\* untuk tanda bintang biasa. Gunakan {name} untuk nama penerima.',
+    'format_bold' => 'Tebal',
+    'format_italic' => 'Miring',
     'url_invalid' => 'Gunakan URL lengkap yang diawali http:// atau https://. URL lain diabaikan saat dikirim.',
     'upload' => 'Unggah',
     'upload_label' => 'Unggah gambar untuk :field',
